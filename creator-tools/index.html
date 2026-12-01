@@ -389,6 +389,9 @@ footer.wrap{margin-top:28px}
    </div>
    <p class="growth-foot" id="glInsight">Add your video numbers to see the calculations.</p>
    <button class="growth-btn secondary" type="button" id="glClear">Clear numbers</button>
+   <button class="growth-btn" type="button" id="glSaveSnapshot">Save snapshot</button>
+   <button class="growth-btn secondary" type="button" id="glExportCsv">Export CSV</button>
+   <div class="growth-wide"><h4 style="margin:16px 0 7px;font-size:13px">Saved performance snapshots</h4><div id="glHistory" class="growth-title-list">No saved snapshots yet.</div></div>
   </article>
   <article class="growth-card">
    <h3>Title angle workshop</h3><p class="growth-muted">Create alternative angles from your own real video idea. These are writing prompts, not performance predictions.</p>
@@ -801,6 +804,7 @@ document.getElementById('osScriptText').addEventListener('input',osWords);docume
 .growth-lab{margin:34px 0 48px;padding:clamp(18px,3vw,30px);border:1px solid #2b435d;border-radius:22px;background:linear-gradient(145deg,#101d2d,#0a111d);scroll-margin-top:95px}
 .growth-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:20px}.growth-kicker{font-size:10px;font-weight:950;letter-spacing:.18em;color:#7ceafa}.growth-head h2{font-size:clamp(25px,4vw,36px);margin:7px 0}.growth-head p,.growth-muted{color:#9eacc4;font-size:13px;margin:0}.growth-chip{font-size:9px;font-weight:900;letter-spacing:.12em;color:#8df8e4;border:1px solid #28645d;border-radius:99px;padding:7px 10px}
 .growth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.growth-card{min-width:0;padding:18px;border:1px solid #273b54;border-radius:16px;background:#0b1421}.growth-card h3{font-size:17px;margin:0 0 4px}.growth-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.growth-card label{display:block;color:#cbd8e9;font-size:11px;font-weight:800}.growth-card input:not([type=checkbox]){width:100%;margin-top:5px;padding:10px;border:1px solid #30425c;border-radius:9px;background:#070e18;color:#f4f8ff;font:inherit;font-size:13px}.growth-card input:focus{outline:2px solid #55e6f566;border-color:#55e6f5}.growth-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.growth-results>div{padding:11px;border:1px solid #25384f;border-radius:10px;background:#080f1a}.growth-results small,.growth-results strong{display:block}.growth-results small{color:#8fa1ba;font-size:10px}.growth-results strong{font-size:23px;color:#8df8e4;margin-top:3px}.growth-foot{min-height:36px;color:#9eacc4;font-size:11px;line-height:1.5}.growth-btn{margin:10px 8px 0 0;padding:10px 13px;border:0;border-radius:10px;background:linear-gradient(100deg,#55e6f5,#a78bfa);color:#07111d;font-size:12px;font-weight:900;cursor:pointer}.growth-btn.secondary{background:#17263a;color:#dce8fa;border:1px solid #334760}.growth-wide{display:block;margin-top:13px}.growth-title-list{display:grid;gap:7px;margin-top:13px}.growth-title{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px;border:1px solid #263b54;border-radius:9px;background:#080f1a;color:#e7f1ff;font-size:12px}.growth-title button{flex:none;border:1px solid #344a67;border-radius:7px;background:#132137;color:#a5f3fc;padding:6px 8px;cursor:pointer}.growth-wide-card{grid-column:1/-1}.growth-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.growth-checks label{display:flex;align-items:flex-start;gap:9px;font-size:12px;font-weight:600}.growth-checks input{accent-color:#55e6f5;margin-top:2px}.growth-progress{height:8px;border-radius:99px;background:#25364d;overflow:hidden;margin:10px 0 5px}.growth-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#55e6f5,#a78bfa);transition:width .2s}.growth-foot,#glProgressText{color:#8fa1ba;font-size:11px}
+#glHistory .growth-title{align-items:flex-start}#glHistory .growth-title span{line-height:1.5}
 @media(max-width:720px){.growth-grid{grid-template-columns:1fr}.growth-wide-card{grid-column:auto}.growth-checks{grid-template-columns:1fr}.growth-inputs{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.growth-progress span{transition:none}}
 </style>
@@ -847,6 +851,28 @@ document.getElementById('osScriptText').addEventListener('input',osWords);docume
   if(!values){$('glInsight').textContent='Generate title angles first.';return;}
   navigator.clipboard.writeText(values).then(()=>$('glInsight').textContent='Title ideas copied. Edit them to match the real video.').catch(()=>$('glInsight').textContent='Clipboard unavailable; select and copy the title ideas.');
  });
+
+ const historyKey='vg_growth_lab_history_v1';
+ function getHistory(){try{const x=JSON.parse(localStorage.getItem(historyKey)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+ function renderHistory(){
+  const host=$('glHistory'),items=getHistory();host.replaceChildren();
+  if(!items.length){host.textContent='No saved snapshots yet.';return;}
+  items.forEach(item=>{const row=document.createElement('div');row.className='growth-title';const label=document.createElement('span');label.textContent=item.date+' · '+item.views.toLocaleString()+' views · '+item.engagement+' engagement · '+item.retention+' avg. viewed';const remove=document.createElement('button');remove.type='button';remove.textContent='Delete';remove.addEventListener('click',()=>{const next=getHistory().filter(x=>x.id!==item.id);localStorage.setItem(historyKey,JSON.stringify(next));renderHistory()});row.append(label,remove);host.append(row)});
+ }
+ $('glSaveSnapshot').addEventListener('click',()=>{
+  const views=numeric('glViews'),impressions=numeric('glImpressions'),likes=numeric('glLikes'),comments=numeric('glComments'),shares=numeric('glShares'),subs=numeric('glSubs'),avd=numeric('glAvd'),length=numeric('glLength');
+  if(!views&&!impressions){$('glInsight').textContent='Enter at least views or impressions before saving.';return;}
+  const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:new Date().toLocaleString(),views,impressions,likes,comments,shares,subs,avd,length,engagement:views?((likes+comments+shares)/views*100).toFixed(1)+'%':'—',retention:length?(avd/length*100).toFixed(1)+'%':'—'};
+  const items=getHistory();items.unshift(item);localStorage.setItem(historyKey,JSON.stringify(items.slice(0,30)));renderHistory();$('glInsight').textContent='Snapshot saved in this browser only.';
+ });
+ $('glExportCsv').addEventListener('click',()=>{
+  const items=getHistory();if(!items.length){$('glInsight').textContent='Save a snapshot before exporting.';return;}
+  const columns=['date','views','impressions','likes','comments','shares','subs','avd','length','engagement','retention'];
+  const csv=[columns.join(','),...items.map(item=>columns.map(k=>'"'+String(item[k]??'').replace(/"/g,'""')+'"').join(','))].join('\\r\\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='vgameing-growth-history.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+ renderHistory();
+
  const checks=[...document.querySelectorAll('#glChecks input')];
  function progress(){const done=checks.filter(x=>x.checked).length;$('glProgress').style.width=(done/checks.length*100)+'%';$('glProgressText').textContent=done+' of '+checks.length+' checks complete'}
  checks.forEach(x=>x.addEventListener('change',progress));calculate();progress();
