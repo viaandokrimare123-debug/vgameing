@@ -431,11 +431,9 @@ footer.wrap{margin-top:28px}
  <div class="yt-head"><div><span class="growth-kicker">CHANNEL CONNECTION · READ ONLY</span><h2 id="ytConnectTitle">Connect your YouTube channel</h2><p>Link your own channel securely with Google. View your channel profile, subscriber count (if public), total views and recent uploads. This connection does not upload, edit or delete videos.</p></div><span class="growth-chip">GOOGLE OAUTH</span></div>
  <div class="yt-connect-grid">
   <div class="yt-connect-card">
-   <label for="ytClientId">Google OAuth Client ID</label>
-   <input id="ytClientId" type="text" autocomplete="off" spellcheck="false" placeholder="Paste your Google Web OAuth Client ID">
-   <p class="yt-help">This is a public client ID, not a password or secret. It is kept only in this browser. Never paste a client secret here.</p>
+   <div class="yt-help"><strong>Google connection is ready.</strong> V-GAMEING uses its configured Google OAuth Web Client ID and requests YouTube read-only permission. Your Google password is never shared with this site.</div>
    <div class="yt-actions"><button class="growth-btn" id="ytConnectBtn" type="button">Connect with Google</button><button class="growth-btn secondary" id="ytDisconnectBtn" type="button" hidden>Disconnect</button></div>
-   <p id="ytStatus" class="yt-help" role="status" aria-live="polite">Not connected. Add your Google OAuth Client ID to begin.</p>
+   <p id="ytStatus" class="yt-help" role="status" aria-live="polite">Not connected. Press Connect with Google to choose your account and review permissions.</p>
   </div>
   <div class="yt-channel-card" id="ytChannelCard" hidden>
    <div class="yt-channel-top"><img id="ytAvatar" alt="" width="64" height="64"><div><strong id="ytChannelName">Your channel</strong><a id="ytChannelLink" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div></div>
@@ -913,10 +911,9 @@ document.getElementById('osScriptText').addEventListener('input',osWords);docume
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
- const clientInput=document.getElementById('ytClientId'),connectBtn=document.getElementById('ytConnectBtn'),disconnectBtn=document.getElementById('ytDisconnectBtn'),statusEl=document.getElementById('ytStatus'),channelCard=document.getElementById('ytChannelCard');
- if(!clientInput||!connectBtn)return;
- const savedClientId=localStorage.getItem('vg_youtube_oauth_client_id')||'';
- clientInput.value=savedClientId;
+ const connectBtn=document.getElementById('ytConnectBtn'),disconnectBtn=document.getElementById('ytDisconnectBtn'),statusEl=document.getElementById('ytStatus'),channelCard=document.getElementById('ytChannelCard');
+ if(!connectBtn)return;
+ const clientId='230193682475-rkg5s86kkalpgpnopgf8uaa8842cqle3.apps.googleusercontent.com';
  let tokenClient=null,accessToken=null;
  const setStatus=(m,bad=false)=>{statusEl.textContent=m;statusEl.style.color=bad?'#fca5a5':'#91a2bb'};
  const fmt=n=>Number(n||0).toLocaleString();
@@ -955,10 +952,7 @@ document.getElementById('osScriptText').addEventListener('input',osWords);docume
   }else recent.textContent='Recent uploads are not available for this channel.';
  }
  connectBtn.addEventListener('click',()=>{
-  const clientId=clientInput.value.trim();
-  if(!clientId||!clientId.endsWith('.apps.googleusercontent.com')){setStatus('Enter a valid Google Web OAuth Client ID first.',true);return}
-  localStorage.setItem('vg_youtube_oauth_client_id',clientId);
-  if(!window.google?.accounts?.oauth2){setStatus('Google sign-in library is still loading. Try again in a moment.',true);return}
+  if(!window.google?.accounts?.oauth2){setStatus('Google permission service is still loading. Try again in a moment.',true);return}
   connectBtn.disabled=true;setStatus('Waiting for Google permission…');
   tokenClient=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:'https://www.googleapis.com/auth/youtube.readonly',include_granted_scopes:true,callback:async(result)=>{
    if(result.error){connectBtn.disabled=false;setStatus('Google authorization was not completed: '+result.error,true);return}
@@ -966,12 +960,11 @@ document.getElementById('osScriptText').addEventListener('input',osWords);docume
    try{await loadChannel(accessToken);setStatus('Channel connected. Read-only access is active for this session.')}
    catch(e){connectBtn.disabled=false;setStatus(e.message,true)}
   }});
-  tokenClient.requestAccessToken({prompt:'consent'});
+  tokenClient.requestAccessToken({prompt:'consent select_account'});
  });
  disconnectBtn.addEventListener('click',()=>{
   if(accessToken&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(accessToken,()=>clearChannel());else clearChannel();
  });
- clientInput.addEventListener('change',()=>{localStorage.setItem('vg_youtube_oauth_client_id',clientInput.value.trim());});
 })();
 </script>
 
