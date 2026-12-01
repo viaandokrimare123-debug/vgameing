@@ -752,5 +752,103 @@ document.getElementById('osScriptText').addEventListener('input',osWords);docume
 (function(){let d=new Date(),v=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');document.getElementById('osPlanDate').value=v;document.getElementById('osMetricDate').value=v;osRender();osWords()})();
 
 </script>
+
+<style id="growth-lab-styles">
+.growth-lab{margin:34px 0 48px;padding:clamp(18px,3vw,30px);border:1px solid #2b435d;border-radius:22px;background:linear-gradient(145deg,#101d2d,#0a111d);scroll-margin-top:95px}
+.growth-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:20px}.growth-kicker{font-size:10px;font-weight:950;letter-spacing:.18em;color:#7ceafa}.growth-head h2{font-size:clamp(25px,4vw,36px);margin:7px 0}.growth-head p,.growth-muted{color:#9eacc4;font-size:13px;margin:0}.growth-chip{font-size:9px;font-weight:900;letter-spacing:.12em;color:#8df8e4;border:1px solid #28645d;border-radius:99px;padding:7px 10px}
+.growth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.growth-card{min-width:0;padding:18px;border:1px solid #273b54;border-radius:16px;background:#0b1421}.growth-card h3{font-size:17px;margin:0 0 4px}.growth-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.growth-card label{display:block;color:#cbd8e9;font-size:11px;font-weight:800}.growth-card input:not([type=checkbox]){width:100%;margin-top:5px;padding:10px;border:1px solid #30425c;border-radius:9px;background:#070e18;color:#f4f8ff;font:inherit;font-size:13px}.growth-card input:focus{outline:2px solid #55e6f566;border-color:#55e6f5}.growth-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.growth-results>div{padding:11px;border:1px solid #25384f;border-radius:10px;background:#080f1a}.growth-results small,.growth-results strong{display:block}.growth-results small{color:#8fa1ba;font-size:10px}.growth-results strong{font-size:23px;color:#8df8e4;margin-top:3px}.growth-foot{min-height:36px;color:#9eacc4;font-size:11px;line-height:1.5}.growth-btn{margin:10px 8px 0 0;padding:10px 13px;border:0;border-radius:10px;background:linear-gradient(100deg,#55e6f5,#a78bfa);color:#07111d;font-size:12px;font-weight:900;cursor:pointer}.growth-btn.secondary{background:#17263a;color:#dce8fa;border:1px solid #334760}.growth-wide{display:block;margin-top:13px}.growth-title-list{display:grid;gap:7px;margin-top:13px}.growth-title{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px;border:1px solid #263b54;border-radius:9px;background:#080f1a;color:#e7f1ff;font-size:12px}.growth-title button{flex:none;border:1px solid #344a67;border-radius:7px;background:#132137;color:#a5f3fc;padding:6px 8px;cursor:pointer}.growth-wide-card{grid-column:1/-1}.growth-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.growth-checks label{display:flex;align-items:flex-start;gap:9px;font-size:12px;font-weight:600}.growth-checks input{accent-color:#55e6f5;margin-top:2px}.growth-progress{height:8px;border-radius:99px;background:#25364d;overflow:hidden;margin:10px 0 5px}.growth-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#55e6f5,#a78bfa);transition:width .2s}.growth-foot,#glProgressText{color:#8fa1ba;font-size:11px}
+@media(max-width:720px){.growth-grid{grid-template-columns:1fr}.growth-wide-card{grid-column:auto}.growth-checks{grid-template-columns:1fr}.growth-inputs{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.growth-progress span{transition:none}}
+</style>
+
+<!-- V-GAMEING ANALYTICS LAB -->
+<section class="growth-lab" id="growth-lab" aria-labelledby="growthLabTitle">
+ <div class="growth-head"><div><span class="growth-kicker">CREATOR INTELLIGENCE · FREE TOOL</span><h2 id="growthLabTitle">Growth Lab</h2><p>Turn your YouTube Studio numbers into useful rates. This calculator runs in your browser; it does not connect to or modify your YouTube account.</p></div><span class="growth-chip">LOCAL · PRIVATE</span></div>
+ <div class="growth-grid">
+  <article class="growth-card">
+   <h3>Video performance calculator</h3><p class="growth-muted">Enter numbers from one video in YouTube Studio.</p>
+   <div class="growth-inputs">
+    <label>Views<input id="glViews" type="number" min="0" step="1" placeholder="e.g. 1250"></label>
+    <label>Impressions<input id="glImpressions" type="number" min="0" step="1" placeholder="e.g. 9000"></label>
+    <label>Likes<input id="glLikes" type="number" min="0" step="1" placeholder="e.g. 85"></label>
+    <label>Comments<input id="glComments" type="number" min="0" step="1" placeholder="e.g. 12"></label>
+    <label>Shares<input id="glShares" type="number" min="0" step="1" placeholder="e.g. 6"></label>
+    <label>Subscribers gained<input id="glSubs" type="number" min="0" step="1" placeholder="e.g. 9"></label>
+    <label>Average view duration (seconds)<input id="glAvd" type="number" min="0" step="1" placeholder="e.g. 42"></label>
+    <label>Video length (seconds)<input id="glLength" type="number" min="1" step="1" placeholder="e.g. 60"></label>
+   </div>
+   <div class="growth-results" aria-live="polite">
+    <div><small>Views / impressions</small><strong id="glCtr">—</strong></div><div><small>Engagement / views</small><strong id="glEng">—</strong></div><div><small>Average viewed</small><strong id="glRetention">—</strong></div><div><small>Subs / views</small><strong id="glConversion">—</strong></div>
+   </div>
+   <p class="growth-foot" id="glInsight">Add your video numbers to see the calculations.</p>
+   <button class="growth-btn secondary" type="button" id="glClear">Clear numbers</button>
+  </article>
+  <article class="growth-card">
+   <h3>Title angle workshop</h3><p class="growth-muted">Create alternative angles from your own real video idea. These are writing prompts, not performance predictions.</p>
+   <label class="growth-wide">Your actual video topic<input id="glTopic" maxlength="120" placeholder="e.g. I tried winning a Roblox 1v1 with only a pistol"></label>
+   <label class="growth-wide">Audience / game (optional)<input id="glAudience" maxlength="70" placeholder="e.g. Roblox players"></label>
+   <button class="growth-btn" type="button" id="glMakeTitles">Build 5 title angles</button>
+   <div class="growth-title-list" id="glTitles" aria-live="polite">Your title ideas will appear here. Keep every title accurate to the video.</div>
+   <button class="growth-btn secondary" type="button" id="glCopyTitles">Copy title ideas</button>
+  </article>
+  <article class="growth-card growth-wide-card">
+   <h3>Simple upload quality gate</h3><p class="growth-muted">A final check before you publish. Tick each item as you complete it.</p>
+   <div class="growth-checks" id="glChecks">
+    <label><input type="checkbox"> The opening quickly shows what the viewer will get.</label>
+    <label><input type="checkbox"> The title and thumbnail accurately match the video.</label>
+    <label><input type="checkbox"> Important audio is clear on phone speakers.</label>
+    <label><input type="checkbox"> I checked spelling, captions and the description.</label>
+    <label><input type="checkbox"> I have permission to use the music, clips and images.</label>
+    <label><input type="checkbox"> The video is set to the correct audience and visibility.</label>
+   </div>
+   <div class="growth-progress"><span id="glProgress"></span></div><small id="glProgressText">0 of 6 checks complete</small>
+  </article>
+ </div>
+</section>
+
+
+<script id="growth-lab-script">
+(function(){
+ const $=id=>document.getElementById(id);
+ const numeric=id=>Math.max(0,Number($(id).value)||0);
+ const pct=n=>Number.isFinite(n)?n.toFixed(1)+'%':'—';
+ function calculate(){
+  const views=numeric('glViews'),impressions=numeric('glImpressions'),likes=numeric('glLikes'),comments=numeric('glComments'),shares=numeric('glShares'),subs=numeric('glSubs'),avd=numeric('glAvd'),length=numeric('glLength');
+  $('glCtr').textContent=impressions?pct(views/impressions*100):'—';
+  $('glEng').textContent=views?pct((likes+comments+shares)/views*100):'—';
+  $('glRetention').textContent=length?pct(avd/length*100):'—';
+  $('glConversion').textContent=views?pct(subs/views*100):'—';
+  const notes=[];
+  if(views&&impressions)notes.push('Views ÷ impressions is a rough ratio, not YouTube’s exact impressions click-through rate.');
+  if(views)notes.push('Engagement includes the likes, comments and shares you entered, divided by views.');
+  if(length&&avd)notes.push('Average viewed is average view duration divided by video length; it can exceed 100% on looping videos.');
+  $('glInsight').textContent=notes.length?notes.join(' '):'Add views, impressions, interactions and duration to calculate your rates. Blank values count as zero.';
+ }
+ ['glViews','glImpressions','glLikes','glComments','glShares','glSubs','glAvd','glLength'].forEach(id=>$(id).addEventListener('input',calculate));
+ $('glClear').addEventListener('click',()=>{['glViews','glImpressions','glLikes','glComments','glShares','glSubs','glAvd','glLength'].forEach(id=>$(id).value='');calculate()});
+ const titleTemplates=[
+  t=>'I Tried '+t+' — Here’s What Happened',
+  t=>'Can I Actually '+t+'?',
+  t=>t+': The Moment Everything Changed',
+  t=>'I Gave Myself One Challenge: '+t,
+  t=>'What I Learned After '+t
+ ];
+ $('glMakeTitles').addEventListener('click',()=>{
+  const topic=$('glTopic').value.trim(),audience=$('glAudience').value.trim();
+  if(topic.length<4){$('glTitles').textContent='Enter a specific video idea first.';return;}
+  const ideas=titleTemplates.map(fn=>fn(topic)).map(x=>audience?x+' | '+audience:x);
+  const host=$('glTitles');host.replaceChildren();
+  ideas.forEach((value,i)=>{const row=document.createElement('div');row.className='growth-title';const text=document.createElement('span');text.textContent=(i+1)+'. '+value;const btn=document.createElement('button');btn.type='button';btn.textContent='Copy';btn.addEventListener('click',()=>navigator.clipboard.writeText(value).then(()=>btn.textContent='Copied').catch(()=>btn.textContent='Select text'));row.append(text,btn);host.append(row)});
+ });
+ $('glCopyTitles').addEventListener('click',()=>{
+  const values=[...$('glTitles').querySelectorAll('.growth-title span')].map(x=>x.textContent).join('\n');
+  if(!values){$('glInsight').textContent='Generate title angles first.';return;}
+  navigator.clipboard.writeText(values).then(()=>$('glInsight').textContent='Title ideas copied. Edit them to match the real video.').catch(()=>$('glInsight').textContent='Clipboard unavailable; select and copy the title ideas.');
+ });
+ const checks=[...document.querySelectorAll('#glChecks input')];
+ function progress(){const done=checks.filter(x=>x.checked).length;$('glProgress').style.width=(done/checks.length*100)+'%';$('glProgressText').textContent=done+' of '+checks.length+' checks complete'}
+ checks.forEach(x=>x.addEventListener('change',progress));calculate();progress();
+})();
+</script>
 </body>
 </html>
