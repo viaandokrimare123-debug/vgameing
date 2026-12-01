@@ -168,7 +168,7 @@ footer.wrap{margin-top:28px}
   <a href="#thumbnail-studio"><span class="side-ico">▧</span>Image Studio</a>
   <a href="#creator-wallet"><span class="side-ico">◈</span>My Credits</a>
   <a href="#creator-command-deck"><span class="side-ico">⚡</span>Creator Tools</a><a href="#creator-os"><span class="side-ico">◈</span>Creator OS</a><a href="#os-planner"><span class="side-ico">▦</span>Calendar</a><a href="#os-script"><span class="side-ico">✎</span>Script Studio</a><a href="#os-analytics"><span class="side-ico">▥</span>Analytics</a>
-  <a href="#growth-lab"><span class="side-ico">◉</span>Growth Lab</a>
+  <a href="#growth-lab"><span class="side-ico">◉</span>Growth Lab</a>\n  <a href="#youtube-connect"><span class="side-ico">▶</span>YouTube</a>
   <a href="#free-tools"><span class="side-ico">▤</span>Free Toolkit</a>
   <a href="#creator-auth"><span class="side-ico">◎</span>Account</a>
  </nav></div>
@@ -415,6 +415,37 @@ footer.wrap{margin-top:28px}
   </article>
  </div>
 </section>
+<style>
+.yt-connect{margin:26px 0 34px;padding:clamp(18px,3vw,28px);border:1px solid #315274;border-radius:22px;background:radial-gradient(circle at 100% 0%,#00e5ff12,transparent 34%),linear-gradient(145deg,#101d30,#0a1220);box-shadow:0 18px 55px #0003}
+.yt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}.yt-head h2{font-size:clamp(24px,4vw,34px);margin:7px 0}.yt-head p{max-width:720px;color:#a8b7cc;font-size:14px}
+.yt-connect-grid{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(280px,1.2fr);gap:14px;margin-top:18px}
+.yt-connect-card,.yt-channel-card{padding:17px;border:1px solid #30445f;border-radius:16px;background:#0b1422}
+.yt-connect-card label{display:block;font-size:12px;font-weight:850;margin-bottom:7px}.yt-connect-card input{width:100%;padding:12px;border-radius:10px;border:1px solid #30445f;background:#080f1b;color:#fff;font:inherit}
+.yt-help,.yt-privacy{font-size:12px;color:#91a2bb;line-height:1.6}.yt-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.yt-channel-top{display:flex;gap:13px;align-items:center}.yt-channel-top img{border-radius:50%;object-fit:cover;background:#1b2a40}.yt-channel-top strong{display:block;font-size:17px}.yt-channel-top a{display:inline-block;color:#8cefff;font-size:12px;margin-top:3px;text-decoration:underline}
+.yt-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:17px 0}.yt-stats div{padding:12px;border-radius:11px;background:#111e30}.yt-stats small{display:block;color:#91a2bb;font-size:11px}.yt-stats strong{font-size:18px;color:#a5f3fc}.yt-channel-card h3{font-size:14px;margin:12px 0 8px}.yt-recent{display:grid;gap:8px}.yt-video{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;background:#111e30}.yt-video img{width:92px;aspect-ratio:16/9;object-fit:cover;border-radius:7px}.yt-video a{font-size:12px;font-weight:750}.yt-video small{display:block;color:#91a2bb;font-size:10px}
+@media(max-width:700px){.yt-connect-grid{grid-template-columns:1fr}.yt-stats strong{font-size:15px}}
+</style>
+
+<section class="yt-connect" id="youtube-connect" aria-labelledby="ytConnectTitle">
+ <div class="yt-head"><div><span class="growth-kicker">CHANNEL CONNECTION · READ ONLY</span><h2 id="ytConnectTitle">Connect your YouTube channel</h2><p>Link your own channel securely with Google. View your channel profile, subscriber count (if public), total views and recent uploads. This connection does not upload, edit or delete videos.</p></div><span class="growth-chip">GOOGLE OAUTH</span></div>
+ <div class="yt-connect-grid">
+  <div class="yt-connect-card">
+   <label for="ytClientId">Google OAuth Client ID</label>
+   <input id="ytClientId" type="text" autocomplete="off" spellcheck="false" placeholder="Paste your Google Web OAuth Client ID">
+   <p class="yt-help">This is a public client ID, not a password or secret. It is kept only in this browser. Never paste a client secret here.</p>
+   <div class="yt-actions"><button class="growth-btn" id="ytConnectBtn" type="button">Connect with Google</button><button class="growth-btn secondary" id="ytDisconnectBtn" type="button" hidden>Disconnect</button></div>
+   <p id="ytStatus" class="yt-help" role="status" aria-live="polite">Not connected. Add your Google OAuth Client ID to begin.</p>
+  </div>
+  <div class="yt-channel-card" id="ytChannelCard" hidden>
+   <div class="yt-channel-top"><img id="ytAvatar" alt="" width="64" height="64"><div><strong id="ytChannelName">Your channel</strong><a id="ytChannelLink" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div></div>
+   <div class="yt-stats"><div><small>Subscribers</small><strong id="ytSubs">—</strong></div><div><small>Total views</small><strong id="ytViews">—</strong></div><div><small>Videos</small><strong id="ytVideos">—</strong></div></div>
+   <h3>Recent uploads</h3><div id="ytRecent" class="yt-recent">Your recent uploads will appear here.</div>
+  </div>
+ </div>
+ <p class="yt-privacy">Privacy: the access token stays in memory and is cleared when you disconnect or reload. The app requests read-only YouTube access. Google may show an unverified-app warning until the OAuth project is configured and, where required, verified.</p>
+</section>
+
 </main>
 <footer class="wrap footer">
   <span>© 2026 V-GAMEING · Creator Tools</span>
@@ -878,5 +909,71 @@ document.getElementById('osScriptText').addEventListener('input',osWords);docume
  checks.forEach(x=>x.addEventListener('change',progress));calculate();progress();
 })();
 </script>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function(){
+ const clientInput=document.getElementById('ytClientId'),connectBtn=document.getElementById('ytConnectBtn'),disconnectBtn=document.getElementById('ytDisconnectBtn'),statusEl=document.getElementById('ytStatus'),channelCard=document.getElementById('ytChannelCard');
+ if(!clientInput||!connectBtn)return;
+ const savedClientId=localStorage.getItem('vg_youtube_oauth_client_id')||'';
+ clientInput.value=savedClientId;
+ let tokenClient=null,accessToken=null;
+ const setStatus=(m,bad=false)=>{statusEl.textContent=m;statusEl.style.color=bad?'#fca5a5':'#91a2bb'};
+ const fmt=n=>Number(n||0).toLocaleString();
+ function clearChannel(){accessToken=null;tokenClient=null;channelCard.hidden=true;disconnectBtn.hidden=true;connectBtn.disabled=false;setStatus('Disconnected. Your temporary access token has been cleared.');}
+ async function loadChannel(token){
+  const headers={Authorization:'Bearer '+token};
+  const response=await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&mine=true',{headers});
+  if(!response.ok)throw new Error(response.status===403?'YouTube API access is not enabled or this account has no permitted channel.':response.status===401?'Google authorization expired. Please connect again.':'YouTube channel request failed ('+response.status+').');
+  const data=await response.json(),channel=data.items&&data.items[0];
+  if(!channel)throw new Error('No YouTube channel was found for this Google account.');
+  const sn=channel.snippet||{},st=channel.statistics||{};
+  document.getElementById('ytChannelName').textContent=sn.title||'YouTube channel';
+  document.getElementById('ytAvatar').src=sn.thumbnails?.default?.url||'';
+  document.getElementById('ytAvatar').alt=(sn.title||'Channel')+' profile image';
+  document.getElementById('ytChannelLink').href='https://www.youtube.com/channel/'+encodeURIComponent(channel.id);
+  document.getElementById('ytSubs').textContent=st.hiddenSubscriberCount?'Hidden':fmt(st.subscriberCount);
+  document.getElementById('ytViews').textContent=fmt(st.viewCount);
+  document.getElementById('ytVideos').textContent=fmt(st.videoCount);
+  channelCard.hidden=false;disconnectBtn.hidden=false;connectBtn.disabled=false;
+  const playlist=sn?channel.contentDetails?.relatedPlaylists?.uploads:null;
+  const recent=document.getElementById('ytRecent');recent.textContent='Loading recent uploads…';
+  if(playlist){
+   const vr=await fetch('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId='+encodeURIComponent(playlist)+'&maxResults=5',{headers});
+   if(vr.ok){
+    const vd=await vr.json();recent.replaceChildren();
+    (vd.items||[]).forEach(item=>{
+     const v=item.snippet||{},id=v.resourceId?.videoId;if(!id)return;
+     const row=document.createElement('div');row.className='yt-video';
+     const img=document.createElement('img');img.src=v.thumbnails?.medium?.url||v.thumbnails?.default?.url||'';img.alt='';
+     const box=document.createElement('div'),a=document.createElement('a'),small=document.createElement('small');
+     a.href='https://www.youtube.com/watch?v='+encodeURIComponent(id);a.target='_blank';a.rel='noopener noreferrer';a.textContent=v.title||'Untitled video';small.textContent=v.publishedAt?new Date(v.publishedAt).toLocaleDateString():'';
+     box.append(a,small);row.append(img,box);recent.append(row);
+    });
+    if(!recent.children.length)recent.textContent='No public recent uploads were returned.';
+   }else recent.textContent='Channel connected. Recent uploads could not be loaded.';
+  }else recent.textContent='Recent uploads are not available for this channel.';
+ }
+ connectBtn.addEventListener('click',()=>{
+  const clientId=clientInput.value.trim();
+  if(!clientId||!clientId.endsWith('.apps.googleusercontent.com')){setStatus('Enter a valid Google Web OAuth Client ID first.',true);return}
+  localStorage.setItem('vg_youtube_oauth_client_id',clientId);
+  if(!window.google?.accounts?.oauth2){setStatus('Google sign-in library is still loading. Try again in a moment.',true);return}
+  connectBtn.disabled=true;setStatus('Waiting for Google permission…');
+  tokenClient=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:'https://www.googleapis.com/auth/youtube.readonly',include_granted_scopes:true,callback:async(result)=>{
+   if(result.error){connectBtn.disabled=false;setStatus('Google authorization was not completed: '+result.error,true);return}
+   accessToken=result.access_token;
+   try{await loadChannel(accessToken);setStatus('Channel connected. Read-only access is active for this session.')}
+   catch(e){connectBtn.disabled=false;setStatus(e.message,true)}
+  }});
+  tokenClient.requestAccessToken({prompt:'consent'});
+ });
+ disconnectBtn.addEventListener('click',()=>{
+  if(accessToken&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(accessToken,()=>clearChannel());else clearChannel();
+ });
+ clientInput.addEventListener('change',()=>{localStorage.setItem('vg_youtube_oauth_client_id',clientInput.value.trim());});
+})();
+</script>
+
 </body>
 </html>
