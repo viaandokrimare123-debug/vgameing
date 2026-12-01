@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://viaandokrimare123-debug.github.io/vgameing/sitemap.xml
