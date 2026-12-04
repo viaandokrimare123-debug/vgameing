@@ -155,6 +155,20 @@ footer.wrap{margin-top:28px}
 .skip-link{position:absolute;left:12px;top:-60px;z-index:100;background:#55e6f5;color:#06111c;padding:10px 14px;border-radius:8px;font-weight:800}.skip-link:focus{top:12px}
 @media(max-width:680px){.seo-guide-grid{grid-template-columns:1fr}}
 </style>
+<style>
+.thumb-test{margin:22px 0 28px;padding:22px;border:1px solid #315274;border-radius:20px;background:linear-gradient(145deg,#111d31,#0a1220);box-shadow:0 18px 55px #0004}
+.thumb-test-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.thumb-test-preview{min-width:0;border:1px solid #30445f;border-radius:15px;padding:12px;background:#080f1b}
+.thumb-test-frame{overflow:hidden;border-radius:10px;background:#111827;aspect-ratio:16/9;display:grid;place-items:center}
+.thumb-test-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb-test-title{font-weight:900;color:#f3f7ff;line-height:1.25;overflow-wrap:anywhere;margin-top:9px}
+.thumb-test-mobile{max-width:210px;margin:0 auto}
+.thumb-test-mobile .thumb-test-title{font-size:13px}
+.thumb-test-desktop .thumb-test-title{font-size:15px}
+.thumb-test-note{font-size:11px;color:#8192aa;line-height:1.6}
+@media(max-width:780px){.thumb-test-grid{grid-template-columns:1fr}.thumb-test{padding:16px}.thumb-test-preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
+@media(max-width:440px){.thumb-test-preview-grid{grid-template-columns:1fr}.thumb-test-mobile{max-width:190px}}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#studio-home">Skip to main content</a>
@@ -271,6 +285,35 @@ footer.wrap{margin-top:28px}
   </div>
 </section>
 
+<section class="thumb-test" id="thumbnail-title-tester" aria-labelledby="thumbTestHeading">
+  <div class="ai-kicker">✦ FEED PREVIEW LAB</div>
+  <h2 id="thumbTestHeading">YouTube Thumbnail &amp; Title Tester</h2>
+  <p class="sub">Preview how your own thumbnail and title could appear on mobile and desktop feeds. This is a visual layout preview, not a prediction of clicks or views.</p>
+  <div class="thumb-test-grid">
+    <div>
+      <label class="label" for="thumbTestFile">UPLOAD THUMBNAIL IMAGE</label>
+      <input id="thumbTestFile" type="file" accept="image/png,image/jpeg,image/webp">
+      <label class="label" for="thumbTestTitle">VIDEO TITLE</label>
+      <input id="thumbTestTitle" maxlength="110" placeholder="Example: I Tried the Hardest Minecraft Challenge…">
+      <p class="small"><span id="thumbTestCount">0</span>/110 characters · Use an image you have permission to upload. Preview stays in this browser.</p>
+      <p class="thumb-test-note" id="thumbTestStatus" role="status" aria-live="polite">Choose a thumbnail and type a title to update both previews.</p>
+    </div>
+    <div class="thumb-test-preview-grid">
+      <article class="thumb-test-preview thumb-test-mobile">
+        <div class="small">MOBILE FEED</div>
+        <div class="thumb-test-frame"><img id="thumbTestMobileImage" alt="Mobile thumbnail preview" hidden><span id="thumbTestMobileEmpty" class="small">Thumbnail preview</span></div>
+        <div id="thumbTestMobileTitle" class="thumb-test-title">Your video title appears here</div>
+        <div class="thumb-test-note">Channel · views · time</div>
+      </article>
+      <article class="thumb-test-preview thumb-test-desktop">
+        <div class="small">DESKTOP FEED</div>
+        <div class="thumb-test-frame"><img id="thumbTestDesktopImage" alt="Desktop thumbnail preview" hidden><span id="thumbTestDesktopEmpty" class="small">Thumbnail preview</span></div>
+        <div id="thumbTestDesktopTitle" class="thumb-test-title">Your video title appears here</div>
+        <div class="thumb-test-note">Channel · views · time</div>
+      </article>
+    </div>
+  </div>
+</section>
 <div class="studio-toolbar" id="free-tool-toolbar">
  <div class="studio-search"><span aria-hidden="true">⌕</span><input id="freeToolSearch" type="search" placeholder="Search free tools… (press /)" aria-label="Search free creator tools"><span class="studio-hint">FILTER TOOLS</span></div>
  <span class="studio-chip">8 FREE UTILITIES</span>
@@ -968,5 +1011,36 @@ document.getElementById('osScriptText').addEventListener('input',osWords);docume
 })();
 </script>
 
+<script>
+(function(){
+ const file=document.getElementById("thumbTestFile"),title=document.getElementById("thumbTestTitle");
+ if(!file||!title)return;
+ let objectUrl="";
+ const defaultTitle="Your video title appears here";
+ function paint(){
+  const value=title.value.trim()||defaultTitle;
+  document.getElementById("thumbTestMobileTitle").textContent=value;
+  document.getElementById("thumbTestDesktopTitle").textContent=value;
+  document.getElementById("thumbTestCount").textContent=String(title.value.length);
+ }
+ function setImage(url){
+  ["thumbTestMobileImage","thumbTestDesktopImage"].forEach(id=>{
+   const img=document.getElementById(id);img.src=url;img.hidden=false;
+  });
+  ["thumbTestMobileEmpty","thumbTestDesktopEmpty"].forEach(id=>document.getElementById(id).hidden=true);
+ }
+ title.addEventListener("input",paint);
+ file.addEventListener("change",()=>{
+  const image=file.files&&file.files[0];
+  if(!image)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(image.type)){document.getElementById("thumbTestStatus").textContent="Please choose a PNG, JPG or WebP image.";file.value="";return;}
+  if(image.size>8*1024*1024){document.getElementById("thumbTestStatus").textContent="Image must be 8 MB or smaller.";file.value="";return;}
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+  objectUrl=URL.createObjectURL(image);setImage(objectUrl);
+  document.getElementById("thumbTestStatus").textContent="Preview updated locally. YouTube may crop or display feeds differently across devices.";
+ });
+ paint();
+})();
+</script>
 </body>
 </html>
