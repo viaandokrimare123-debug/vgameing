@@ -2841,7 +2841,7 @@
           const edition = document.getElementById("lfgEditionFilter")?.value || "all";
           const query = (document.getElementById("lfgSearchFilter")?.value || "").trim().toLowerCase();
           const rows = lfgRows.filter(function(p) {
-            const editionMatch = edition === "all" || p.edition === edition || (edition === "Either" && p.edition === "Either");
+            const editionMatch = edition === "all" || (edition === "Either" ? p.edition === "Either" : (p.edition === edition || p.edition === "Either"));
             const searchMatch = !query || [p.username,p.game_mode,p.edition,p.mc_version,p.region,p.description].join(" ").toLowerCase().includes(query);
             return editionMatch && searchMatch;
           });
@@ -3897,7 +3897,8 @@ function renderMobTable() {
   if(!active||active.status!=="accepted"||active.game!==game)return false;
   try{
     const client=await sb();
-    const {data,error}=await client.rpc("vg_submit_arcade_challenge_score",{p_challenge_id:active.id,p_score:Math.round(Number(scoreValue)||0)});
+    const duelScore = Math.round((Number(scoreValue)||0) * (game==="cps" ? 100 : 1));
+    const {data,error}=await client.rpc("vg_submit_arcade_challenge_score",{p_challenge_id:active.id,p_score:duelScore});
     if(error)throw error;
     byId("vgDuelResultStatus").textContent=data.status==="completed"
       ?(data.winner_id?"Match complete. "+(data.winner_id===data.challenger_id?data.challenger_tag:data.opponent_tag)+" wins!":"Match complete — draw.")
