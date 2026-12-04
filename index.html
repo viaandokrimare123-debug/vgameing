@@ -689,7 +689,7 @@
               <div class="grid grid-cols-2 gap-2"><select name="contactMethod" class="rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"><option>Discord</option><option>Minecraft Server</option><option>Other</option></select><input name="contactHandle" required minlength="2" maxlength="100" placeholder="Discord tag / server address" class="min-w-0 rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"></div>
               <button class="w-full rounded-xl bg-gradient-to-r from-neon-cyan to-neon-purple py-3 text-sm font-black text-black hover:brightness-110">POST FIND-A-TEAM →</button><p id="lfgStatus" aria-live="polite" class="text-xs text-gray-400"></p>
             </form>
-            <div class="space-y-4"><div class="flex flex-wrap items-end justify-between gap-3"><div><h3 class="text-2xl font-black text-neon-purple">🎮 Players Looking for Group</h3><p class="text-xs text-gray-400 mt-1">Posts expire automatically after seven days.</p></div><button onclick="loadLfgPosts()" class="px-3 py-2 rounded-lg border border-neon-purple/30 text-neon-purple text-xs font-bold">↻ Refresh</button></div><div class="flex flex-wrap gap-2">
+            <div class="space-y-4"><div class="flex flex-wrap items-end justify-between gap-3"><div><h3 class="text-2xl font-black text-neon-purple">🎮 Players Looking for Group</h3><p class="text-xs text-gray-400 mt-1">New posts sync live when available; listings expire after seven days.</p></div><button onclick="loadLfgPosts()" class="px-3 py-2 rounded-lg border border-neon-purple/30 text-neon-purple text-xs font-bold">↻ Refresh</button></div><div class="flex flex-wrap gap-2">
                 <select id="lfgEditionFilter" aria-label="Filter party finder by Minecraft edition" class="rounded-lg border border-gray-700 bg-[#090912] px-3 py-2 text-xs text-white" onchange="renderLfgPosts()"><option value="all">All editions</option><option value="Java">Java only</option><option value="Bedrock">Bedrock only</option><option value="Either">Either edition</option></select>
                 <input id="lfgSearchFilter" type="search" oninput="renderLfgPosts()" placeholder="Search mode, version or region…" class="min-w-0 flex-1 rounded-lg border border-gray-700 bg-[#090912] px-3 py-2 text-xs text-white">
               </div>
@@ -3938,6 +3938,32 @@ function renderMobTable() {
  const mount=document.getElementById("vgDeviceModeLabel");
  const device=document.documentElement.dataset.vgDevice;
  if(mount)mount.textContent="Optimized for "+(device==="mobile"?"mobile":device==="tablet"?"tablet":"desktop");
+})();
+</script>
+
+<script>
+(function(){
+ let connected=false;
+ function isLfgVisible(){
+  const panel=document.getElementById("community-panel-lfg");
+  return !!panel && !panel.classList.contains("hidden");
+ }
+ function connect(){
+  const sb=window.vgSupabase;
+  if(!sb||connected)return;
+  connected=true;
+  try{
+   sb.channel("vg-lfg-live-updates")
+    .on("postgres_changes",{event:"*",schema:"public",table:"lfg_posts"},()=>{
+      if(isLfgVisible()&&typeof window.loadLfgPosts==="function")window.loadLfgPosts();
+    })
+    .subscribe();
+  }catch(error){console.warn("[V-Gaming] LFG live channel unavailable; automatic refresh remains enabled.",error);}
+ }
+ window.addEventListener("vg-auth-ready",connect);
+ let attempts=0;
+ const wait=setInterval(()=>{connect();attempts++;if(connected||attempts>=24)clearInterval(wait);},500);
+ setInterval(()=>{if(isLfgVisible()&&typeof window.loadLfgPosts==="function")window.loadLfgPosts();},45000);
 })();
 </script>
 
