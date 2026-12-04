@@ -149,6 +149,106 @@
       });
   }
 
+  let myFaction = null;
+
+  function setFactionStatus(message, isError) {
+    const status = $("vgFactionStatus");
+    if (status) {
+      status.textContent = message;
+      status.style.color = isError ? "#fda4af" : "";
+    }
+  }
+
+  async function refreshFactionTotals(state) {
+    const sb = client();
+    const host = $("vgFactionScoreboard");
+    if (!sb || !host || !state || !state.cycle_started_at) return;
+    try {
+      const result = await sb.from("vg_faction_raid_totals")
+        .select("faction,total_damage")
+        .eq("cycle_started_at", state.cycle_started_at);
+      if (result.error) throw result.error;
+      const totals = new Map((result.data || []).map(row => [row.faction, Number(row.total_damage) || 0]));
+      const factions = ["Redstone Engineers", "Nether Raiders", "Void Explorers"];
+      host.innerHTML = factions.map((name, index) => {
+        const value = totals.get(name) || 0;
+        const selected = name === myFaction;
+        return '<div class="rounded-xl border ' + (selected ? 'border-yellow-300/50 bg-yellow-300/10' : 'border-gray-800 bg-white/5') + ' p-3">' +
+          '<div class="text-[10px] font-bold text-gray-400">' + name + '</div>' +
+          '<div class="mt-1 text-xl font-black text-white">' + value.toLocaleString() + '</div>' +
+          '<div class="text-[9px] text-gray-500">raid damage points</div></div>';
+      }).join("");
+    } catch (error) {
+      console.warn("[V-Gaming] Faction scoreboard unavailable:", error);
+      host.innerHTML = '<div class="rounded-xl border border-gray-800 bg-white/5 p-3 text-xs text-gray-500">Faction totals are temporarily unavailable.</div>';
+    }
+  }
+
+  async function loadFactionStatus() {
+    const sb = client();
+    const select = $("vgFactionSelect");
+    const joinButton = $("vgJoinFactionBtn");
+    const label = $("vgMyFaction");
+    if (!sb) return;
+    try {
+      const session = await sb.auth.getSession();
+      if (!session.data || !session.data.session) {
+        myFaction = null;
+        setFactionStatus("Sign in to join a faction. Guest strikes still count toward the global raid.", false);
+        if (joinButton) joinButton.textContent = "LOGIN TO JOIN";
+        return;
+      }
+      const result = await sb.rpc("vg_get_my_faction");
+      if (result.error) throw result.error;
+      myFaction = typeof result.data === "string" ? result.data : null;
+      if (myFaction) {
+        if (select) { select.value = myFaction; select.disabled = true; }
+        if (joinButton) { joinButton.disabled = true; joinButton.textContent = "FACTION LOCKED"; }
+        if (label) label.textContent = myFaction;
+        setFactionStatus("You're a member of " + myFaction + ". Your accepted raid strikes add to its total.", false);
+      } else {
+        if (select) select.disabled = false;
+        if (joinButton) { joinButton.disabled = false; joinButton.textContent = "JOIN FACTION"; }
+        if (label) label.textContent = "NOT JOINED";
+        setFactionStatus("Choose one faction. Your choice is permanent for this account.", false);
+      }
+      if (raidState) await refreshFactionTotals(raidState);
+    } catch (error) {
+      setFactionStatus("Could not load faction status. " + (error.message || ""), true);
+    }
+  }
+
+  async function joinFaction() {
+    const sb = client();
+    const select = $("vgFactionSelect");
+    const button = $("vgJoinFactionBtn");
+    const faction = select && select.value;
+    if (!sb || !faction) { setFactionStatus("Choose a faction first.", true); return; }
+    try {
+      const session = await sb.auth.getSession();
+      if (!session.data || !session.data.session) {
+        if (typeof window.openLogin === "function") window.openLogin();
+        setFactionStatus("Sign in with Google to join a faction.", true);
+        return;
+      }
+      if (button) { button.disabled = true; button.textContent = "JOINING…"; }
+      const result = await sb.rpc("vg_join_faction", { p_faction: faction });
+      if (result.error) throw result.error;
+      myFaction = result.data && result.data.faction ? result.data.faction : null;
+      if (select && myFaction) { select.value = myFaction; select.disabled = true; }
+      if ($("vgMyFaction")) $("vgMyFaction").textContent = myFaction || "NOT JOINED";
+      setFactionStatus(myFaction === faction ? "Welcome to " + myFaction + "! Your raid strikes now count for your team." : "This account already belongs to " + myFaction + ". Faction membership cannot be changed.", false);
+      await refreshFactionTotals(raidState);
+    } catch (error) {
+      setFactionStatus(error.message || "Could not join this faction.", true);
+    } finally {
+      if (button) { button.disabled = !!myFaction; button.textContent = myFaction ? "FACTION LOCKED" : "JOIN FACTION"; }
+    }
+  }
+
+  if ($("vgJoinFactionBtn")) $("vgJoinFactionBtn").addEventListener("click", joinFaction);
+  window.addEventListener("vg-auth-ready", loadFactionStatus);
+
   async function attack() {
     if (busy || !raidState || raidState.defeated) return;
     const sb = client();
@@ -163,10 +263,13 @@
       button.textContent = '⚡ STRIKE IN PROGRESS…';
     }
     try {
-      const result = await sb.rpc('vg_boss_attack', { p_session_id: getSessionId() });
+      const result = myFaction && window.vgAuthUser
+        ? await sb.rpc('vg_boss_attack', { p_session_id: getSessionId(), p_faction: myFaction })
+        : await sb.rpc('vg_boss_attack', { p_session_id: getSessionId() });
       if (result.error) throw result.error;
       const state = result.data;
       paintState(state);
+      if (state.faction_damage_added) await refreshFactionTotals(state);
       if (state.victory_now) {
         const reward = state.ultra_rare
           ? '🌟 ULTRA-RARE DROP! Dragon Heart Relic (1% server roll)!'
@@ -226,6 +329,7 @@
       initialized = true;
     }
     refreshState();
+    loadFactionStatus();
     setupRealtimeSync();
     paintCountdown();
   };
