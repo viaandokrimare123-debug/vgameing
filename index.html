@@ -13,8 +13,6 @@
     <!-- Tailwind CSS with Neon Theme Configuration -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-    <!-- EmailJS SDK for Real Email Delivery -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -68,6 +66,18 @@
         #tab-seeds .vgsv-hero p{max-width:620px;margin-top:12px;color:#aab6c4;font-size:13px;line-height:1.7}
         #tab-seeds .vgsv-stats{display:flex;flex-wrap:wrap;gap:9px 20px;margin-top:22px;color:#94a3b8;font:800 9px/1.5 ui-monospace,monospace;letter-spacing:.08em}
         #tab-seeds .vgsv-stats span:first-child{color:#86efac}
+        #tab-seeds .vg-seed-of-day{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(220px,.7fr);gap:16px;padding:18px;border:1px solid #22c55e66;border-radius:20px;background:radial-gradient(circle at 0 0,#22c55e18,transparent 45%),linear-gradient(135deg,#101f1b,#0b1119 65%);box-shadow:0 12px 34px #0004}
+        #tab-seeds .vg-sod-kicker{font:900 9px/1.5 ui-monospace,monospace;letter-spacing:.2em;color:#86efac}
+        #tab-seeds .vg-sod-title{margin-top:5px;color:#f8fafc;font-size:clamp(19px,3vw,26px);line-height:1.2;font-weight:1000}
+        #tab-seeds .vg-sod-copy{margin-top:8px;color:#aab6c4;font-size:11px;line-height:1.65}
+        #tab-seeds .vg-sod-preview{display:flex;min-height:148px;flex-direction:column;justify-content:space-between;gap:12px;padding:16px;border:1px solid #4ade8040;border-radius:15px;background:radial-gradient(circle at 80% 10%,#4ade8030,transparent 40%),linear-gradient(145deg,#182d28,#111526 75%);overflow:hidden}
+        #tab-seeds .vg-sod-world{font-size:38px;line-height:1.1;letter-spacing:7px;filter:drop-shadow(0 0 12px #4ade8033)}
+        #tab-seeds .vg-sod-seed{color:#a7f3d0;font:900 14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+        #tab-seeds .vg-sod-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+        #tab-seeds .vg-sod-meta span{padding:5px 8px;border:1px solid #4ade8033;border-radius:7px;background:#052e1b66;color:#bbf7d0;font:800 9px ui-monospace,monospace}
+        #tab-seeds .vg-sod-btn{border:1px solid #4ade8080;border-radius:9px;padding:9px 12px;background:#22c55e18;color:#bbf7d0;font-size:10px;font-weight:950;cursor:pointer}
+        #tab-seeds .vg-sod-btn:hover{background:#22c55e;color:#06110a}
+        @media(max-width:700px){#tab-seeds .vg-seed-of-day{grid-template-columns:1fr;padding:14px}#tab-seeds .vg-sod-preview{min-height:120px}}
         #tab-seeds .vgsv-lock{max-width:620px;margin:22px auto;padding:30px 22px;text-align:center;border:1px solid #334155;border-radius:22px;background:linear-gradient(145deg,#111827,#090d14);box-shadow:0 20px 70px #0004}
         #tab-seeds .vgsv-lock-icon{font-size:38px}
         #tab-seeds .vgsv-lock h3{margin-top:12px;color:#f8fafc;font-size:22px;font-weight:950}
@@ -118,46 +128,7 @@
 .vg-click-spark{position:fixed;width:5px;height:5px;background:#00f3ff;border-radius:1px;box-shadow:0 0 10px #00f3ff;z-index:2147483600;pointer-events:none;animation:vgSparkFly .5s ease-out forwards}@keyframes vgSparkFly{to{transform:translate(24px,-24px) scale(.1);opacity:0}}
 </style></head>
 <body class="bg-neon-dark text-gray-100 font-sans min-h-screen flex flex-col justify-between selection:bg-neon-cyan selection:text-black">
-    <!-- ================= SECURE EMAIL VERIFICATION & SIGN-IN MODAL ================= -->
-    <div id="authModal" style="display:none!important" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-neon-card border border-neon-cyan/40 rounded-2xl p-8 max-w-md w-full space-y-6 neon-glow-cyan text-center">
-            <div class="space-y-2">
-                <h2 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan to-neon-pink neon-text-glow">⚡ V-GAMING HUB</h2>
-                <p id="authSubtitle" class="text-xs text-gray-400">Secure Sign-In: Enter your Gamer Tag & Email to receive your verification code.</p>
-            </div>
-            
-            <!-- STEP 1: Enter Username & Email -->
-            <form id="step1Form" onsubmit="sendVerificationCode(event)" class="space-y-4 text-left">
-                <div>
-                    <label class="block text-xs font-mono text-gray-400 mb-1">UNIQUE GAMER TAG</label>
-                    <input type="text" id="authUsername" required placeholder="e.g. VortexPlayer" maxlength="15" class="w-full bg-neon-dark border border-gray-800 rounded-xl px-4 py-3 text-sm text-neon-cyan focus:outline-none focus:border-neon-cyan font-bold">
-                    <p id="nameErrorMsg" class="text-[10px] text-neon-pink mt-1 hidden">⚠️ This name is already taken by someone else!</p>
-                </div>
-                <div>
-                    <label class="block text-xs font-mono text-gray-400 mb-1">EMAIL ADDRESS</label>
-                    <input type="email" id="authEmail" required placeholder="gamer@example.com" class="w-full bg-neon-dark border border-gray-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-neon-cyan">
-                </div>
-                <button type="submit" id="sendBtn" class="w-full py-3 rounded-xl bg-neon-cyan text-black font-extrabold text-sm tracking-wide hover:opacity-90 transition shadow-lg">SEND VERIFICATION CODE &rarr;</button>
-            </form>
-
-            <button type="button" onclick="continueAsGuest()" class="w-full mt-3 py-3 rounded-xl border border-gray-600 text-gray-200 font-bold text-sm hover:border-neon-cyan hover:text-neon-cyan transition">CONTINUE AS GUEST (EMAIL NOT WORKING?)</button>
-
-            <!-- STEP 2: Enter Verification Code -->
-            <div id="step2Box" class="space-y-4 text-left hidden">
-                <div class="bg-neon-dark/80 border border-neon-green/40 p-3 rounded-xl text-xs text-gray-300 text-center">
-                    📧 Verification code successfully dispatched to <span id="sentEmailDisplay" class="text-neon-green font-bold"></span>.<br>
-                    <span class="text-gray-400 text-[11px] mt-1 block">Check your inbox or spam folder.</span>
-                </div>
-                <div>
-                    <label class="block text-xs font-mono text-gray-400 mb-1">ENTER 4-DIGIT CODE</label>
-                    <input type="text" id="enteredCode" placeholder="Enter code" maxlength="4" class="w-full bg-neon-dark border border-gray-800 rounded-xl px-4 py-3 text-center text-lg tracking-widest text-neon-green font-mono focus:outline-none focus:border-neon-green font-bold">
-                    <p id="codeErrorMsg" class="text-[10px] text-neon-pink mt-1 hidden">❌ Incorrect verification code! Access denied.</p>
-                </div>
-                <button type="button" onclick="verifyCode()" class="w-full py-3 rounded-xl bg-neon-green text-black font-extrabold text-sm tracking-wide hover:opacity-90 transition shadow-lg">VERIFY & ENTER SITE</button>
-            </div>
-        </div>
-    </div>
-
+    <!-- Google OAuth is the single sign-in method; the modal opens only on user action. -->
     <!-- Header & Navigation -->
     <header class="border-b border-neon-cyan/20 bg-neon-dark/90 backdrop-blur sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-4">
@@ -334,7 +305,28 @@
                 </div>
             </div>
 
-            <div class="mb-6 flex flex-col sm:flex-row items-center justify-center gap-4 rounded-2xl border border-red-500/30 bg-red-500/5 p-4">
+            <section class="space-y-3" aria-label="Quick access tools">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <h2 class="text-lg font-black text-white">⚡ Jump Into V-Gaming</h2>
+                    <span class="text-[10px] font-mono tracking-widest text-neon-cyan">QUICK ACCESS</span>
+                </div>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <a href="./creator-tools/" class="group rounded-xl border border-neon-green/30 bg-neon-card/90 p-4 hover:border-neon-green hover:-translate-y-0.5 transition">
+                        <span class="text-2xl">✦</span><strong class="mt-2 block text-sm text-white">Creator Studio</strong><span class="mt-1 block text-[10px] text-gray-400">Plan videos & create packs</span>
+                    </a>
+                    <a href="./python-lab.html" class="group rounded-xl border border-neon-cyan/30 bg-neon-card/90 p-4 hover:border-neon-cyan hover:-translate-y-0.5 transition">
+                        <span class="text-2xl">🐍</span><strong class="mt-2 block text-sm text-white">Python Lab</strong><span class="mt-1 block text-[10px] text-gray-400">Write & run real Python</span>
+                    </a>
+                    <button type="button" onclick="switchTab('seeds')" class="text-left rounded-xl border border-green-400/30 bg-neon-card/90 p-4 hover:border-green-400 hover:-translate-y-0.5 transition">
+                        <span class="text-2xl">🌱</span><strong class="mt-2 block text-sm text-white">Seed Vault</strong><span class="mt-1 block text-[10px] text-gray-400">Explore 105 world seeds</span>
+                    </button>
+                    <button type="button" onclick="switchTab('boss-fight')" class="text-left rounded-xl border border-purple-400/30 bg-neon-card/90 p-4 hover:border-purple-400 hover:-translate-y-0.5 transition">
+                        <span class="text-2xl">🐉</span><strong class="mt-2 block text-sm text-white">World Boss</strong><span class="mt-1 block text-[10px] text-gray-400">Join the shared dragon raid</span>
+                    </button>
+                </div>
+            </section>
+
+            <div class="mb-2 flex flex-col sm:flex-row items-center justify-center gap-4 rounded-2xl border border-red-500/30 bg-red-500/5 p-4">
                     <div class="text-center sm:text-left">
                         <div class="text-lg font-black text-white">⚡ VGAMEING YOUTUBE</div>
                         <div class="text-xs text-gray-400">New Minecraft videos & Shorts 🔥</div>
@@ -417,7 +409,9 @@
         <section id="tab-seeds" class="hidden w-full max-w-6xl mx-auto space-y-6" aria-labelledby="seedVaultHeading">
           <div class="vgsv-hero"><div class="vgsv-eyebrow">VGAMEING // WORLD DATABASE</div><h2 id="seedVaultHeading">🌱 SEED <span>VAULT</span></h2><p>Browse the public catalogue by seed number, biome, or structure. Copy any seed in one click — no sign-in required.</p><div class="vgsv-stats"><span><b id="seedVaultCount">105</b> CATALOG ENTRIES</span><span>JAVA / BEDROCK VERSIONS MAY DIFFER</span></div></div>
           <div id="seedVaultLocked" class="vgsv-lock hidden" style="display:none"><div class="vgsv-lock-icon">🔐</div><h3>Sign in to unlock Seed Vault</h3><p>Your account unlocks the complete seed catalog and lets Vgameing keep your progress connected.</p><button type="button" onclick="openLogin()" class="vgsv-primary">SIGN IN WITH GOOGLE</button><small>Already signed in? Wait a moment for your session to sync, then reopen Seed Vault.</small></div>
-          <div id="seedVaultContent" class="space-y-5"><div class="vgsv-toolbar"><div class="vgsv-search"><span aria-hidden="true">⌕</span><input type="search" id="seedSearchInput" oninput="filterSeeds()" placeholder="Search seeds, biomes, structures, or numbers…" autocomplete="off" aria-label="Search Seed Vault"></div><div class="vgsv-hint"><span class="vgsv-live-dot"></span> PUBLIC SEED DATABASE <span>•</span> <span id="seedVaultResultCount">105 seeds</span></div></div><div id="seedsGrid" class="vgsv-grid" aria-live="polite"></div></div>
+          <div id="seedVaultContent" class="space-y-5">
+            <section id="seedOfDaySpotlight" class="vg-seed-of-day" aria-label="Seed of the Day"></section>
+            <div class="vgsv-toolbar"><div class="vgsv-search"><span aria-hidden="true">⌕</span><input type="search" id="seedSearchInput" oninput="filterSeeds()" placeholder="Search seeds, biomes, structures, or numbers…" autocomplete="off" aria-label="Search Seed Vault"></div><div class="vgsv-hint"><span class="vgsv-live-dot"></span> PUBLIC SEED DATABASE <span>•</span> <span id="seedVaultResultCount">105 seeds</span></div></div><div id="seedsGrid" class="vgsv-grid" aria-live="polite"></div></div>
         </section>
 
         <!-- BOSS FIGHT TAB: isolated from Seed Vault and powered by shared Supabase state -->
@@ -706,48 +700,7 @@
 
     <!-- ================= JAVASCRIPT ================= -->
     <script>
-        // --- EmailJS Configuration ---
-        const EMAILJS_PUBLIC_KEY = "idzYuv2H26NMQbJC_"; 
-        const EMAILJS_SERVICE_ID = "service_zre0a7g"; 
-        const EMAILJS_TEMPLATE_ID = "template_qyvow75";
-
-        // EmailJS: load on demand so a slow/blocked CDN doesn't permanently break sign-in.
-        let emailJsReady = false;
-        let emailJsLoadPromise = null;
-        async function ensureEmailJs() {
-            if (window.emailjs && typeof window.emailjs.send === "function") {
-                if (!emailJsReady) {
-                    window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-                    emailJsReady = true;
-                }
-                return true;
-            }
-            if (!emailJsLoadPromise) {
-                emailJsLoadPromise = new Promise((resolve, reject) => {
-                    const existing = document.querySelector('script[data-vgameing-emailjs="true"]');
-                    const script = existing || document.createElement("script");
-                    script.src = "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js";
-                    script.async = true;
-                    script.dataset.vgameingEmailjs = "true";
-                    script.onload = () => {
-                        try {
-                            if (!window.emailjs || typeof window.emailjs.send !== "function") throw new Error("EmailJS SDK loaded but its API is unavailable.");
-                            window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-                            emailJsReady = true;
-                            resolve(true);
-                        } catch (err) { reject(err); }
-                    };
-                    script.onerror = () => reject(new Error("Could not load EmailJS from the CDN. Check your connection or ad/script blocker."));
-                    if (!existing) document.head.appendChild(script);
-                    else if (window.emailjs) resolve(true);
-                }).catch(err => {
-                    emailJsLoadPromise = null;
-                    throw err;
-                });
-            }
-            return emailJsLoadPromise;
-        }
-
+        // Google OAuth is the only interactive sign-in flow.
         // --- Supabase OAuth Login ---
         let vgSupabase = null;
         (function initSupabaseAuth(){
@@ -812,6 +765,8 @@
                 if(tag && window.vgProfile?.gamer_tag) tag.innerText=window.vgProfile.gamer_tag;
                 if(login) login.classList.add("hidden");
                 if(out) out.classList.remove("hidden");
+                const loginModal=document.getElementById("loginModal");
+                if(loginModal) loginModal.classList.add("hidden");
                 if(verified) verified.classList.remove("hidden");
                 if(dot){dot.classList.remove("bg-gray-500");dot.classList.add("bg-neon-green");}
             }else{
@@ -843,6 +798,7 @@
             else window.dispatchEvent(new Event("vg-auth-ready"));
         }
         function openLogin(){
+            if(window.vgAuthUser){ closeLogin(); return; }
             const modal=document.getElementById("loginModal");
             if(modal) modal.classList.remove("hidden");
             const status=document.getElementById("loginStatus");
@@ -878,17 +834,6 @@
             currentUser = "Guest " + Math.floor(100 + Math.random() * 900);
             localStorage.setItem('vgaming_current_user', currentUser);
         }
-        let registeredUsers = {};
-        try {
-            registeredUsers = JSON.parse(localStorage.getItem('vgaming_registered_users') || '{}') || {};
-        } catch (error) {
-            registeredUsers = {};
-        }
-
-        let pendingUsername = "";
-        let pendingEmail = "";
-        let generatedCode = "";
-
         window.addEventListener('DOMContentLoaded', () => {
             // Always initialize the player label first. The site must never be blocked by auth or another startup feature.
             if (!currentUser) {
@@ -897,17 +842,12 @@
             }
             const userTag = document.getElementById('displayUserTag');
             if (userTag) userTag.innerText = currentUser;
-            const authModal = document.getElementById('authModal');
-            if (authModal) {
-                authModal.classList.add('hidden');
-                authModal.style.setProperty('display', 'none', 'important');
-            }
-
             // Initialize features independently so one optional feature cannot freeze the whole UI.
             const startupTasks = [
                 () => initHomeFeatured(),
                 () => startNewQuiz(),
                 () => renderSeeds(seedCollection),
+                () => renderSeedOfDay(),
                 () => refreshSeedVaultAccess(),
                 () => renderThumbnailsAndVideos(),
                 () => renderLeaderboard(),
@@ -921,85 +861,7 @@
             });
         });
 
-        // Step 1: Send real verification code via EmailJS
-        async function sendVerificationCode(e) {
-            e.preventDefault();
-            let username = document.getElementById('authUsername').value.trim().toLowerCase();
-            let email = document.getElementById('authEmail').value.trim();
-            let nameError = document.getElementById('nameErrorMsg');
-            let sendBtn = document.getElementById('sendBtn');
-
-            if (registeredUsers[username] && registeredUsers[username] !== email) {
-                nameError.classList.remove('hidden');
-                return;
-            }
-            nameError.classList.add('hidden');
-
-            pendingUsername = document.getElementById('authUsername').value.trim();
-            pendingEmail = email;
-            generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
-
-            sendBtn.innerText = "SENDING EMAIL...";
-            sendBtn.disabled = true;
-
-            let templateParams = {
-                to_email: email,
-                passcode: generatedCode,
-                to_name: pendingUsername
-            };
-
-            try {
-                await ensureEmailJs();
-                await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
-                sendBtn.innerText = "SEND VERIFICATION CODE →";
-                sendBtn.disabled = false;
-                proceedToStep2(email);
-            } catch (error) {
-                sendBtn.innerText = "SEND VERIFICATION CODE →";
-                sendBtn.disabled = false;
-                console.error("Vgameing verification send failed:", error);
-                const detail = error && (error.text || error.message) ? (error.text || error.message) : "Unknown error";
-                alert("❌ Could not send the verification email. " + detail + "\n\nYou can still enter as a guest using the button below. For email verification, check the EmailJS service, template variables (to_email, passcode, to_name), and allowed domain.");
-            }
-        }
-
-        function proceedToStep2(email) {
-            document.getElementById('step1Form').classList.add('hidden');
-            document.getElementById('step2Box').classList.remove('hidden');
-            document.getElementById('sentEmailDisplay').innerText = email;
-            document.getElementById('authSubtitle').innerText = "Enter the 4-digit verification code sent to your inbox.";
-        }
-
-        // Safe fallback so the site remains usable if email delivery is unavailable.
-        function continueAsGuest() {
-            const guestName = "Guest" + Math.floor(1000 + Math.random() * 9000);
-            currentUser = guestName;
-            localStorage.setItem("vgaming_current_user", currentUser);
-            document.getElementById("displayUserTag").innerText = currentUser;
-            document.getElementById("authModal").classList.add("hidden");
-        }
-
-        // Step 2: Verify code and login
-        function verifyCode() {
-            let userCode = document.getElementById('enteredCode').value.trim();
-            let codeError = document.getElementById('codeErrorMsg');
-
-            if (userCode !== generatedCode) {
-                codeError.classList.remove('hidden');
-                return;
-            }
-
-            codeError.classList.add('hidden');
-            currentUser = pendingUsername;
-            registeredUsers[currentUser.toLowerCase()] = pendingEmail;
-
-            localStorage.setItem('vgaming_current_user', currentUser);
-            localStorage.setItem('vgaming_registered_users', JSON.stringify(registeredUsers));
-
-            document.getElementById('displayUserTag').innerText = currentUser;
-            document.getElementById('authModal').classList.add('hidden');
-        }
-
+        // Guest sessions are local-only; Google sign-in unlocks account features.
         function createGuestSession() {
             const guestNumber = Math.floor(100 + Math.random() * 900);
             currentUser = "Guest " + guestNumber;
@@ -2447,6 +2309,23 @@
             const input=document.getElementById('seedSearchInput'); if(!input)return;
             const query=input.value.trim().toLowerCase();
             renderSeeds(seedCollection.filter(seed=>String(seed.name||'').toLowerCase().includes(query)||String(seed.desc||'').toLowerCase().includes(query)||(Array.isArray(seed.tags)&&seed.tags.some(tag=>String(tag).toLowerCase().includes(query)))||String(seed.seed??'').includes(query)||String(seed.version||'').toLowerCase().includes(query)));
+        }
+        function renderSeedOfDay() {
+            const host=document.getElementById('seedOfDaySpotlight');
+            if(!host || !Array.isArray(seedCollection) || !seedCollection.length) return;
+            const dayNumber=Math.floor(Date.now()/86400000);
+            const seed=seedCollection[((dayNumber % seedCollection.length)+seedCollection.length)%seedCollection.length];
+            const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+            const tags=Array.isArray(seed.tags)?seed.tags.slice(0,4):[];
+            host.innerHTML=
+                '<div><div class="vg-sod-kicker">✦ TODAY’S FEATURED WORLD · UTC DAILY ROTATION</div>'+
+                '<h3 class="vg-sod-title">'+esc(seed.name||'Minecraft World Seed')+'</h3>'+
+                '<p class="vg-sod-copy">'+esc(seed.desc||'Explore today’s featured catalogue entry. Check generation in your exact Minecraft version.')+'</p>'+
+                '<div class="vg-sod-meta">'+tags.map(tag=>'<span>'+esc(tag)+'</span>').join('')+'<span>'+esc(seed.version||'Version varies')+'</span></div>'+
+                '<p class="vg-sod-copy"><strong style="color:#d1fae5">Coordinates:</strong> Not listed in this catalogue entry. Explore in-game to confirm locations.</p>'+
+                '</div>'+
+                '<div class="vg-sod-preview"><div><div class="vg-sod-kicker">WORLD PREVIEW · CATALOG CARD</div><div class="vg-sod-world" aria-hidden="true">🌲 ⛰️ 🌱</div></div>'+
+                '<div><div class="vg-sod-seed">'+esc(seed.seed??'')+'</div><button type="button" class="vg-sod-btn mt-2" data-seed="'+esc(seed.seed??'')+'" onclick="copyVgSeed(this)">COPY TODAY’S SEED</button></div></div>';
         }
         window.refreshSeedVaultAccess=refreshSeedVaultAccess;
         window.renderSeeds=renderSeeds;
