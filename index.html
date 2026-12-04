@@ -3100,7 +3100,7 @@ function renderMobTable() {
 
 <div id="vgChatWindow">
   <div class="vg-chat-head">
-    <div><div class="vg-chat-title">🤖 Vgameing AI</div><div class="vg-chat-status">● GEMINI AI • ONLINE</div></div>
+    <div><div class="vg-chat-title">🤖 Vgameing AI</div><div class="vg-chat-status">● V-GAMING AI • ONLINE</div></div>
     <button class="vg-chat-close" type="button" id="vgChatClose">×</button>
   </div>
   <div id="vgMessages"></div>
@@ -3138,6 +3138,29 @@ function renderMobTable() {
     messages.scrollTop=messages.scrollHeight;
   }
 
+  // Fixed V-Gaming identity and community names (handled locally, no API call).
+  function getVgIdentityReply(message){
+    const q=String(message||"").trim();
+    const lower=q.toLowerCase();
+    const ownerName=/\\bviaan\\s+dokrimare\\b/i;
+    const friendName=/\\bhussain\\b/i;
+    if(ownerName.test(q)){
+      return "Viaan Dokrimare is the owner of V-Gaming Hub. 👑";
+    }
+    if(friendName.test(q)){
+      return "Hussain is the owner's friend. 🤝";
+    }
+    const asksIdentity=/\\b(are you|r u|who are you|what are you|your name|which ai|what ai)\\b/i.test(q);
+    const mentionsOtherAi=/\\b(chatgpt|chat gpt|gemini|google ai|copilot|claude|deepseek|grok|meta ai|llama)\\b/i.test(q);
+    if(asksIdentity && mentionsOtherAi){
+      return "No — I'm V-Gaming AI, the AI assistant of V-Gaming Hub. 🎮";
+    }
+    if(/\\b(what is your name|whats your name|who are you)\\b/i.test(q)){
+      return "I'm V-Gaming AI, the official AI assistant of V-Gaming Hub. 🎮";
+    }
+    return null;
+  }
+
   async function askGemini(message){
     const response=await fetch(FUNCTION_URL,{
       method:"POST",
@@ -3160,6 +3183,12 @@ function renderMobTable() {
     if(!text || send.disabled)return;
     addMessage(text,"user");
     input.value="";
+    const identityReply=getVgIdentityReply(text);
+    if(identityReply){
+      addMessage(identityReply,"bot");
+      input.focus();
+      return;
+    }
     send.disabled=true;
     send.textContent="...";
     try{
@@ -3186,7 +3215,7 @@ function renderMobTable() {
   input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendMessage();}});
   document.querySelectorAll("[data-vg-q]").forEach(b=>b.addEventListener("click",()=>sendMessage(b.dataset.vgQ)));
 
-  addMessage("Yo bro! 👋 I'm Vgameing AI powered by Gemini.\n\nAsk me about Minecraft, gaming, Redstone, mobs, crafting, Nether, End, seeds, or anything else. 🎮🔥","bot");
+  addMessage("Yo bro! 👋 I'm V-Gaming AI.\n\nAsk me about Minecraft, gaming, Redstone, mobs, crafting, Nether, End, seeds, or anything else. 🎮🔥","bot");
 })();
 </script>
 <!-- ================= END VGAMEING GEMINI AI CHATBOT ================= -->
