@@ -302,6 +302,7 @@
                 <div class="flex flex-wrap justify-center gap-4 pt-2">
                     <button onclick="switchTab('youtube')" class="px-6 py-3 rounded-xl bg-neon-pink text-white font-extrabold text-sm tracking-wider hover:opacity-90 transition shadow-lg">WATCH POPULAR VIDEOS</button>
                     <button onclick="switchTab('seeds')" class="px-6 py-3 rounded-xl border border-neon-green text-neon-green font-extrabold text-sm tracking-wider hover:bg-neon-green/10 transition">EXPLORE SEEDS</button>
+                    <button type="button" onclick="window.openVgTutorial&&window.openVgTutorial()" class="px-6 py-3 rounded-xl border border-neon-cyan/30 bg-neon-cyan/5 text-neon-cyan font-extrabold text-sm tracking-wider hover:bg-neon-cyan/10 transition">QUICK TOUR</button>
                 </div>
             </div>
 
@@ -868,11 +869,6 @@
             localStorage.setItem("vgaming_current_user", currentUser);
             const userTag = document.getElementById("displayUserTag");
             if (userTag) userTag.innerText = currentUser;
-            const authModal = document.getElementById("authModal");
-            if (authModal) {
-                authModal.classList.add("hidden");
-                authModal.style.setProperty("display", "none", "important");
-            }
             return currentUser;
         }
 
@@ -3340,7 +3336,7 @@ function renderMobTable() {
  let seen=false;try{seen=localStorage.getItem(KEY)==='done'}catch(e){seen=false}
  // If storage is blocked, do not repeatedly interrupt the visitor in the same tab.
  if(!seen){try{if(sessionStorage.getItem(KEY+'_session')==='done')seen=true}catch(e){}}
- if(seen)return;
+ // Keep the tour available on demand; never cover the homepage automatically.
  let step=0,closed=false;
  const steps=Array.from(modal.querySelectorAll('[data-tour-step]'));
  const next=document.getElementById('vgTourNext'),back=document.getElementById('vgTourBack'),skip=document.getElementById('vgTourSkip');
@@ -3352,10 +3348,13 @@ function renderMobTable() {
  back.addEventListener('click',()=>{if(step>0){step--;render()}});
  skip.addEventListener('click',finish);
  modal.addEventListener('click',e=>{if(e.target===modal)finish()});
- document.addEventListener('keydown',onKey);
+ window.openVgTutorial=function(){
+   if(closed){closed=false;step=0;}
+   render();
+   modal.classList.add('show');
+   document.addEventListener('keydown',onKey);
+ };
  render();
- // Show after the page has initialized; completion/skip is persisted before closing.
- requestAnimationFrame(()=>modal.classList.add('show'));
 })();
 </script>
 <!-- END VGAMEING FIRST-VISIT ONBOARDING -->
@@ -3495,8 +3494,8 @@ function renderMobTable() {
 </style>
 <aside id="vgQuestWidget" aria-label="New player quests">
  <div class="vgq-shell">
-  <div class="vgq-head"><div><div class="vgq-title">✦ NEW PLAYER QUESTS</div><div style="font-size:10px;color:#9ca3af">Starter missions · V-Coins</div></div><button id="vgQuestToggle" class="vgq-toggle vgq-pulse" type="button" aria-expanded="true">− HIDE</button></div>
-  <div id="vgQuestBody" class="vgq-body">
+  <div class="vgq-head"><div><div class="vgq-title">✦ NEW PLAYER QUESTS</div><div style="font-size:10px;color:#9ca3af">Starter missions · V-Coins</div></div><button id="vgQuestToggle" class="vgq-toggle" type="button" aria-expanded="false">+ SHOW</button></div>
+  <div id="vgQuestBody" class="vgq-body" style="display:none">
    <div class="vgq-row"><span>🌱</span><span>Visit the Seed Vault <small style="display:block;color:#9ca3af">Reward: 40 V-Coins</small></span><button type="button" data-vg-quest="seed_explorer">START</button></div>
    <div class="vgq-row"><span>🎮</span><span>Open the Arcade <small style="display:block;color:#9ca3af">Reward: 50 V-Coins</small></span><button type="button" data-vg-quest="arcade_player">START</button></div>
    <div id="vgQuestStatus" class="vgq-status">Choose a mission to get started. Rewards require login.</div>
