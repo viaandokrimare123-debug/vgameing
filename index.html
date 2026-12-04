@@ -589,9 +589,9 @@
             <div id="vgDuelActivePanel" class="hidden rounded-xl border border-purple-300/25 bg-black/20 p-4 space-y-3">
               <div id="vgDuelDetails" class="text-sm text-white"></div>
               <button id="vgDuelAcceptBtn" type="button" class="hidden rounded-lg bg-neon-cyan px-4 py-3 text-xs font-black text-black">ACCEPT CHALLENGE</button>
-              <div id="vgDuelScoreForm" class="hidden flex flex-wrap gap-2">
-                <input id="vgDuelScoreInput" type="number" min="1" max="100000" placeholder="Your result (ms or clicks)" class="min-w-0 flex-1 rounded-lg border border-gray-700 bg-[#090912] p-3 text-sm text-white">
-                <button id="vgDuelSubmitScore" type="button" class="rounded-lg bg-yellow-300 px-4 py-3 text-xs font-black text-black">SUBMIT RESULT</button>
+              <div id="vgDuelScoreForm" class="hidden rounded-lg border border-neon-cyan/20 bg-neon-cyan/5 p-3 space-y-2">
+                <p class="text-xs text-gray-300">Your score will submit automatically when you finish the matching Arcade game.</p>
+                <button id="vgDuelPlayBtn" type="button" class="rounded-lg bg-neon-cyan px-4 py-3 text-xs font-black text-black">PLAY THIS CHALLENGE</button>
               </div>
               <p id="vgDuelResultStatus" class="text-xs text-gray-400" aria-live="polite"></p>
             </div>
@@ -2503,6 +2503,9 @@
                 alert("🔒 Login with Google to appear on the live leaderboard.");
                 return;
             }
+            if (typeof window.vgSubmitActiveArcadeDuel === "function") {
+                await window.vgSubmitActiveArcadeDuel(game, Number(score) || 0);
+            }
             const localList=(leaderboards[game]||[]).filter(item=>item.name!==currentUser);
             localList.push({name:currentUser,score:Number(score)||0});
             localList.sort((a,b)=>leaderboardSort(game,a,b));
@@ -3863,38 +3866,70 @@ function renderMobTable() {
   try{
    const client=await sb();const {data,error}=await client.rpc("vg_get_arcade_challenge",{p_challenge_id:id});
    if(error)throw error;
+   const sessionResult=await client.auth.getSession();
+   const currentId=sessionResult?.data?.session?.user?.id;
+   const isChallenger=data.challenger_id===currentId;
+   const ownScore=isChallenger?data.challenger_score:data.opponent_score;
    const panel=byId("vgDuelActivePanel");panel.classList.remove("hidden");
    const game=data.game==="reaction"?"Reaction Test (lower milliseconds wins)":"Click-Speed (higher clicks wins)";
    challengeInfo("Challenge: "+game+" · "+data.challenger_tag+" vs "+data.opponent_tag+" · Status: "+data.status);
    const accept=byId("vgDuelAcceptBtn"),score=byId("vgDuelScoreForm");
    accept.classList.toggle("hidden",!(data.is_opponent&&data.status==="pending"));
-   score.classList.toggle("hidden",data.status!=="accepted");
-   byId("vgDuelResultStatus").textContent=data.status==="completed"?(data.winner_id?"Winner: "+(data.winner_id===data.challenger_id?data.challenger_tag:data.opponent_tag):"It's a tie!"):"Scores are self-reported after playing. No V-Coins are staked.";
+   score.classList.toggle("hidden",data.status!=="accepted"||ownScore!==null);
+   window.vgActiveArcadeDuel={id:data.id,game:data.game,status:data.status};
+   byId("vgDuelResultStatus").textContent=data.status==="completed"
+     ?(data.winner_id?"Winner: "+(data.winner_id===data.challenger_id?data.challenger_tag:data.opponent_tag):"It's a tie!")
+     :ownScore!==null?"Your result is saved. Waiting for your friend to finish."
+     :"Accept the invite, then use PLAY THIS CHALLENGE. The matching game's result submits automatically. No V-Coins are staked.";
    accept.onclick=async()=>{
-    accept.disabled=true;try{const {data:joined,error:joinError}=await client.rpc("vg_join_arcade_challenge",{p_challenge_id:id});if(joinError)throw joinError;await loadDuelFromUrl();}catch(e){byId("vgDuelResultStatus").textContent=e.message;accept.disabled=false;}
+    accept.disabled=true;
+    try{const {error:joinError}=await client.rpc("vg_join_arcade_challenge",{p_challenge_id:id});if(joinError)throw joinError;await loadDuelFromUrl();}
+    catch(e){byId("vgDuelResultStatus").textContent=e.message;accept.disabled=false;}
    };
-   byId("vgDuelSubmitScore").onclick=async()=>{
-    const input=byId("vgDuelScoreInput"),scoreValue=Number(input.value);
-    if(!Number.isInteger(scoreValue)||scoreValue<1||scoreValue>100000){byId("vgDuelResultStatus").textContent="Enter a whole-number result between 1 and 100,000.";return;}
-    const button=byId("vgDuelSubmitScore");button.disabled=true;
-    try{const {data:result,error:submitError}=await client.rpc("vg_submit_arcade_challenge_score",{p_challenge_id:id,p_score:scoreValue});if(submitError)throw submitError;input.value="";byId("vgDuelResultStatus").textContent=result.status==="completed"?(result.winner_id?"Match complete. "+(result.winner_id===result.challenger_id?result.challenger_tag:result.opponent_tag)+" wins!":"Match complete — draw."):"Result saved. Waiting for your friend to submit their score.";await loadDuelFromUrl();}
-    catch(e){byId("vgDuelResultStatus").textContent=e.message;}finally{button.disabled=false;}
+   byId("vgDuelPlayBtn").onclick=()=>{
+    if(typeof window.switchTab==="function")window.switchTab("arcade");
+    if(typeof window.launchGame==="function")window.launchGame(data.game);
    };
   }catch(e){status(e.message,true);}
  }
+ async function submitActiveArcadeDuel(game,scoreValue){
+  const active=window.vgActiveArcadeDuel;
+  if(!active||active.status!=="accepted"||active.game!==game)return false;
+  try{
+    const client=await sb();
+    const {data,error}=await client.rpc("vg_submit_arcade_challenge_score",{p_challenge_id:active.id,p_score:Math.round(Number(scoreValue)||0)});
+    if(error)throw error;
+    byId("vgDuelResultStatus").textContent=data.status==="completed"
+      ?(data.winner_id?"Match complete. "+(data.winner_id===data.challenger_id?data.challenger_tag:data.opponent_tag)+" wins!":"Match complete — draw.")
+      :"Your in-game result is saved. Waiting for your friend to submit theirs.";
+    if(data.status==="completed")window.vgActiveArcadeDuel.status="completed";
+    else window.vgActiveArcadeDuel.status="accepted";
+    await loadDuelFromUrl();
+    return true;
+  }catch(error){
+    byId("vgDuelResultStatus").textContent="Challenge result could not be submitted: "+(error.message||"Try again.");
+    return false;
+  }
+ }
+ window.vgSubmitActiveArcadeDuel=submitActiveArcadeDuel;
+ window.vgRefreshDuelFromUrl=loadDuelFromUrl;
+
  document.getElementById("vgDuelCreateForm")?.addEventListener("submit",async e=>{
   e.preventDefault();const button=e.currentTarget.querySelector("button[type=submit],button:not([type])");button.disabled=true;
   try{
    const client=await sb();const {data,error}=await client.rpc("vg_create_arcade_challenge",{p_friend_gamer_tag:byId("vgDuelFriendTag").value.trim(),p_game:byId("vgDuelGame").value});
    if(error)throw error;
    const u=new URL(location.href);u.searchParams.set("duel",data.challenge_id);lastDuelLink=u.toString();
+   history.replaceState(null,"",u.toString());
    byId("vgDuelInviteLink").textContent=lastDuelLink;byId("vgDuelInviteLink").classList.remove("hidden");byId("vgDuelCopyLink").classList.remove("hidden");
    status("Invite created for "+byId("vgDuelFriendTag").value.trim()+". Send them the link.");
+   await loadDuelFromUrl();
   }catch(error){status(error.message,true);}finally{button.disabled=false;}
  });
  byId("vgDuelCopyLink")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(lastDuelLink);status("Challenge link copied. Send it to your accepted friend.");}catch(e){status("Clipboard unavailable. Copy the link shown above.");}});
  window.addEventListener("vg-auth-ready",loadDuelFromUrl);
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",loadDuelFromUrl,{once:true});else loadDuelFromUrl();
+ window.setInterval(()=>{if(new URLSearchParams(location.search).has("duel")&&document.visibilityState==="visible")loadDuelFromUrl();},10000);
 })();
 </script>
 
