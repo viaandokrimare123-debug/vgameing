@@ -3141,21 +3141,20 @@ function renderMobTable() {
   // Fixed V-Gaming identity and community names (handled locally, no API call).
   function getVgIdentityReply(message){
     const q=String(message||"").trim();
-    const lower=q.toLowerCase();
-    const ownerName=/\\bviaan\\s+dokrimare\\b/i;
-    const friendName=/\\bhussain\\b/i;
+    const ownerName=/\bviaan\s+dokrimare\b/i;
+    const friendName=/\bhussain\b/i;
     if(ownerName.test(q)){
       return "Viaan Dokrimare is the owner of V-Gaming Hub. 👑";
     }
     if(friendName.test(q)){
       return "Hussain is the owner's friend. 🤝";
     }
-    const asksIdentity=/\\b(are you|r u|who are you|what are you|your name|which ai|what ai)\\b/i.test(q);
-    const mentionsOtherAi=/\\b(chatgpt|chat gpt|gemini|google ai|copilot|claude|deepseek|grok|meta ai|llama)\\b/i.test(q);
+    const asksIdentity=/\b(are you|r u|who are you|what are you|your name|which ai|what ai)\b/i.test(q);
+    const mentionsOtherAi=/\b(chatgpt|chat gpt|gemini|google ai|copilot|claude|deepseek|grok|meta ai|llama)\b/i.test(q);
     if(asksIdentity && mentionsOtherAi){
       return "No — I'm V-Gaming AI, the AI assistant of V-Gaming Hub. 🎮";
     }
-    if(/\\b(what is your name|whats your name|who are you)\\b/i.test(q)){
+    if(/\b(what is your name|whats your name|who are you)\b/i.test(q)){
       return "I'm V-Gaming AI, the official AI assistant of V-Gaming Hub. 🎮";
     }
     return null;
