@@ -5,30 +5,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d18">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
-<meta name="description" content="Plan videos, write stronger titles and descriptions, organise scripts, track channel progress and create AI-assisted content with V-GAMEING Creator Tools.">
+<meta name="description" content="Plan videos, write stronger titles and descriptions, organise scripts, track channel progress and create AI-assisted content with V-GAMING Creator Tools.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://viaandokrimare123-debug.github.io/vgameing/creator-tools/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="V-GAMEING Creator Tools">
-<meta property="og:title" content="V-GAMEING Creator Tools — Your Creator Workspace">
+<meta property="og:site_name" content="V-GAMING Creator Tools">
+<meta property="og:title" content="V-GAMING Creator Tools — Your Creator Workspace">
 <meta property="og:description" content="A practical workspace for video ideas, scripts, titles, thumbnails and creator planning.">
 <meta property="og:url" content="https://viaandokrimare123-debug.github.io/vgameing/creator-tools/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="V-GAMEING Creator Tools">
+<meta name="twitter:title" content="V-GAMING Creator Tools">
 <meta name="twitter:description" content="Plan, write and improve your next video with a practical creator workspace.">
 <link rel="preconnect" href="https://xtmjivldcwyajgyhmygk.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<title>V-GAMEING Creator Tools — Video Planning, AI &amp; Creator Workspace</title>
+<title>V-GAMING Creator Tools — Video Planning, AI &amp; Creator Workspace</title>
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
   "@type":"SoftwareApplication",
-  "name":"V-GAMEING Creator Tools",
+  "name":"V-GAMING Creator Tools",
   "applicationCategory":"MultimediaApplication",
   "operatingSystem":"Any device with a modern web browser",
   "description":"A creator workspace for planning videos, drafting scripts, improving titles, organising ideas and using optional AI-assisted tools.",
   "url":"https://viaandokrimare123-debug.github.io/vgameing/creator-tools/",
-  "publisher":{"@type":"Organization","name":"V-GAMEING"}
+  "publisher":{"@type":"Organization","name":"V-GAMING"}
 }
 </script>
 <style>
@@ -175,7 +175,7 @@ footer.wrap{margin-top:28px}
 <header class="wrap top"><a class="brand" href="https://viaandokrimare123-debug.github.io/vgameing/?utm_source=chatgpt.com">V-GAMING <b>HUB</b></a><a class="nav" href="https://viaandokrimare123-debug.github.io/vgameing/?utm_source=chatgpt.com">← Back to Hub</a></header>
 
 <aside class="studio-sidebar" aria-label="Creator studio navigation">
- <div class="side-brand">V-GAMEING <span>STUDIO</span></div>
+ <div class="side-brand">V-GAMING <span>STUDIO</span></div>
  <div><div class="side-label">WORKSPACE</div><nav class="side-nav">
   <a href="#studio-home" class="active"><span class="side-ico">⌂</span>Overview</a>
   <a href="#ai-studio"><span class="side-ico">✦</span>AI Copilot</a>
@@ -192,7 +192,7 @@ footer.wrap{margin-top:28px}
 <section class="hero"><span class="pill">Free creator toolkit</span><h1>Make your next video<br><span>stand out.</span></h1><p>Generate catchy YouTube titles, video descriptions, hashtags and thumbnail text ideas. Sign in or create an account to unlock the AI studio, image studio and creator wallet. Free creator tools remain available below.</p></section>
 <section class="auth-panel" id="creator-auth" aria-labelledby="authTitle">
   <div class="auth-head">
-    <div><div class="ai-kicker">✦ V-GAMEING ACCOUNT</div><h2 id="authTitle">Your creator workspace</h2><p class="sub">Sign in to save your creator credits to your account and use AI tools across visits.</p></div>
+    <div><div class="ai-kicker">✦ V-GAMING ACCOUNT</div><h2 id="authTitle">Your creator workspace</h2><p class="sub">Sign in to save your creator credits to your account and use AI tools across visits.</p></div>
     <span class="auth-secure">SECURE SUPABASE AUTH</span>
   </div>
   <div id="authSignedOut">
@@ -384,7 +384,7 @@ footer.wrap{margin-top:28px}
 <article class="os-card wide" id="os-dashboard"><h3>◈ Workspace overview</h3><p>Live counts from the projects and performance entries you save here.</p><div class="os-stats"><div class="os-stat"><b id="osStatPlanned">0</b><span>PLANNED</span></div><div class="os-stat"><b id="osStatDrafts">0</b><span>SCRIPTS</span></div><div class="os-stat"><b id="osStatPublished">0</b><span>PUBLISHED</span></div><div class="os-stat"><b id="osStatViews">0</b><span>TRACKED VIEWS</span></div></div><div class="os-bar"><i id="osGoalBar"></i></div><span class="os-muted" id="osGoalText">Set a weekly upload goal.</span><div class="os-fields"><div><label for="osGoal">Weekly upload goal</label><input id="osGoal" type="number" min="1" max="30" value="2"></div><div><label for="osQuickIdea">Quick-capture idea</label><input id="osQuickIdea" maxlength="180" placeholder="Save an idea quickly…"></div></div><button class="os-btn primary" onclick="osQuickAdd()">＋ Save idea</button></article>
 <article class="os-card wide" id="os-planner"><h3>▦ Content calendar & pipeline</h3><p>Move each video from idea to published and see what is coming up.</p><div class="os-fields"><div><label for="osPlanTitle">Video idea</label><input id="osPlanTitle" maxlength="150" placeholder="Next upload idea"></div><div><label for="osPlanDate">Target date</label><input id="osPlanDate" type="date"></div><div><label for="osPlanType">Format</label><select id="osPlanType"><option>Short</option><option>Long video</option><option>Community post</option></select></div><div><label for="osPlanStatus">Stage</label><select id="osPlanStatus"><option>Idea</option><option>Writing</option><option>Recording</option><option>Editing</option><option>Ready</option><option>Published</option></select></div></div><button class="os-btn primary" onclick="osAddPlan()">＋ Add to calendar</button><div class="os-list" id="osPlanList"></div><div class="os-days" id="osDaysHead"></div><div class="os-calendar" id="osCalendar"></div></article>
 <article class="os-card wide" id="os-script"><h3>✎ Script Studio & teleprompter</h3><p>Write drafts, check reading time, save locally and open a distraction-free reader.</p><div class="os-fields"><div><label for="osScriptTitle">Draft title</label><input id="osScriptTitle" maxlength="100" placeholder="My next video"></div><div><label for="osScriptFormat">Format</label><select id="osScriptFormat"><option>Short-form video</option><option>Long-form video</option><option>Voiceover</option><option>Intro / Outro</option></select></div></div><label for="osScriptText">Script</label><textarea class="os-draft" id="osScriptText" placeholder="HOOK: Start with something that makes people curious…"></textarea><span class="os-muted" id="osWordCount">0 words · approx. 0 min</span><br><button class="os-btn primary" onclick="osSaveScript()">Save draft</button><button class="os-btn" onclick="osTeleprompter()">▣ Teleprompter</button><button class="os-btn" onclick="osDownloadScript()">↓ Export .txt</button><div class="os-list" id="osDraftList"></div><div id="osTeleprompter" hidden></div></article>
-<article class="os-card" id="os-brand"><h3>⬡ Brand kit</h3><p>Keep your channel identity consistent.</p><label for="osBrandName">Channel name</label><input id="osBrandName" value="V-GAMEING" maxlength="50"><div class="os-fields"><div><label for="osBrandTag">Tagline</label><input id="osBrandTag" maxlength="90" placeholder="Create. Play. Repeat."></div><div><label for="osBrandColor">Accent colour</label><input id="osBrandColor" type="color" value="#00e5ff"></div></div><label for="osBrandVoice">Brand voice</label><select id="osBrandVoice"><option>Casual & energetic</option><option>Funny & playful</option><option>Suspenseful</option><option>Educational</option><option>Calm & cinematic</option></select><div class="os-output" id="osBrandPreview">V-GAMEING</div><button class="os-btn primary" onclick="osSaveBrand()">Save brand kit</button><button class="os-btn" onclick="osCopyBrand()">Copy details</button></article>
+<article class="os-card" id="os-brand"><h3>⬡ Brand kit</h3><p>Keep your channel identity consistent.</p><label for="osBrandName">Channel name</label><input id="osBrandName" value="V-GAMING" maxlength="50"><div class="os-fields"><div><label for="osBrandTag">Tagline</label><input id="osBrandTag" maxlength="90" placeholder="Create. Play. Repeat."></div><div><label for="osBrandColor">Accent colour</label><input id="osBrandColor" type="color" value="#00e5ff"></div></div><label for="osBrandVoice">Brand voice</label><select id="osBrandVoice"><option>Casual & energetic</option><option>Funny & playful</option><option>Suspenseful</option><option>Educational</option><option>Calm & cinematic</option></select><div class="os-output" id="osBrandPreview">V-GAMING</div><button class="os-btn primary" onclick="osSaveBrand()">Save brand kit</button><button class="os-btn" onclick="osCopyBrand()">Copy details</button></article>
 <article class="os-card" id="os-repurpose"><h3>⤴ Content repurposer</h3><p>Turn your own notes into editable starter drafts. No fake AI claims.</p><label for="osRepurposeText">Paste your idea or script</label><textarea id="osRepurposeText" placeholder="Paste your own notes…"></textarea><label for="osRepurposeTopic">Topic</label><input id="osRepurposeTopic" maxlength="90" placeholder="Main topic"><button class="os-btn primary" onclick="osRepurpose()">Create content pack</button><div class="os-output" id="osRepurposeOutput">Your drafts will appear here.</div><button class="os-btn" onclick="osCopy('osRepurposeOutput')">Copy pack</button></article>
 <article class="os-card" id="os-analytics"><h3>▥ Performance tracker</h3><p>Enter figures from YouTube Studio manually. Not a live account connection.</p><div class="os-fields"><div><label for="osMetricTitle">Video title</label><input id="osMetricTitle" maxlength="120"></div><div><label for="osMetricDate">Date</label><input id="osMetricDate" type="date"></div><div><label for="osMetricViews">Views</label><input id="osMetricViews" type="number" min="0"></div><div><label for="osMetricLikes">Likes</label><input id="osMetricLikes" type="number" min="0"></div><div><label for="osMetricComments">Comments</label><input id="osMetricComments" type="number" min="0"></div><div><label for="osMetricSubs">Subscribers gained</label><input id="osMetricSubs" type="number" min="0"></div></div><button class="os-btn primary" onclick="osAddMetric()">＋ Save performance</button><div class="os-list" id="osMetricList"></div></article>
 <article class="os-card" id="os-thumbnail-lab"><h3>▧ Thumbnail experiment lab</h3><p>Plan different thumbnail approaches. This does not run a live YouTube test.</p><label for="osTestTitle">Video title</label><input id="osTestTitle" maxlength="120"><label for="osTestA">Concept A</label><input id="osTestA" maxlength="160" placeholder="Subject, text, background…"><label for="osTestB">Concept B</label><input id="osTestB" maxlength="160"><label for="osTestC">Concept C (optional)</label><input id="osTestC" maxlength="160"><button class="os-btn primary" onclick="osSaveTest()">Save experiment</button><div class="os-list" id="osTestList"></div></article>
@@ -474,7 +474,7 @@ footer.wrap{margin-top:28px}
  <div class="yt-head"><div><span class="growth-kicker">CHANNEL CONNECTION · READ ONLY</span><h2 id="ytConnectTitle">Connect your YouTube channel</h2><p>Link your own channel securely with Google. View your channel profile, subscriber count (if public), total views and recent uploads. This connection does not upload, edit or delete videos.</p></div><span class="growth-chip">GOOGLE OAUTH</span></div>
  <div class="yt-connect-grid">
   <div class="yt-connect-card">
-   <div class="yt-help"><strong>Google connection is ready.</strong> V-GAMEING uses its configured Google OAuth Web Client ID and requests YouTube read-only permission. Your Google password is never shared with this site.</div>
+   <div class="yt-help"><strong>Google connection is ready.</strong> V-GAMING uses its configured Google OAuth Web Client ID and requests YouTube read-only permission. Your Google password is never shared with this site.</div>
    <div class="yt-actions"><button class="growth-btn" id="ytConnectBtn" type="button">Connect with Google</button><button class="growth-btn secondary" id="ytDisconnectBtn" type="button" hidden>Disconnect</button></div>
    <p id="ytStatus" class="yt-help" role="status" aria-live="polite">Not connected. Press Connect with Google to choose your account and review permissions.</p>
   </div>
@@ -489,7 +489,7 @@ footer.wrap{margin-top:28px}
 
 </main>
 <footer class="wrap footer">
-  <span>© 2026 V-GAMEING · Creator Tools</span>
+  <span>© 2026 V-GAMING · Creator Tools</span>
   <span>Build original content. Keep your creative voice.</span>
   <nav aria-label="Legal and information links" class="legal-footer-links">
     <a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="terms.html#disclaimer">Disclaimer</a>
@@ -881,7 +881,7 @@ document.getElementById('osScriptText').addEventListener('input',osWords);docume
 @media(prefers-reduced-motion:reduce){.growth-progress span{transition:none}}
 </style>
 
-<!-- V-GAMEING ANALYTICS LAB -->
+<!-- V-GAMING ANALYTICS LAB -->
 
 
 
