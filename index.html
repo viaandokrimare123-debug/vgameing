@@ -82,10 +82,10 @@
         #tab-seeds .vgsv-search input::placeholder{color:#64748b}
         #tab-seeds .vgsv-hint{display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:#86efac;font:900 9px/1.5 ui-monospace,monospace;letter-spacing:.07em}
         #tab-seeds .vgsv-live-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade8080}
-        #tab-seeds .vgsv-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px;width:100%;min-width:0;align-items:stretch}
-        @media(min-width:760px){#tab-seeds .vgsv-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-        @media(min-width:1120px){#tab-seeds .vgsv-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-        #tab-seeds .vgsv-grid .vg-seed-card{display:flex;flex-direction:column;justify-content:space-between;gap:17px;min-width:0;min-height:190px;padding:18px;border:1px solid #263342;border-radius:17px;background:linear-gradient(145deg,#111923,#0a0e15);position:relative!important;inset:auto!important;float:none!important;transform:none!important;z-index:auto!important}
+        #tab-seeds #seedVaultContent{display:block!important;width:100%;min-width:0;opacity:1!important;visibility:visible!important;transform:none!important;margin-top:22px}#tab-seeds .vgsv-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))!important;gap:18px;width:100%;min-width:0;align-items:stretch;margin-top:16px;padding:4px}
+        
+        
+        #tab-seeds .vgsv-grid .vg-seed-card{display:flex!important;flex-direction:column;justify-content:space-between;gap:17px;min-width:0;min-height:210px;padding:20px;border:1px solid #275044;border-radius:18px;background:linear-gradient(145deg,#14251f,#0b1515 72%,#091018);box-shadow:0 10px 28px #0005;position:relative!important;inset:auto!important;float:none!important;transform:none!important;z-index:1!important;opacity:1!important;visibility:visible!important}
         #tab-seeds .vgsv-grid .vg-seed-card:hover{border-color:#4ade8077;box-shadow:0 8px 28px #22c55e0b}
         #tab-seeds .vgsv-grid .vg-seed-card h3{color:#f1f5f9;font-size:14px;line-height:1.45;font-weight:900}
         #tab-seeds .vgsv-grid .vg-seed-card p{color:#94a3b8;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
@@ -417,7 +417,7 @@
         <section id="tab-seeds" class="hidden w-full max-w-6xl mx-auto space-y-6" aria-labelledby="seedVaultHeading">
           <div class="vgsv-hero"><div class="vgsv-eyebrow">VGAMEING // WORLD DATABASE</div><h2 id="seedVaultHeading">🌱 SEED <span>VAULT</span></h2><p>Browse the public catalogue by seed number, biome, or structure. Copy any seed in one click — no sign-in required.</p><div class="vgsv-stats"><span><b id="seedVaultCount">105</b> CATALOG ENTRIES</span><span>JAVA / BEDROCK VERSIONS MAY DIFFER</span></div></div>
           <div id="seedVaultLocked" class="vgsv-lock hidden" style="display:none"><div class="vgsv-lock-icon">🔐</div><h3>Sign in to unlock Seed Vault</h3><p>Your account unlocks the complete seed catalog and lets Vgameing keep your progress connected.</p><button type="button" onclick="openLogin()" class="vgsv-primary">SIGN IN WITH GOOGLE</button><small>Already signed in? Wait a moment for your session to sync, then reopen Seed Vault.</small></div>
-          <div id="seedVaultContent" class="space-y-5" style="display:block!important"><div class="vgsv-toolbar"><div class="vgsv-search"><span aria-hidden="true">⌕</span><input type="search" id="seedSearchInput" oninput="filterSeeds()" placeholder="Search seeds, biomes, structures, or numbers…" autocomplete="off" aria-label="Search Seed Vault"></div><div class="vgsv-hint"><span class="vgsv-live-dot"></span> PUBLIC SEED DATABASE <span>•</span> <span id="seedVaultResultCount">105 seeds</span></div></div><div id="seedsGrid" class="vgsv-grid" aria-live="polite"></div></div>
+          <div id="seedVaultContent" class="space-y-5"><div class="vgsv-toolbar"><div class="vgsv-search"><span aria-hidden="true">⌕</span><input type="search" id="seedSearchInput" oninput="filterSeeds()" placeholder="Search seeds, biomes, structures, or numbers…" autocomplete="off" aria-label="Search Seed Vault"></div><div class="vgsv-hint"><span class="vgsv-live-dot"></span> PUBLIC SEED DATABASE <span>•</span> <span id="seedVaultResultCount">105 seeds</span></div></div><div id="seedsGrid" class="vgsv-grid" aria-live="polite"></div></div>
         </section>
 
         <!-- BOSS FIGHT TAB: isolated from Seed Vault and powered by shared Supabase state -->
@@ -2423,7 +2423,7 @@
             const locked = document.getElementById('seedVaultLocked');
             const content = document.getElementById('seedVaultContent');
             if (locked) { locked.classList.add('hidden'); locked.style.display = 'none'; }
-            if (content) { content.classList.remove('hidden'); content.style.setProperty('display','block','important'); content.style.visibility='visible'; }
+            if (content) { content.classList.remove('hidden'); content.style.removeProperty('display'); content.style.removeProperty('visibility'); }
             const count = document.getElementById('seedVaultCount');
             if (count) count.textContent = String(seedCollection.length);
             return true;
@@ -3327,11 +3327,11 @@ function renderMobTable() {
 (function(){
  if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('vg-polish-visible');observer.unobserve(entry.target);}});},{threshold:.08});
- document.querySelectorAll('main > section > div').forEach(function(el){el.classList.add('vg-polish-reveal');observer.observe(el);});
+ document.querySelectorAll('main > section > div:not(#seedVaultContent)').forEach(function(el){el.classList.add('vg-polish-reveal');observer.observe(el);});
  var keys='';document.addEventListener('keydown',function(e){if(e.key.length===1){keys=(keys+e.key.toUpperCase()).slice(-9);if(keys==='MINECRAFT'){document.body.classList.add('vg-easter-egg');setTimeout(function(){document.body.classList.remove('vg-easter-egg');},1700);if(window.vgPlaySound)window.vgPlaySound('success');}}});
 })();
 </script>
-<style>.vg-polish-reveal{opacity:.01;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}.vg-polish-reveal.vg-polish-visible{opacity:1;transform:none}</style>
+<style>.vg-polish-reveal{opacity:.01;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}.vg-polish-reveal.vg-polish-visible{opacity:1;transform:none}#seedVaultContent.vg-polish-reveal{opacity:1!important;transform:none!important;visibility:visible!important}</style>
 
 <!-- VGAMEING ELITE FEATURES PACK -->
 <style>
