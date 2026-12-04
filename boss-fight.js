@@ -81,6 +81,7 @@
     else if (wasDefeated && !state.defeated) setStatus('NEW 24-HOUR RAID CYCLE LIVE — attack the Ender Dragon!');
     else if (!hadState && !state.defeated) setStatus('GLOBAL RAID ONLINE · every strike counts for all players.');
     paintCountdown();
+    refreshFactionTotals(state);
   }
 
   function paintCountdown() {
