@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="vgameing-build" content="2026-10-09-cyberpunk-polish-v1">
     <meta name="theme-color" content="#0b0f19">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" href="assets/favicon.png">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -439,6 +443,22 @@
               <div class="mt-4 rounded-xl border border-purple-300/20 bg-black/30 px-4 py-2"><span class="text-[10px] font-bold tracking-widest text-gray-500">GLOBAL RAID STATUS</span><div id="bossGlobalStatus" class="mt-1 text-sm font-black text-purple-200">SYNCING WITH SERVER…</div></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><button id="bossAttackBtn" type="button" class="rounded-xl bg-gradient-to-r from-purple-600 to-neon-pink px-4 py-4 font-black text-white shadow-lg hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">⚔️ ATTACK THE ENDER DRAGON</button><button id="bossRefreshBtn" type="button" class="rounded-xl border border-gray-700 bg-black/20 px-4 py-4 font-black text-gray-200 hover:border-neon-cyan">↻ SYNC GLOBAL RAID</button></div>
+            <div class="rounded-2xl border border-purple-400/25 bg-black/25 p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div><h3 class="font-black text-white">⚑ Choose your raid faction</h3><p class="text-[11px] text-gray-400">Pick once per account. Every accepted raid strike adds one point to your faction.</p></div>
+                <span id="vgMyFaction" class="rounded-full border border-purple-300/30 px-3 py-2 text-[10px] font-black text-purple-200">NOT JOINED</span>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <select id="vgFactionSelect" class="min-w-0 flex-1 rounded-lg border border-gray-700 bg-[#090912] p-3 text-sm text-white">
+                  <option value="">Choose a faction…</option><option>Redstone Engineers</option><option>Nether Raiders</option><option>Void Explorers</option>
+                </select>
+                <button type="button" id="vgJoinFactionBtn" class="rounded-lg bg-purple-500 px-4 py-3 text-xs font-black text-white">JOIN FACTION</button>
+              </div>
+              <p id="vgFactionStatus" class="text-[10px] text-gray-400" aria-live="polite">Sign in to join and contribute to your faction.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="vgFactionScoreboard">
+                <div class="rounded-xl border border-gray-800 bg-white/5 p-3 text-xs text-gray-500">Loading faction totals…</div>
+              </div>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="rounded-xl border border-gray-800 bg-black/20 p-3"><div class="text-[10px] font-bold text-gray-500">GLOBAL TARGET</div><div id="bossGlobalCount" class="mt-1 text-xl font-black text-neon-cyan">0 / 100,000</div></div><div class="rounded-xl border border-gray-800 bg-black/20 p-3"><div class="text-[10px] font-bold text-gray-500">LAST RAID MESSAGE</div><div id="bossFightLog" class="mt-1 text-xs text-gray-300">Waiting for the first strike…</div></div></div>
             <p class="text-[10px] leading-relaxed text-gray-500">Rewards: every completed world raid grants a standard Dragon Cache; the server rolls a separate 1% chance for the ultra-rare Dragon Heart Relic. Temporary server session pools are cleaned every 2 hours.</p>
           </div>
@@ -556,6 +576,26 @@
               </div>
             </div>
           </div>
+          <section class="rounded-2xl border border-yellow-300/25 bg-neon-card p-5 sm:p-6 space-y-3">
+            <div><span class="text-[10px] font-black tracking-[.2em] text-yellow-200">FRIENDLY ARCADE DUELS</span><h3 class="mt-1 text-xl font-black text-white">⚔️ Challenge a friend 1v1</h3><p class="mt-1 text-xs text-gray-400">Create a private invite link for Reaction Test or Click-Speed. Scores are self-reported, and there are no V-Coin wagers.</p></div>
+            <form id="vgDuelCreateForm" class="grid grid-cols-1 sm:grid-cols-[1fr_180px_auto] gap-2">
+              <input id="vgDuelFriendTag" required maxlength="20" placeholder="Accepted friend's Gamer Tag" class="min-w-0 rounded-lg border border-gray-700 bg-[#090912] p-3 text-sm text-white">
+              <select id="vgDuelGame" class="rounded-lg border border-gray-700 bg-[#090912] p-3 text-sm text-white"><option value="reaction">Reaction Test</option><option value="cps">Click-Speed (CPS)</option></select>
+              <button class="rounded-lg bg-yellow-300 px-4 py-3 text-xs font-black text-black">CREATE INVITE</button>
+            </form>
+            <p id="vgDuelCreateStatus" class="text-xs text-gray-400" aria-live="polite">Only accepted V-Gaming friends can be challenged.</p>
+            <div id="vgDuelInviteLink" class="hidden break-all rounded-lg border border-yellow-300/20 bg-black/20 p-3 text-xs text-yellow-100"></div>
+            <button id="vgDuelCopyLink" type="button" class="hidden rounded-lg border border-yellow-300/30 px-3 py-2 text-xs font-black text-yellow-100">COPY CHALLENGE LINK</button>
+            <div id="vgDuelActivePanel" class="hidden rounded-xl border border-purple-300/25 bg-black/20 p-4 space-y-3">
+              <div id="vgDuelDetails" class="text-sm text-white"></div>
+              <button id="vgDuelAcceptBtn" type="button" class="hidden rounded-lg bg-neon-cyan px-4 py-3 text-xs font-black text-black">ACCEPT CHALLENGE</button>
+              <div id="vgDuelScoreForm" class="hidden flex flex-wrap gap-2">
+                <input id="vgDuelScoreInput" type="number" min="1" max="100000" placeholder="Your result (ms or clicks)" class="min-w-0 flex-1 rounded-lg border border-gray-700 bg-[#090912] p-3 text-sm text-white">
+                <button id="vgDuelSubmitScore" type="button" class="rounded-lg bg-yellow-300 px-4 py-3 text-xs font-black text-black">SUBMIT RESULT</button>
+              </div>
+              <p id="vgDuelResultStatus" class="text-xs text-gray-400" aria-live="polite"></p>
+            </div>
+          </section>
         </section>
 
 <!-- FRIEND TEXT CHAT -->
@@ -611,24 +651,6 @@
               <p id="communitySeedStatus" aria-live="polite" class="text-xs text-gray-400"></p>
             </form>
 
-            <section id="communitySeedAdminPanel" class="hidden mt-5 rounded-2xl border border-yellow-400/30 bg-[#11120f] p-5 sm:p-6 space-y-4">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <span class="text-[10px] font-black tracking-[.2em] text-yellow-300">OWNER ACCESS · PRIVATE MODERATION</span>
-                  <h3 class="mt-1 text-xl font-black text-white">🛡️ Seed Admin Panel</h3>
-                  <p class="mt-1 text-xs text-gray-400">Review player submissions. Approved seeds become public in Verified Community Seeds.</p>
-                </div>
-                <button type="button" onclick="loadPendingCommunitySeeds()" class="rounded-lg border border-yellow-300/40 px-3 py-2 text-xs font-black text-yellow-200 hover:bg-yellow-300/10">↻ Refresh queue</button>
-              </div>
-              <div class="flex flex-wrap gap-2 text-[10px] font-bold">
-                <span id="communitySeedPendingCount" class="rounded-lg border border-yellow-300/25 bg-yellow-300/10 px-3 py-2 text-yellow-200">Pending: —</span>
-                <span class="rounded-lg border border-gray-700 bg-black/20 px-3 py-2 text-gray-400">Only the owner account can moderate</span>
-              </div>
-              <p id="communitySeedAdminStatus" aria-live="polite" class="text-xs text-gray-400">Checking owner access…</p>
-              <div id="communitySeedPendingGrid" class="grid grid-cols-1 gap-3">
-                <div class="rounded-xl border border-gray-800 bg-black/20 p-4 text-xs text-gray-400">Loading moderation queue…</div>
-              </div>
-            </section>
           </div>
 
           <div id="community-panel-redstone" class="community-panel hidden space-y-5">
@@ -667,7 +689,11 @@
               <div class="grid grid-cols-2 gap-2"><select name="contactMethod" class="rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"><option>Discord</option><option>Minecraft Server</option><option>Other</option></select><input name="contactHandle" required minlength="2" maxlength="100" placeholder="Discord tag / server address" class="min-w-0 rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"></div>
               <button class="w-full rounded-xl bg-gradient-to-r from-neon-cyan to-neon-purple py-3 text-sm font-black text-black hover:brightness-110">POST FIND-A-TEAM →</button><p id="lfgStatus" aria-live="polite" class="text-xs text-gray-400"></p>
             </form>
-            <div class="space-y-4"><div class="flex flex-wrap items-end justify-between gap-3"><div><h3 class="text-2xl font-black text-neon-purple">🎮 Players Looking for Group</h3><p class="text-xs text-gray-400 mt-1">Posts expire automatically after seven days.</p></div><button onclick="loadLfgPosts()" class="px-3 py-2 rounded-lg border border-neon-purple/30 text-neon-purple text-xs font-bold">↻ Refresh</button></div><div id="lfgPostsGrid" class="space-y-3"><div class="rounded-xl border border-gray-800 bg-neon-card p-5 text-sm text-gray-400">Loading player posts…</div></div></div>
+            <div class="space-y-4"><div class="flex flex-wrap items-end justify-between gap-3"><div><h3 class="text-2xl font-black text-neon-purple">🎮 Players Looking for Group</h3><p class="text-xs text-gray-400 mt-1">Posts expire automatically after seven days.</p></div><button onclick="loadLfgPosts()" class="px-3 py-2 rounded-lg border border-neon-purple/30 text-neon-purple text-xs font-bold">↻ Refresh</button></div><div class="flex flex-wrap gap-2">
+                <select id="lfgEditionFilter" aria-label="Filter party finder by Minecraft edition" class="rounded-lg border border-gray-700 bg-[#090912] px-3 py-2 text-xs text-white" onchange="renderLfgPosts()"><option value="all">All editions</option><option value="Java">Java only</option><option value="Bedrock">Bedrock only</option><option value="Either">Either edition</option></select>
+                <input id="lfgSearchFilter" type="search" oninput="renderLfgPosts()" placeholder="Search mode, version or region…" class="min-w-0 flex-1 rounded-lg border border-gray-700 bg-[#090912] px-3 py-2 text-xs text-white">
+              </div>
+              <div id="lfgPostsGrid" class="space-y-3"><div class="rounded-xl border border-gray-800 bg-neon-card p-5 text-sm text-gray-400">Loading player posts…</div></div></div>
           </div>
         </section>
 
@@ -916,6 +942,7 @@
             document.getElementById("adminNavBtn")?.remove();
             document.getElementById("tab-admin")?.remove();
             document.getElementById("vgOwnerAdminSection")?.remove();
+            document.getElementById("communitySeedAdminPanel")?.remove();
         }
         async function loadVgPrivateConsoles() {
             if (vgPrivateConsoleLoadPromise) return vgPrivateConsoleLoadPromise;
@@ -954,7 +981,10 @@
                     if (nav && !document.getElementById("adminNavBtn") && payload.nav_html) nav.insertAdjacentHTML("beforeend", payload.nav_html);
                     if (main && !document.getElementById("tab-admin") && payload.admin_html) main.insertAdjacentHTML("beforeend", payload.admin_html);
                     if (ownerMount && !document.getElementById("vgOwnerAdminSection") && payload.owner_html) ownerMount.insertAdjacentHTML("beforeend", payload.owner_html);
-                    return !!document.getElementById("tab-admin") && !!document.getElementById("vgOwnerAdminSection");
+                    const communitySeedForm = document.getElementById("communitySeedForm");
+                    if (communitySeedForm && !document.getElementById("communitySeedAdminPanel") && payload.seed_admin_html) communitySeedForm.insertAdjacentHTML("afterend", payload.seed_admin_html);
+                    if (document.getElementById("communitySeedAdminPanel") && window.refreshCommunitySeedAdmin) await window.refreshCommunitySeedAdmin();
+                    return !!document.getElementById("tab-admin") && !!document.getElementById("vgOwnerAdminSection") && !!document.getElementById("communitySeedAdminPanel");
                 } catch (error) {
                     console.warn("[V-Gaming] Private console could not be loaded:", error);
                     clearVgPrivateConsoles();
@@ -2646,14 +2676,13 @@
 
         // Seed moderation is enforced twice: this UI gate and Supabase RLS.
         // The database policy is the security boundary; this public UID is not a secret.
-        const VG_SEED_ADMIN_UID = "993101bb-56b0-4598-ab4f-5d9a2aafd9f2";
         async function getCommunitySeedAdminSession() {
           const client = window.vgSupabase;
           if (!client) return null;
           try {
             const result = await client.auth.getSession();
             const session = result && result.data && result.data.session;
-            return session && session.user && session.user.id === VG_SEED_ADMIN_UID ? session : null;
+            return session && session.user ? session : null;
           } catch (error) {
             console.warn("[V-Gaming] Seed admin session check failed:", error);
             return null;
@@ -2906,18 +2935,40 @@ function renderMobTable() {
     .vg-task-btn span{font-size:18px;margin-bottom:3px}
     .vg-task-btn.hide-mobile-label{font-size:0}
   }
+  @media(max-width:720px){
+    body{padding-bottom:88px}
+    #vgTaskbar{bottom:max(7px,env(safe-area-inset-bottom));width:calc(100vw - 16px);padding:6px;border-radius:18px;gap:3px;justify-content:space-between}
+    .vg-task-btn{min-width:0;max-width:none;min-height:56px;flex:1;padding:7px 3px;font-size:9px;touch-action:manipulation}
+    .vg-task-btn span{font-size:20px;margin-bottom:3px}
+    #vgTaskbar .vg-task-btn:not([data-mobile-primary="true"]),#vgTaskbar .vg-task-divider{display:none}
+    #vgEliteBtn{display:none}
+    #vgCoinLauncher{left:9px;bottom:94px}
+    #vgElitePanel{padding:8px}
+    .vg-elite-wrap{margin:12px auto;padding:13px}
+    #vgChatButton{right:12px;bottom:94px}
+    main > section{max-width:100%;overflow-wrap:anywhere}
+    input,select,textarea,button{max-width:100%}
+  }
+  @media(min-width:721px) and (max-width:1024px){
+    #vgTaskbar{width:calc(100vw - 28px)}
+    .vg-task-btn{min-width:48px;padding:8px 5px}
+  }
+  html[data-vg-device="mobile"]{--vg-input-font:16px}
+  html[data-vg-device="mobile"] input,html[data-vg-device="mobile"] select,html[data-vg-device="mobile"] textarea{font-size:max(16px,var(--vg-input-font))}
+  @media(hover:none) and (pointer:coarse){button,a{ -webkit-tap-highlight-color:transparent }button{touch-action:manipulation}}
 </style>
 <nav id="vgTaskbar" aria-label="V-Gaming quick navigation">
-  <button class="vg-task-btn" onclick="switchTab('home')"><span>🏠</span>Home</button>
+  <button class="vg-task-btn" data-mobile-primary="true" onclick="switchTab('home')"><span>🏠</span>Home</button>
   <button class="vg-task-btn" onclick="switchTab('challenges')"><span>🎲</span>Challenges</button>
   <button class="vg-task-btn" onclick="switchTab('quiz')"><span>🧠</span>Quiz</button>
-  <button class="vg-task-btn" onclick="switchTab('arcade')"><span>🎮</span>Arcade</button>
-  <button class="vg-task-btn" onclick="switchTab('seeds')"><span>🌱</span>Seeds</button>
+  <button class="vg-task-btn" data-mobile-primary="true" onclick="switchTab('arcade')"><span>🎮</span>Arcade</button>
+  <button class="vg-task-btn" data-mobile-primary="true" onclick="switchTab('seeds')"><span>🌱</span>Seeds</button>
   <button class="vg-task-btn" onclick="switchTab('community')"><span>🧩</span>Community</button>
   <button class="vg-task-btn" onclick="switchTab('leaderboard')"><span>🏆</span>Ranks</button>
   <div class="vg-task-divider"></div>
   <button class="vg-task-btn" type="button" onclick="vgToggleMusicPanel()"><span>⚙️</span>Settings</button>
   <button class="vg-task-btn vg-ai-task" type="button" onclick="document.getElementById('vgChatButton').click()"><span>🤖</span>AI</button>
+  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="document.getElementById('vgEliteBtn')?.click()"><span>✦</span>V-CORE</button>
 </nav>
 <!-- ================= END V-GAMING GAMING TASKBAR ================= -->
 
@@ -3740,6 +3791,115 @@ function renderMobTable() {
   else refreshYoutubeMilestones();
   window.setInterval(refreshYoutubeMilestones,15*60*1000);
 })();
+</script>
+
+<script>
+(function(){
+  const root=document.documentElement;
+  const classify=()=>{
+    const width=window.innerWidth||root.clientWidth||1024;
+    const coarse=window.matchMedia&&window.matchMedia("(pointer: coarse)").matches;
+    const mobile=width<=720&&(coarse||/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent||""));
+    root.dataset.vgDevice=mobile?"mobile":(width<=1024?"tablet":"desktop");
+  };
+  classify();window.addEventListener("resize",classify,{passive:true});
+  window.addEventListener("orientationchange",classify,{passive:true});
+
+  let touchStart=null;
+  document.addEventListener("touchstart",e=>{
+    if(root.dataset.vgDevice!=="mobile"||e.touches.length!==1)return;
+    const target=e.target;
+    if(target.closest("input,textarea,select,button,a,[role=dialog],#vgChatWindow,#vgFriendChatModal,#vgSeedModal,#vgElitePanel")){touchStart=null;return}
+    touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+  },{passive:true});
+  document.addEventListener("touchend",e=>{
+    if(!touchStart||!e.changedTouches.length)return;
+    const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;
+    if(Math.abs(dx)<85||Math.abs(dx)<Math.abs(dy)*1.25)return;
+    const panel=document.getElementById("vgElitePanel");
+    const onCore=panel?.classList.contains("open");
+    const active=document.querySelector("main > section[id^=tab-]:not(.hidden)")?.id?.replace("tab-","");
+    const order=["home","seeds","arcade","vcore"];
+    let current=onCore?3:Math.max(0,order.indexOf(active));
+    let next=Math.max(0,Math.min(3,current+(dx<0?1:-1)));
+    if(next===current)return;
+    if(onCore)panel.classList.remove("open");
+    if(next===3)document.getElementById("vgEliteBtn")?.click();
+    else if(typeof window.switchTab==="function")window.switchTab(order[next]);
+  },{passive:true});
+})();
+</script>
+
+<script>
+(function(){
+ const byId=id=>document.getElementById(id);
+ let lastDuelLink="";
+ async function sb(){if(!window.vgSupabase)throw new Error("Sign-in service is still loading.");const session=await window.vgSupabase.auth.getSession();if(!session?.data?.session)throw new Error("Sign in with Google first.");return window.vgSupabase;}
+ function status(message,bad=false){const el=byId("vgDuelCreateStatus");if(el){el.textContent=message;el.style.color=bad?"#fda4af":"";}}
+ function challengeInfo(message){const el=byId("vgDuelDetails");if(el)el.textContent=message;}
+ async function loadDuelFromUrl(){
+  const params=new URLSearchParams(location.search),id=params.get("duel");
+  if(!id||!byId("vgDuelActivePanel"))return;
+  try{
+   const client=await sb();const {data,error}=await client.rpc("vg_get_arcade_challenge",{p_challenge_id:id});
+   if(error)throw error;
+   const panel=byId("vgDuelActivePanel");panel.classList.remove("hidden");
+   const game=data.game==="reaction"?"Reaction Test (lower milliseconds wins)":"Click-Speed (higher clicks wins)";
+   challengeInfo("Challenge: "+game+" · "+data.challenger_tag+" vs "+data.opponent_tag+" · Status: "+data.status);
+   const accept=byId("vgDuelAcceptBtn"),score=byId("vgDuelScoreForm");
+   accept.classList.toggle("hidden",!(data.is_opponent&&data.status==="pending"));
+   score.classList.toggle("hidden",data.status!=="accepted");
+   byId("vgDuelResultStatus").textContent=data.status==="completed"?(data.winner_id?"Winner: "+(data.winner_id===data.challenger_id?data.challenger_tag:data.opponent_tag):"It's a tie!"):"Scores are self-reported after playing. No V-Coins are staked.";
+   accept.onclick=async()=>{
+    accept.disabled=true;try{const {data:joined,error:joinError}=await client.rpc("vg_join_arcade_challenge",{p_challenge_id:id});if(joinError)throw joinError;await loadDuelFromUrl();}catch(e){byId("vgDuelResultStatus").textContent=e.message;accept.disabled=false;}
+   };
+   byId("vgDuelSubmitScore").onclick=async()=>{
+    const input=byId("vgDuelScoreInput"),scoreValue=Number(input.value);
+    if(!Number.isInteger(scoreValue)||scoreValue<1||scoreValue>100000){byId("vgDuelResultStatus").textContent="Enter a whole-number result between 1 and 100,000.";return;}
+    const button=byId("vgDuelSubmitScore");button.disabled=true;
+    try{const {data:result,error:submitError}=await client.rpc("vg_submit_arcade_challenge_score",{p_challenge_id:id,p_score:scoreValue});if(submitError)throw submitError;input.value="";byId("vgDuelResultStatus").textContent=result.status==="completed"?(result.winner_id?"Match complete. "+(result.winner_id===result.challenger_id?result.challenger_tag:result.opponent_tag)+" wins!":"Match complete — draw."):"Result saved. Waiting for your friend to submit their score.";await loadDuelFromUrl();}
+    catch(e){byId("vgDuelResultStatus").textContent=e.message;}finally{button.disabled=false;}
+   };
+  }catch(e){status(e.message,true);}
+ }
+ document.getElementById("vgDuelCreateForm")?.addEventListener("submit",async e=>{
+  e.preventDefault();const button=e.currentTarget.querySelector("button[type=submit],button:not([type])");button.disabled=true;
+  try{
+   const client=await sb();const {data,error}=await client.rpc("vg_create_arcade_challenge",{p_friend_gamer_tag:byId("vgDuelFriendTag").value.trim(),p_game:byId("vgDuelGame").value});
+   if(error)throw error;
+   const u=new URL(location.href);u.searchParams.set("duel",data.challenge_id);lastDuelLink=u.toString();
+   byId("vgDuelInviteLink").textContent=lastDuelLink;byId("vgDuelInviteLink").classList.remove("hidden");byId("vgDuelCopyLink").classList.remove("hidden");
+   status("Invite created for "+byId("vgDuelFriendTag").value.trim()+". Send them the link.");
+  }catch(error){status(error.message,true);}finally{button.disabled=false;}
+ });
+ byId("vgDuelCopyLink")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(lastDuelLink);status("Challenge link copied. Send it to your accepted friend.");}catch(e){status("Clipboard unavailable. Copy the link shown above.");}});
+ window.addEventListener("vg-auth-ready",loadDuelFromUrl);
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",loadDuelFromUrl,{once:true});else loadDuelFromUrl();
+})();
+</script>
+
+<script>
+(function(){
+ const filter=()=>{const edition=(document.getElementById("lfgEditionFilter")?.value||"all"),q=(document.getElementById("lfgSearchFilter")?.value||"").trim().toLowerCase();document.querySelectorAll("#lfgPostsGrid article").forEach(card=>{const e=card.dataset.edition||"",text=card.textContent.toLowerCase();card.hidden=!(edition==="all"||e===edition)&&!(edition==="Either"&&e==="Either");if(card.hidden===false&&q&&!text.includes(q))card.hidden=true;});};
+ const oldRender=window.renderLfgPosts;
+ document.addEventListener("click",e=>{if(e.target.closest(".lfg-contact-btn")){const btn=e.target.closest(".lfg-contact-btn");if(btn.dataset.method==="Discord"){e.preventDefault();navigator.clipboard?.writeText(btn.dataset.handle||"").then(()=>{btn.textContent="COPIED ✓";}).catch(()=>{window.prompt("Copy this Discord tag:",btn.dataset.handle||"");});}}});
+ window.addEventListener("vg-auth-ready",()=>{if(typeof window.renderLfgPosts==="function")window.renderLfgPosts();});
+ window.vgApplyLfgFilters=filter;
+})();
+</script>
+
+<script>
+(function(){
+ const mount=document.getElementById("vgDeviceModeLabel");
+ const device=document.documentElement.dataset.vgDevice;
+ if(mount)mount.textContent="Optimized for "+(device==="mobile"?"mobile":device==="tablet"?"tablet":"desktop");
+})();
+</script>
+
+<script>
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>console.warn("[V-Gaming] Offline mode registration failed:",error)));
+}
 </script>
 
 <script src="./boss-fight.js" defer></script>
