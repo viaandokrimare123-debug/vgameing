@@ -289,6 +289,7 @@
                     <button onclick="switchTab('youtube')" class="px-6 py-3 rounded-xl bg-neon-pink text-white font-extrabold text-sm tracking-wider hover:opacity-90 transition shadow-lg">WATCH POPULAR VIDEOS</button>
                     <button onclick="switchTab('seeds')" class="px-6 py-3 rounded-xl border border-neon-green text-neon-green font-extrabold text-sm tracking-wider hover:bg-neon-green/10 transition">EXPLORE SEEDS</button>
                     <button type="button" onclick="window.openVgTutorial&&window.openVgTutorial()" class="px-6 py-3 rounded-xl border border-neon-cyan/30 bg-neon-cyan/5 text-neon-cyan font-extrabold text-sm tracking-wider hover:bg-neon-cyan/10 transition">QUICK TOUR</button>
+                    <button id="vgInstallAppBtn" type="button" class="hidden px-6 py-3 rounded-xl border border-yellow-300/40 bg-yellow-300/10 text-yellow-100 font-extrabold text-sm tracking-wider hover:bg-yellow-300/20 transition">⬇ INSTALL V-GAMING</button>
                 </div>
             </div>
 
@@ -576,7 +577,7 @@
               </div>
             </div>
           </div>
-          <section class="rounded-2xl border border-yellow-300/25 bg-neon-card p-5 sm:p-6 space-y-3">
+          <section id="vgDuelChallengeSection" class="hidden rounded-2xl border border-yellow-300/25 bg-neon-card p-5 sm:p-6 space-y-3">
             <div><span class="text-[10px] font-black tracking-[.2em] text-yellow-200">FRIENDLY ARCADE DUELS</span><h3 class="mt-1 text-xl font-black text-white">⚔️ Challenge a friend 1v1</h3><p class="mt-1 text-xs text-gray-400">Create a private invite link for Reaction Test or Click-Speed. Scores are self-reported, and there are no V-Coin wagers.</p></div>
             <form id="vgDuelCreateForm" class="grid grid-cols-1 sm:grid-cols-[1fr_180px_auto] gap-2">
               <input id="vgDuelFriendTag" required maxlength="20" placeholder="Accepted friend's Gamer Tag" class="min-w-0 rounded-lg border border-gray-700 bg-[#090912] p-3 text-sm text-white">
@@ -3859,6 +3860,10 @@ function renderMobTable() {
  async function sb(){if(!window.vgSupabase)throw new Error("Sign-in service is still loading.");const session=await window.vgSupabase.auth.getSession();if(!session?.data?.session)throw new Error("Sign in with Google first.");return window.vgSupabase;}
  function status(message,bad=false){const el=byId("vgDuelCreateStatus");if(el){el.textContent=message;el.style.color=bad?"#fda4af":"";}}
  function challengeInfo(message){const el=byId("vgDuelDetails");if(el)el.textContent=message;}
+ function updateDuelSectionAccess(){
+  const section=byId("vgDuelChallengeSection");
+  if(section)section.classList.toggle("hidden",!window.vgAuthUser);
+ }
  async function loadDuelFromUrl(){
   const params=new URLSearchParams(location.search),id=params.get("duel");
   if(!id||!byId("vgDuelActivePanel"))return;
@@ -3928,8 +3933,9 @@ function renderMobTable() {
   }catch(error){status(error.message,true);}finally{button.disabled=false;}
  });
  byId("vgDuelCopyLink")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(lastDuelLink);status("Challenge link copied. Send it to your accepted friend.");}catch(e){status("Clipboard unavailable. Copy the link shown above.");}});
- window.addEventListener("vg-auth-ready",loadDuelFromUrl);
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",loadDuelFromUrl,{once:true});else loadDuelFromUrl();
+ window.addEventListener("vg-auth-ready",()=>{updateDuelSectionAccess();loadDuelFromUrl();});
+ if(window.vgSupabase?.auth?.onAuthStateChange)window.vgSupabase.auth.onAuthStateChange(()=>updateDuelSectionAccess());
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{updateDuelSectionAccess();loadDuelFromUrl();},{once:true});else{updateDuelSectionAccess();loadDuelFromUrl();}
  window.setInterval(()=>{if(new URLSearchParams(location.search).has("duel")&&document.visibilityState==="visible")loadDuelFromUrl();},10000);
 })();
 </script>
@@ -3965,6 +3971,27 @@ function renderMobTable() {
  let attempts=0;
  const wait=setInterval(()=>{connect();attempts++;if(connected||attempts>=24)clearInterval(wait);},500);
  setInterval(()=>{if(isLfgVisible()&&typeof window.loadLfgPosts==="function")window.loadLfgPosts();},45000);
+})();
+</script>
+
+<script>
+(function(){
+ let deferredInstall=null;
+ const button=document.getElementById("vgInstallAppBtn");
+ if(!button)return;
+ window.addEventListener("beforeinstallprompt",event=>{
+  event.preventDefault();deferredInstall=event;button.classList.remove("hidden");
+ });
+ button.addEventListener("click",async()=>{
+  if(!deferredInstall){
+   button.textContent="Use browser menu → Install app";
+   return;
+  }
+  deferredInstall.prompt();
+  try{await deferredInstall.userChoice;}catch(_){}
+  deferredInstall=null;button.classList.add("hidden");
+ });
+ window.addEventListener("appinstalled",()=>{deferredInstall=null;button.classList.add("hidden");});
 })();
 </script>
 
