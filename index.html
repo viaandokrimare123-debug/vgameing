@@ -607,6 +607,25 @@
               <button class="w-full rounded-xl bg-neon-green py-3 text-sm font-black text-black hover:brightness-110">SEND FOR VERIFICATION →</button>
               <p id="communitySeedStatus" aria-live="polite" class="text-xs text-gray-400"></p>
             </form>
+
+            <section id="communitySeedAdminPanel" class="hidden mt-5 rounded-2xl border border-yellow-400/30 bg-[#11120f] p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-black tracking-[.2em] text-yellow-300">OWNER ACCESS · PRIVATE MODERATION</span>
+                  <h3 class="mt-1 text-xl font-black text-white">🛡️ Seed Admin Panel</h3>
+                  <p class="mt-1 text-xs text-gray-400">Review player submissions. Approved seeds become public in Verified Community Seeds.</p>
+                </div>
+                <button type="button" onclick="loadPendingCommunitySeeds()" class="rounded-lg border border-yellow-300/40 px-3 py-2 text-xs font-black text-yellow-200 hover:bg-yellow-300/10">↻ Refresh queue</button>
+              </div>
+              <div class="flex flex-wrap gap-2 text-[10px] font-bold">
+                <span id="communitySeedPendingCount" class="rounded-lg border border-yellow-300/25 bg-yellow-300/10 px-3 py-2 text-yellow-200">Pending: —</span>
+                <span class="rounded-lg border border-gray-700 bg-black/20 px-3 py-2 text-gray-400">Only the owner account can moderate</span>
+              </div>
+              <p id="communitySeedAdminStatus" aria-live="polite" class="text-xs text-gray-400">Checking owner access…</p>
+              <div id="communitySeedPendingGrid" class="grid grid-cols-1 gap-3">
+                <div class="rounded-xl border border-gray-800 bg-black/20 p-4 text-xs text-gray-400">Loading moderation queue…</div>
+              </div>
+            </section>
           </div>
 
           <div id="community-panel-redstone" class="community-panel hidden space-y-5">
@@ -2521,7 +2540,7 @@
             const active = btn.getAttribute("onclick").indexOf("'" + name + "'") >= 0;
             btn.className = "community-tab px-4 py-2 rounded-xl border text-xs font-black " + (active ? "border-neon-cyan/50 bg-neon-cyan/10 text-neon-cyan" : "border-gray-700 text-gray-300");
           });
-          if (name === "seeds") loadCommunitySeeds();
+          if (name === "seeds") { loadCommunitySeeds(); if (window.refreshCommunitySeedAdmin) window.refreshCommunitySeedAdmin(); }
           if (name === "lfg") loadLfgPosts();
           if (name === "mobs") renderMobTable();
           if (name === "redstone") calculateRedstone();
@@ -2567,6 +2586,127 @@
           try { await navigator.clipboard.writeText(seed); alert("Seed copied! Paste it into your Minecraft world settings."); }
           catch (_) { window.prompt("Copy this Minecraft seed:", seed); }
         }
+
+        // Seed moderation is enforced twice: this UI gate and Supabase RLS.
+        // The database policy is the security boundary; this public UID is not a secret.
+        const VG_SEED_ADMIN_UID = "993101bb-56b0-4598-ab4f-5d9a2aafd9f2";
+        async function getCommunitySeedAdminSession() {
+          const client = window.vgSupabase;
+          if (!client) return null;
+          try {
+            const result = await client.auth.getSession();
+            const session = result && result.data && result.data.session;
+            return session && session.user && session.user.id === VG_SEED_ADMIN_UID ? session : null;
+          } catch (error) {
+            console.warn("[Vgameing] Seed admin session check failed:", error);
+            return null;
+          }
+        }
+
+        window.loadPendingCommunitySeeds = async function() {
+          const panel = document.getElementById("communitySeedAdminPanel");
+          const grid = document.getElementById("communitySeedPendingGrid");
+          const status = document.getElementById("communitySeedAdminStatus");
+          const count = document.getElementById("communitySeedPendingCount");
+          if (!panel || !grid) return;
+          const session = await getCommunitySeedAdminSession();
+          if (!session) {
+            panel.classList.add("hidden");
+            if (status) status.textContent = "Owner sign-in required.";
+            return;
+          }
+          panel.classList.remove("hidden");
+          grid.innerHTML = '<div class="rounded-xl border border-gray-800 bg-black/20 p-4 text-xs text-gray-400">Loading pending submissions…</div>';
+          if (status) status.textContent = "Secure owner session confirmed. Fetching pending seeds…";
+          try {
+            const result = await window.vgSupabase
+              .from("community_seeds")
+              .select("id,title,seed,edition,mc_version,biome,structures,coordinates,screenshot_url,notes,submitted_by,created_at,is_verified")
+              .eq("is_verified", false)
+              .order("created_at", { ascending: false })
+              .limit(100);
+            if (result.error) throw result.error;
+            const rows = result.data || [];
+            if (count) count.textContent = "Pending: " + rows.length;
+            if (status) status.textContent = rows.length ? "Review each seed carefully against its edition and Minecraft version before approving." : "Queue is clear — no pending submissions right now.";
+            if (!rows.length) {
+              grid.innerHTML = '<div class="rounded-xl border border-dashed border-gray-700 bg-black/20 p-6 text-center text-sm text-gray-400">No pending seeds. New player submissions will appear here.</div>';
+              return;
+            }
+            grid.innerHTML = rows.map(function(seed) {
+              const imageUrl = safeHttpUrl(seed.screenshot_url);
+              const image = imageUrl ? '<a href="' + safeText(imageUrl) + '" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="' + safeText(imageUrl) + '" alt="Submission screenshot" class="mb-3 h-40 w-full rounded-xl border border-gray-700 object-cover"></a>' : "";
+              const created = seed.created_at ? new Date(seed.created_at).toLocaleString() : "Date unavailable";
+              return '<article class="rounded-xl border border-yellow-300/20 bg-black/25 p-4">' + image +
+                '<div class="flex flex-wrap items-start justify-between gap-2"><h4 class="font-black text-white">' + safeText(seed.title) + '</h4><span class="rounded-full border border-yellow-300/30 bg-yellow-300/10 px-2 py-1 text-[9px] font-black text-yellow-200">PENDING</span></div>' +
+                '<p class="mt-2 break-all font-mono text-lg text-neon-green">' + safeText(seed.seed) + '</p>' +
+                '<div class="mt-2 flex flex-wrap gap-2 text-[10px]"><span class="rounded bg-white/5 px-2 py-1 text-gray-300">' + safeText(seed.edition) + '</span><span class="rounded bg-white/5 px-2 py-1 text-gray-300">MC ' + safeText(seed.mc_version) + '</span><span class="rounded bg-white/5 px-2 py-1 text-gray-300">' + safeText(seed.biome) + '</span></div>' +
+                (seed.structures ? '<p class="mt-3 text-xs text-gray-300"><b>Structures:</b> ' + safeText(seed.structures) + '</p>' : '') +
+                (seed.coordinates ? '<p class="mt-1 text-xs text-gray-300"><b>Coordinates:</b> ' + safeText(seed.coordinates) + '</p>' : '') +
+                (seed.notes ? '<p class="mt-2 whitespace-pre-wrap text-xs text-gray-400">' + safeText(seed.notes) + '</p>' : '') +
+                '<div class="mt-3 flex flex-wrap justify-between gap-2 border-t border-gray-800 pt-3 text-[10px] text-gray-500"><span>By ' + safeText(seed.submitted_by) + '</span><span>' + safeText(created) + '</span></div>' +
+                '<div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2"><button type="button" data-seed-admin-approve="' + safeText(seed.id) + '" class="rounded-lg bg-neon-green px-3 py-3 text-xs font-black text-black hover:brightness-110">✓ APPROVE & PUBLISH</button><button type="button" data-seed-admin-reject="' + safeText(seed.id) + '" class="rounded-lg border border-neon-pink/50 bg-neon-pink/10 px-3 py-3 text-xs font-black text-neon-pink hover:bg-neon-pink/20">✕ REJECT & DELETE</button></div>' +
+                '</article>';
+            }).join("");
+
+            grid.querySelectorAll("[data-seed-admin-approve]").forEach(function(button) {
+              button.addEventListener("click", function() { moderateCommunitySeed(button.getAttribute("data-seed-admin-approve"), "approve", button); });
+            });
+            grid.querySelectorAll("[data-seed-admin-reject]").forEach(function(button) {
+              button.addEventListener("click", function() { moderateCommunitySeed(button.getAttribute("data-seed-admin-reject"), "reject", button); });
+            });
+          } catch (error) {
+            console.error("[Vgameing] Could not load moderation queue:", error);
+            if (status) status.textContent = "Could not load the queue: " + (error.message || "Database request failed.");
+            grid.innerHTML = '<div class="rounded-xl border border-neon-pink/30 bg-black/20 p-4 text-sm text-gray-300">Could not load pending seeds. Check your connection and try refreshing.</div>';
+          }
+        };
+
+        async function moderateCommunitySeed(id, action, button) {
+          const session = await getCommunitySeedAdminSession();
+          if (!session || !id || !window.vgSupabase) {
+            alert("Owner sign-in is required to moderate seeds.");
+            await window.loadPendingCommunitySeeds();
+            return;
+          }
+          if (action === "reject" && !window.confirm("Reject and permanently delete this seed submission? This cannot be undone.")) return;
+          if (button) { button.disabled = true; button.textContent = action === "approve" ? "PUBLISHING…" : "DELETING…"; }
+          const status = document.getElementById("communitySeedAdminStatus");
+          try {
+            let result;
+            if (action === "approve") {
+              result = await window.vgSupabase.from("community_seeds")
+                .update({ is_verified: true })
+                .eq("id", id).eq("is_verified", false).select("id");
+            } else {
+              result = await window.vgSupabase.from("community_seeds")
+                .delete().eq("id", id).eq("is_verified", false).select("id");
+            }
+            if (result.error) throw result.error;
+            if (!result.data || !result.data.length) throw new Error("This pending submission was not found or was already reviewed.");
+            if (status) status.textContent = action === "approve" ? "✅ Seed approved and published." : "Submission rejected and removed.";
+            await window.loadPendingCommunitySeeds();
+            if (action === "approve") await loadCommunitySeeds();
+          } catch (error) {
+            console.error("[Vgameing] Seed moderation failed:", error);
+            if (status) status.textContent = "⚠️ " + (error.message || "Could not update this submission.");
+            if (button) { button.disabled = false; button.textContent = action === "approve" ? "✓ APPROVE & PUBLISH" : "✕ REJECT & DELETE"; }
+          }
+        }
+
+        window.refreshCommunitySeedAdmin = async function() {
+          const panel = document.getElementById("communitySeedAdminPanel");
+          if (!panel) return;
+          const session = await getCommunitySeedAdminSession();
+          if (!session) {
+            panel.classList.add("hidden");
+            return;
+          }
+          panel.classList.remove("hidden");
+          await window.loadPendingCommunitySeeds();
+        };
+        window.addEventListener("vg-auth-ready", function() { window.refreshCommunitySeedAdmin(); });
+
         document.getElementById("communitySeedForm")?.addEventListener("submit", async function(event) {
           event.preventDefault();
           const form = event.currentTarget;
