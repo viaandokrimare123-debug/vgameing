@@ -89,7 +89,7 @@
         #tab-seeds .vgsv-grid .vg-seed-card:hover{border-color:#4ade8077;box-shadow:0 8px 28px #22c55e0b}
         #tab-seeds .vgsv-grid .vg-seed-card h3{color:#f1f5f9;font-size:14px;line-height:1.45;font-weight:900}
         #tab-seeds .vgsv-grid .vg-seed-card p{color:#94a3b8;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
-        #tab-seeds .vgsv-grid .vg-seed-card .vgsv-seed-number{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #263342;border-radius:11px;background:#060a10}
+        #tab-seeds .vgsv-grid .vg-seed-card .vgsv-seed-number{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #263342;border-radius:11px;background:#060a10};flex-wrap:wrap
         #tab-seeds .vgsv-grid .vg-seed-card .vgsv-seed-number>span{color:#86efac;font:800 12px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
         #tab-seeds .vgsv-grid .vg-seed-card button{flex:0 0 auto;border:1px solid #4ade8066;border-radius:8px;padding:7px 10px;background:#22c55e15;color:#86efac;font-size:10px;font-weight:950;cursor:pointer}
         #tab-seeds .vgsv-grid .vg-seed-card button:hover{background:#22c55e;color:#06110a}
@@ -420,7 +420,7 @@
           <div id="seedVaultContent" class="hidden space-y-5"><div class="vgsv-toolbar"><div class="vgsv-search"><span aria-hidden="true">⌕</span><input type="search" id="seedSearchInput" oninput="filterSeeds()" placeholder="Search seeds, biomes, structures, or numbers…" autocomplete="off" aria-label="Search Seed Vault"></div><div class="vgsv-hint"><span class="vgsv-live-dot"></span> PUBLIC SEED DATABASE <span>•</span> <span id="seedVaultResultCount">105 seeds</span></div></div><div id="seedsGrid" class="vgsv-grid" aria-live="polite"></div></div>
         </section>
 
-        <!-- BOSS FIGHT TAB: isolated from Seed Vault and powered by shared Supabase state --> isolated from Seed Vault and powered by shared Supabase state -->
+        <!-- BOSS FIGHT TAB: isolated from Seed Vault and powered by shared Supabase state -->
         <section id="tab-boss-fight" class="hidden space-y-6 w-full max-w-5xl mx-auto" aria-labelledby="bossFightHeading">
           <div class="rounded-3xl border border-purple-400/40 bg-gradient-to-br from-[#160b2b] via-[#0b1022] to-[#080d19] p-6 sm:p-9 neon-glow-pink overflow-hidden">
             <div class="text-[10px] font-black tracking-[.25em] text-purple-300">VGAMEING // END DIMENSION RAID</div>
@@ -908,6 +908,7 @@
                 () => initHomeFeatured(),
                 () => startNewQuiz(),
                 () => renderSeeds(seedCollection),
+                () => refreshSeedVaultAccess(),
                 () => renderThumbnailsAndVideos(),
                 () => renderLeaderboard(),
                 () => loadCommunitySeeds(),
