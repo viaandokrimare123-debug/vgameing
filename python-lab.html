@@ -74,14 +74,14 @@ let pyodide;
 async function start(){try{pyodide=await loadPyodide();self.postMessage({type:"ready",version:pyodide.runPython("import sys; sys.version.split()[0]")})}catch(e){self.postMessage({type:"fatal",text:String(e)})}}
 self.onmessage=async(event)=>{const d=event.data;if(d.type!=="run"||!pyodide)return;try{
 pyodide.globals.set("__user_code",d.code);
-const result=pyodide.runPython(`import io, contextlib, traceback
+const result=pyodide.runPython(\`import io, contextlib, traceback
 __out = io.StringIO()
 try:
     with contextlib.redirect_stdout(__out), contextlib.redirect_stderr(__out):
         exec(compile(__user_code, "<vgameing>", "exec"), {"__name__": "__main__"})
 except BaseException:
     traceback.print_exc(file=__out)
-__out.getvalue()`);
+__out.getvalue()\`);
 self.postMessage({type:"done",id:d.id,text:result||"(Program finished with no output.)"});
 }catch(e){self.postMessage({type:"done",id:d.id,text:String(e),error:true})}}};
 start();`;
