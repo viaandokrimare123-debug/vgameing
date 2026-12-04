@@ -3828,7 +3828,7 @@ function renderMobTable() {
   document.addEventListener("touchstart",e=>{
     if(root.dataset.vgDevice!=="mobile"||e.touches.length!==1)return;
     const target=e.target;
-    if(target.closest("input,textarea,select,button,a,[role=dialog],#vgChatWindow,#vgFriendChatModal,#vgSeedModal,#vgElitePanel")){touchStart=null;return}
+    if(target.closest("input,textarea,select,button,a,#vgChatWindow,#vgFriendChatModal,#vgSeedModal")){touchStart=null;return}
     touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
   },{passive:true});
   document.addEventListener("touchend",e=>{
@@ -3859,6 +3859,7 @@ function renderMobTable() {
  async function loadDuelFromUrl(){
   const params=new URLSearchParams(location.search),id=params.get("duel");
   if(!id||!byId("vgDuelActivePanel"))return;
+  if(typeof window.switchTab==="function")window.switchTab("friends");
   try{
    const client=await sb();const {data,error}=await client.rpc("vg_get_arcade_challenge",{p_challenge_id:id});
    if(error)throw error;
