@@ -681,7 +681,7 @@
 
           <div id="community-panel-lfg" class="community-panel hidden grid grid-cols-1 lg:grid-cols-[.85fr_1.15fr] gap-5">
             <form id="lfgForm" class="rounded-2xl border border-neon-purple/30 bg-neon-card p-5 sm:p-6 space-y-3 h-fit">
-              <div><span class="text-[10px] font-black tracking-widest text-neon-purple">PARTY FINDER</span><h3 class="text-xl font-black mt-1">🤝 Post an LFG Request</h3><p class="text-xs text-gray-400 mt-1">Share a safe contact method and what kind of team you need. Never post passwords or personal details.</p></div>
+              <div><span class="text-[10px] font-black tracking-widest text-neon-purple">PARTY FINDER</span><h3 class="text-xl font-black mt-1">🤝 Post an LFG Request</h3><p class="text-xs text-gray-400 mt-1">Share a public gaming handle only. Never post your real name, phone number, school, password or private details.</p></div>
               <input name="username" required minlength="2" maxlength="32" placeholder="Minecraft / V-Gaming name" class="w-full rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm">
               <div class="grid grid-cols-2 gap-2"><select name="mode" class="rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"><option>Survival</option><option>Minigames</option><option>Build Team</option><option>Server Collab</option><option>Other</option></select><select name="edition" class="rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"><option>Either</option><option>Java</option><option>Bedrock</option></select></div>
               <div class="grid grid-cols-2 gap-2"><input name="version" maxlength="40" value="Any" placeholder="Version" class="min-w-0 rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"><input name="region" maxlength="60" value="Any" placeholder="Region / timezone" class="min-w-0 rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"></div>
@@ -2835,11 +2835,30 @@
           const grid = document.getElementById("lfgPostsGrid");
           if (!grid) return;
           if (!lfgRows.length) { grid.innerHTML = '<div class="rounded-xl border border-gray-800 bg-neon-card p-6 text-sm text-gray-400">No active posts yet. Create the first squad request! 🎮</div>'; return; }
-          grid.innerHTML = lfgRows.map(function(p) {
-            return '<article class="rounded-2xl border border-neon-purple/25 bg-neon-card p-4"><div class="flex flex-wrap items-start justify-between gap-2"><div><h4 class="font-black text-white">' + safeText(p.username) + '</h4><p class="mt-1 text-[10px] text-neon-purple">' + safeText(p.game_mode) + ' • ' + safeText(p.edition) + ' • ' + safeText(p.mc_version) + '</p></div><span class="rounded-full border border-neon-green/30 px-2 py-1 text-[9px] text-neon-green">OPEN TO TEAMMATES</span></div><p class="mt-3 text-sm text-gray-300 whitespace-pre-wrap">' + safeText(p.description) + '</p><div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-800 pt-3"><span class="text-[10px] text-gray-500">🌐 ' + safeText(p.region) + ' • ' + safeText(p.contact_method) + '</span><button data-contact-method="' + safeText(p.contact_method) + '" data-contact-handle="' + safeText(p.contact_handle) + '" class="lfg-contact-btn rounded-lg bg-neon-purple/15 border border-neon-purple/30 px-3 py-2 text-xs font-bold text-neon-cyan">VIEW CONTACT</button></div><p class="mt-2 text-[10px] text-gray-600">Expires ' + safeText(new Date(p.expires_at).toLocaleDateString()) + '</p></article>';
+          const edition = document.getElementById("lfgEditionFilter")?.value || "all";
+          const query = (document.getElementById("lfgSearchFilter")?.value || "").trim().toLowerCase();
+          const rows = lfgRows.filter(function(p) {
+            const editionMatch = edition === "all" || p.edition === edition || (edition === "Either" && p.edition === "Either");
+            const searchMatch = !query || [p.username,p.game_mode,p.edition,p.mc_version,p.region,p.description].join(" ").toLowerCase().includes(query);
+            return editionMatch && searchMatch;
+          });
+          if (!rows.length) { grid.innerHTML = '<div class="rounded-xl border border-gray-800 bg-neon-card p-6 text-sm text-gray-400">No players match this filter. Try another edition or search.</div>'; return; }
+          grid.innerHTML = rows.map(function(p) {
+            const discord = String(p.contact_method || "").toLowerCase() === "discord";
+            const contactButton = discord
+              ? '<button data-handle="' + safeText(p.contact_handle) + '" class="lfg-copy-discord rounded-lg bg-neon-purple/15 border border-neon-purple/30 px-3 py-2 text-xs font-bold text-neon-cyan">COPY DISCORD TAG</button>'
+              : '<button data-contact-method="' + safeText(p.contact_method) + '" data-contact-handle="' + safeText(p.contact_handle) + '" class="lfg-contact-btn rounded-lg bg-neon-purple/15 border border-neon-purple/30 px-3 py-2 text-xs font-bold text-neon-cyan">VIEW CONTACT</button>';
+            return '<article data-edition="' + safeText(p.edition) + '" class="rounded-2xl border border-neon-purple/25 bg-neon-card p-4"><div class="flex flex-wrap items-start justify-between gap-2"><div><h4 class="font-black text-white">' + safeText(p.username) + '</h4><p class="mt-1 text-[10px] text-neon-purple">' + safeText(p.game_mode) + ' • ' + safeText(p.edition) + ' • ' + safeText(p.mc_version) + '</p></div><span class="rounded-full border border-neon-green/30 px-2 py-1 text-[9px] text-neon-green">OPEN TO TEAMMATES</span></div><p class="mt-3 text-sm text-gray-300 whitespace-pre-wrap">' + safeText(p.description) + '</p><div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-800 pt-3"><span class="text-[10px] text-gray-500">🌐 ' + safeText(p.region) + ' • ' + safeText(p.contact_method) + '</span>' + contactButton + '</div><p class="mt-2 text-[10px] text-gray-600">Expires ' + safeText(new Date(p.expires_at).toLocaleDateString()) + '</p></article>';
           }).join("");
           grid.querySelectorAll(".lfg-contact-btn").forEach(function(btn) {
             btn.addEventListener("click", function(){ revealLfgContact(btn.getAttribute("data-contact-method") || "Contact", btn.getAttribute("data-contact-handle") || ""); });
+          });
+          grid.querySelectorAll(".lfg-copy-discord").forEach(function(btn) {
+            btn.addEventListener("click", async function() {
+              const handle = btn.getAttribute("data-handle") || "";
+              try { await navigator.clipboard.writeText(handle); btn.textContent = "COPIED ✓"; }
+              catch (_) { window.prompt("Copy this Discord tag:", handle); }
+            });
           });
         }
         function revealLfgContact(method, handle) {
@@ -3875,16 +3894,6 @@ function renderMobTable() {
  byId("vgDuelCopyLink")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(lastDuelLink);status("Challenge link copied. Send it to your accepted friend.");}catch(e){status("Clipboard unavailable. Copy the link shown above.");}});
  window.addEventListener("vg-auth-ready",loadDuelFromUrl);
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",loadDuelFromUrl,{once:true});else loadDuelFromUrl();
-})();
-</script>
-
-<script>
-(function(){
- const filter=()=>{const edition=(document.getElementById("lfgEditionFilter")?.value||"all"),q=(document.getElementById("lfgSearchFilter")?.value||"").trim().toLowerCase();document.querySelectorAll("#lfgPostsGrid article").forEach(card=>{const e=card.dataset.edition||"",text=card.textContent.toLowerCase();card.hidden=!(edition==="all"||e===edition)&&!(edition==="Either"&&e==="Either");if(card.hidden===false&&q&&!text.includes(q))card.hidden=true;});};
- const oldRender=window.renderLfgPosts;
- document.addEventListener("click",e=>{if(e.target.closest(".lfg-contact-btn")){const btn=e.target.closest(".lfg-contact-btn");if(btn.dataset.method==="Discord"){e.preventDefault();navigator.clipboard?.writeText(btn.dataset.handle||"").then(()=>{btn.textContent="COPIED ✓";}).catch(()=>{window.prompt("Copy this Discord tag:",btn.dataset.handle||"");});}}});
- window.addEventListener("vg-auth-ready",()=>{if(typeof window.renderLfgPosts==="function")window.renderLfgPosts();});
- window.vgApplyLfgFilters=filter;
 })();
 </script>
 
