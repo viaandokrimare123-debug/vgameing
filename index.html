@@ -3149,9 +3149,9 @@ function renderMobTable() {
     if(friendName.test(q)){
       return "Hussain is the owner's friend. 🤝";
     }
-    const asksIdentity=/\b(are you|r u|who are you|what are you|your name|which ai|what ai)\b/i.test(q);
+    const asksIdentity=/\\b(are you|you are|r u|who are you|what are you|your name|which ai|what ai|is this)\\b/i.test(q);
     const mentionsOtherAi=/\b(chatgpt|chat gpt|gemini|google ai|copilot|claude|deepseek|grok|meta ai|llama)\b/i.test(q);
-    if(asksIdentity && mentionsOtherAi){
+    if(mentionsOtherAi && (asksIdentity || /^(chatgpt|chat gpt|gemini|google ai|copilot|claude|deepseek|grok|meta ai|llama)[?.! ]*$/i.test(q))){
       return "No — I'm V-Gaming AI, the AI assistant of V-Gaming Hub. 🎮";
     }
     if(/\b(what is your name|whats your name|who are you)\b/i.test(q)){
