@@ -11,6 +11,7 @@
   let raidState = null;
   let eventEndAt = 0;
   let stateRefreshBusy = false;
+  let bossRealtimeChannel = null;
 
   function client() {
     return window.vgSupabase || (typeof vgSupabase !== 'undefined' ? vgSupabase : null);
@@ -117,6 +118,37 @@
     }
   }
 
+  // Realtime pushes each accepted global state update to every connected player.
+  // A slower RPC refresh remains as a fallback for missed/disconnected Realtime events.
+  function setupRealtimeSync() {
+    const sb = client();
+    if (!sb || bossRealtimeChannel) return;
+
+    bossRealtimeChannel = sb
+      .channel('vg-boss-state-live')
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'vg_boss_event_state',
+          filter: 'id=eq.1'
+        },
+        payload => {
+          if (payload && payload.new) paintState(payload.new);
+        }
+      )
+      .subscribe(status => {
+        if (status === 'SUBSCRIBED') {
+          setStatus('LIVE SYNC CONNECTED · accepted attacks update for every player.');
+          refreshState();
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.warn('[Vgameing] Boss Realtime channel status:', status);
+          // The 15-second RPC refresh below remains active as a fallback.
+        }
+      });
+  }
+
   async function attack() {
     if (busy || !raidState || raidState.defeated) return;
     const sb = client();
@@ -194,13 +226,17 @@
       initialized = true;
     }
     refreshState();
+    setupRealtimeSync();
     paintCountdown();
   };
 
   if (!window.__vgBossSystemsStarted) {
     window.__vgBossSystemsStarted = true;
     window.setInterval(paintCountdown, 1000);
-    window.setInterval(refreshState, 15000);
+    window.setInterval(() => {
+      setupRealtimeSync();
+      refreshState();
+    }, 15000);
     window.setInterval(resetTemporaryClientState, CLIENT_CLEANUP_MS);
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', window.initBossFight, { once: true });
