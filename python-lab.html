@@ -41,8 +41,11 @@ while count <= 5:
 <button class="example" data-example="math"><strong>04 · Math powers</strong><span>Variables, calculations and output</span></button>
 <button class="example" data-example="list"><strong>05 · Gamer inventory</strong><span>Work with Python lists and loops</span></button>
 <button class="example" data-example="if"><strong>06 · Rank checker</strong><span>Use if / elif / else</span></button>
+<button class="example" data-example="mc_give"><strong>07 · Minecraft /give command</strong><span>Build a simple item command</span></button>
+<button class="example" data-example="pixel_art"><strong>08 · Pixel-art coordinates</strong><span>Convert a text grid into block positions</span></button>
+<button class="example" data-example="loot_table"><strong>09 · Loot table JSON</strong><span>Generate a starter Java loot table</span></button>
 </div>
-<div class="feature"><div>✓ <span>Actual Python execution</span> powered by Pyodide/WebAssembly</div><div>✓ <span>Stop button</span> for infinite loops</div><div>✓ Works in modern desktop and mobile browsers</div><div>⚠️ Browser sandbox: local computer files and native desktop packages aren't available.</div><div>⚠️ <code>input()</code> prompts aren't supported in this first version; use fixed variables while practising.</div></div>
+<div class="feature"><div>✓ <span>Actual Python execution</span> powered by Pyodide/WebAssembly</div><div>✓ <span>Stop button</span> for infinite loops</div><div>✓ Works in modern desktop and mobile browsers</div><div>⚠️ Browser sandbox: local computer files and native desktop packages aren't available.</div><div>⚠️ <code>input()</code> prompts aren't supported in this first version; use fixed variables while practising.</div><div>✓ Minecraft snippets generate text locally: <span>commands, block coordinates and loot table JSON</span>. Check syntax against your Java/Bedrock version before using it.</div></div>
 </aside>
 </div>
 <footer>V-GAMING HUB · BUILT FOR PLAYERS WHO CODE</footer>
@@ -54,7 +57,10 @@ count:'count = 1\nwhile count <= 10:\n    print(count)\n    count = count + 1\n\
 guess:'import random\nsecret = random.randint(1, 10)\nguess = 7\nprint("Secret number:", secret)\nprint("Your guess:", guess)\nif guess == secret:\n    print("You got it!")\nelse:\n    print("Try another guess!")',
 math:'coins = 150\nbonus = 25\ntotal = coins + bonus\nprint("Starting V-Coins:", coins)\nprint("Bonus:", bonus)\nprint("Total:", total)',
 list:'inventory = ["sword", "apple", "diamond"]\nfor item in inventory:\n    print("Item:", item)\nprint("Inventory size:", len(inventory))',
-if:'score = 85\nif score >= 90:\n    print("S Rank!")\nelif score >= 70:\n    print("A Rank!")\nelse:\n    print("Keep practising!")'
+if:'score = 85\nif score >= 90:\n    print("S Rank!")\nelif score >= 70:\n    print("A Rank!")\nelse:\n    print("Keep practising!")',
+mc_give:'item = "diamond"\namount = 3\ntarget = "@p"\ncommand = f"/give {target} minecraft:{item} {amount}"\nprint("Generated Minecraft command:")\nprint(command)\nprint("\\nTip: check your Minecraft edition and version before using it.")',
+pixel_art:'pixels = [\n    "##..##",\n    ".####.",\n    "..##..",\n]\norigin_x = 10\norigin_y = 64\norigin_z = 20\nblock = "minecraft:purple_wool"\nprint("Pixel-art /setblock commands:")\nfor row, line in enumerate(pixels):\n    for col, cell in enumerate(line):\n        if cell == "#":\n            x = origin_x + col\n            y = origin_y\n            z = origin_z + row\n            print(f"/setblock {x} {y} {z} {block}")\nprint("Total blocks:", sum(line.count("#") for line in pixels))',
+loot_table:'import json\nloot_table = {\n    "type": "minecraft:generic",\n    "pools": [\n        {\n            "rolls": 1,\n            "entries": [\n                {"type": "minecraft:item", "name": "minecraft:diamond", "weight": 1}\n            ]\n        }\n    ]\n}\nprint("Starter loot table JSON (review for your target game version):")\nprint(json.dumps(loot_table, indent=2))'
 };
 const editor=document.getElementById('code'),output=document.getElementById('output'),status=document.getElementById('status'),runBtn=document.getElementById('runBtn'),stopBtn=document.getElementById('stopBtn'),badge=document.getElementById('runtimeBadge');
 let worker=null,ready=false,runId=0;
