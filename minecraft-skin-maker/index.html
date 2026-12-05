@@ -183,6 +183,23 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     }else{document.querySelector(".preview-hint").textContent="3D preview library unavailable. You can still edit and export the skin.";}
   }catch(e){document.querySelector(".preview-hint").textContent="3D preview unavailable. 2D editing still works.";}
 
+  function syncSkinPreviewSize(){
+    if(!skinViewer)return;
+    const rect=previewCanvas.getBoundingClientRect();
+    if(!rect.width||!rect.height)return;
+    const width=Math.max(1,Math.round(rect.width)),height=Math.max(1,Math.round(rect.height));
+    if(skinViewer.width!==width)skinViewer.width=width;
+    if(skinViewer.height!==height)skinViewer.height=height;
+    skinViewer.render();
+  }
+  if("ResizeObserver" in window){
+    const previewResizeObserver=new ResizeObserver(()=>requestAnimationFrame(syncSkinPreviewSize));
+    previewResizeObserver.observe(previewCanvas);
+  }
+  window.addEventListener("resize",()=>requestAnimationFrame(syncSkinPreviewSize),{passive:true});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)requestAnimationFrame(syncSkinPreviewSize);});
+  requestAnimationFrame(syncSkinPreviewSize);
+
   const vctx=view.getContext("2d",{willReadFrequently:true});
   const pixels=document.createElement("canvas");
   pixels.width=SIZE;pixels.height=SIZE;
@@ -194,7 +211,59 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   const undoStack=[],redoStack=[];
   const colors=["#111827","#ffffff","#d1d5db","#6b7280","#374151","#000000","#f8d7c0","#e8b28e","#b87955","#70452f","#f87171","#dc2626","#f97316","#facc15","#84cc16","#16a34a","#06b6d4","#0ea5e9","#2563eb","#1d4ed8","#8b5cf6","#a855f7","#ec4899","#be185d"];
   let tool="brush",drawing=false,lastPoint=null;
+  const SKIN_AUTOSAVE_KEY="vgameing.skin-studio.autosave.v1";
+  let autoSaveEnabled=false,autoSaveTimer=null;
   function say(message){statusEl.textContent=message;}
+  function scheduleAutoSave(){
+    if(!autoSaveEnabled)return;
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer=setTimeout(()=>{
+      try{
+        const state={
+          version:1,
+          texture:pixels.toDataURL("image/png"),
+          color:colorInput.value,
+          brushSize:document.getElementById("brushSize").value,
+          tool,
+          grid:document.getElementById("gridToggle").checked,
+          mirror:document.getElementById("mirrorToggle").checked,
+          savedAt:Date.now()
+        };
+        localStorage.setItem(SKIN_AUTOSAVE_KEY,JSON.stringify(state));
+      }catch(error){
+        say("Auto-save is unavailable in this browser. Download your PNG to keep a copy.");
+      }
+    },450);
+  }
+  function restoreAutoSavedSkin(){
+    try{
+      const raw=localStorage.getItem(SKIN_AUTOSAVE_KEY);
+      if(!raw)return false;
+      const state=JSON.parse(raw);
+      if(!state||state.version!==1||typeof state.texture!=="string"||!state.texture.startsWith("data:image/png;base64,"))return false;
+      const image=new Image();
+      image.onload=()=>{
+        pctx.clearRect(0,0,SIZE,SIZE);
+        pctx.drawImage(image,0,0,SIZE,SIZE);
+        if(typeof state.color==="string"&&/^#[0-9a-f]{6}$/i.test(state.color)){
+          colorInput.value=state.color;colorLabel.textContent=state.color.toUpperCase();markPalette(state.color);
+        }
+        if(["1","2","3","4"].includes(String(state.brushSize)))document.getElementById("brushSize").value=String(state.brushSize);
+        if(typeof state.grid==="boolean")document.getElementById("gridToggle").checked=state.grid;
+        if(typeof state.mirror==="boolean")document.getElementById("mirrorToggle").checked=state.mirror;
+        if(["brush","eraser","fill","picker"].includes(state.tool))setTool(state.tool);
+        render();
+        autoSaveEnabled=true;
+        say("Your last skin was restored from this browser.");
+      };
+      image.onerror=()=>{
+        autoSaveEnabled=true;
+        say("Previous auto-save could not be opened. Your starter skin is ready.");
+      };
+      image.src=state.texture;
+      return true;
+    }catch(error){return false;}
+  }
   function snapshot(){undoStack.push(pctx.getImageData(0,0,SIZE,SIZE));if(undoStack.length>40)undoStack.shift();redoStack.length=0;updateHistoryButtons();}
   function updateHistoryButtons(){document.getElementById("undoBtn").disabled=!undoStack.length;document.getElementById("redoBtn").disabled=!redoStack.length;}
   function copyImage(data){return new ImageData(new Uint8ClampedArray(data.data),data.width,data.height);}
@@ -219,10 +288,14 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       vctx.restore();
     }
     updatePreview();
+    scheduleAutoSave();
   }
   function pointFromEvent(event){
     const r=view.getBoundingClientRect();
-    return {x:Math.max(0,Math.min(63,Math.floor((event.clientX-r.left)/r.width*SIZE))),y:Math.max(0,Math.min(63,Math.floor((event.clientY-r.top)/r.height*SIZE)))};
+    if(!r.width||!r.height)return null;
+    const x=event.clientX-r.left,y=event.clientY-r.top;
+    if(x<0||y<0||x>r.width||y>r.height)return null;
+    return {x:Math.max(0,Math.min(63,Math.floor(x/r.width*SIZE))),y:Math.max(0,Math.min(63,Math.floor(y/r.height*SIZE)))};
   }
   function paintPixel(x,y){
     const size=Number(document.getElementById("brushSize").value);
@@ -264,21 +337,24 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   function setTool(next){
     tool=next;document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool===tool));
     view.style.cursor=tool==="picker"?"copy":tool==="eraser"?"cell":"crosshair";
+    scheduleAutoSave();
   }
   document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>setTool(b.dataset.tool)));
   view.addEventListener("pointerdown",event=>{
     event.preventDefault();view.setPointerCapture(event.pointerId);
-    const p=pointFromEvent(event);
+    const p=pointFromEvent(event);if(!p)return;
     if(tool==="picker"){const picked=colorAt(p.x,p.y);if(picked){colorInput.value=picked;colorLabel.textContent=picked.toUpperCase();markPalette(picked);}say(picked?"Color picked: "+picked:"That pixel is transparent.");return;}
     if(tool==="fill"){snapshot();fillAt(p.x,p.y);render();say("Area filled.");return;}
     snapshot();drawing=true;lastPoint=p;drawLine(p,p);render();
   });
   view.addEventListener("pointermove",event=>{
-    if(!drawing)return;const p=pointFromEvent(event);drawLine(lastPoint,p);lastPoint=p;render();
+    if(!drawing)return;const p=pointFromEvent(event);if(!p)return;drawLine(lastPoint,p);lastPoint=p;render();
   });
   function stopDrawing(){drawing=false;lastPoint=null;}
   view.addEventListener("pointerup",stopDrawing);view.addEventListener("pointercancel",stopDrawing);view.addEventListener("lostpointercapture",stopDrawing);
-  colorInput.addEventListener("input",()=>{colorLabel.textContent=colorInput.value.toUpperCase();markPalette(colorInput.value);});
+  colorInput.addEventListener("input",()=>{colorLabel.textContent=colorInput.value.toUpperCase();markPalette(colorInput.value);scheduleAutoSave();});
+  document.getElementById("mirrorToggle").addEventListener("change",scheduleAutoSave);
+  document.getElementById("brushSize").addEventListener("change",scheduleAutoSave);
   function markPalette(color){document.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color.toLowerCase()===color.toLowerCase()));}
   colors.forEach(color=>{
     const b=document.createElement("button");b.type="button";b.className="swatch";b.style.background=color;b.title=color;b.dataset.color=color;b.addEventListener("click",()=>{colorInput.value=color;colorLabel.textContent=color.toUpperCase();markPalette(color);setTool("brush");});palette.appendChild(b);
@@ -543,11 +619,17 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     skinSearchTimer=setTimeout(()=>renderWebSkinCatalog(webSkinSearch.value),140);
   });
   renderWebSkinCatalog();
-  // Load a colorful starter skin on first visit so the 3D character is visible.
+  // Load a starter skin first, then restore the last local auto-save when available.
   pctx.drawImage(makePreset("frost"),0,0);
   render();
   document.querySelector('[data-preset="frost"]').classList.add("selected");
-  say("Frost Explorer is ready. Turn on 3D Paint to customize it.");
+  if(restoreAutoSavedSkin()){
+    say("Restoring your last saved skin…");
+  }else{
+    autoSaveEnabled=true;
+    scheduleAutoSave();
+    say("Frost Explorer is ready. Your edits now auto-save in this browser.");
+  }
 
   let paint3dMode=false,paintingOnModel=false,lastModelPoint=null,threeRaycaster=null,threePointer=null;
   function setPaint3dMode(enabled){
@@ -564,7 +646,9 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   function modelPixelFromEvent(event){
     if(!threeRaycaster||!skinViewer)return null;
     const rect=previewCanvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;
-    threePointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+    const localX=event.clientX-rect.left,localY=event.clientY-rect.top;
+    if(localX<0||localY<0||localX>rect.width||localY>rect.height)return null;
+    threePointer.set((localX/rect.width)*2-1,-(localY/rect.height)*2+1);
     skinViewer.scene.updateMatrixWorld(true);skinViewer.camera.updateMatrixWorld(true);
     threeRaycaster.setFromCamera(threePointer,skinViewer.camera);
     const hits=threeRaycaster.intersectObject(skinViewer.playerObject.skin,true);
