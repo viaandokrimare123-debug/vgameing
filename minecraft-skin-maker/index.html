@@ -108,7 +108,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
 .vg-community-publish input,.vg-community-publish select,.vg-community-toolbar input,.vg-community-toolbar select{min-width:0;width:100%;padding:10px;border:1px solid rgba(0,243,255,.24);border-radius:9px;background:#101b2b;color:#e9faff}
 #vgSkinPublishButton{grid-column:1/-1;width:100%}
 #vgSkinPublishStatus{grid-column:1/-1;min-height:18px}
-.vg-community-toolbar{display:grid;grid-template-columns:minmax(140px,1fr) 160px auto;gap:9px;align-items:center;margin:12px 0}
+.vg-community-toolbar{display:grid;grid-template-columns:minmax(140px,1fr) 150px 150px auto;gap:9px;align-items:center;margin:12px 0}
 #vgCommunityCount{font-size:12px;color:#9db3c8;text-align:right}
 .vg-community-card{position:relative;display:flex;flex-direction:column;gap:7px;min-width:0;padding:9px;border:1px solid rgba(0,243,255,.16);border-radius:11px;background:rgba(10,24,40,.9);color:#eafaff;text-align:left}
 .vg-community-card>img{width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:#0a101a;border-radius:7px}
@@ -152,6 +152,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   </div>
   <div class="vg-community-toolbar">
     <input id="vgCommunitySearch" type="search" placeholder="Search community skins…" autocomplete="off" aria-label="Search community skins">
+    <select id="vgCommunityRatingFilter" aria-label="Filter by minimum rating"><option value="0">All ratings</option><option value="4">4★ and above</option><option value="3">3★ and above</option><option value="2">2★ and above</option><option value="1">1★ and above</option></select>
     <select id="vgCommunitySort" aria-label="Sort community skins">
       <option value="top">Top rated</option>
       <option value="az">Name: A–Z</option>
@@ -221,6 +222,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   const vgCommunityGrid=document.getElementById("vgCommunityGrid");
   const vgCommunityCount=document.getElementById("vgCommunityCount");
   const vgCommunitySort=document.getElementById("vgCommunitySort");
+  const vgCommunityRatingFilter=document.getElementById("vgCommunityRatingFilter");
   const vgCommunitySearch=document.getElementById("vgCommunitySearch");
   const vgPublishStatus=document.getElementById("vgSkinPublishStatus");
   const vgPublishButton=document.getElementById("vgSkinPublishButton");
@@ -250,7 +252,8 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
 
   function vgRenderCommunitySkins(){
     const query=(vgCommunitySearch.value||"").trim().toLowerCase();
-    let rows=vgCommunityRows.filter(row=>(row.skin_name+" "+(row.description||"")).toLowerCase().includes(query));
+    const minimumRating=Number(vgCommunityRatingFilter.value)||0;
+    let rows=vgCommunityRows.filter(row=>(row.skin_name+" "+(row.description||"")).toLowerCase().includes(query)&&Number(row.average_rating)>=minimumRating);
     const sort=vgCommunitySort.value;
     if(sort==="az")rows.sort((a,b)=>a.skin_name.localeCompare(b.skin_name));
     else if(sort==="za")rows.sort((a,b)=>b.skin_name.localeCompare(a.skin_name));
@@ -357,6 +360,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     await vgPublishCurrentSkin();
   });
   vgCommunitySort.addEventListener("change",vgRenderCommunitySkins);
+  vgCommunityRatingFilter.addEventListener("change",vgRenderCommunitySkins);
   vgCommunitySearch.addEventListener("input",vgRenderCommunitySkins);
   if(vgCommunityClient){
     vgRefreshSession().catch(error=>{vgPublishStatus.textContent="Could not check sign-in: "+error.message;});
