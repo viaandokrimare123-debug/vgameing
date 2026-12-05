@@ -155,6 +155,12 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   function snapshot(){undoStack.push(pctx.getImageData(0,0,SIZE,SIZE));if(undoStack.length>40)undoStack.shift();redoStack.length=0;updateHistoryButtons();}
   function updateHistoryButtons(){document.getElementById("undoBtn").disabled=!undoStack.length;document.getElementById("redoBtn").disabled=!redoStack.length;}
   function copyImage(data){return new ImageData(new Uint8ClampedArray(data.data),data.width,data.height);}
+  let previewTimer=null;
+  function updatePreview(){
+    if(!skinViewer)return;
+    clearTimeout(previewTimer);
+    previewTimer=setTimeout(()=>{try{skinViewer.loadSkin(pixels.toDataURL("image/png"));}catch(e){}},150);
+  }
   function render(){
     vctx.clearRect(0,0,SIZE,SIZE);
     vctx.drawImage(pixels,0,0);
@@ -163,6 +169,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       for(let n=1;n<SIZE;n++){vctx.beginPath();vctx.moveTo(n,0);vctx.lineTo(n,SIZE);vctx.stroke();vctx.beginPath();vctx.moveTo(0,n);vctx.lineTo(SIZE,n);vctx.stroke();}
       vctx.restore();
     }
+    updatePreview();
   }
   function pointFromEvent(event){
     const r=view.getBoundingClientRect();
