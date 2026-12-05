@@ -16,6 +16,47 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
 .layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.75fr);gap:18px;align-items:start}.panel{background:linear-gradient(155deg,#121a2b,#0d1220);border:1px solid #29354e;border-radius:20px;box-shadow:0 18px 50px #0005}.panelhead{padding:17px 18px;border-bottom:1px solid #25314b;display:flex;justify-content:space-between;align-items:center;gap:10px}.panelhead h2{font-size:14px;margin:0;font-weight:950;letter-spacing:.06em}.sub{font-size:10px;color:#93a2b8}.editor{padding:18px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tool{border:1px solid #34425b;background:#10192a;color:#c5d3e8;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:850}.tool.active{border-color:var(--cyan);color:#9ef7ff;background:#00d9ff18;box-shadow:0 0 15px #00d9ff12}.tool:hover{border-color:#8f6cff}.canvaswrap{width:min(100%,560px);margin:0 auto;padding:12px;border-radius:15px;border:1px solid #35415a;background-color:#141b2c;background-image:linear-gradient(45deg,#212a3c 25%,transparent 25%),linear-gradient(-45deg,#212a3c 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#212a3c 75%),linear-gradient(-45deg,transparent 75%,#212a3c 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}.canvaswrap canvas{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;touch-action:none;cursor:crosshair;border-radius:4px}.canvasnote{text-align:center;color:#8292aa;font-size:10px;margin:11px 0 0}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}.primary{background:linear-gradient(100deg,#00bed8,#6155f5);border:0;color:#03101b;padding:11px 16px;border-radius:11px;font-size:11px;font-weight:1000}.secondary{background:#182338;border:1px solid #3b4c68;color:#d9e7fa;padding:10px 13px;border-radius:11px;font-size:11px;font-weight:850}.danger{border-color:#7b364c;color:#ffbacd}.side{display:grid;gap:14px}.section{padding:17px}.section h3{font-size:12px;letter-spacing:.08em;margin:0 0 12px;color:#e5efff}.colorrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.colorinput{width:48px;height:42px;padding:3px;border-radius:9px;border:1px solid #3c4c66;background:#111827}.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-top:14px}.swatch{aspect-ratio:1;border:2px solid #ffffff22;border-radius:7px;padding:0;min-width:0}.swatch.selected{outline:2px solid var(--cyan);outline-offset:2px}.options{display:grid;gap:11px}.check{display:flex;gap:9px;align-items:center;color:#b7c5d9;font-size:11px}.check input{accent-color:#00d9ff;width:15px;height:15px}.range{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#aebdd2;font-size:11px}.range select{background:#0b1220;border:1px solid #394861;color:#eaf2ff;border-radius:8px;padding:7px}.hint{color:#93a2b8;font-size:11px;line-height:1.55}.format{border:1px solid #34415b;background:#0b1322;border-radius:12px;padding:12px;color:#b7c8dd;font-size:11px;line-height:1.6}.status{min-height:18px;margin-top:10px;text-align:center;font-size:11px;color:#8eefff}.footer{text-align:center;margin-top:26px;color:#77869d;font-size:10px;line-height:1.7}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.side .format{grid-column:1/-1}}
 @media(max-width:540px){main{padding:20px 11px 44px}.topin{padding:10px 12px}.brand{font-size:13px}.brand img{width:36px;height:36px}.back{padding:9px 10px;font-size:10px}.editor{padding:11px}.side{grid-template-columns:1fr}.side .format{grid-column:auto}.canvaswrap{padding:7px}.tool{padding:8px 10px}.hero p{font-size:12px}}
+
+/* Easy paint refresh */
+.layout{display:block;max-width:900px;margin:0 auto}
+.easy-panel{overflow:hidden}
+.easy-editor{padding:clamp(12px,2.5vw,24px)}
+.easy-toolbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:0 auto 16px}
+.easy-toolbar .tool{font-size:13px;padding:12px 22px;min-width:120px;border-radius:13px}
+.brush-size-label{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #34425b;background:#10192a;border-radius:12px;color:#c5d3e8;font-size:12px;font-weight:800}
+.brush-size-label select{background:#0b1220;color:#fff;border:1px solid #42516d;border-radius:8px;padding:7px 10px}
+.easy-canvas-wrap{width:min(100%,700px);padding:clamp(8px,2vw,16px);border:2px solid #3c4d6c;box-shadow:0 0 32px #00d9ff12}
+.easy-canvas-wrap canvas{width:100%;max-width:668px;margin:0 auto;aspect-ratio:1;touch-action:none;image-rendering:pixelated}
+.easy-tip{font-size:12px;color:#c1d0e5;margin:13px 0 20px}
+.easy-colors{max-width:700px;margin:0 auto;padding:16px;border:1px solid #293a56;border-radius:16px;background:#0b1220}
+.easy-colors-title{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#dceaff}
+.easy-colors-title span{color:#95eaff;font-family:ui-monospace,monospace}
+.easy-palette{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-top:14px}
+.easy-palette .swatch{width:100%;min-height:30px;aspect-ratio:1.15;border-radius:10px;border:2px solid #ffffff40;box-shadow:inset 0 0 0 1px #0003}
+.easy-palette .swatch.selected{outline:3px solid #00e5ff;outline-offset:2px;transform:scale(1.06)}
+.custom-color{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #25334b;color:#b9c8dc;font-size:12px;font-weight:800}
+.custom-color .colorinput{width:58px;height:42px;cursor:pointer}
+.easy-actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:18px auto 0}
+.easy-actions button{padding:13px 16px;font-size:12px}
+.easy-actions .primary{font-size:13px;padding:14px 22px;box-shadow:0 7px 24px #00bcd433}
+.advanced-tools{max-width:700px;margin:18px auto 0;border:1px solid #2b3a55;border-radius:13px;background:#0c1423}
+.advanced-tools summary{cursor:pointer;padding:13px 15px;color:#b9c8dc;font-size:12px;font-weight:900;list-style-position:inside}
+.advanced-inner{padding:0 15px 15px;display:grid;gap:12px;color:#b9c8dc}
+.advanced-inner .toolbar{margin:0}
+.advanced-inner .tool{padding:9px 12px}
+.advanced-inner .danger{justify-self:start}
+.status{font-size:12px;font-weight:700}
+@media(max-width:560px){
+ .easy-toolbar{gap:7px}.easy-toolbar .tool{flex:1;min-width:0;padding:12px 8px;font-size:11px}
+ .brush-size-label{width:100%;justify-content:center}
+ .easy-palette{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+ .easy-palette .swatch{min-height:38px}
+ .easy-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .easy-actions button{width:100%;padding:12px 8px}
+ .easy-actions #downloadBtn{grid-column:1/-1}
+ .easy-colors{padding:13px}
+}
+
 </style>
 </head>
 <body>
@@ -26,48 +67,50 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
 <main>
   <div class="hero"><div class="eyebrow">V-GAMING // CREATOR LAB</div><h1>MINECRAFT SKIN MAKER</h1><p>Design your own 64 × 64 Minecraft skin texture. Paint pixel by pixel, import an existing skin, then export your PNG.</p></div>
   <div class="layout">
-    <section class="panel">
-      <div class="panelhead"><h2>🧩 SKIN TEXTURE EDITOR</h2><span class="sub">64 × 64 PIXELS • PNG</span></div>
-      <div class="editor">
-        <div class="toolbar" role="toolbar" aria-label="Drawing tools">
-          <button class="tool active" data-tool="brush" type="button">✏️ Brush</button>
-          <button class="tool" data-tool="eraser" type="button">◻ Eraser</button>
-          <button class="tool" data-tool="fill" type="button">🪣 Fill</button>
-          <button class="tool" data-tool="picker" type="button">💧 Pick color</button>
+    <section class="panel easy-panel">
+      <div class="panelhead"><div><h2>🎨 EASY PAINT MODE</h2><span class="sub">Choose a colour → paint on the big canvas</span></div><span class="sub">64 × 64 PNG</span></div>
+      <div class="editor easy-editor">
+        <div class="easy-toolbar">
+          <button class="tool active" data-tool="brush" type="button">🖌️ PAINT</button>
+          <button class="tool" data-tool="eraser" type="button">🧽 ERASE</button>
+          <label class="brush-size-label">Brush
+            <select id="brushSize" aria-label="Brush size">
+              <option value="1">Small</option><option value="2">Medium</option><option value="3" selected>Large</option><option value="4">XL</option>
+            </select>
+          </label>
         </div>
-        <div class="canvaswrap"><canvas id="skinCanvas" width="64" height="64" aria-label="64 by 64 Minecraft skin texture pixel editor"></canvas></div>
-        <p class="canvasnote">Tap or drag to paint • Each small square is one skin pixel • Transparent pixels stay transparent</p>
-        <div class="actions">
+        <div class="canvaswrap easy-canvas-wrap"><canvas id="skinCanvas" width="64" height="64" aria-label="Minecraft skin texture. Tap or drag to paint."></canvas></div>
+        <p class="canvasnote easy-tip">👆 Tap or drag anywhere on the canvas to paint. Choose a colour below first.</p>
+
+        <div class="easy-colors">
+          <div class="easy-colors-title"><strong>1. PICK A COLOUR</strong><span id="colorLabel">#8B5CF6</span></div>
+          <div id="palette" class="palette easy-palette" aria-label="Tap a colour"></div>
+          <label class="custom-color">＋ Custom colour <input id="colorPicker" class="colorinput" type="color" value="#8b5cf6" aria-label="Choose custom paint colour"></label>
+        </div>
+
+        <div class="easy-actions">
           <button id="undoBtn" class="secondary" type="button">↶ Undo</button>
           <button id="redoBtn" class="secondary" type="button">↷ Redo</button>
-          <button id="importBtn" class="secondary" type="button">📂 Import PNG</button>
-          <button id="downloadBtn" class="primary" type="button">⬇ DOWNLOAD SKIN PNG</button>
-          <button id="clearBtn" class="secondary danger" type="button">Clear texture</button>
+          <button id="importBtn" class="secondary" type="button">📂 Import skin</button>
+          <button id="downloadBtn" class="primary" type="button">⬇ DOWNLOAD SKIN</button>
           <input id="fileInput" type="file" accept="image/png" hidden>
         </div>
-        <div id="status" class="status" role="status" aria-live="polite">Ready. Pick a tool and start creating.</div>
+        <details class="advanced-tools">
+          <summary>More tools & settings</summary>
+          <div class="advanced-inner">
+            <div class="toolbar">
+              <button class="tool" data-tool="fill" type="button">🪣 Fill area</button>
+              <button class="tool" data-tool="picker" type="button">💧 Pick colour from canvas</button>
+            </div>
+            <label class="check"><input id="gridToggle" type="checkbox" checked> Show pixel grid</label>
+            <label class="check"><input id="mirrorToggle" type="checkbox"> Mirror painting</label>
+            <button id="clearBtn" class="secondary danger" type="button">Clear entire texture</button>
+            <p class="hint">This is the flat Minecraft skin texture. Import a skin PNG to edit an existing design, or paint directly on the texture.</p>
+          </div>
+        </details>
+        <div id="status" class="status" role="status" aria-live="polite">Ready! Pick a colour and paint.</div>
       </div>
     </section>
-    <aside class="side">
-      <section class="panel section">
-        <h3>🎨 COLOR & PALETTE</h3>
-        <div class="colorrow"><input id="colorPicker" class="colorinput" type="color" value="#8b5cf6" aria-label="Current paint color"><span class="hint">Selected paint color<br><b id="colorLabel">#8B5CF6</b></span></div>
-        <div id="palette" class="palette" aria-label="Quick color palette"></div>
-      </section>
-      <section class="panel section">
-        <h3>🛠️ EDITOR SETTINGS</h3>
-        <div class="options">
-          <label class="range"><span>Brush size</span><select id="brushSize"><option value="1">1 pixel</option><option value="2">2 pixels</option><option value="3">3 pixels</option><option value="4">4 pixels</option></select></label>
-          <label class="check"><input id="gridToggle" type="checkbox" checked> Show pixel grid</label>
-          <label class="check"><input id="mirrorToggle" type="checkbox"> Mirror drawing horizontally</label>
-        </div>
-      </section>
-      <section class="panel section">
-        <h3>📐 SKIN UV MAP GUIDE</h3>
-        <p class="hint">This editor uses the standard 64 × 64 Minecraft skin texture layout. The top half contains the head, torso, arms and legs base layers. The lower half contains the outer layers such as hat, jacket, sleeves and trousers.</p>
-        <div class="format"><b style="color:#8eefff">Export format</b><br>PNG • 64 × 64 pixels • Transparent background supported<br><br><b style="color:#c7a0ff">Import</b><br>64 × 64 skins and older 64 × 32 PNG skins are supported.</div>
-      </section>
-    </aside>
   </div>
   <div class="footer">Your skin is edited locally in your browser. Images are not uploaded to V-Gaming.<br><a href="../" style="color:#8eefff;text-decoration:none;font-weight:900">← Return to V-Gaming Hub</a></div>
 </main>
