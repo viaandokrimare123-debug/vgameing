@@ -59,7 +59,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
 
 
 .preview-box{padding:14px;background:linear-gradient(145deg,#17243a,#0b1220);border:1px solid #34435f;border-radius:15px;margin-bottom:16px;text-align:center}
-.preview-box canvas{width:100%;max-width:340px;height:340px;display:block;margin:auto;touch-action:pan-y}
+.preview-box canvas{width:100%;max-width:340px;height:340px;display:block;margin:auto;touch-action:none}
 .preview-title{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#dceaff;font-size:12px;font-weight:900;margin-bottom:8px}
 .preview-hint{color:#8fa2bc;font-size:10px;margin-top:6px}
 .classic-layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start}
@@ -94,11 +94,11 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   <a class="back" href="../" aria-label="Back to V-Gaming Hub">← BACK TO HUB</a>
 </div></header>
 <main>
-  <div class="hero"><div class="eyebrow">V-GAMING // CREATOR LAB</div><h1>MINECRAFT SKIN MAKER</h1><p>Design your own 64 × 64 Minecraft skin texture. Paint pixel by pixel, import an existing skin, then export your PNG.</p></div>
+  <div class="hero"><div class="eyebrow">V-GAMING // CREATOR LAB</div><h1>MINECRAFT SKIN MAKER</h1><p>Start with a ready-made skin or create your own. Paint directly on the 3D Minecraft character, then download your PNG.</p></div>
   <div class="layout">
     <section class="panel easy-panel">
-      <div class="panelhead"><div><h2>🎨 EASY PAINT MODE</h2><span class="sub">Choose a colour → paint on the big canvas</span></div><span class="sub">64 × 64 PNG</span></div>
-      <div class="editor easy-editor"><div class="classic-layout"><div><div class="preview-box"><div class="preview-title"><strong>LIVE 3D CHARACTER</strong><span>Drag to rotate</span></div><canvas id="skinPreview"></canvas><div class="preview-hint">Turn on 3D Paint, then click or drag over the character.</div><div class="preview-actions"><button id="paint3dBtn" class="primary" type="button">🖌️ PAINT ON 3D</button><span id="paint3dStatus">PAINT MODE OFF · DRAG TO ROTATE</span></div></div></div><aside class="classic-side"><h3>🧍 SKIN EDITOR</h3><p>Paint on the flat 64×64 skin texture and rotate the 3D character to inspect your design.</p><p><b>Classic layout</b><br>• 3D character preview<br>• Pixel texture editor<br>• Colour palette<br>• Import / export PNG</p><p>Tip: rotate the character to check the front, back and sides.</p></aside></div>
+      <div class="panelhead"><div><h2>🎨 3D SKIN STUDIO</h2><span class="sub">Choose a skin or colour, then paint directly on the character</span></div><span class="sub">64 × 64 PNG</span></div>
+      <div class="editor easy-editor"><div class="classic-layout"><div><div class="preview-box"><div class="preview-title"><strong>LIVE 3D CHARACTER</strong><span>Drag to rotate</span></div><canvas id="skinPreview"></canvas><div class="preview-hint">Turn on 3D Paint, then click or drag over the character.</div><div class="preview-actions"><button id="paint3dBtn" class="primary" type="button">🖌️ PAINT ON 3D</button><span id="paint3dStatus">PAINT MODE OFF · DRAG TO ROTATE</span></div></div></div><aside class="classic-side"><h3>🧍 SKIN EDITOR</h3><p>Paint right on the 3D character. Turn 3D Paint off whenever you want to rotate or zoom it.</p><p><b>Studio features</b><br>• Paint directly on the 3D skin<br>• Five ready-made designs<br>• Colour palette and eraser<br>• Import / export PNG</p><p>Pick a ready-made skin to start, or create your own from a blank texture.</p></aside></div>
         <section class="ready-skins"><div class="ready-head"><strong>✨ READY-MADE SKINS</strong><span>Tap one to load it, then customize it</span></div><div class="skin-grid">
           <button class="skin-preset" type="button" data-preset="ninja"><span class="skin-art ninja-art">🥷</span><b>Shadow Ninja</b><small>Dark stealth style</small></button>
           <button class="skin-preset" type="button" data-preset="frost"><span class="skin-art frost-art">❄️</span><b>Frost Explorer</b><small>Ice blue outfit</small></button>
