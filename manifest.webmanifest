@@ -6,13 +6,16 @@
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#080b16",
   "theme_color": "#0b0f19",
   "orientation": "any",
   "icons": [
     {
-      "src": "./assets/pwa-icon.svg",
+      "src": "./assets/vgameing-logo.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
@@ -24,4 +27,4 @@
       "purpose": "any"
     }
   ]
-}
+}\n
