@@ -425,110 +425,33 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   webSkinLoadMore.addEventListener("click",()=>{webSkinVisibleCount+=24;renderWebSkinCatalog(webSkinSearch.value);});
   document.querySelector(".web-skin-library").insertBefore(webSkinLoadMore,document.querySelector(".web-skin-credit"));
 
-  // Keep verified textures in memory. A card is shown only after its real skin
-  // has been fetched and checked against the standard Steve texture.
+  // Use a provider that explicitly supports default=none.
+  // This endpoint returns 404 when a player has no custom skin, rather than Steve.
   const verifiedCreatorSkins=new Map();
-  let steveTexturePixelsPromise=null;
-  const compareCanvas=document.createElement("canvas");
-  compareCanvas.width=SIZE;compareCanvas.height=SIZE;
-  const compareContext=compareCanvas.getContext("2d",{willReadFrequently:true});
-
-  async function fetchSkinBitmap(url,signal){
-    const timeout=setTimeout(()=>{try{if(signal&&signal.__controller)signal.__controller.abort();}catch(e){}},6500);
-    try{
-      const response=await fetch(url,{cache:"force-cache",credentials:"omit",mode:"cors",signal});
-      if(!response.ok)throw new Error("HTTP "+response.status);
-      const blob=await response.blob();
-      if(!blob.type.toLowerCase().startsWith("image/"))throw new Error("The server did not return a PNG image");
-      const bitmap=await createImageBitmap(blob);
-      if(bitmap.width!==64||bitmap.height!==64){bitmap.close();throw new Error("Skin texture is not 64×64");}
-      return bitmap;
-    }finally{clearTimeout(timeout);}
-  }
-
-  function getSteveTexturePixels(){
-    if(!steveTexturePixelsPromise){
-      steveTexturePixelsPromise=(async()=>{
-        const referenceUrls=[
-          "https://api.mcheads.org/skin/MHF_Steve",
-          "https://mc-heads.net/skin/MHF_Steve"
-        ];
-        let lastError=null;
-        for(const url of referenceUrls){
-          const controller=new AbortController();
-          const timer=setTimeout(()=>controller.abort(),6500);
-          try{
-            const response=await fetch(url,{cache:"force-cache",credentials:"omit",mode:"cors",signal:controller.signal});
-            if(!response.ok)throw new Error("HTTP "+response.status);
-            const blob=await response.blob();
-            if(!blob.type.toLowerCase().startsWith("image/"))throw new Error("Steve comparison texture is not an image");
-            const bitmap=await createImageBitmap(blob);
-            if(bitmap.width!==64||bitmap.height!==64){bitmap.close();throw new Error("Steve comparison texture has an unexpected size");}
-            compareContext.clearRect(0,0,SIZE,SIZE);
-            compareContext.drawImage(bitmap,0,0);
-            const pixels= new Uint8ClampedArray(compareContext.getImageData(0,0,SIZE,SIZE).data);
-            bitmap.close();
-            return pixels;
-          }catch(error){lastError=error;}
-          finally{clearTimeout(timer);controller.abort();}
-        }
-        throw new Error("Could not verify custom skins safely: "+(lastError?lastError.message:"comparison texture unavailable"));
-      })();
-    }
-    return steveTexturePixelsPromise;
-  }
-
-  async function isDefaultSteveSkin(bitmap){
-    const reference=await getSteveTexturePixels();
-    compareContext.clearRect(0,0,SIZE,SIZE);
-    compareContext.drawImage(bitmap,0,0);
-    const candidate=compareContext.getImageData(0,0,SIZE,SIZE).data;
-    let differentChannels=0;
-    for(let i=0;i<candidate.length;i++){
-      if(Math.abs(candidate[i]-reference[i])>1)differentChannels++;
-      if(differentChannels>12)return false;
-    }
-    return true;
-  }
-
-  function loadVerifiedCreatorSkin(player){
+  async function loadVerifiedCreatorSkin(player){
     if(verifiedCreatorSkins.has(player))return verifiedCreatorSkins.get(player);
     const task=(async()=>{
-      const encoded=encodeURIComponent(player);
-      const urls=[
-        "https://api.mcheads.org/skin/"+encoded,
-        "https://mc-heads.net/skin/"+encoded
-      ];
-      const controllers=[];
-      const attempts=urls.map(async url=>{
-        const controller=new AbortController();controllers.push(controller);
-        const timer=setTimeout(()=>controller.abort(),6500);
-        let bitmap=null;
-        try{
-          const response=await fetch(url,{cache:"force-cache",credentials:"omit",mode:"cors",signal:controller.signal});
-          if(!response.ok)throw new Error("HTTP "+response.status);
-          const blob=await response.blob();
-          if(!blob.type.toLowerCase().startsWith("image/"))throw new Error("Not an image response");
-          bitmap=await createImageBitmap(blob);
-          if(bitmap.width!==64||bitmap.height!==64)throw new Error("Skin texture is not 64×64");
-          if(await isDefaultSteveSkin(bitmap))throw new Error("This profile has the default Steve skin");
-          return bitmap;
-        }catch(error){
-          if(bitmap)bitmap.close();
-          throw error;
-        }finally{clearTimeout(timer);}
-      });
+      const url="https://skinrender.dev/render/"+encodeURIComponent(player)+"/skin?size=64&default=none";
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),9000);
       try{
-        const bitmap=await Promise.any(attempts);
-        controllers.forEach(controller=>controller.abort());
+        const response=await fetch(url,{cache:"no-store",credentials:"omit",mode:"cors",signal:controller.signal});
+        if(!response.ok){
+          if(response.status===404)throw new Error("No custom skin exists for this creator");
+          if(response.status===502)throw new Error("Skin service could not verify this creator right now");
+          throw new Error("Skin service returned HTTP "+response.status);
+        }
+        if(response.headers.get("x-skin-fallback"))throw new Error("Provider returned a fallback skin; rejected");
+        const blob=await response.blob();
+        if(!blob.type.toLowerCase().includes("image/png"))throw new Error("Provider did not return a PNG skin");
+        const bitmap=await createImageBitmap(blob);
+        if(bitmap.width!==64||bitmap.height!==64){bitmap.close();throw new Error("Skin is not a 64×64 texture");}
         return bitmap;
-      }catch(error){
-        controllers.forEach(controller=>controller.abort());
-        throw new Error("No custom skin found for "+player);
-      }
+      }finally{clearTimeout(timer);}
     })();
     verifiedCreatorSkins.set(player,task);
-    return task;
+    try{return await task;}
+    catch(error){verifiedCreatorSkins.delete(player);throw error;}
   }
 
   function createHeadPreview(bitmap){
