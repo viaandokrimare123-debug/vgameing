@@ -464,7 +464,9 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     return canvas.toDataURL("image/png");
   }
 
+  let skinCatalogRenderToken=0;
   function renderWebSkinCatalog(query=""){
+    const renderToken=++skinCatalogRenderToken;
     const q=query.trim().toLowerCase();
     const shown=famousSkinCatalog.filter(item=>(item.name+" "+item.player+" "+item.group).toLowerCase().includes(q));
     const visible=shown.slice(0,webSkinVisibleCount);
@@ -514,7 +516,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
         const index=next++,entry=cards[index];
         try{
           const bitmap=await loadVerifiedCreatorSkin(entry.item.player);
-          if(!entry.card.isConnected)continue;
+          if(renderToken!==skinCatalogRenderToken||!entry.card.isConnected)continue;
           entry.img.src=createHeadPreview(bitmap);
           entry.img.style.visibility="visible";
           entry.sub.textContent="Custom skin ready";
@@ -522,18 +524,24 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
           entry.card.dataset.skinReady="true";
           verified++;
         }catch(error){
-          if(entry.card.isConnected){entry.card.remove();skipped++;}
+          if(renderToken===skinCatalogRenderToken&&entry.card.isConnected){entry.card.remove();skipped++;}
         }
-        updateVerifyCount();
+        if(renderToken===skinCatalogRenderToken)updateVerifyCount();
       }
     }
     Promise.all(Array.from({length:Math.min(6,cards.length)},()=>worker())).then(()=>{
+      if(renderToken!==skinCatalogRenderToken)return;
       const shownReady=webSkinGrid.querySelectorAll(".web-skin-card[data-skin-ready='true']").length;
       webSkinCount.textContent=shownReady+" custom creator skins · "+skipped+" Steve/missing profiles hidden";
       if(shownReady===0)webSkinCount.textContent="No verified custom skins loaded. Check connection and refresh.";
     });
   }
-  webSkinSearch.addEventListener("input",()=>{webSkinVisibleCount=36;renderWebSkinCatalog(webSkinSearch.value);});
+  let skinSearchTimer=null;
+  webSkinSearch.addEventListener("input",()=>{
+    webSkinVisibleCount=36;
+    clearTimeout(skinSearchTimer);
+    skinSearchTimer=setTimeout(()=>renderWebSkinCatalog(webSkinSearch.value),140);
+  });
   renderWebSkinCatalog();
   // Load a colorful starter skin on first visit so the 3D character is visible.
   pctx.drawImage(makePreset("frost"),0,0);
