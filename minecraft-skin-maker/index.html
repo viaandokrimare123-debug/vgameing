@@ -355,7 +355,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     visible.forEach(item=>{
       const card=document.createElement("button");card.type="button";card.className="web-skin-card";
       const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.width=54;img.height=54;img.alt=item.name+" skin preview";
-      img.src="https://api.mcskin.me/head/"+encodeURIComponent(item.player)+"?size=64";
+      img.src="https://xtmjivldcwyajgyhmygk.supabase.co/functions/v1/vg-skin-proxy?player="+encodeURIComponent(item.player)+"&view=head&size=64";
       img.onerror=()=>{img.style.opacity=".25";img.alt="Preview unavailable";};
       const title=document.createElement("b");title.textContent=item.name;
       const sub=document.createElement("small");sub.textContent=item.group;card.append(img,title,sub);
