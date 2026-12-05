@@ -100,7 +100,26 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
 .web-skin-card:disabled{opacity:.55;cursor:wait}
 .web-skin-credit{margin:12px 2px 0;color:#8195b1;font-size:9px;line-height:1.55}
 @media(max-width:700px){.web-skin-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:420px}.web-skin-search{align-items:stretch;flex-direction:column;gap:7px}.web-skin-card img{width:48px;height:48px}}
-@media(min-width:701px) and (max-width:950px){.web-skin-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}.skin-load-more{display:block;width:100%;margin:12px 0;padding:12px;border:1px solid #00cfe8;border-radius:10px;background:#10283a;color:#e8fbff;font-weight:900;font-size:11px;letter-spacing:.08em;cursor:pointer}.skin-load-more:hover{background:#12364b}.skin-load-more[hidden]{display:none}</style>
+@media(min-width:701px) and (max-width:950px){.web-skin-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}.skin-load-more{display:block;width:100%;margin:12px 0;padding:12px;border:1px solid #00cfe8;border-radius:10px;background:#10283a;color:#e8fbff;font-weight:900;font-size:11px;letter-spacing:.08em;cursor:pointer}.skin-load-more:hover{background:#12364b}.skin-load-more[hidden]{display:none}
+.vg-community-panel{margin:18px 0;padding:16px;border:1px solid rgba(0,243,255,.24);border-radius:16px;background:rgba(5,14,27,.72);box-shadow:0 0 24px rgba(0,243,255,.05)}
+.vg-community-publish{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0;padding:13px;border:1px solid rgba(0,243,255,.16);border-radius:12px;background:rgba(0,0,0,.2)}
+.vg-community-publish-copy{grid-column:1/-1;display:flex;flex-direction:column;gap:4px}
+.vg-community-publish-copy small,.vg-community-publish>small{color:#9db3c8}
+.vg-community-publish input,.vg-community-publish select,.vg-community-toolbar input,.vg-community-toolbar select{min-width:0;width:100%;padding:10px;border:1px solid rgba(0,243,255,.24);border-radius:9px;background:#101b2b;color:#e9faff}
+#vgSkinPublishButton{grid-column:1/-1;width:100%}
+#vgSkinPublishStatus{grid-column:1/-1;min-height:18px}
+.vg-community-toolbar{display:grid;grid-template-columns:minmax(140px,1fr) 160px auto;gap:9px;align-items:center;margin:12px 0}
+#vgCommunityCount{font-size:12px;color:#9db3c8;text-align:right}
+.vg-community-card{position:relative;display:flex;flex-direction:column;gap:7px;min-width:0;padding:9px;border:1px solid rgba(0,243,255,.16);border-radius:11px;background:rgba(10,24,40,.9);color:#eafaff;text-align:left}
+.vg-community-card>img{width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;background:#0a101a;border-radius:7px}
+.vg-community-card>b{overflow-wrap:anywhere;font-size:13px}
+.vg-community-card small{color:#9db3c8;font-size:11px}
+.vg-community-stars{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.vg-community-stars button{padding:1px 3px;border:0;background:transparent;color:#ffc857;font-size:16px;cursor:pointer}
+.vg-community-stars button:disabled{cursor:default;opacity:.65}
+.vg-community-stars span{font-size:11px;color:#b6c7d8;margin-left:3px}
+@media(max-width:560px){.vg-community-publish,.vg-community-toolbar{grid-template-columns:1fr}.vg-community-publish-copy,#vgSkinPublishButton,#vgSkinPublishStatus{grid-column:1}.vg-community-toolbar #vgCommunityCount{text-align:left}}
+</style>
 </head>
 <body>
 <header class="top"><div class="topin">
@@ -120,6 +139,30 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
           <button class="skin-preset" type="button" data-preset="royal"><span class="skin-art royal-art">👑</span><b>Royal Knight</b><small>Gold and blue armor</small></button>
           <button class="skin-preset" type="button" data-preset="robot"><span class="skin-art robot-art">🤖</span><b>Neon Robot</b><small>Metallic neon style</small></button>
         </div></section>
+
+<section class="vg-community-panel" aria-labelledby="vgCommunityTitle">
+  <div class="ready-head"><strong id="vgCommunityTitle">⭐ V-GAMING COMMUNITY SKINS</strong><span>Make a skin, publish it for everyone, and rate other creators.</span></div>
+  <div class="vg-community-publish">
+    <div class="vg-community-publish-copy"><b>Publish your current skin</b><small>Your edited 64×64 skin will be shared in the V-Gaming community gallery.</small></div>
+    <input id="vgSkinPublishName" maxlength="48" placeholder="Skin name (e.g. Neon Creeper)" aria-label="Skin name">
+    <input id="vgSkinPublishDescription" maxlength="240" placeholder="Short description (optional)" aria-label="Skin description">
+    <select id="vgSkinPublishModel" aria-label="Skin model"><option value="classic">Classic arms</option><option value="slim">Slim arms</option></select>
+    <button id="vgSkinPublishButton" type="button" class="skin-load-more">PUBLISH CURRENT SKIN</button>
+    <small id="vgSkinPublishStatus" aria-live="polite">Sign in on V-Gaming Hub to publish and rate skins.</small>
+  </div>
+  <div class="vg-community-toolbar">
+    <input id="vgCommunitySearch" type="search" placeholder="Search community skins…" autocomplete="off" aria-label="Search community skins">
+    <select id="vgCommunitySort" aria-label="Sort community skins">
+      <option value="top">Top rated</option>
+      <option value="az">Name: A–Z</option>
+      <option value="za">Name: Z–A</option>
+      <option value="new">Newest</option>
+    </select>
+    <span id="vgCommunityCount">Loading community skins…</span>
+  </div>
+  <div id="vgCommunityGrid" class="web-skin-grid" aria-live="polite"></div>
+</section>
+
 <section class="web-skin-library"><div class="ready-head"><strong>🌐 COMMUNITY SKIN LIBRARY</strong><span>Browse up to 1,000+ public Minecraft designs · YouTuber skins remain searchable too</span></div>
 <div class="web-skin-search"><input id="webSkinSearch" type="search" placeholder="Search 1,000+ skins by name, tag or creator…" autocomplete="off"><span id="webSkinCount">Loading community skins…</span></div>
 <div id="webSkinGrid" class="web-skin-grid" aria-live="polite"></div>
@@ -167,10 +210,165 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   </div>
   <div class="footer">Your skin is edited locally in your browser. Images are not uploaded to V-Gaming.<br><a href="../" style="color:#8eefff;text-decoration:none;font-weight:900">← Return to V-Gaming Hub</a></div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
   "use strict";
   const SIZE=64;
+  const VG_SUPABASE_URL="https://xtmjivldcwyajgyhmygk.supabase.co";
+  const VG_SUPABASE_KEY="sb_publishable_LJYIhtSx9nbKbt9VjLXkeg_ubMt_KSI";
+  const vgCommunityClient=window.supabase?.createClient(VG_SUPABASE_URL,VG_SUPABASE_KEY);
+  const vgCommunityGrid=document.getElementById("vgCommunityGrid");
+  const vgCommunityCount=document.getElementById("vgCommunityCount");
+  const vgCommunitySort=document.getElementById("vgCommunitySort");
+  const vgCommunitySearch=document.getElementById("vgCommunitySearch");
+  const vgPublishStatus=document.getElementById("vgSkinPublishStatus");
+  const vgPublishButton=document.getElementById("vgSkinPublishButton");
+  let vgCommunityUser=null,vgCommunityRows=[];
+  const vgStorageBucket="vg-community-skins";
+
+  async function vgRefreshSession(){
+    if(!vgCommunityClient){vgPublishStatus.textContent="Community publishing is unavailable right now.";return;}
+    const {data,error}=await vgCommunityClient.auth.getSession();
+    if(error)throw error;
+    vgCommunityUser=data.session?.user||null;
+    vgPublishStatus.textContent=vgCommunityUser
+      ?"Signed in. Your published skin will appear in the public gallery."
+      :"Sign in on V-Gaming Hub first to publish and rate skins.";
+    vgPublishButton.textContent=vgCommunityUser?"PUBLISH CURRENT SKIN":"SIGN IN TO PUBLISH";
+  }
+
+  async function vgLoadCommunitySkins(){
+    if(!vgCommunityClient)return;
+    vgCommunityCount.textContent="Loading…";
+    const {data,error}=await vgCommunityClient.from("vg_community_skin_gallery")
+      .select("id,user_id,skin_name,description,image_path,model,created_at,average_rating,rating_count");
+    if(error){vgCommunityCount.textContent="Community gallery unavailable.";console.warn(error);return;}
+    vgCommunityRows=data||[];
+    vgRenderCommunitySkins();
+  }
+
+  function vgRenderCommunitySkins(){
+    const query=(vgCommunitySearch.value||"").trim().toLowerCase();
+    let rows=vgCommunityRows.filter(row=>(row.skin_name+" "+(row.description||"")).toLowerCase().includes(query));
+    const sort=vgCommunitySort.value;
+    if(sort==="az")rows.sort((a,b)=>a.skin_name.localeCompare(b.skin_name));
+    else if(sort==="za")rows.sort((a,b)=>b.skin_name.localeCompare(a.skin_name));
+    else if(sort==="new")rows.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+    else rows.sort((a,b)=>Number(b.average_rating)-Number(a.average_rating)||Number(b.rating_count)-Number(a.rating_count));
+    vgCommunityGrid.replaceChildren();
+    vgCommunityCount.textContent=rows.length+" published skin"+(rows.length===1?"":"s");
+    if(!rows.length){
+      const empty=document.createElement("p");empty.className="web-skin-credit";
+      empty.textContent=query?"No community skins match this search yet.":"No community skins published yet. Be the first to share one!";
+      vgCommunityGrid.append(empty);return;
+    }
+    rows.forEach(row=>{
+      const card=document.createElement("article");card.className="vg-community-card";
+      const img=document.createElement("img");img.loading="lazy";img.alt=row.skin_name;
+      img.src=vgCommunityClient.storage.from(vgStorageBucket).getPublicUrl(row.image_path).data.publicUrl;
+      img.addEventListener("click",()=>vgLoadPublishedSkin(row,card),{once:false});
+      img.style.cursor="pointer";
+      const title=document.createElement("b");title.textContent=row.skin_name;
+      const desc=document.createElement("small");desc.textContent=row.description||"Community creation";
+      const meta=document.createElement("small");meta.textContent=(row.model==="slim"?"Slim model":"Classic model")+" · "+new Date(row.created_at).toLocaleDateString();
+      const stars=document.createElement("div");stars.className="vg-community-stars";
+      for(let value=1;value<=5;value++){
+        const star=document.createElement("button");star.type="button";star.textContent=value<=Math.round(Number(row.average_rating))?"★":"☆";
+        star.title="Rate "+value+" out of 5";star.disabled=!vgCommunityUser||vgCommunityUser.id===row.user_id;
+        star.addEventListener("click",()=>vgRateCommunitySkin(row.id,value));
+        stars.append(star);
+      }
+      const ratingText=document.createElement("span");
+      ratingText.textContent=Number(row.average_rating).toFixed(1)+" / 5 · "+row.rating_count+" rating"+(row.rating_count===1?"":"s");
+      stars.append(ratingText);
+      const load=document.createElement("button");load.type="button";load.className="skin-load-more";load.textContent="LOAD IN EDITOR";
+      load.addEventListener("click",()=>vgLoadPublishedSkin(row,card));
+      card.append(img,title,desc,meta,stars,load);vgCommunityGrid.append(card);
+    });
+  }
+
+  async function vgLoadPublishedSkin(row,card){
+    const status=card.querySelector("button.skin-load-more");if(status){status.disabled=true;status.textContent="LOADING…";}
+    try{
+      const url=vgCommunityClient.storage.from(vgStorageBucket).getPublicUrl(row.image_path).data.publicUrl;
+      const response=await fetch(url,{mode:"cors",credentials:"omit",cache:"force-cache"});
+      if(!response.ok)throw new Error("Skin file unavailable");
+      const blob=await response.blob();if(blob.type!=="image/png")throw new Error("Invalid PNG file");
+      const bitmap=await createImageBitmap(blob);
+      if(bitmap.width!==64||bitmap.height!==64){bitmap.close();throw new Error("Skin must be 64×64");}
+      snapshot();pctx.clearRect(0,0,SIZE,SIZE);pctx.drawImage(bitmap,0,0,SIZE,SIZE);bitmap.close();
+      if(skinViewer)await skinViewer.loadSkin(pixels,{model:row.model==="slim"?"slim":"default"});
+      render();say(row.skin_name+" loaded from the V-Gaming community.");
+      document.querySelector(".preview-hint").textContent=row.skin_name+" community skin loaded. Customize it with 3D Paint.";
+    }catch(error){say("Could not load community skin: "+error.message);}
+    finally{if(status){status.disabled=false;status.textContent="LOAD IN EDITOR";}}
+  }
+
+  async function vgRateCommunitySkin(skinId,rating){
+    if(!vgCommunityUser){vgPublishStatus.textContent="Sign in on V-Gaming Hub to rate skins.";return;}
+    const {error}=await vgCommunityClient.from("vg_community_skin_ratings").upsert({
+      skin_id:skinId,user_id:vgCommunityUser.id,rating
+    },{onConflict:"skin_id,user_id"});
+    if(error){vgPublishStatus.textContent="Rating failed: "+error.message;return;}
+    vgPublishStatus.textContent="Thanks! Your rating was saved.";
+    await vgLoadCommunitySkins();
+  }
+
+  async function vgPublishCurrentSkin(){
+    if(!vgCommunityUser){vgPublishStatus.textContent="Sign in on V-Gaming Hub first.";return;}
+    const name=document.getElementById("vgSkinPublishName").value.trim();
+    const description=document.getElementById("vgSkinPublishDescription").value.trim();
+    const model=document.getElementById("vgSkinPublishModel").value;
+    if(name.length<2||name.length>48){vgPublishStatus.textContent="Enter a skin name between 2 and 48 characters.";return;}
+    if(description.length>240){vgPublishStatus.textContent="Description must be 240 characters or less.";return;}
+    vgPublishButton.disabled=true;vgPublishButton.textContent="PUBLISHING…";
+    let path=null;
+    try{
+      const blob=await (await fetch(pixels.toDataURL("image/png"))).blob();
+      const bitmap=await createImageBitmap(blob);
+      const valid=bitmap.width===64&&bitmap.height===64;bitmap.close();
+      if(!valid||blob.type!=="image/png")throw new Error("The editor texture must be a valid 64×64 PNG.");
+      path=vgCommunityUser.id+"/"+crypto.randomUUID()+".png";
+      const {error:uploadError}=await vgCommunityClient.storage.from(vgStorageBucket).upload(path,blob,{
+        contentType:"image/png",cacheControl:"3600",upsert:false
+      });
+      if(uploadError)throw uploadError;
+      const {error:insertError}=await vgCommunityClient.from("vg_community_skins").insert({
+        user_id:vgCommunityUser.id,skin_name:name,description,image_path:path,model,is_published:true
+      });
+      if(insertError)throw insertError;
+      vgPublishStatus.textContent="Published! Your skin is now in the community gallery.";
+      document.getElementById("vgSkinPublishName").value="";
+      document.getElementById("vgSkinPublishDescription").value="";
+      await vgLoadCommunitySkins();
+      document.getElementById("vgCommunityTitle").scrollIntoView({behavior:"smooth",block:"start"});
+    }catch(error){
+      vgPublishStatus.textContent="Publish failed: "+(error.message||"Please try again.");
+      console.warn("V-Gaming skin publish error",error);
+    }finally{
+      vgPublishButton.disabled=false;
+      vgPublishButton.textContent=vgCommunityUser?"PUBLISH CURRENT SKIN":"SIGN IN TO PUBLISH";
+    }
+  }
+
+  vgPublishButton.addEventListener("click",async()=>{
+    if(!vgCommunityUser){location.href="/vgameing/";return;}
+    await vgPublishCurrentSkin();
+  });
+  vgCommunitySort.addEventListener("change",vgRenderCommunitySkins);
+  vgCommunitySearch.addEventListener("input",vgRenderCommunitySkins);
+  if(vgCommunityClient){
+    vgRefreshSession().catch(error=>{vgPublishStatus.textContent="Could not check sign-in: "+error.message;});
+    vgLoadCommunitySkins();
+    vgCommunityClient.auth.onAuthStateChange((_event,session)=>{
+      vgCommunityUser=session?.user||null;
+      vgPublishStatus.textContent=vgCommunityUser?"Signed in. You can publish and rate skins.":"Sign in on V-Gaming Hub to publish and rate skins.";
+      vgPublishButton.textContent=vgCommunityUser?"PUBLISH CURRENT SKIN":"SIGN IN TO PUBLISH";
+      vgRenderCommunitySkins();
+    });
+  }
+
   const view=document.getElementById("skinCanvas");
   const previewCanvas=document.getElementById("skinPreview");
   let skinViewer=null;
