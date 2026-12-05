@@ -1,4 +1,4 @@
-const VERSION = "vgameing-pwa-v1";
+const VERSION = "vgameing-pwa-v2-logo";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
@@ -10,7 +10,7 @@ const APP_FILES = [
   "./python-lab.html",
   "./creator-tools/",
   "./assets/favicon.png",
-  "./assets/pwa-icon.svg",
+  "./assets/pwa-icon.svg",\n  "./assets/vgameing-logo.svg",
   "./boss-fight.js"
 ].map(path => new URL(path, SCOPE_URL).href);
 
