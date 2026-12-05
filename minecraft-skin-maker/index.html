@@ -67,6 +67,25 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
 .classic-side h3{font-size:12px;margin:0 0 10px}
 .classic-side p{font-size:11px;color:#9aabc2;line-height:1.55}
 @media(max-width:760px){.classic-layout{grid-template-columns:1fr}.preview-box canvas{height:290px}}
+
+/* Direct 3D painting and preset gallery */
+.preview-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.preview-actions button{padding:12px 19px;font-size:12px}
+#paint3dStatus{font-size:9px;letter-spacing:.08em;font-weight:900;color:#93a8c4}
+#skinPreview.painting3d{touch-action:none;cursor:crosshair}
+.ready-skins{max-width:900px;margin:18px auto;padding:15px;border:1px solid #2c3b57;border-radius:16px;background:#0b1220}
+.ready-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#e8f3ff;font-size:12px}
+.ready-head span{font-size:10px;color:#91a3bc}
+.skin-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:13px}
+.skin-preset{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:10px 7px;border:1px solid #34435f;border-radius:12px;background:#121c2d;color:#edf5ff;text-align:center}
+.skin-preset:hover,.skin-preset:focus-visible{border-color:#00e5ff;transform:translateY(-2px);box-shadow:0 7px 18px #00d9ff16}
+.skin-preset b{font-size:10px}.skin-preset small{font-size:9px;color:#91a3bc}
+.skin-art{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;font-size:27px;border:1px solid #ffffff22}
+.ninja-art{background:linear-gradient(145deg,#252b3e,#090d17)}.frost-art{background:linear-gradient(145deg,#a5f3fc,#1d4ed8)}.creeper-art{background:linear-gradient(145deg,#86efac,#166534)}.royal-art{background:linear-gradient(145deg,#facc15,#1e3a8a)}.robot-art{background:linear-gradient(145deg,#94a3b8,#075985)}
+.flat-editor{max-width:700px;margin:15px auto}
+.flat-editor .canvaswrap{margin-top:12px}
+.skin-preset.selected{border-color:#00e5ff;box-shadow:0 0 0 2px #00e5ff33}
+@media(max-width:700px){.skin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.skin-preset:last-child{grid-column:1/-1}.ready-head{align-items:flex-start;flex-direction:column}.preview-actions button{flex:1}.preview-actions{gap:8px}}
 </style>
 </head>
 <body>
@@ -79,7 +98,14 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   <div class="layout">
     <section class="panel easy-panel">
       <div class="panelhead"><div><h2>🎨 EASY PAINT MODE</h2><span class="sub">Choose a colour → paint on the big canvas</span></div><span class="sub">64 × 64 PNG</span></div>
-      <div class="editor easy-editor"><div class="classic-layout"><div><div class="preview-box"><div class="preview-title"><strong>LIVE 3D CHARACTER</strong><span>Drag to rotate</span></div><canvas id="skinPreview"></canvas><div class="preview-hint">Your Minecraft character preview</div></div></div><aside class="classic-side"><h3>🧍 SKIN EDITOR</h3><p>Paint on the flat 64×64 skin texture and rotate the 3D character to inspect your design.</p><p><b>Classic layout</b><br>• 3D character preview<br>• Pixel texture editor<br>• Colour palette<br>• Import / export PNG</p><p>Tip: rotate the character to check the front, back and sides.</p></aside></div>
+      <div class="editor easy-editor"><div class="classic-layout"><div><div class="preview-box"><div class="preview-title"><strong>LIVE 3D CHARACTER</strong><span>Drag to rotate</span></div><canvas id="skinPreview"></canvas><div class="preview-hint">Turn on 3D Paint, then click or drag over the character.</div><div class="preview-actions"><button id="paint3dBtn" class="primary" type="button">🖌️ PAINT ON 3D</button><span id="paint3dStatus">PAINT MODE OFF · DRAG TO ROTATE</span></div></div></div><aside class="classic-side"><h3>🧍 SKIN EDITOR</h3><p>Paint on the flat 64×64 skin texture and rotate the 3D character to inspect your design.</p><p><b>Classic layout</b><br>• 3D character preview<br>• Pixel texture editor<br>• Colour palette<br>• Import / export PNG</p><p>Tip: rotate the character to check the front, back and sides.</p></aside></div>
+        <section class="ready-skins"><div class="ready-head"><strong>✨ READY-MADE SKINS</strong><span>Tap one to load it, then customize it</span></div><div class="skin-grid">
+          <button class="skin-preset" type="button" data-preset="ninja"><span class="skin-art ninja-art">🥷</span><b>Shadow Ninja</b><small>Dark stealth style</small></button>
+          <button class="skin-preset" type="button" data-preset="frost"><span class="skin-art frost-art">❄️</span><b>Frost Explorer</b><small>Ice blue outfit</small></button>
+          <button class="skin-preset" type="button" data-preset="creeper"><span class="skin-art creeper-art">☘️</span><b>Creeper</b><small>Classic green look</small></button>
+          <button class="skin-preset" type="button" data-preset="royal"><span class="skin-art royal-art">👑</span><b>Royal Knight</b><small>Gold and blue armor</small></button>
+          <button class="skin-preset" type="button" data-preset="robot"><span class="skin-art robot-art">🤖</span><b>Neon Robot</b><small>Metallic neon style</small></button>
+        </div></section>
         <div class="easy-toolbar">
           <button class="tool active" data-tool="brush" type="button">🖌️ PAINT</button>
           <button class="tool" data-tool="eraser" type="button">🧽 ERASE</button>
@@ -89,8 +115,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
             </select>
           </label>
         </div>
-        <div class="canvaswrap easy-canvas-wrap"><canvas id="skinCanvas" width="64" height="64" aria-label="Minecraft skin texture. Tap or drag to paint."></canvas></div>
-        <p class="canvasnote easy-tip">👆 Tap or drag anywhere on the canvas to paint. Choose a colour below first.</p>
+        <details class="advanced-tools flat-editor"><summary>🧩 Open 2D texture editor (optional)</summary><div class="canvaswrap easy-canvas-wrap"><canvas id="skinCanvas" width="64" height="64" aria-label="Minecraft skin texture. Tap or drag to paint."></canvas></div><p class="canvasnote easy-tip">Optional: edit the flat 64×64 texture here.</p></details>
 
         <div class="easy-colors">
           <div class="easy-colors-title"><strong>1. PICK A COLOUR</strong><span id="colorLabel">#8B5CF6</span></div>
@@ -155,11 +180,17 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   function snapshot(){undoStack.push(pctx.getImageData(0,0,SIZE,SIZE));if(undoStack.length>40)undoStack.shift();redoStack.length=0;updateHistoryButtons();}
   function updateHistoryButtons(){document.getElementById("undoBtn").disabled=!undoStack.length;document.getElementById("redoBtn").disabled=!redoStack.length;}
   function copyImage(data){return new ImageData(new Uint8ClampedArray(data.data),data.width,data.height);}
-  let previewTimer=null;
   function updatePreview(){
     if(!skinViewer)return;
-    clearTimeout(previewTimer);
-    previewTimer=setTimeout(()=>{try{skinViewer.loadSkin(pixels.toDataURL("image/png"));}catch(e){}},150);
+    try{
+      if(!skinViewer.playerObject.skin.map){skinViewer.loadSkin(pixels);}
+      else{
+        const target=skinViewer.skinCanvas.getContext("2d");
+        target.clearRect(0,0,SIZE,SIZE);
+        target.drawImage(pixels,0,0);
+        skinViewer.playerObject.skin.map.needsUpdate=true;
+      }
+    }catch(error){say("3D preview update failed. Try refreshing the editor.");}
   }
   function render(){
     vctx.clearRect(0,0,SIZE,SIZE);
@@ -257,6 +288,95 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     },"image/png");
   });
   updateHistoryButtons();render();
+
+  function makePreset(key){
+    const themes={
+      ninja:{hair:"#171923",skin:"#d6a77d",eyes:"#e5e7eb",shirt:"#242a3a",trim:"#ef4444",pants:"#151a27",boots:"#080b12",accent:"#b91c1c"},
+      frost:{hair:"#24324b",skin:"#efc7a4",eyes:"#5eeaff",shirt:"#38a9d6",trim:"#dff8ff",pants:"#254b8b",boots:"#172b50",accent:"#9cecff"},
+      creeper:{hair:"#3d9c43",skin:"#65bb55",eyes:"#101a16",shirt:"#398d3f",trim:"#8ce477",pants:"#286a35",boots:"#153f2a",accent:"#152c20"},
+      royal:{hair:"#3a241a",skin:"#e8bd91",eyes:"#24180f",shirt:"#234c9c",trim:"#facc15",pants:"#25315e",boots:"#171b2b",accent:"#f59e0b"},
+      robot:{hair:"#64748b",skin:"#64748b",eyes:"#22f0ff",shirt:"#475569",trim:"#22d3ee",pants:"#334155",boots:"#111827",accent:"#a855f7"}
+    };
+    const t=themes[key]||themes.ninja,c=document.createElement("canvas");c.width=64;c.height=64;
+    const g=c.getContext("2d"),r=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h);};
+    r(0,8,8,8,t.hair);r(8,0,8,8,t.hair);r(8,8,8,3,t.hair);
+    r(8,11,8,5,t.skin);r(16,0,8,8,t.hair);r(16,8,8,8,t.hair);r(24,8,8,8,t.hair);r(8,11,8,1,t.hair);
+    if(key==="creeper"){r(9,12,2,2,t.eyes);r(13,12,2,2,t.eyes);r(11,14,2,2,t.eyes);}
+    else if(key==="robot"){r(9,12,2,2,t.eyes);r(13,12,2,2,t.eyes);r(10,15,4,1,t.accent);}
+    else{r(9,13,2,1,t.eyes);r(13,13,2,1,t.eyes);r(11,15,2,1,t.accent);}
+    const overlay=key==="ninja"||key==="royal"?t.trim:t.accent;
+    r(40,0,8,2,overlay);r(32,8,8,2,overlay);r(40,8,8,2,overlay);r(48,8,8,2,overlay);
+    r(16,20,24,12,t.shirt);r(20,20,8,12,t.shirt);r(20,20,8,2,t.trim);r(22,23,4,2,t.accent);r(23,25,2,5,t.trim);
+    r(40,20,16,12,t.shirt);r(44,20,4,12,t.shirt);r(44,20,4,2,t.trim);
+    r(32,52,16,12,t.shirt);r(36,52,4,12,t.shirt);r(36,52,4,2,t.trim);
+    r(0,20,16,12,t.pants);r(4,20,4,12,t.pants);r(4,20,4,2,t.trim);
+    r(16,52,16,12,t.pants);r(20,52,4,12,t.pants);r(20,52,4,2,t.trim);
+    r(0,28,16,4,t.boots);r(16,60,16,4,t.boots);r(20,29,8,1,t.accent);r(4,27,4,2,t.accent);r(20,59,4,2,t.accent);
+    if(key!=="creeper"){r(40,32,8,2,t.accent);r(48,32,8,2,t.accent);r(32,48,8,2,t.accent);}
+    return c;
+  }
+  const presetNames={ninja:"Shadow Ninja",frost:"Frost Explorer",creeper:"Creeper",royal:"Royal Knight",robot:"Neon Robot"};
+  document.querySelectorAll("[data-preset]").forEach(button=>button.addEventListener("click",()=>{
+    const key=button.dataset.preset,skin=makePreset(key);
+    snapshot();pctx.clearRect(0,0,SIZE,SIZE);pctx.drawImage(skin,0,0);render();
+    say(presetNames[key]+" loaded! Turn on 3D Paint to customize it.");
+    document.querySelectorAll("[data-preset]").forEach(item=>item.classList.toggle("selected",item===button));
+  }));
+
+  let paint3dMode=false,paintingOnModel=false,lastModelPoint=null,threeRaycaster=null,threePointer=null;
+  function setPaint3dMode(enabled){
+    paint3dMode=enabled;
+    if(skinViewer&&skinViewer.controls)skinViewer.controls.enabled=!enabled;
+    previewCanvas.classList.toggle("painting3d",enabled);
+    const button=document.getElementById("paint3dBtn");
+    button.textContent=enabled?"✓ 3D PAINT ON":"🖌️ PAINT ON 3D";
+    button.classList.toggle("active",enabled);
+    document.getElementById("paint3dStatus").textContent=enabled?"PAINT MODE ON · DRAG ON THE SKIN":"PAINT MODE OFF · DRAG TO ROTATE";
+    say(enabled?"3D paint is on. Click or drag directly over the character.":"3D paint is off. Drag the character to rotate it.");
+  }
+  document.getElementById("paint3dBtn").addEventListener("click",()=>setPaint3dMode(!paint3dMode));
+  function modelPixelFromEvent(event){
+    if(!threeRaycaster||!skinViewer)return null;
+    const rect=previewCanvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;
+    threePointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+    skinViewer.scene.updateMatrixWorld(true);skinViewer.camera.updateMatrixWorld(true);
+    threeRaycaster.setFromCamera(threePointer,skinViewer.camera);
+    const hits=threeRaycaster.intersectObject(skinViewer.playerObject.skin,true);
+    const hit=hits.find(item=>item.uv&&item.object&&item.object.isMesh);
+    if(!hit)return null;
+    return{x:Math.max(0,Math.min(63,Math.floor(hit.uv.x*SIZE))),y:Math.max(0,Math.min(63,Math.floor((1-hit.uv.y)*SIZE)))};
+  }
+  previewCanvas.addEventListener("pointerdown",event=>{
+    if(!paint3dMode)return;
+    const point=modelPixelFromEvent(event);if(!point){say("Tap directly on the character's skin.");return;}
+    event.preventDefault();event.stopImmediatePropagation();
+    try{previewCanvas.setPointerCapture(event.pointerId);}catch(e){}
+    if(tool==="picker"){
+      const picked=colorAt(point.x,point.y);
+      if(picked){colorInput.value=picked;colorLabel.textContent=picked.toUpperCase();markPalette(picked);}
+      say(picked?"Colour picked from the 3D skin.":"That skin pixel is transparent.");return;
+    }
+    if(tool==="fill"){snapshot();fillAt(point.x,point.y);render();say("3D skin area filled.");return;}
+    snapshot();paintingOnModel=true;lastModelPoint=point;drawLine(point,point);render();
+  });
+  previewCanvas.addEventListener("pointermove",event=>{
+    if(!paint3dMode||!paintingOnModel)return;
+    const point=modelPixelFromEvent(event);if(!point)return;
+    if(lastModelPoint)drawLine(lastModelPoint,point);else drawLine(point,point);
+    lastModelPoint=point;render();
+  });
+  function stopModelStroke(){paintingOnModel=false;lastModelPoint=null;}
+  previewCanvas.addEventListener("pointerup",stopModelStroke);
+  previewCanvas.addEventListener("pointercancel",stopModelStroke);
+  previewCanvas.addEventListener("lostpointercapture",stopModelStroke);
+  import("https://cdn.jsdelivr.net/npm/three@0.156.1/build/three.module.js").then(THREE=>{
+    threeRaycaster=new THREE.Raycaster();threePointer=new THREE.Vector2();
+    document.querySelector(".preview-hint").textContent="Ready! Turn on 3D Paint and draw directly on the character.";
+  }).catch(()=>{
+    document.querySelector(".preview-hint").textContent="3D paint engine could not load. The 2D editor still works.";
+    document.getElementById("paint3dBtn").disabled=true;
+    say("Could not load the 3D paint engine. Check your internet connection.");
+  });
 })();
 </script>
 </body>
