@@ -120,10 +120,10 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
           <button class="skin-preset" type="button" data-preset="royal"><span class="skin-art royal-art">👑</span><b>Royal Knight</b><small>Gold and blue armor</small></button>
           <button class="skin-preset" type="button" data-preset="robot"><span class="skin-art robot-art">🤖</span><b>Neon Robot</b><small>Metallic neon style</small></button>
         </div></section>
-<section class="web-skin-library"><div class="ready-head"><strong>🌐 MINECRAFT YOUTUBER SKINS</strong><span>Load a public Minecraft profile skin and customize it</span></div>
-<div class="web-skin-search"><input id="webSkinSearch" type="search" placeholder="Search creators or usernames…" autocomplete="off"><span id="webSkinCount">111 creator skins</span></div>
+<section class="web-skin-library"><div class="ready-head"><strong>🌐 COMMUNITY SKIN LIBRARY</strong><span>Browse up to 1,000+ public Minecraft designs · YouTuber skins remain searchable too</span></div>
+<div class="web-skin-search"><input id="webSkinSearch" type="search" placeholder="Search 1,000+ skins by name, tag or creator…" autocomplete="off"><span id="webSkinCount">Loading community skins…</span></div>
 <div id="webSkinGrid" class="web-skin-grid" aria-live="polite"></div>
-<p class="web-skin-credit">Skins load from public Minecraft player profiles. Only verified custom skins are shown. Missing profiles and default Steve skins are hidden — no Steve placeholders.</p></section>
+<p class="web-skin-credit">Community skins provided by <a href="https://mosaicary.com/skins" target="_blank" rel="noopener">Mosaicary</a>. Published skins are screened by the catalogue. Only valid 64×64 textures are offered in this editor; no Steve fallback.</p></section>
 <div class="easy-toolbar">
           <button class="tool active" data-tool="brush" type="button">🖌️ PAINT</button>
           <button class="tool" data-tool="eraser" type="button">🧽 ERASE</button>
@@ -1006,123 +1006,100 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   webSkinLoadMore.addEventListener("click",()=>{webSkinVisibleCount+=24;renderWebSkinCatalog(webSkinSearch.value);});
   document.querySelector(".web-skin-library").insertBefore(webSkinLoadMore,document.querySelector(".web-skin-credit"));
 
-  // Use a provider that explicitly supports default=none.
-  // This endpoint returns 404 when a player has no custom skin, rather than Steve.
-  const verifiedCreatorSkins=new Map();
-  async function loadVerifiedCreatorSkin(player){
-    if(verifiedCreatorSkins.has(player))return verifiedCreatorSkins.get(player);
-    const task=(async()=>{
-      const url="https://skinrender.dev/render/"+encodeURIComponent(player)+"/skin?size=64&default=none";
-      const controller=new AbortController();
-      const timer=setTimeout(()=>controller.abort(),9000);
-      try{
-        const response=await fetch(url,{cache:"no-store",credentials:"omit",mode:"cors",signal:controller.signal});
-        if(!response.ok){
-          if(response.status===404)throw new Error("No custom skin exists for this creator");
-          if(response.status===502)throw new Error("Skin service could not verify this creator right now");
-          throw new Error("Skin service returned HTTP "+response.status);
-        }
-        if(response.headers.get("x-skin-fallback"))throw new Error("Provider returned a fallback skin; rejected");
-        const blob=await response.blob();
-        if(!blob.type.toLowerCase().includes("image/png"))throw new Error("Provider did not return a PNG skin");
-        const bitmap=await createImageBitmap(blob);
-        if(bitmap.width!==64||bitmap.height!==64){bitmap.close();throw new Error("Skin is not a 64×64 texture");}
-        return bitmap;
-      }finally{clearTimeout(timer);}
-    })();
-    verifiedCreatorSkins.set(player,task);
-    try{return await task;}
-    catch(error){verifiedCreatorSkins.delete(player);throw error;}
-  }
-
-  function createHeadPreview(bitmap){
-    const canvas=document.createElement("canvas");canvas.width=64;canvas.height=64;
-    const context=canvas.getContext("2d");context.imageSmoothingEnabled=false;
-    // Use the face and hat pixels from the already-verified skin texture.
-    context.drawImage(bitmap,8,8,8,8,0,0,64,64);
-    context.drawImage(bitmap,40,8,8,8,0,0,64,64);
-    return canvas.toDataURL("image/png");
-  }
-
+  // Community catalogue: paginated, CORS-enabled, no API key.
+  // The source documents up to 100 items per page and a `next` URL.
   let skinCatalogRenderToken=0;
-  function renderWebSkinCatalog(query=""){
-    const renderToken=++skinCatalogRenderToken;
-    const q=query.trim().toLowerCase();
-    const shown=famousSkinCatalog.filter(item=>(item.name+" "+item.player+" "+item.group).toLowerCase().includes(q));
-    const visible=shown.slice(0,webSkinVisibleCount);
-    webSkinGrid.replaceChildren();
-    webSkinCount.textContent="Checking creator skins…";
-    const cards=[];
+  let communityNextUrl=null,communityTotal=0,communityLoaded=0,communityQuery="";
+  const communitySeen=new Set();
+  const communityCache=new Map();
+  const communityApi="https://mosaicary.com/api/skins";
+  webSkinGrid.replaceChildren();
+  webSkinLoadMore.hidden=false;
+  webSkinLoadMore.textContent="LOAD COMMUNITY SKINS";
+  webSkinCount.textContent="Loading community skins…";
 
-    visible.forEach(item=>{
-      const card=document.createElement("button");card.type="button";card.className="web-skin-card";card.disabled=true;
-      const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.width=54;img.height=54;img.alt=item.name+" custom skin preview";img.style.visibility="hidden";
-      const title=document.createElement("b");title.textContent=item.name;
-      const sub=document.createElement("small");sub.textContent="Checking skin…";
-      card.append(img,title,sub);webSkinGrid.append(card);
-      cards.push({item,card,img,sub});
-      card.addEventListener("click",async()=>{
-        card.disabled=true;sub.textContent="Loading into 3D…";
-        try{
-          const bitmap=await loadVerifiedCreatorSkin(item.player);
-          snapshot();pctx.clearRect(0,0,SIZE,SIZE);pctx.drawImage(bitmap,0,0,SIZE,SIZE);
-          if(skinViewer)await skinViewer.loadSkin(pixels,{model:"auto-detect"});
-          render();
-          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-          document.querySelectorAll(".web-skin-card").forEach(node=>node.classList.toggle("selected",node===card));
-          document.querySelectorAll("[data-preset]").forEach(node=>node.classList.remove("selected"));
-          sub.textContent="Loaded";card.disabled=false;
-          document.querySelector(".preview-hint").textContent=item.name+" custom skin loaded. Customize it with 3D Paint.";
-          say(item.name+" custom skin loaded and the 3D preview updated!");
-        }catch(error){
-          sub.textContent="Load failed — retry";card.disabled=false;
-          say("Could not load "+item.name+". Please retry.");
+  function makeCommunityCard(item,token){
+    if(!item||!item.id||!item.picture||!item.png||communitySeen.has(item.id))return;
+    communitySeen.add(item.id);
+    const card=document.createElement("button");card.type="button";card.className="web-skin-card";
+    const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.width=64;img.height=64;img.alt=item.name||"Minecraft skin";img.src=item.picture;
+    const title=document.createElement("b");title.textContent=item.name||"Community skin";
+    const sub=document.createElement("small");sub.textContent=item.by?"by "+item.by:"Community design";
+    card.append(img,title,sub);webSkinGrid.append(card);
+    card.addEventListener("click",async()=>{
+      card.disabled=true;sub.textContent="Loading texture…";
+      try{
+        let bitmap=communityCache.get(item.id);
+        if(!bitmap){
+          const response=await fetch(item.png+"?for=view",{mode:"cors",credentials:"omit",cache:"force-cache"});
+          if(!response.ok)throw new Error("Skin file unavailable ("+response.status+")");
+          const blob=await response.blob();
+          if(blob.type!=="image/png")throw new Error("Skin file is not PNG");
+          bitmap=await createImageBitmap(blob);
+          if(bitmap.width!==64||bitmap.height!==64){bitmap.close();throw new Error("This skin uses an unsupported legacy or HD texture size");}
+          communityCache.set(item.id,bitmap);
         }
-      });
-    });
-
-    webSkinLoadMore.hidden=visible.length>=shown.length;
-    webSkinLoadMore.textContent="LOAD "+Math.min(24,shown.length-visible.length)+" MORE SKINS";
-
-    let next=0,verified=0,skipped=0;
-    function updateVerifyCount(){
-      const pending=visible.length-verified-skipped;
-      webSkinCount.textContent=pending>0
-        ?verified+" custom skins ready · checking "+pending+" more · "+skipped+" hidden"
-        :verified+" custom creator skins · "+skipped+" Steve/missing profiles hidden";
-    }
-    async function worker(){
-      while(next<cards.length){
-        const index=next++,entry=cards[index];
-        try{
-          const bitmap=await loadVerifiedCreatorSkin(entry.item.player);
-          if(renderToken!==skinCatalogRenderToken||!entry.card.isConnected)continue;
-          entry.img.src=createHeadPreview(bitmap);
-          entry.img.style.visibility="visible";
-          entry.sub.textContent="Custom skin ready";
-          entry.card.disabled=false;
-          entry.card.dataset.skinReady="true";
-          verified++;
-        }catch(error){
-          if(renderToken===skinCatalogRenderToken&&entry.card.isConnected){entry.card.remove();skipped++;}
-        }
-        if(renderToken===skinCatalogRenderToken)updateVerifyCount();
+        if(token!==skinCatalogRenderToken)return;
+        snapshot();pctx.clearRect(0,0,SIZE,SIZE);pctx.drawImage(bitmap,0,0,SIZE,SIZE);
+        if(skinViewer)await skinViewer.loadSkin(pixels,{model:item.arms==="slim"?"slim":"default"});
+        render();
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        document.querySelectorAll(".web-skin-card").forEach(node=>node.classList.toggle("selected",node===card));
+        document.querySelectorAll("[data-preset]").forEach(node=>node.classList.remove("selected"));
+        sub.textContent="Loaded";card.disabled=false;
+        document.querySelector(".preview-hint").textContent=(item.name||"Community skin")+" loaded. Customize it with 3D Paint.";
+        say((item.name||"Community skin")+" loaded into the editor.");
+      }catch(error){
+        sub.textContent="Unavailable — retry";card.disabled=false;
+        say("Could not load this skin: "+error.message);
       }
-    }
-    Promise.all(Array.from({length:Math.min(6,cards.length)},()=>worker())).then(()=>{
-      if(renderToken!==skinCatalogRenderToken)return;
-      const shownReady=webSkinGrid.querySelectorAll(".web-skin-card[data-skin-ready='true']").length;
-      webSkinCount.textContent=shownReady+" custom creator skins · "+skipped+" Steve/missing profiles hidden";
-      if(shownReady===0)webSkinCount.textContent="No verified custom skins loaded. Check connection and refresh.";
     });
   }
+
+  async function loadCommunityPage(reset=false){
+    if(reset){
+      skinCatalogRenderToken++;
+      communityNextUrl=null;communityTotal=0;communityLoaded=0;communityQuery=webSkinSearch.value.trim();
+      communitySeen.clear();webSkinGrid.replaceChildren();webSkinLoadMore.disabled=true;
+      webSkinCount.textContent="Searching community skins…";
+    }
+    const token=skinCatalogRenderToken;
+    const url=communityNextUrl||communityApi+"?per=100&size=64&sort=popular&page=1"+(communityQuery?"&q="+encodeURIComponent(communityQuery):"");
+    webSkinLoadMore.disabled=true;webSkinLoadMore.textContent="LOADING…";
+    try{
+      const response=await fetch(url,{mode:"cors",credentials:"omit",cache:"no-store"});
+      if(!response.ok)throw new Error("Catalogue returned HTTP "+response.status);
+      const data=await response.json();
+      if(token!==skinCatalogRenderToken)return;
+      const items=Array.isArray(data.skins)?data.skins:[];
+      communityTotal=Number(data.total)||communityTotal;
+      communityNextUrl=data.next||null;
+      let added=0;
+      items.forEach(item=>{
+        if(item.width!==64||item.height!==64||item.hd||item.legacy)return;
+        if(!item.png||!item.picture)return;
+        makeCommunityCard(item,token);added++;
+      });
+      communityLoaded+=added;
+      webSkinCount.textContent=communityLoaded+" skins loaded · "+(communityTotal?communityTotal.toLocaleString()+" in catalogue":"more available");
+      webSkinLoadMore.hidden=!communityNextUrl;
+      webSkinLoadMore.disabled=false;
+      webSkinLoadMore.textContent=communityNextUrl?"LOAD 100 MORE SKINS":"ALL AVAILABLE SKINS LOADED";
+      if(!added&&!communityNextUrl)webSkinCount.textContent="No compatible 64×64 skins found for this search.";
+    }catch(error){
+      if(token!==skinCatalogRenderToken)return;
+      webSkinLoadMore.disabled=false;webSkinLoadMore.textContent="RETRY LOADING";
+      webSkinCount.textContent="Could not reach community catalogue.";
+      say("Community skin catalogue error: "+error.message);
+    }
+  }
+  webSkinLoadMore.addEventListener("click",()=>loadCommunityPage(false));
   let skinSearchTimer=null;
   webSkinSearch.addEventListener("input",()=>{
-    webSkinVisibleCount=36;
     clearTimeout(skinSearchTimer);
-    skinSearchTimer=setTimeout(()=>renderWebSkinCatalog(webSkinSearch.value),140);
+    skinSearchTimer=setTimeout(()=>loadCommunityPage(true),300);
   });
-  renderWebSkinCatalog();
+  loadCommunityPage(true);
   // Load a starter skin first, then restore the last local auto-save when available.
   pctx.drawImage(makePreset("frost"),0,0);
   render();
