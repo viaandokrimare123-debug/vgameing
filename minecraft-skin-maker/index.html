@@ -355,14 +355,14 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     visible.forEach(item=>{
       const card=document.createElement("button");card.type="button";card.className="web-skin-card";
       const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.width=54;img.height=54;img.alt=item.name+" skin preview";
-      img.src="https://xtmjivldcwyajgyhmygk.supabase.co/functions/v1/vg-skin-proxy?player="+encodeURIComponent(item.player)+"&view=head&size=64";
+      img.src="https://api.mcskin.me/head/"+encodeURIComponent(item.player)+"?size=64";
       img.onerror=()=>{img.style.opacity=".25";img.alt="Preview unavailable";};
       const title=document.createElement("b");title.textContent=item.name;
       const sub=document.createElement("small");sub.textContent=item.group;card.append(img,title,sub);
       card.addEventListener("click",async()=>{
         card.disabled=true;sub.textContent="Loading…";
         try{
-          const response=await fetch("https://xtmjivldcwyajgyhmygk.supabase.co/functions/v1/vg-skin-proxy?player="+encodeURIComponent(item.player),{cache:"force-cache"});
+          const response=await fetch("https://api.mcskin.me/skin/"+encodeURIComponent(item.player),{cache:"force-cache",credentials:"omit",mode:"cors"});
           if(!response.ok)throw new Error(response.status===404?"Player profile not found.":"Skin source temporarily unavailable.");
           const blob=await response.blob();if(!blob.type.includes("image"))throw new Error("Skin source returned an invalid image.");
           const bitmap=await createImageBitmap(blob);
