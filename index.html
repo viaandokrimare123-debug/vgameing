@@ -785,6 +785,7 @@
                                     window.vgAuthUser=session.user;
                                     localStorage.setItem("vgaming_verified_session","1");
                                     applyOAuthUser(session.user);
+                                    vgHandleCommunitySkinReturn();
                                 } else {
                                     updateVgAuthUI(null);
             updateSettingsUI();
@@ -794,6 +795,7 @@
                                 if(session && session.user) {
                                     localStorage.setItem("vgaming_verified_session","1");
                                     applyOAuthUser(session.user);
+                                    vgHandleCommunitySkinReturn();
                                 } else if(event==="SIGNED_OUT") {
                                     window.vgAuthUser = null; window.vgProfile = null;
                                     localStorage.removeItem("vgaming_verified_session");
@@ -853,6 +855,15 @@
             if(window.vgEnsureProfile) window.vgEnsureProfile(user).then(function(profile){if(profile&&window.vgStartPresence)window.vgStartPresence(user); if (typeof window.refreshSeedVaultAccess === "function") window.refreshSeedVaultAccess(); window.dispatchEvent(new Event("vg-auth-ready"));});
             else window.dispatchEvent(new Event("vg-auth-ready"));
         }
+        function vgHandleCommunitySkinReturn(){
+            try{
+                const target=sessionStorage.getItem("vg-community-return");
+                if(!target || !target.startsWith("/vgameing/minecraft-skin-maker/")) return;
+                sessionStorage.removeItem("vg-community-return");
+                window.location.replace(target);
+            }catch(error){ console.warn("[V-Gaming] Could not return to skin maker:",error); }
+        }
+
         function openLogin(){
             if(window.vgAuthUser){ closeLogin(); return; }
             const modal=document.getElementById("loginModal");
@@ -891,6 +902,10 @@
             localStorage.setItem('vgaming_current_user', currentUser);
         }
         window.addEventListener('DOMContentLoaded', () => {
+            if(new URLSearchParams(window.location.search).get("openLogin")==="1"&&!window.vgAuthUser){
+                setTimeout(()=>{if(typeof openLogin==="function")openLogin();},900);
+            }
+
             // Always initialize the player label first. The site must never be blocked by auth or another startup feature.
             if (!currentUser) {
                 currentUser = "Guest " + Math.floor(100 + Math.random() * 900);
