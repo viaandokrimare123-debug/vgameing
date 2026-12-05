@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b18">
+<meta name="description" content="Create, edit and download your own Minecraft 64x64 skin texture with the V-Gaming Hub Skin Maker.">
+<link rel="icon" type="image/svg+xml" href="../assets/vgameing-logo.svg">
+<link rel="manifest" href="../manifest.webmanifest">
+<title>Minecraft Skin Maker | V-Gaming Hub</title>
+<style>
+:root{color-scheme:dark;--bg:#080b16;--panel:#111827;--line:#273449;--cyan:#00e5ff;--purple:#a855f7;--muted:#9aa7ba}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -15%,#21224b 0,transparent 40%),var(--bg);color:#eef4ff;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.top{position:sticky;top:0;z-index:5;background:#090d1bea;backdrop-filter:blur(16px);border-bottom:1px solid #25314b}.topin{max-width:1240px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:11px;font-weight:950;letter-spacing:.05em}.brand img{width:42px;height:42px;border-radius:12px}.brand small{display:block;color:#9aa7ba;font-size:10px;letter-spacing:.2em;font-weight:700}.back{border:1px solid #00e5ff70;background:#00e5ff12;color:#9af6ff;padding:10px 15px;border-radius:12px;font-size:12px;font-weight:900;text-decoration:none;white-space:nowrap}.back:hover{background:#00e5ff25}
+main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center;margin:10px auto 26px}.eyebrow{color:#bba2ff;font-weight:900;font-size:10px;letter-spacing:.28em}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:10px 0;background:linear-gradient(90deg,#fff,#8eefff,#c7a0ff);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:1000}.hero p{color:var(--muted);font-size:14px;margin:0 auto;max-width:670px}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.75fr);gap:18px;align-items:start}.panel{background:linear-gradient(155deg,#121a2b,#0d1220);border:1px solid #29354e;border-radius:20px;box-shadow:0 18px 50px #0005}.panelhead{padding:17px 18px;border-bottom:1px solid #25314b;display:flex;justify-content:space-between;align-items:center;gap:10px}.panelhead h2{font-size:14px;margin:0;font-weight:950;letter-spacing:.06em}.sub{font-size:10px;color:#93a2b8}.editor{padding:18px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tool{border:1px solid #34425b;background:#10192a;color:#c5d3e8;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:850}.tool.active{border-color:var(--cyan);color:#9ef7ff;background:#00d9ff18;box-shadow:0 0 15px #00d9ff12}.tool:hover{border-color:#8f6cff}.canvaswrap{width:min(100%,560px);margin:0 auto;padding:12px;border-radius:15px;border:1px solid #35415a;background-color:#141b2c;background-image:linear-gradient(45deg,#212a3c 25%,transparent 25%),linear-gradient(-45deg,#212a3c 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#212a3c 75%),linear-gradient(-45deg,transparent 75%,#212a3c 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}.canvaswrap canvas{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;touch-action:none;cursor:crosshair;border-radius:4px}.canvasnote{text-align:center;color:#8292aa;font-size:10px;margin:11px 0 0}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}.primary{background:linear-gradient(100deg,#00bed8,#6155f5);border:0;color:#03101b;padding:11px 16px;border-radius:11px;font-size:11px;font-weight:1000}.secondary{background:#182338;border:1px solid #3b4c68;color:#d9e7fa;padding:10px 13px;border-radius:11px;font-size:11px;font-weight:850}.danger{border-color:#7b364c;color:#ffbacd}.side{display:grid;gap:14px}.section{padding:17px}.section h3{font-size:12px;letter-spacing:.08em;margin:0 0 12px;color:#e5efff}.colorrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.colorinput{width:48px;height:42px;padding:3px;border-radius:9px;border:1px solid #3c4c66;background:#111827}.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-top:14px}.swatch{aspect-ratio:1;border:2px solid #ffffff22;border-radius:7px;padding:0;min-width:0}.swatch.selected{outline:2px solid var(--cyan);outline-offset:2px}.options{display:grid;gap:11px}.check{display:flex;gap:9px;align-items:center;color:#b7c5d9;font-size:11px}.check input{accent-color:#00d9ff;width:15px;height:15px}.range{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#aebdd2;font-size:11px}.range select{background:#0b1220;border:1px solid #394861;color:#eaf2ff;border-radius:8px;padding:7px}.hint{color:#93a2b8;font-size:11px;line-height:1.55}.format{border:1px solid #34415b;background:#0b1322;border-radius:12px;padding:12px;color:#b7c8dd;font-size:11px;line-height:1.6}.status{min-height:18px;margin-top:10px;text-align:center;font-size:11px;color:#8eefff}.footer{text-align:center;margin-top:26px;color:#77869d;font-size:10px;line-height:1.7}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.side .format{grid-column:1/-1}}
+@media(max-width:540px){main{padding:20px 11px 44px}.topin{padding:10px 12px}.brand{font-size:13px}.brand img{width:36px;height:36px}.back{padding:9px 10px;font-size:10px}.editor{padding:11px}.side{grid-template-columns:1fr}.side .format{grid-column:auto}.canvaswrap{padding:7px}.tool{padding:8px 10px}.hero p{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+  <div class="brand"><img src="../assets/vgameing-logo.svg" alt="V-Gaming logo"><div>V-GAMING HUB<small>CREATOR TOOLS / SKIN LAB</small></div></div>
+  <a class="back" href="../" aria-label="Back to V-Gaming Hub">← BACK TO HUB</a>
+</div></header>
+<main>
+  <div class="hero"><div class="eyebrow">V-GAMING // CREATOR LAB</div><h1>MINECRAFT SKIN MAKER</h1><p>Design your own 64 × 64 Minecraft skin texture. Paint pixel by pixel, import an existing skin, then export your PNG.</p></div>
+  <div class="layout">
+    <section class="panel">
+      <div class="panelhead"><h2>🧩 SKIN TEXTURE EDITOR</h2><span class="sub">64 × 64 PIXELS • PNG</span></div>
+      <div class="editor">
+        <div class="toolbar" role="toolbar" aria-label="Drawing tools">
+          <button class="tool active" data-tool="brush" type="button">✏️ Brush</button>
+          <button class="tool" data-tool="eraser" type="button">◻ Eraser</button>
+          <button class="tool" data-tool="fill" type="button">🪣 Fill</button>
+          <button class="tool" data-tool="picker" type="button">💧 Pick color</button>
+        </div>
+        <div class="canvaswrap"><canvas id="skinCanvas" width="64" height="64" aria-label="64 by 64 Minecraft skin texture pixel editor"></canvas></div>
+        <p class="canvasnote">Tap or drag to paint • Each small square is one skin pixel • Transparent pixels stay transparent</p>
+        <div class="actions">
+          <button id="undoBtn" class="secondary" type="button">↶ Undo</button>
+          <button id="redoBtn" class="secondary" type="button">↷ Redo</button>
+          <button id="importBtn" class="secondary" type="button">📂 Import PNG</button>
+          <button id="downloadBtn" class="primary" type="button">⬇ DOWNLOAD SKIN PNG</button>
+          <button id="clearBtn" class="secondary danger" type="button">Clear texture</button>
+          <input id="fileInput" type="file" accept="image/png" hidden>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite">Ready. Pick a tool and start creating.</div>
+      </div>
+    </section>
+    <aside class="side">
+      <section class="panel section">
+        <h3>🎨 COLOR & PALETTE</h3>
+        <div class="colorrow"><input id="colorPicker" class="colorinput" type="color" value="#8b5cf6" aria-label="Current paint color"><span class="hint">Selected paint color<br><b id="colorLabel">#8B5CF6</b></span></div>
+        <div id="palette" class="palette" aria-label="Quick color palette"></div>
+      </section>
+      <section class="panel section">
+        <h3>🛠️ EDITOR SETTINGS</h3>
+        <div class="options">
+          <label class="range"><span>Brush size</span><select id="brushSize"><option value="1">1 pixel</option><option value="2">2 pixels</option><option value="3">3 pixels</option><option value="4">4 pixels</option></select></label>
+          <label class="check"><input id="gridToggle" type="checkbox" checked> Show pixel grid</label>
+          <label class="check"><input id="mirrorToggle" type="checkbox"> Mirror drawing horizontally</label>
+        </div>
+      </section>
+      <section class="panel section">
+        <h3>📐 SKIN UV MAP GUIDE</h3>
+        <p class="hint">This editor uses the standard 64 × 64 Minecraft skin texture layout. The top half contains the head, torso, arms and legs base layers. The lower half contains the outer layers such as hat, jacket, sleeves and trousers.</p>
+        <div class="format"><b style="color:#8eefff">Export format</b><br>PNG • 64 × 64 pixels • Transparent background supported<br><br><b style="color:#c7a0ff">Import</b><br>64 × 64 skins and older 64 × 32 PNG skins are supported.</div>
+      </section>
+    </aside>
+  </div>
+  <div class="footer">Your skin is edited locally in your browser. Images are not uploaded to V-Gaming.<br><a href="../" style="color:#8eefff;text-decoration:none;font-weight:900">← Return to V-Gaming Hub</a></div>
+</main>
+<script>
+(function(){
+  "use strict";
+  const SIZE=64;
+  const view=document.getElementById("skinCanvas");
+  const vctx=view.getContext("2d",{willReadFrequently:true});
+  const pixels=document.createElement("canvas");
+  pixels.width=SIZE;pixels.height=SIZE;
+  const pctx=pixels.getContext("2d",{willReadFrequently:true});
+  const colorInput=document.getElementById("colorPicker");
+  const colorLabel=document.getElementById("colorLabel");
+  const statusEl=document.getElementById("status");
+  const palette=document.getElementById("palette");
+  const undoStack=[],redoStack=[];
+  const colors=["#111827","#ffffff","#d1d5db","#6b7280","#374151","#000000","#f8d7c0","#e8b28e","#b87955","#70452f","#f87171","#dc2626","#f97316","#facc15","#84cc16","#16a34a","#06b6d4","#0ea5e9","#2563eb","#1d4ed8","#8b5cf6","#a855f7","#ec4899","#be185d"];
+  let tool="brush",drawing=false,lastPoint=null;
+  function say(message){statusEl.textContent=message;}
+  function snapshot(){undoStack.push(pctx.getImageData(0,0,SIZE,SIZE));if(undoStack.length>40)undoStack.shift();redoStack.length=0;updateHistoryButtons();}
+  function updateHistoryButtons(){document.getElementById("undoBtn").disabled=!undoStack.length;document.getElementById("redoBtn").disabled=!redoStack.length;}
+  function copyImage(data){return new ImageData(new Uint8ClampedArray(data.data),data.width,data.height);}
+  function render(){
+    vctx.clearRect(0,0,SIZE,SIZE);
+    vctx.drawImage(pixels,0,0);
+    if(document.getElementById("gridToggle").checked){
+      vctx.save();vctx.strokeStyle="rgba(170,195,225,.27)";vctx.lineWidth=.045;
+      for(let n=1;n<SIZE;n++){vctx.beginPath();vctx.moveTo(n,0);vctx.lineTo(n,SIZE);vctx.stroke();vctx.beginPath();vctx.moveTo(0,n);vctx.lineTo(SIZE,n);vctx.stroke();}
+      vctx.restore();
+    }
+  }
+  function pointFromEvent(event){
+    const r=view.getBoundingClientRect();
+    return {x:Math.max(0,Math.min(63,Math.floor((event.clientX-r.left)/r.width*SIZE))),y:Math.max(0,Math.min(63,Math.floor((event.clientY-r.top)/r.height*SIZE)))};
+  }
+  function paintPixel(x,y){
+    const size=Number(document.getElementById("brushSize").value);
+    if(document.getElementById("mirrorToggle").checked) paintBlock(63-x,y,size);
+    paintBlock(x,y,size);
+  }
+  function paintBlock(x,y,size){
+    const offset=Math.floor((size-1)/2);
+    if(tool==="eraser"){pctx.clearRect(x-offset,y-offset,size,size);return;}
+    pctx.fillStyle=colorInput.value;
+    pctx.fillRect(x-offset,y-offset,size,size);
+  }
+  function drawLine(a,b){
+    let x0=a.x,y0=a.y,x1=b.x,y1=b.y,dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;
+    while(true){paintPixel(x0,y0);if(x0===x1&&y0===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x0+=sx;}if(e2<=dx){err+=dx;y0+=sy;}}
+  }
+  function colorAt(x,y){
+    const d=pctx.getImageData(x,y,1,1).data;
+    if(d[3]===0)return null;
+    return "#"+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,"0")).join("");
+  }
+  function fillAt(x,y){
+    const image=pctx.getImageData(0,0,SIZE,SIZE),d=image.data,start=(y*SIZE+x)*4;
+    const target=[d[start],d[start+1],d[start+2],d[start+3]];
+    const next=parseColor(colorInput.value);
+    if(target[0]===next[0]&&target[1]===next[1]&&target[2]===next[2]&&target[3]===255)return;
+    const stack=[[x,y]],seen=new Uint8Array(SIZE*SIZE);
+    while(stack.length){
+      const q=stack.pop(),px=q[0],py=q[1],idx=py*SIZE+px,at=idx*4;
+      if(px<0||py<0||px>=SIZE||py>=SIZE||seen[idx])continue;
+      seen[idx]=1;
+      if(d[at]!==target[0]||d[at+1]!==target[1]||d[at+2]!==target[2]||d[at+3]!==target[3])continue;
+      d[at]=next[0];d[at+1]=next[1];d[at+2]=next[2];d[at+3]=255;
+      if(px>0)stack.push([px-1,py]);if(px<SIZE-1)stack.push([px+1,py]);if(py>0)stack.push([px,py-1]);if(py<SIZE-1)stack.push([px,py+1]);
+    }
+    pctx.putImageData(image,0,0);
+  }
+  function parseColor(hex){return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16),255];}
+  function setTool(next){
+    tool=next;document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool===tool));
+    view.style.cursor=tool==="picker"?"copy":tool==="eraser"?"cell":"crosshair";
+  }
+  document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>setTool(b.dataset.tool)));
+  view.addEventListener("pointerdown",event=>{
+    event.preventDefault();view.setPointerCapture(event.pointerId);
+    const p=pointFromEvent(event);
+    if(tool==="picker"){const picked=colorAt(p.x,p.y);if(picked){colorInput.value=picked;colorLabel.textContent=picked.toUpperCase();markPalette(picked);}say(picked?"Color picked: "+picked:"That pixel is transparent.");return;}
+    if(tool==="fill"){snapshot();fillAt(p.x,p.y);render();say("Area filled.");return;}
+    snapshot();drawing=true;lastPoint=p;drawLine(p,p);render();
+  });
+  view.addEventListener("pointermove",event=>{
+    if(!drawing)return;const p=pointFromEvent(event);drawLine(lastPoint,p);lastPoint=p;render();
+  });
+  function stopDrawing(){drawing=false;lastPoint=null;}
+  view.addEventListener("pointerup",stopDrawing);view.addEventListener("pointercancel",stopDrawing);view.addEventListener("lostpointercapture",stopDrawing);
+  colorInput.addEventListener("input",()=>{colorLabel.textContent=colorInput.value.toUpperCase();markPalette(colorInput.value);});
+  function markPalette(color){document.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("selected",b.dataset.color.toLowerCase()===color.toLowerCase()));}
+  colors.forEach(color=>{
+    const b=document.createElement("button");b.type="button";b.className="swatch";b.style.background=color;b.title=color;b.dataset.color=color;b.addEventListener("click",()=>{colorInput.value=color;colorLabel.textContent=color.toUpperCase();markPalette(color);setTool("brush");});palette.appendChild(b);
+  });
+  markPalette(colorInput.value);
+  document.getElementById("gridToggle").addEventListener("change",render);
+  document.getElementById("undoBtn").addEventListener("click",()=>{if(!undoStack.length)return;redoStack.push(copyImage(pctx.getImageData(0,0,SIZE,SIZE)));pctx.putImageData(undoStack.pop(),0,0);render();updateHistoryButtons();say("Undo complete.");});
+  document.getElementById("redoBtn").addEventListener("click",()=>{if(!redoStack.length)return;undoStack.push(copyImage(pctx.getImageData(0,0,SIZE,SIZE)));pctx.putImageData(redoStack.pop(),0,0);render();updateHistoryButtons();say("Redo complete.");});
+  document.getElementById("clearBtn").addEventListener("click",()=>{snapshot();pctx.clearRect(0,0,SIZE,SIZE);render();say("Texture cleared.");});
+  document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("fileInput").click());
+  document.getElementById("fileInput").addEventListener("change",async event=>{
+    const file=event.target.files&&event.target.files[0];if(!file)return;
+    try{
+      const bitmap=await createImageBitmap(file);
+      if(!((bitmap.width===64&&bitmap.height===64)||(bitmap.width===64&&bitmap.height===32))){bitmap.close();say("Please choose a 64×64 skin PNG or an older 64×32 PNG.");return;}
+      snapshot();pctx.clearRect(0,0,SIZE,SIZE);pctx.drawImage(bitmap,0,0);bitmap.close();render();
+      say(file.name+" imported. Edit it and download your new PNG.");
+    }catch(error){say("Could not read that PNG. Try another skin file.");}
+    finally{event.target.value="";}
+  });
+  document.getElementById("downloadBtn").addEventListener("click",()=>{
+    pixels.toBlob(blob=>{
+      if(!blob){say("Could not create PNG. Please try again.");return;}
+      const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="vgameing-minecraft-skin.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);say("Skin exported as a 64×64 PNG.");
+    },"image/png");
+  });
+  updateHistoryButtons();render();
+})();
+</script>
+</body>
+</html>
