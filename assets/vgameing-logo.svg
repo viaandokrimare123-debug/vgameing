@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#080b19"/><stop offset="1" stop-color="#17082e"/></linearGradient>
+ <linearGradient id="metal" x2="0.9" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#aeb7d7"/><stop offset="1" stop-color="#555d83"/></linearGradient>
+ <linearGradient id="violet" x2="0" y2="1"><stop stop-color="#e2a7ff"/><stop offset=".45" stop-color="#9c35ff"/><stop offset="1" stop-color="#3600a8"/></linearGradient>
+ <linearGradient id="cyan" x2="0" y2="1"><stop stop-color="#8fffff"/><stop offset="1" stop-color="#00a9ff"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<path d="M256 27 291 69 445 69 421 166 472 213 446 382 256 481 66 382 40 213 91 166 67 69 221 69Z" fill="#080b18" stroke="#9b4dff" stroke-width="9" filter="url(#glow)"/>
+<path d="M256 48 280 83 415 83 395 164 445 210 421 360 256 452 91 360 67 210 117 164 97 83 232 83Z" fill="none" stroke="#00dfff" stroke-width="5"/>
+<path d="m177 156 79 54 79-54-24 199-55 79-55-79Z" fill="url(#violet)" stroke="#e7d9ff" stroke-width="9" stroke-linejoin="round" filter="url(#glow)"/>
+<path d="m215 190 41 29 41-29-16 137-25 37-25-37Z" fill="url(#cyan)" opacity=".9"/>
+<path d="M173 111 195 73 218 100 244 54 268 100 294 73 317 111 302 139 210 139Z" fill="#f5b92e" stroke="#ffe7a0" stroke-width="6" stroke-linejoin="round"/>
+<path d="M240 112 256 91 272 112 256 133Z" fill="#9e43ff" stroke="#fff" stroke-width="3"/>
+<path d="m88 245 44-31 37 28-23 22-31-10-17 24Z M424 245l-44-31-37 28 23 22 31-10 17 24Z" fill="url(#cyan)" stroke="#b9ffff" stroke-width="5"/>
+<path d="M112 315h288l-22 86H134Z" fill="#080b18" stroke="#a855ff" stroke-width="7"/>
+<text x="256" y="366" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="48" font-weight="900" letter-spacing="-3" fill="url(#metal)" stroke="#24213f" stroke-width="2" paint-order="stroke">V</text>
+<text x="256" y="425" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="34" font-weight="900" letter-spacing="1" fill="#fff">V-GAMING</text>
+<text x="256" y="459" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="900" letter-spacing="8" fill="#c77bff">HUB</text>
+<circle cx="81" cy="118" r="5" fill="#00eaff"/><circle cx="431" cy="116" r="5" fill="#c77bff"/><circle cx="72" cy="394" r="4" fill="#c77bff"/><circle cx="440" cy="394" r="4" fill="#00eaff"/>
+</svg>
