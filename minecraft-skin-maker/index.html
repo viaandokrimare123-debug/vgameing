@@ -323,6 +323,12 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     document.querySelectorAll("[data-preset]").forEach(item=>item.classList.toggle("selected",item===button));
   }));
 
+  // Load a colorful starter skin on first visit so the 3D character is visible.
+  pctx.drawImage(makePreset("frost"),0,0);
+  render();
+  document.querySelector('[data-preset="frost"]').classList.add("selected");
+  say("Frost Explorer is ready. Turn on 3D Paint to customize it.");
+
   let paint3dMode=false,paintingOnModel=false,lastModelPoint=null,threeRaycaster=null,threePointer=null;
   function setPaint3dMode(enabled){
     paint3dMode=enabled;
