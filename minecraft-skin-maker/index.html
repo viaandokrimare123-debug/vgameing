@@ -123,7 +123,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
 <section class="web-skin-library"><div class="ready-head"><strong>🌐 MINECRAFT YOUTUBER SKINS</strong><span>Load a public Minecraft profile skin and customize it</span></div>
 <div class="web-skin-search"><input id="webSkinSearch" type="search" placeholder="Search creators or usernames…" autocomplete="off"><span id="webSkinCount">111 creator skins</span></div>
 <div id="webSkinGrid" class="web-skin-grid" aria-live="polite"></div>
-<p class="web-skin-credit">Skins load from public Minecraft player profiles via MC Heads. These are current profile skins, not guaranteed to be a creator’s historic or signature design. If a creator skin cannot be found, the editor loads the classic Steve skin instead.</p></section>
+<p class="web-skin-credit">Skins load from public Minecraft player profiles. Only verified custom skins are shown. Missing profiles and default Steve skins are hidden — no Steve placeholders.</p></section>
 <div class="easy-toolbar">
           <button class="tool active" data-tool="brush" type="button">🖌️ PAINT</button>
           <button class="tool" data-tool="eraser" type="button">🧽 ERASE</button>
@@ -348,71 +348,190 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   webSkinLoadMore.type="button";webSkinLoadMore.className="skin-load-more";webSkinLoadMore.textContent="LOAD 24 MORE SKINS";
   webSkinLoadMore.addEventListener("click",()=>{webSkinVisibleCount+=24;renderWebSkinCatalog(webSkinSearch.value);});
   document.querySelector(".web-skin-library").insertBefore(webSkinLoadMore,document.querySelector(".web-skin-credit"));
-  function renderWebSkinCatalog(query=""){
-    const q=query.trim().toLowerCase(),shown=famousSkinCatalog.filter(item=>(item.name+" "+item.player+" "+item.group).toLowerCase().includes(q));
-    const visible=shown.slice(0,webSkinVisibleCount);
-    webSkinCount.textContent="Showing "+visible.length+" of "+shown.length+" creator skins";webSkinGrid.replaceChildren();
-    visible.forEach(item=>{
-      const card=document.createElement("button");card.type="button";card.className="web-skin-card";
-      const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.width=54;img.height=54;img.alt=item.name+" skin preview";
-      img.src="https://api.mcheads.org/head/"+encodeURIComponent(item.player)+"/64";
-      img.onerror=()=>{
-        if(!img.dataset.fallback){
-          img.dataset.fallback="1";
-          img.src="https://mc-heads.net/avatar/MHF_Steve/64";
-        }else{img.style.opacity=".25";img.alt="Preview unavailable";}
-      };
-      const title=document.createElement("b");title.textContent=item.name;
-      const sub=document.createElement("small");sub.textContent=item.group;card.append(img,title,sub);
-      card.addEventListener("click",async()=>{
-        card.disabled=true;sub.textContent="Loading…";
-        try{
-          const encodedPlayer=encodeURIComponent(item.player);
-          const skinUrls=[
-            "https://api.mcheads.org/skin/"+encodedPlayer,
-            "https://api.mcskin.me/skin/"+encodedPlayer
-          ];
-          const controllers=[];
-          async function fetchSkinBitmap(skinUrl){
-            const controller=new AbortController();controllers.push(controller);
-            const timeout=setTimeout(()=>controller.abort(),7000);
-            try{
-              const response=await fetch(skinUrl,{cache:"force-cache",credentials:"omit",mode:"cors",signal:controller.signal});
-              if(!response.ok)throw new Error("HTTP "+response.status);
-              const blob=await response.blob();
-              if(!blob.type.toLowerCase().startsWith("image/"))throw new Error("Not an image response");
-              const candidate=await createImageBitmap(blob);
-              if(candidate.width!==64||candidate.height!==64){candidate.close();throw new Error("Skin is not 64×64");}
-              return candidate;
-            }finally{clearTimeout(timeout);}
-          }
-          let bitmap=null,lastLoadError=null,usedSteveFallback=false;
+
+  // Keep verified textures in memory. A card is shown only after its real skin
+  // has been fetched and checked against the standard Steve texture.
+  const verifiedCreatorSkins=new Map();
+  let steveTexturePixelsPromise=null;
+  const compareCanvas=document.createElement("canvas");
+  compareCanvas.width=SIZE;compareCanvas.height=SIZE;
+  const compareContext=compareCanvas.getContext("2d",{willReadFrequently:true});
+
+  async function fetchSkinBitmap(url,signal){
+    const timeout=setTimeout(()=>{try{if(signal&&signal.__controller)signal.__controller.abort();}catch(e){}},6500);
+    try{
+      const response=await fetch(url,{cache:"force-cache",credentials:"omit",mode:"cors",signal});
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      const blob=await response.blob();
+      if(!blob.type.toLowerCase().startsWith("image/"))throw new Error("The server did not return a PNG image");
+      const bitmap=await createImageBitmap(blob);
+      if(bitmap.width!==64||bitmap.height!==64){bitmap.close();throw new Error("Skin texture is not 64×64");}
+      return bitmap;
+    }finally{clearTimeout(timeout);}
+  }
+
+  function getSteveTexturePixels(){
+    if(!steveTexturePixelsPromise){
+      steveTexturePixelsPromise=(async()=>{
+        const referenceUrls=[
+          "https://api.mcheads.org/skin/MHF_Steve",
+          "https://mc-heads.net/skin/MHF_Steve"
+        ];
+        let lastError=null;
+        for(const url of referenceUrls){
+          const controller=new AbortController();
+          const timer=setTimeout(()=>controller.abort(),6500);
           try{
-            bitmap=await Promise.any(skinUrls.map(fetchSkinBitmap));
-          }catch(loadError){lastLoadError=loadError;}
-          controllers.forEach(controller=>controller.abort());
-          if(!bitmap){
-            console.warn("Creator skin unavailable for "+item.player+"; trying Steve fallback.",lastLoadError);
-            bitmap=await fetchSkinBitmap("https://api.mcheads.org/skin/MHF_Steve");
-            usedSteveFallback=true;
-          }
-          snapshot();pctx.clearRect(0,0,SIZE,SIZE);pctx.drawImage(bitmap,0,0,SIZE,SIZE);bitmap.close();
-          // Reload through skinview3d so the 3D model detects classic vs slim skins.
-          if(skinViewer)skinViewer.loadSkin(pixels,{model:"auto-detect"});
+            const response=await fetch(url,{cache:"force-cache",credentials:"omit",mode:"cors",signal:controller.signal});
+            if(!response.ok)throw new Error("HTTP "+response.status);
+            const blob=await response.blob();
+            if(!blob.type.toLowerCase().startsWith("image/"))throw new Error("Steve comparison texture is not an image");
+            const bitmap=await createImageBitmap(blob);
+            if(bitmap.width!==64||bitmap.height!==64){bitmap.close();throw new Error("Steve comparison texture has an unexpected size");}
+            compareContext.clearRect(0,0,SIZE,SIZE);
+            compareContext.drawImage(bitmap,0,0);
+            const pixels= new Uint8ClampedArray(compareContext.getImageData(0,0,SIZE,SIZE).data);
+            bitmap.close();
+            return pixels;
+          }catch(error){lastError=error;}
+          finally{clearTimeout(timer);controller.abort();}
+        }
+        throw new Error("Could not verify custom skins safely: "+(lastError?lastError.message:"comparison texture unavailable"));
+      })();
+    }
+    return steveTexturePixelsPromise;
+  }
+
+  async function isDefaultSteveSkin(bitmap){
+    const reference=await getSteveTexturePixels();
+    compareContext.clearRect(0,0,SIZE,SIZE);
+    compareContext.drawImage(bitmap,0,0);
+    const candidate=compareContext.getImageData(0,0,SIZE,SIZE).data;
+    let differentChannels=0;
+    for(let i=0;i<candidate.length;i++){
+      if(Math.abs(candidate[i]-reference[i])>1)differentChannels++;
+      if(differentChannels>12)return false;
+    }
+    return true;
+  }
+
+  function loadVerifiedCreatorSkin(player){
+    if(verifiedCreatorSkins.has(player))return verifiedCreatorSkins.get(player);
+    const task=(async()=>{
+      const encoded=encodeURIComponent(player);
+      const urls=[
+        "https://api.mcheads.org/skin/"+encoded,
+        "https://mc-heads.net/skin/"+encoded
+      ];
+      const controllers=[];
+      const attempts=urls.map(async url=>{
+        const controller=new AbortController();controllers.push(controller);
+        const timer=setTimeout(()=>controller.abort(),6500);
+        let bitmap=null;
+        try{
+          const response=await fetch(url,{cache:"force-cache",credentials:"omit",mode:"cors",signal:controller.signal});
+          if(!response.ok)throw new Error("HTTP "+response.status);
+          const blob=await response.blob();
+          if(!blob.type.toLowerCase().startsWith("image/"))throw new Error("Not an image response");
+          bitmap=await createImageBitmap(blob);
+          if(bitmap.width!==64||bitmap.height!==64)throw new Error("Skin texture is not 64×64");
+          if(await isDefaultSteveSkin(bitmap))throw new Error("This profile has the default Steve skin");
+          return bitmap;
+        }catch(error){
+          if(bitmap)bitmap.close();
+          throw error;
+        }finally{clearTimeout(timer);}
+      });
+      try{
+        const bitmap=await Promise.any(attempts);
+        controllers.forEach(controller=>controller.abort());
+        return bitmap;
+      }catch(error){
+        controllers.forEach(controller=>controller.abort());
+        throw new Error("No custom skin found for "+player);
+      }
+    })();
+    verifiedCreatorSkins.set(player,task);
+    return task;
+  }
+
+  function createHeadPreview(bitmap){
+    const canvas=document.createElement("canvas");canvas.width=64;canvas.height=64;
+    const context=canvas.getContext("2d");context.imageSmoothingEnabled=false;
+    // Use the face and hat pixels from the already-verified skin texture.
+    context.drawImage(bitmap,8,8,8,8,0,0,64,64);
+    context.drawImage(bitmap,40,8,8,8,0,0,64,64);
+    return canvas.toDataURL("image/png");
+  }
+
+  function renderWebSkinCatalog(query=""){
+    const q=query.trim().toLowerCase();
+    const shown=famousSkinCatalog.filter(item=>(item.name+" "+item.player+" "+item.group).toLowerCase().includes(q));
+    const visible=shown.slice(0,webSkinVisibleCount);
+    webSkinGrid.replaceChildren();
+    webSkinCount.textContent="Checking creator skins…";
+    const cards=[];
+
+    visible.forEach(item=>{
+      const card=document.createElement("button");card.type="button";card.className="web-skin-card";card.disabled=true;
+      const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.width=54;img.height=54;img.alt=item.name+" custom skin preview";img.style.visibility="hidden";
+      const title=document.createElement("b");title.textContent=item.name;
+      const sub=document.createElement("small");sub.textContent="Checking skin…";
+      card.append(img,title,sub);webSkinGrid.append(card);
+      cards.push({item,card,img,sub});
+      card.addEventListener("click",async()=>{
+        card.disabled=true;sub.textContent="Loading into 3D…";
+        try{
+          const bitmap=await loadVerifiedCreatorSkin(item.player);
+          snapshot();pctx.clearRect(0,0,SIZE,SIZE);pctx.drawImage(bitmap,0,0,SIZE,SIZE);
+          if(skinViewer)await skinViewer.loadSkin(pixels,{model:"auto-detect"});
           render();
           await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
           document.querySelectorAll(".web-skin-card").forEach(node=>node.classList.toggle("selected",node===card));
           document.querySelectorAll("[data-preset]").forEach(node=>node.classList.remove("selected"));
-          const loadedMessage=usedSteveFallback?item.name+" skin unavailable — Steve fallback loaded.":item.name+" skin loaded and 3D preview updated!";
-          say(loadedMessage);
-          sub.textContent=usedSteveFallback?"Steve fallback":"Loaded";
-          document.querySelector(".preview-hint").textContent=usedSteveFallback?"Creator skin unavailable; Steve is loaded. You can still customize it.":item.name+" skin loaded — customize it with 3D Paint.";
-        }catch(error){say("Could not load "+item.name+": "+error.message+" Please retry.");sub.textContent="Failed";}finally{card.disabled=false;}
+          sub.textContent="Loaded";card.disabled=false;
+          document.querySelector(".preview-hint").textContent=item.name+" custom skin loaded. Customize it with 3D Paint.";
+          say(item.name+" custom skin loaded and the 3D preview updated!");
+        }catch(error){
+          sub.textContent="Load failed — retry";card.disabled=false;
+          say("Could not load "+item.name+". Please retry.");
+        }
       });
-      webSkinGrid.append(card);
     });
+
     webSkinLoadMore.hidden=visible.length>=shown.length;
     webSkinLoadMore.textContent="LOAD "+Math.min(24,shown.length-visible.length)+" MORE SKINS";
+
+    let next=0,verified=0,skipped=0;
+    function updateVerifyCount(){
+      const pending=visible.length-verified-skipped;
+      webSkinCount.textContent=pending>0
+        ?verified+" custom skins ready · checking "+pending+" more · "+skipped+" hidden"
+        :verified+" custom creator skins · "+skipped+" Steve/missing profiles hidden";
+    }
+    async function worker(){
+      while(next<cards.length){
+        const index=next++,entry=cards[index];
+        try{
+          const bitmap=await loadVerifiedCreatorSkin(entry.item.player);
+          if(!entry.card.isConnected)continue;
+          entry.img.src=createHeadPreview(bitmap);
+          entry.img.style.visibility="visible";
+          entry.sub.textContent="Custom skin ready";
+          entry.card.disabled=false;
+          entry.card.dataset.skinReady="true";
+          verified++;
+        }catch(error){
+          if(entry.card.isConnected){entry.card.remove();skipped++;}
+        }
+        updateVerifyCount();
+      }
+    }
+    Promise.all(Array.from({length:Math.min(6,cards.length)},()=>worker())).then(()=>{
+      const shownReady=webSkinGrid.querySelectorAll(".web-skin-card[data-skin-ready='true']").length;
+      webSkinCount.textContent=shownReady+" custom creator skins · "+skipped+" Steve/missing profiles hidden";
+      if(shownReady===0)webSkinCount.textContent="No verified custom skins loaded. Check connection and refresh.";
+    });
   }
   webSkinSearch.addEventListener("input",()=>{webSkinVisibleCount=36;renderWebSkinCatalog(webSkinSearch.value);});
   renderWebSkinCatalog();
