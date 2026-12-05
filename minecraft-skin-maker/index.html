@@ -7,7 +7,7 @@
 <meta name="description" content="Create, edit and download your own Minecraft 64x64 skin texture with the V-Gaming Hub Skin Maker.">
 <link rel="icon" type="image/svg+xml" href="../assets/vgameing-logo.svg">
 <link rel="manifest" href="../manifest.webmanifest">
-<title>Minecraft Skin Maker | V-Gaming Hub</title>
+<title>Minecraft Skin Studio | V-Gaming Hub</title><script src="https://cdn.jsdelivr.net/npm/skinview3d@3.2.0/bundles/skinview3d.bundle.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#080b16;--panel:#111827;--line:#273449;--cyan:#00e5ff;--purple:#a855f7;--muted:#9aa7ba}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -15%,#21224b 0,transparent 40%),var(--bg);color:#eef4ff;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
@@ -57,6 +57,16 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
  .easy-colors{padding:13px}
 }
 
+
+.preview-box{padding:14px;background:linear-gradient(145deg,#17243a,#0b1220);border:1px solid #34435f;border-radius:15px;margin-bottom:16px;text-align:center}
+.preview-box canvas{width:100%;max-width:340px;height:340px;display:block;margin:auto;touch-action:pan-y}
+.preview-title{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#dceaff;font-size:12px;font-weight:900;margin-bottom:8px}
+.preview-hint{color:#8fa2bc;font-size:10px;margin-top:6px}
+.classic-layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start}
+.classic-side{padding:16px;border:1px solid #293a56;border-radius:15px;background:#0b1220}
+.classic-side h3{font-size:12px;margin:0 0 10px}
+.classic-side p{font-size:11px;color:#9aabc2;line-height:1.55}
+@media(max-width:760px){.classic-layout{grid-template-columns:1fr}.preview-box canvas{height:290px}}
 </style>
 </head>
 <body>
@@ -69,7 +79,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   <div class="layout">
     <section class="panel easy-panel">
       <div class="panelhead"><div><h2>🎨 EASY PAINT MODE</h2><span class="sub">Choose a colour → paint on the big canvas</span></div><span class="sub">64 × 64 PNG</span></div>
-      <div class="editor easy-editor">
+      <div class="editor easy-editor"><div class="classic-layout"><div><div class="preview-box"><div class="preview-title"><strong>LIVE 3D CHARACTER</strong><span>Drag to rotate</span></div><canvas id="skinPreview"></canvas><div class="preview-hint">Your Minecraft character preview</div></div></div><aside class="classic-side"><h3>🧍 SKIN EDITOR</h3><p>Paint on the flat 64×64 skin texture and rotate the 3D character to inspect your design.</p><p><b>Classic layout</b><br>• 3D character preview<br>• Pixel texture editor<br>• Colour palette<br>• Import / export PNG</p><p>Tip: rotate the character to check the front, back and sides.</p></aside></div>
         <div class="easy-toolbar">
           <button class="tool active" data-tool="brush" type="button">🖌️ PAINT</button>
           <button class="tool" data-tool="eraser" type="button">🧽 ERASE</button>
@@ -119,6 +129,17 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   "use strict";
   const SIZE=64;
   const view=document.getElementById("skinCanvas");
+  const previewCanvas=document.getElementById("skinPreview");
+  let skinViewer=null;
+  try{
+    if(window.skinview3d){
+      skinViewer=new skinview3d.SkinViewer({canvas:previewCanvas,width:340,height:340});
+      skinViewer.controls.enableRotate=true;
+      skinViewer.controls.enableZoom=true;
+      skinViewer.animation=new skinview3d.IdleAnimation();
+    }else{document.querySelector(".preview-hint").textContent="3D preview library unavailable. You can still edit and export the skin.";}
+  }catch(e){document.querySelector(".preview-hint").textContent="3D preview unavailable. 2D editing still works.";}
+
   const vctx=view.getContext("2d",{willReadFrequently:true});
   const pixels=document.createElement("canvas");
   pixels.width=SIZE;pixels.height=SIZE;
