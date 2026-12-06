@@ -1377,7 +1377,7 @@
                         <div class="text-3xl font-black text-neon-yellow">Daily Quiz Complete! 🎉</div>
                         <p class="text-lg text-white">Score: <span class="text-neon-cyan">${quizScore} / ${total}</span></p>
                         <p class="text-sm text-gray-400">${percent}% accuracy — ${percent >= 80 ? 'Excellent work, Minecraft expert!' : 'Practice and try a fresh set!'}</p>
-                        <div class="mx-auto max-w-sm rounded-xl border border-yellow-400/25 bg-yellow-400/5 p-4"><p class="text-xs text-gray-300">Quiz is free to play. Sign in only when you want to claim the account-bound reward.</p><button type="button" onclick="claimDailyQuizReward()" class="mt-3 w-full rounded-lg bg-yellow-400 px-4 py-2.5 text-sm font-black text-black hover:opacity-90">CLAIM QUIZ REWARD · +50 V-COINS</button><p id="quizClaimStatus" class="mt-2 min-h-4 text-[11px] text-gray-400" role="status"></p></div>
+                        <div class="mx-auto max-w-sm rounded-xl border border-yellow-400/25 bg-yellow-400/5 p-4"><p class="text-xs text-gray-300">Quiz is free to play. Sign in only when you want to claim the account-bound reward.</p><button type="button" onclick="claimDailyQuizReward()" class="mt-3 w-full rounded-lg bg-yellow-400 px-4 py-2.5 text-sm font-black text-black hover:opacity-90">CLAIM QUIZ REWARD · +30 PER CORRECT + 100 PERFECT BONUS</button><p id="quizClaimStatus" class="mt-2 min-h-4 text-[11px] text-gray-400" role="status"></p></div>
                         <button type="button" onclick="resetAndRestartQuiz()" class="px-6 py-2.5 rounded-xl bg-neon-yellow text-black font-extrabold text-sm hover:opacity-90 transition shadow-lg">PLAY NEW QUIZ</button>
                     </div>`;
                 return;
@@ -1442,7 +1442,7 @@
             if(!user||!user.id){if(status)status.textContent='Sign in to claim the reward. Your quiz remains playable.';if(typeof window.openLogin==='function')window.openLogin();return;}
             if(!window.vgSupabase){if(status)status.textContent='Reward service is still connecting. Try again in a moment.';return;}
             const button=document.querySelector('#quizCard button[onclick="claimDailyQuizReward()"]');if(button){button.disabled=true;button.textContent='CLAIMING…';}
-            try{const result=await window.vgSupabase.functions.invoke('vgameing-economy',{body:{action:'claim_mission',mission_id:'quiz_master'}});
+            try{const result=await window.vgSupabase.functions.invoke('vgameing-economy',{body:{action:'quiz_reward',correct:Number(quizScore)||0}});
                 if(result.error||!result.data||result.data.error)throw new Error((result.data&&result.data.error)||(result.error&&result.error.message)||'Reward could not be confirmed.');
                 if(status)status.textContent='+'+(result.data.reward??50)+' V-Coins claimed to your account!';if(button)button.textContent='✓ REWARD CLAIMED';window.dispatchEvent(new Event('vg-auth-ready'));
             }catch(error){if(status)status.textContent=error.message||'Could not claim. Sign in and try again.';if(button){button.disabled=false;button.textContent='TRY CLAIM AGAIN';}}
@@ -2523,7 +2523,7 @@
             loadLiveLeaderboard(activeLbTab);
         }
 
-        async function submitScore(game, score) {
+        async function submitScore(game, score, details = {}) {
             // Guests can play, but only logged-in accounts can enter the live leaderboard.
             if(!currentUser || !window.vgAuthUser || !window.vgProfile){
                 alert("🔒 Login with Google to appear on the live leaderboard.");
@@ -2531,6 +2531,16 @@
             }
             if (typeof window.vgSubmitActiveArcadeDuel === "function") {
                 await window.vgSubmitActiveArcadeDuel(game, Number(score) || 0);
+            }
+            if (typeof window.vgSubmitArcadeReward === "function") {
+                try {
+                    const reward = await window.vgSubmitArcadeReward(game, Number(score) || 0, details);
+                    if (reward && Number(reward.reward) > 0 && typeof window.vgToast === "function") {
+                        window.vgToast("🪙 ARCADE REWARD", "+" + reward.reward + " V-Coins earned!");
+                    }
+                } catch (rewardError) {
+                    console.warn("[V-Gaming] Arcade reward not granted:", rewardError);
+                }
             }
             const localList=(leaderboards[game]||[]).filter(item=>item.name!==currentUser);
             localList.push({name:currentUser,score:Number(score)||0});
@@ -2594,24 +2604,54 @@
             let arena = document.getElementById('gameArena');
             if (type === 'reaction') {
                 arena.className = "h-64 sm:h-80 bg-red-950/60 rounded-xl border border-red-500/40 flex items-center justify-center relative cursor-pointer";
-                arena.innerHTML = `<span class="text-red-400 font-bold">Wait for Green...</span>`;
-                let start, state = 'waiting';
-                gameTimeout = setTimeout(() => { state = 'ready'; start = performance.now(); arena.className = "h-64 sm:h-80 bg-green-950/80 rounded-xl border border-neon-green flex items-center justify-center relative cursor-pointer"; arena.innerHTML = `<span class="text-neon-green font-black text-2xl">CLICK NOW!</span>`; }, 2000);
+                let round = 0, times = [], state = 'waiting', start = 0;
+                function nextReactionRound() {
+                    state = 'waiting';
+                    arena.className = "h-64 sm:h-80 bg-red-950/60 rounded-xl border border-red-500/40 flex items-center justify-center relative cursor-pointer";
+                    arena.innerHTML = `<div class="text-center"><div class="text-red-300 font-bold">ROUND ${round + 1} / 3</div><div class="text-xs text-gray-400 mt-2">Wait for green…</div></div>`;
+                    gameTimeout = setTimeout(() => {
+                        state = 'ready';
+                        start = performance.now();
+                        arena.className = "h-64 sm:h-80 bg-green-950/80 rounded-xl border border-neon-green flex items-center justify-center relative cursor-pointer";
+                        arena.innerHTML = `<span class="text-neon-green font-black text-2xl">CLICK NOW · ${round + 1}/3</span>`;
+                    }, 1400 + Math.random() * 1800);
+                }
+                nextReactionRound();
                 arena.onclick = () => {
-                    if (state === 'waiting') { clearTimeout(gameTimeout); arena.innerHTML = `<span class="text-yellow-400">Too soon!</span>`; state = 'fail'; }
-                    else if (state === 'ready') { let t = Math.round(performance.now() - start); arena.onclick = null; vgPlayUiSound(t<300?'win':'lose'); submitScore('reaction', t); }
+                    if (state === 'waiting') {
+                        clearTimeout(gameTimeout);
+                        state = 'restart';
+                        arena.innerHTML = `<span class="text-yellow-300 font-bold">Too soon! Restarting all 3 rounds…</span>`;
+                        gameTimeout = setTimeout(() => { round = 0; times = []; nextReactionRound(); }, 900);
+                    } else if (state === 'ready') {
+                        const elapsed = Math.round(performance.now() - start);
+                        times.push(elapsed);
+                        round++;
+                        vgPlayUiSound(elapsed < 300 ? 'win' : 'lose');
+                        if (round < 3) {
+                            state = 'between';
+                            arena.innerHTML = `<div class="text-center"><div class="text-neon-cyan font-black">ROUND ${round} COMPLETE</div><div class="text-xs text-gray-400 mt-2">Next round…</div></div>`;
+                            gameTimeout = setTimeout(nextReactionRound, 650);
+                        } else {
+                            state = 'done';
+                            arena.onclick = null;
+                            const average = Math.round(times.reduce((sum, value) => sum + value, 0) / 3);
+                            arena.innerHTML = `<div class="text-center"><div class="text-2xl font-black text-neon-green">3-ROUND AVERAGE</div><div class="text-4xl font-black text-white mt-2">${average} ms</div><div class="text-xs text-gray-400 mt-2">Runs: ${times.join(' · ')} ms</div></div>`;
+                            submitScore('reaction', average, { rounds: 3 });
+                        }
+                    }
                 };
             } else if (type === 'cps') {
                 arena.className = "h-64 sm:h-80 bg-neon-card rounded-xl border border-neon-pink/40 flex items-center justify-center relative cursor-pointer";
-                let clicks = 0, started = false;
+                let clicks = 0, started = false, start = 0;
                 arena.innerHTML = `<div class="text-neon-pink font-black text-2xl">CLICK TO START (5s)</div>`;
                 arena.onclick = () => {
                     if (!started) {
-                        started = true; clicks = 1; let start = Date.now();
+                        started = true; clicks = 1; start = Date.now();
                         arena.innerHTML = `<div class="text-center"><div id="cCount" class="text-4xl font-black text-white">1</div><div id="cCombo" class="mt-3 text-xs font-black tracking-[.2em] text-orange-400">COMBO START</div></div>`;
                         gameInterval = setInterval(() => {
                             let left = (5.0 - (Date.now() - start)/1000).toFixed(1);
-                            if (left <= 0) { clearInterval(gameInterval); arena.onclick = null; const finalCps=Number((clicks/5.0).toFixed(2));vgPlayUiSound(clicks>=30?'win':'lose');if(finalCps>=8)unlockSpeedDemon();if(finalCps>=10){vgConfettiBurst(arena);vgToast('⚡ ARCADE CLEAR','You reached '+finalCps+' CPS!');}submitScore('cps', finalCps); }
+                            if (left <= 0) { clearInterval(gameInterval); arena.onclick = null; const finalCps=Number((clicks/5.0).toFixed(2));vgPlayUiSound(clicks>=30?'win':'lose');if(finalCps>=8)unlockSpeedDemon();if(finalCps>=10){vgConfettiBurst(arena);vgToast('⚡ ARCADE CLEAR','You reached '+finalCps+' CPS!');}submitScore('cps', finalCps, { clicks }); }
                         }, 50);
                     } else { clicks++; const n=document.getElementById('cCount');if(n)n.textContent=clicks;const cpsNow=clicks/Math.max(.1,(Date.now()-start)/1000);if(cpsNow>=8){if(n)n.classList.add('vg-flame-text');arena.classList.add('vg-shake');setTimeout(()=>arena.classList.remove('vg-shake'),160);vgPlayUiSound('click');const combo=document.getElementById('cCombo');if(combo)combo.textContent='🔥 '+cpsNow.toFixed(1)+' CPS · ON FIRE';} }
                 };
@@ -2628,7 +2668,7 @@
                     arena.appendChild(z);
                     setTimeout(() => { if(z.parentNode) z.remove(); }, 1200);
                 }, 700);
-                gameTimeout = setTimeout(() => { active = false; clearInterval(sp); arena.onclick = null; vgPlayUiSound(kills>=20?'win':'lose');if(kills>=20){vgConfettiBurst(arena);vgToast('🏆 ZOMBIE SLAYER','You eliminated '+kills+' zombies!');}submitScore('zombie', kills); }, 10000);
+                gameTimeout = setTimeout(() => { active = false; clearInterval(sp); arena.onclick = null; vgPlayUiSound(kills>=20?'win':'lose');if(kills>=20){vgConfettiBurst(arena);vgToast('🏆 ZOMBIE SLAYER','You eliminated '+kills+' zombies!');}submitScore('zombie', kills, { kills }); }, 10000);
             }
         }
 
@@ -2927,7 +2967,7 @@
         
 function vgToast(title,message){if(!vgSettings.notifications)return;let host=document.getElementById("vgToastHost");if(!host){host=document.createElement("div");host.id="vgToastHost";host.className="vg-toast-host";document.body.appendChild(host);}const card=document.createElement("div");card.className="vg-toast-card";card.innerHTML='<b></b><p></p>';card.querySelector("b").textContent=title;card.querySelector("p").textContent=message;host.appendChild(card);vgPlayUiSound("success");setTimeout(()=>card.remove(),3600);}
 function vgConfettiBurst(parent){const r=(parent||document.body).getBoundingClientRect();for(let i=0;i<28;i++){const p=document.createElement("i");p.className="vg-confetti";p.style.left=(r.left+r.width/2)+"px";p.style.top=(r.top+r.height/2)+"px";p.style.setProperty("--dx",(Math.random()*240-120)+"px");p.style.setProperty("--dy",(Math.random()*-190-20)+"px");p.style.setProperty("--hue",Math.floor(Math.random()*360));document.body.appendChild(p);setTimeout(()=>p.remove(),1000);}}
-function unlockSpeedDemon(){if(localStorage.getItem("vg_speed_demon_unlocked"))return;localStorage.setItem("vg_speed_demon_unlocked","1");const c=Number(localStorage.getItem("vgaming_vcoins")||0)+100;localStorage.setItem("vgaming_vcoins",String(c));const el=document.getElementById("settingsCoins");if(el)el.textContent=c+" 🪙";vgToast("🏆 ACHIEVEMENT UNLOCKED: SPEED DEMON","+100 V-Coins · 8+ CPS");vgConfettiBurst(document.getElementById("gameArena"));}
+function unlockSpeedDemon(){if(localStorage.getItem("vg_speed_demon_unlocked"))return;localStorage.setItem("vg_speed_demon_unlocked","1");vgToast("🏆 ACHIEVEMENT UNLOCKED: SPEED DEMON","CPS milestone badge unlocked.");vgConfettiBurst(document.getElementById("gameArena"));}
 async function copyVgSeed(btn){const seed=String(btn.dataset.seed||"");if(!seed)return;try{await navigator.clipboard.writeText(seed);}catch(e){const x=document.createElement("textarea");x.value=seed;document.body.appendChild(x);x.select();try{document.execCommand("copy");}catch(_){}x.remove();}const card=btn.closest(".vg-seed-card");if(card){card.classList.add("vg-seed-copied");setTimeout(()=>card.classList.remove("vg-seed-copied"),1200);}const old=btn.dataset.oldText||btn.textContent;btn.dataset.oldText=old;btn.textContent="✅ Copied!";setTimeout(()=>{if(btn.isConnected)btn.textContent=old;},1200);vgToast("🌱 SEED COPIED","Seed "+seed+" copied to clipboard.");}
 document.addEventListener("click",function(e){if(vgSettings?.animations===false||e.target.closest("input,textarea,select,button,a,[role=button]"))return;for(let i=0;i<4;i++){const p=document.createElement("i");p.className="vg-click-spark";p.style.left=e.clientX+"px";p.style.top=e.clientY+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),520);}});
 function renderMobTable() {
@@ -3536,8 +3576,8 @@ function renderMobTable() {
 <script>
 (function(){
   'use strict';
-  var claimKey='vg_secret_vault_claims_v1',buffer='',sequence=[];
-  var rewards={BEDROCK:{coins:25,cores:0},GOJO:{coins:0,cores:1},VGAMEING:{coins:50,cores:1}};
+  var buffer='',sequence=[],pendingCodes=new Set();
+  var rewards={BEDROCK:{},GOJO:{},HUSSAIN:{},VGAMEING:{}};
   var konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
   function toast(message){
     var node=document.getElementById('vgSecretToast');
@@ -3546,21 +3586,18 @@ function renderMobTable() {
     node._hideTimer=setTimeout(function(){node.style.display='none';},3200);
   }
   function isTyping(target){return !!(target&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)));}
-  function claim(word){
-    var claims={};try{claims=JSON.parse(localStorage.getItem(claimKey)||'{}')||{};}catch(_){}
-    if(claims[word]){toast('🔐 SECRET ALREADY CLAIMED · '+word);return;}
-    var reward=rewards[word];if(!reward)return;
+  async function claim(word){
+    if(pendingCodes.has(word))return;
+    pendingCodes.add(word);
     try{
-      var coins=Number(localStorage.getItem('vgaming_vcoins')||0)||0;
-      var cores=Number(localStorage.getItem('vgaming_vcores')||0)||0;
-      localStorage.setItem('vgaming_vcoins',String(coins+reward.coins));
-      localStorage.setItem('vgaming_vcores',String(cores+reward.cores));
-      claims[word]=Date.now();localStorage.setItem(claimKey,JSON.stringify(claims));
-    }catch(error){toast('Browser storage is blocked; secret reward was not saved.');return;}
-    document.body.classList.add('vg-secret-glitch');
-    setTimeout(function(){document.body.classList.remove('vg-secret-glitch');},1000);
-    toast('✦ SECRET UNLOCKED: '+word+' · +'+reward.coins+' local V-Coins · +'+reward.cores+' local V-Cores');
-    var balance=document.getElementById('vgCoinBalance');if(balance)balance.textContent=(Number(localStorage.getItem('vgaming_vcoins')||0))+' V-Coins';
+      if(typeof window.vgRedeemSecretCode!=="function")throw new Error("Wallet is still connecting. Open V-Coins and try again.");
+      const result=await window.vgRedeemSecretCode(word);
+      document.body.classList.add('vg-secret-glitch');
+      setTimeout(function(){document.body.classList.remove('vg-secret-glitch');},1000);
+      toast('✦ SECRET UNLOCKED: '+word+' · +'+(result.coins_awarded||0)+' V-Coins · +'+(result.cores_awarded||0)+' V-Cores');
+    }catch(error){
+      toast(String(error&&error.message||"Could not redeem this code."));
+    }finally{pendingCodes.delete(word);}
   }
   function activateOverdrive(){
     window.vgXpMultiplier=2;
@@ -3759,7 +3796,7 @@ function renderMobTable() {
 @keyframes vgCrownPulse{50%{filter:hue-rotate(120deg);text-shadow:0 0 8px #facc15,0 0 20px #ff00d4}}
 @media(max-width:600px){#vgCoinLauncher{left:10px;bottom:12px;padding:10px 12px}#vgCoinPanel{padding:13px}}
 </style>
-<button id="vgCoinLauncher" type="button">🪙 V-COINS <span id="vgCoinLauncherBalance">LOGIN</span></button>
+<button id="vgCoinLauncher" type="button">🪙 V-COINS <span id="vgCoinLauncherBalance">LOGIN</span> <span aria-hidden="true">·</span> 💠 <span id="vgCoinLauncherCores">0</span></button>
 <div id="vgLiveBroadcast" role="status" aria-live="polite"><span id="vgLiveBroadcastText"></span><button type="button" aria-label="Dismiss announcement" onclick="document.getElementById('vgLiveBroadcast').style.display='none'">×</button></div>
 <div id="vgCoinOverlay" aria-hidden="true">
  <div id="vgCoinPanel" role="dialog" aria-modal="true" aria-label="V-Gaming V-Coin economy">
@@ -3768,17 +3805,31 @@ function renderMobTable() {
    <button class="vgce-btn" id="vgCoinClose">✕ CLOSE</button>
   </div>
   <div class="vgce-grid" style="margin-top:16px">
-   <div class="vgce-card"><div class="vgce-muted">YOUR BALANCE</div><div id="vgCoinBigBalance" style="font-size:30px;font-weight:1000;color:#facc15">— 🪙</div><div id="vgCoinAccountLabel" class="vgce-muted">Login to sync your wallet</div></div>
+   <div class="vgce-card"><div class="vgce-muted">YOUR BALANCE</div><div id="vgCoinBigBalance" style="font-size:30px;font-weight:1000;color:#facc15">— 🪙</div><div id="vgCoinCoreBalance" style="font-size:17px;font-weight:900;color:#c4b5fd;margin-top:4px">— V-Cores</div><div id="vgCoinAccountLabel" class="vgce-muted">Login to sync your wallet</div></div>
    <div class="vgce-card"><div class="vgce-muted">ACCOUNT STATUS</div><div id="vgCoinRole" style="font-size:18px;font-weight:1000;margin:5px 0">PLAYER</div><div id="vgCoinOwnerNote" class="vgce-muted">Rewards sync to your account.</div></div>
   </div>
   <div id="vgCoinStatus" role="status"></div>
+  <section class="vgce-grid" style="margin-top:12px">
+   <div class="vgce-card">
+    <div style="font-weight:1000">💠 V-CORE FORGE</div>
+    <p class="vgce-muted" style="margin:6px 0 10px">Exchange 1,000 account-bound V-Coins for 1 V-Core.</p>
+    <button class="vgce-btn gold" type="button" onclick="vgExchangeCore()">FORGE 1 V-CORE · 1,000 COINS</button>
+   </div>
+   <div class="vgce-card">
+    <div style="font-weight:1000">🔐 SECRET CODE VAULT</div>
+    <p class="vgce-muted" style="margin:6px 0 8px">Redeem a code once per account. Rewards are saved on the server.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <input id="vgSecretCode" autocomplete="off" maxlength="24" placeholder="ENTER SECRET CODE" style="flex:1;min-width:130px;background:#070711;border:1px solid #ffffff2b;border-radius:9px;padding:9px;color:#fff;text-transform:uppercase">
+     <button class="vgce-btn" type="button" onclick="vgRedeemCode()">REDEEM</button>
+    </div>
+   </div>
+  </section>
   <section style="margin-top:15px"><h3 style="font-weight:1000;font-size:16px;margin-bottom:10px">⚡ DAILY MISSIONS</h3>
    <div class="vgce-grid">
     <div class="vgce-card"><div style="font-size:22px">🌅</div><b>Daily Login</b><p class="vgce-muted">Daily check-in · +30 coins</p><button class="vgce-btn gold" onclick="vgClaimMission('first_login')">CLAIM +30</button></div>
     <div class="vgce-card"><div style="font-size:22px">🌱</div><b>Seed Explorer</b><p class="vgce-muted">Explore the Seed Vault · +40 coins</p><button class="vgce-btn gold" onclick="vgClaimMission('seed_explorer')">CLAIM +40</button></div>
     <div class="vgce-card"><div style="font-size:22px">🎮</div><b>Arcade Player</b><p class="vgce-muted">Play an arcade game · +50 coins</p><button class="vgce-btn gold" onclick="vgClaimMission('arcade_player')">CLAIM +50</button></div>
-    <div class="vgce-card"><div style="font-size:22px">🧠</div><b>Quiz Master</b><p class="vgce-muted">Complete your Minecraft quiz · +50 coins</p><button class="vgce-btn gold" onclick="vgClaimMission('quiz_master')">CLAIM +50</button></div>
-   </div><p class="vgce-muted" style="margin-top:8px">Daily claims are limited to once per mission per UTC day. Heads-up: quiz answers and arcade runs are not yet server-verified, and the score-reward endpoint still needs to be connected to each game result. This version is a working economy foundation, not cheat-proof competitive scoring.</p>
+   </div><p class="vgce-muted" style="margin-top:8px">Daily missions are limited to once per mission per UTC day. Arcade reward amounts, daily limits and cooldowns are checked on the server. Browser-run scores still cannot be made fully cheat-proof without server-authoritative gameplay.</p>
   </section>
   <section style="margin-top:20px"><h3 style="font-weight:1000;font-size:16px;margin-bottom:10px">🛍️ CUSTOMIZATION SHOP</h3>
    <div class="vgce-grid">
@@ -3789,7 +3840,18 @@ function renderMobTable() {
     <div class="vgce-card"><div style="font-size:24px;color:#ff4fd8">✦</div><b>Pink Chat Color</b><p class="vgce-muted">120 V-Coins</p><button class="vgce-btn" onclick="vgBuyItem('chat_pink')">UNLOCK</button></div>
     <div class="vgce-card"><div style="font-size:24px">🏆</div><b>Legend Flair</b><p class="vgce-muted">400 V-Coins</p><button class="vgce-btn" onclick="vgBuyItem('flair_legend')">UNLOCK</button></div>
     <div class="vgce-card"><div style="font-size:24px">🎁</div><b>Mystery Crate</b><p class="vgce-muted">50 V-Coins · random cosmetic</p><button class="vgce-btn gold" onclick="vgOpenCrate()">OPEN CRATE</button></div>
+    <div class="vgce-card"><div style="font-size:24px;color:#a855f7">◈</div><b>Gojo Purple Theme</b><p class="vgce-muted">350 V-Coins</p><button class="vgce-btn" onclick="vgBuyItem('theme_purple')">UNLOCK</button></div>
+    <div class="vgce-card"><div style="font-size:24px;color:#22c55e">◈</div><b>Emerald Creeper Theme</b><p class="vgce-muted">350 V-Coins</p><button class="vgce-btn" onclick="vgBuyItem('theme_emerald')">UNLOCK</button></div>
+    <div class="vgce-card"><div style="font-size:24px;color:#fbbf24">◈</div><b>Solar Gold Theme</b><p class="vgce-muted">500 V-Coins</p><button class="vgce-btn" onclick="vgBuyItem('theme_solar')">UNLOCK</button></div>
+    <div class="vgce-card"><div style="font-size:24px">🏅</div><b>Bedrock Grinder Title</b><p class="vgce-muted">750 V-Coins</p><button class="vgce-btn" onclick="vgBuyItem('title_bedrock')">UNLOCK</button></div>
+    <div class="vgce-card"><div style="font-size:24px">⚡</div><b>CPS Demon Title</b><p class="vgce-muted">900 V-Coins</p><button class="vgce-btn" onclick="vgBuyItem('title_cps')">UNLOCK</button></div>
    </div>
+   <section style="margin-top:14px"><h3 style="font-weight:1000;font-size:16px;margin-bottom:10px">💠 V-CORE RARE STORE</h3>
+    <div class="vgce-grid">
+     <div class="vgce-card"><div style="font-size:24px;color:#8b5cf6">✦</div><b>Void Spectrum Theme</b><p class="vgce-muted">1 V-Core</p><button class="vgce-btn" onclick="vgBuyCoreItem('core_theme_void')">UNLOCK</button></div>
+     <div class="vgce-card"><div style="font-size:24px;color:#38bdf8">✧</div><b>Glacier Theme</b><p class="vgce-muted">2 V-Cores</p><button class="vgce-btn" onclick="vgBuyCoreItem('core_theme_glacier')">UNLOCK</button></div>
+    </div>
+   </section>
    <div class="vgce-card" style="margin-top:12px"><b>🎒 Your Inventory</b><div id="vgCoinInventory" class="vgce-muted" style="margin-top:7px">Login to view your unlocked cosmetics.</div><button class="vgce-btn" style="margin-top:8px" onclick="vgLoadInventory()">REFRESH INVENTORY</button></div>
   </section>
   <div id="vgOwnerConsoleMount"></div>
@@ -3800,7 +3862,7 @@ function renderMobTable() {
 (function(){
  const OWNER_EMAIL="viaandokrimare123@gmail.com";
  const $=id=>document.getElementById(id);
- let vgEconomyOwner=false, vgEconomyBusy=false;
+ let vgEconomyOwner=false, vgEconomyBusy=false, vgInventoryCache=[];
  function setStatus(message,error=false){const el=$("vgCoinStatus");if(el){el.textContent=message;el.style.color=error?"#fda4af":"#a5f3fc";}}
  function client(){return typeof vgSupabase!=="undefined"&&vgSupabase?vgSupabase:null;}
  async function call(action,payload={}){const sb=client();if(!sb||!window.vgAuthUser)throw new Error("Login with Google first to use V-Coins.");const {data,error}=await sb.functions.invoke("vgameing-economy",{body:{action,...payload}});if(error)throw new Error(error.message||"Economy service is unavailable.");if(data&&data.error)throw new Error(data.error);return data;}
@@ -3811,7 +3873,9 @@ function renderMobTable() {
    try{const data=await call("get_wallet");vgEconomyOwner=!!data.owner;
      const balance=data.unlimited?"∞ UNLIMITED":String(data.balance??0)+" 🪙";
      $("vgCoinLauncherBalance").textContent=data.unlimited?"∞":String(data.balance??0);
+     $("vgCoinLauncherCores").textContent=data.unlimited?"∞":String(data.cores??0);
      $("vgCoinBigBalance").textContent=balance;
+     $("vgCoinCoreBalance").textContent=(data.unlimited?"∞":String(data.cores??0))+" V-Cores";
      $("vgCoinAccountLabel").textContent=window.vgAuthUser.email||"Signed-in player";
      $("vgCoinRole").textContent=data.owner?"👑 OWNER":"PLAYER";
      $("vgCoinOwnerNote").textContent=data.owner?"Unlimited shop access enabled.":"Earn coins with daily missions and arcade rewards.";
@@ -3827,13 +3891,23 @@ function renderMobTable() {
  async function vgClaimMission(id){if(vgEconomyBusy)return;vgEconomyBusy=true;try{const r=await call("claim_mission",{mission_id:id});setStatus("+"+r.reward+" V-Coins earned!");await vgRefreshWallet();}catch(e){setStatus(e.message,true);}finally{vgEconomyBusy=false;}}
  async function vgBuyItem(id){if(vgEconomyBusy)return;vgEconomyBusy=true;try{const r=await call("spend",{item_id:id});setStatus("Unlocked "+(r.item.value||r.item.id)+"! Added to your inventory.");await vgRefreshWallet();}catch(e){setStatus(e.message,true);}finally{vgEconomyBusy=false;}}
  async function vgOpenCrate(){if(vgEconomyBusy)return;vgEconomyBusy=true;try{const r=await call("mystery_crate");setStatus("🎁 "+r.item.rarity+" drop: "+r.item.value+" · Added to inventory!");await vgRefreshWallet();}catch(e){setStatus(e.message,true);}finally{vgEconomyBusy=false;}}
- async function vgLoadInventory(){if(!window.vgAuthUser){$("vgCoinInventory").textContent="Login to view inventory.";return;}try{const sb=client();const {data,error}=await sb.from("vg_inventory").select("item_id,item_type,item_value,quantity").eq("user_id",window.vgAuthUser.id).order("updated_at",{ascending:false});if(error)throw error;$("vgCoinInventory").textContent=data&&data.length?data.map(x=>x.item_value+" ×"+x.quantity+" ("+x.item_type+")").join(" · "):"No cosmetics unlocked yet."; }catch(e){$("vgCoinInventory").textContent="Inventory unavailable: "+e.message;}}
+ async function vgExchangeCore(){if(vgEconomyBusy)return;vgEconomyBusy=true;try{const r=await call("exchange_core");setStatus(r.already_processed?"That exchange was already processed.":"💠 Forged 1 V-Core for 1,000 V-Coins.");await vgRefreshWallet();}catch(e){setStatus(e.message,true);}finally{vgEconomyBusy=false;}}
+ async function vgRedeemCode(){const input=$("vgSecretCode");const code=String(input?.value||"").trim().toUpperCase();if(!code){setStatus("Enter a secret code first.",true);return;}if(vgEconomyBusy)return;vgEconomyBusy=true;try{const r=await call("redeem_code",{code});setStatus("🔐 Redeemed "+code+": +"+r.coins_awarded+" V-Coins"+(r.cores_awarded?" · +"+r.cores_awarded+" V-Core":""));if(input)input.value="";document.body.classList.add("vg-secret-glitch");setTimeout(()=>document.body.classList.remove("vg-secret-glitch"),900);await vgRefreshWallet();}catch(e){setStatus(e.message,true);}finally{vgEconomyBusy=false;}}
+ async function vgBuyCoreItem(id){if(vgEconomyBusy)return;vgEconomyBusy=true;try{const r=await call("spend_core",{item_id:id});setStatus("💠 Unlocked "+(r.item.value||r.item.id)+" with V-Cores.");await vgRefreshWallet();}catch(e){setStatus(e.message,true);}finally{vgEconomyBusy=false;}}
+ const vgThemeColors={theme_purple:"#a855f7",theme_emerald:"#22c55e",theme_solar:"#fbbf24",core_theme_void:"#8b5cf6",core_theme_glacier:"#38bdf8"};
+ function vgApplyTheme(id){const color=vgThemeColors[id];if(!color)return;let style=document.getElementById("vgEconomyThemeStyle");if(!style){style=document.createElement("style");style.id="vgEconomyThemeStyle";document.head.appendChild(style);}style.textContent="#vgCoinLauncher{color:"+color+"!important;border-color:"+color+"99!important;box-shadow:0 0 25px "+color+"33!important}#vgCoinPanel{border-color:"+color+"88!important}#vgCoinPanel .vgce-btn:not(.gold){border-color:"+color+"88!important;color:"+color+"!important}#vgCoinPanel .vgce-btn:not(.gold):hover{background:"+color+"22!important}";document.documentElement.dataset.vgShopTheme=id;}
+ function vgEquipTheme(id){if(!vgInventoryCache.some(item=>item.item_id===id&&item.item_type==="theme")){setStatus("Unlock this theme before equipping it.",true);return;}if(!vgThemeColors[id]){setStatus("This theme is not configurable yet.",true);return;}try{localStorage.setItem("vg_equipped_theme",id);}catch(_){}vgApplyTheme(id);setStatus("Theme equipped on this browser. Your unlock stays on your account.");}
+ async function vgLoadInventory(){if(!window.vgAuthUser){$("vgCoinInventory").textContent="Login to view inventory.";vgInventoryCache=[];return;}try{const sb=client();const {data,error}=await sb.from("vg_inventory").select("item_id,item_type,item_value,quantity").eq("user_id",window.vgAuthUser.id).order("updated_at",{ascending:false});if(error)throw error;vgInventoryCache=data||[];const host=$("vgCoinInventory");if(!vgInventoryCache.length){host.textContent="No cosmetics unlocked yet.";return;}host.innerHTML=vgInventoryCache.map(x=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff12"><span>'+String(x.item_value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+' ×'+Number(x.quantity||1)+' ('+String(x.item_type)+')</span>'+(x.item_type==="theme"?'<button class="vgce-btn" type="button" onclick="vgEquipTheme(\''+String(x.item_id)+'\')">EQUIP</button>':'')+'</div>').join("");let equipped="";try{equipped=localStorage.getItem("vg_equipped_theme")||"";}catch(_){}if(equipped&&vgInventoryCache.some(x=>x.item_id===equipped&&x.item_type==="theme"))vgApplyTheme(equipped);}catch(e){$("vgCoinInventory").textContent="Inventory unavailable: "+e.message;}}
  async function vgSendBroadcast(){const input=$("vgBroadcastInput");try{const r=await call("broadcast",{message:input.value});input.value="";setStatus("📡 Broadcast sent to connected players.");showBroadcast(r.broadcast.message);await vgLoadBroadcastHistory();}catch(e){setStatus(e.message,true);}}
  async function vgLoadBroadcastHistory(){try{const sb=client();const {data,error}=await sb.from("vg_broadcasts").select("id,message,created_at").eq("active",true).order("created_at",{ascending:false}).limit(5);if(error)throw error;$("vgAdminBroadcastHistory").innerHTML=data&&data.length?data.map(x=>'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff18;padding:7px 0"><span>'+String(x.message).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</span><button class="vgce-btn" onclick="vgStopBroadcast('+x.id+')">DISMISS</button></div>').join(""):"No active broadcasts.";}catch(e){$("vgAdminBroadcastHistory").textContent="Could not load broadcasts.";}}
  async function vgStopBroadcast(id){try{await call("deactivate_broadcast",{id});setStatus("Broadcast dismissed.");await vgLoadBroadcastHistory();}catch(e){setStatus(e.message,true);}}
  function showBroadcast(message){const el=$("vgLiveBroadcast");$("vgLiveBroadcastText").textContent="📡 V-GAMING SYSTEM · "+message;el.style.display="block";}
  function listenBroadcasts(){const sb=client();if(!sb||window.vgBroadcastChannelStarted)return;window.vgBroadcastChannelStarted=true;sb.from("vg_broadcasts").select("id,message,created_at").eq("active",true).order("created_at",{ascending:false}).limit(1).then(({data})=>{if(data&&data[0])showBroadcast(data[0].message);});sb.channel("vg-live-broadcasts").on("postgres_changes",{event:"INSERT",schema:"public",table:"vg_broadcasts"},payload=>{if(payload.new&&payload.new.active)showBroadcast(payload.new.message);}).subscribe();}
  window.vgClaimMission=vgClaimMission;window.vgBuyItem=vgBuyItem;window.vgOpenCrate=vgOpenCrate;window.vgLoadInventory=vgLoadInventory;window.vgSendBroadcast=vgSendBroadcast;window.vgStopBroadcast=vgStopBroadcast;window.vgLoadBroadcastHistory=vgLoadBroadcastHistory;
+ window.vgExchangeCore=vgExchangeCore;window.vgRedeemCode=vgRedeemCode;window.vgBuyCoreItem=vgBuyCoreItem;window.vgEquipTheme=vgEquipTheme;
+ window.vgRedeemSecretCode=async function(code){if(!window.vgAuthUser&&typeof window.vgEnsureActiveAuth==="function")await window.vgEnsureActiveAuth();if(!window.vgAuthUser&&typeof window.openLogin==="function")window.openLogin();const result=await call("redeem_code",{code:String(code||"").toUpperCase()});await vgRefreshWallet();return result;};
+ window.vgSubmitArcadeReward=async function(game,score,details={}){const names={reaction:"reaction_test",cps:"click_speed",zombie:"zombie_defense"};const name=names[game];if(!name)return null;const result=await call("arcade_reward",{game:name,score:Number(score),...details});await vgRefreshWallet();return result;};
+ window.vgAdminGrant=async function(coins=0,cores=0){const result=await call("admin_grant",{coins:Number(coins),cores:Number(cores)});await vgRefreshWallet();return result;};
  $("vgCoinLauncher").addEventListener("click",show);$("vgCoinClose").addEventListener("click",hide);$("vgCoinOverlay").addEventListener("click",e=>{if(e.target===$("vgCoinOverlay"))hide();});document.addEventListener("keydown",e=>{if(e.key==="Escape")hide();});
  window.addEventListener("vg-auth-ready",()=>{vgRefreshWallet();listenBroadcasts();});
  if(typeof vgSupabase!=="undefined"&&vgSupabase){vgSupabase.auth.onAuthStateChange(()=>{setTimeout(()=>{vgRefreshWallet();listenBroadcasts();},250);});}
