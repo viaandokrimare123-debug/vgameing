@@ -315,6 +315,11 @@
 
   async function attack() {
     if (busy || !raidState || raidState.defeated) return;
+    if (!window.vgAuthUser) {
+      setStatus('Sign in with Google to join the raid and earn account-bound V-Coins.', true);
+      if (typeof window.openLogin === 'function') window.openLogin();
+      return;
+    }
     const sb = client();
     if (!sb) {
       setStatus('Global raid needs a live server connection. Your click was not counted.', true);
