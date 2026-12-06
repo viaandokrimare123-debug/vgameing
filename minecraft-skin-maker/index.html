@@ -267,6 +267,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   const vgStorageBucket="vg-community-skins";
   const vgPremiumStoreStatus=document.getElementById("vgPremiumSkinStoreStatus");
   const vgPremiumStoreGrid=document.getElementById("vgPremiumSkinGrid");
+  const vgPremiumPackGrid=document.getElementById("vgPremiumPackGrid");
   const vgPremiumStyles=[
     {name:"Shadow Dragon",category:"Fantasy",icon:"🐉",motif:0},
     {name:"Warden Sentinel",category:"Fantasy",icon:"🛡️",motif:1},
@@ -431,7 +432,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       const nether=document.querySelector('[data-vg-palette="nether_plus"]'),voidPalette=document.querySelector('[data-vg-palette="void"]');
       if(nether)nether.hidden=true;if(voidPalette)voidPalette.hidden=true;
       vgPremiumStoreStatus.textContent="Sign in to purchase account-bound templates and editor packs.";
-      vgRenderPremiumCards();vgRefreshPremiumPublishLock();return;
+      vgRenderPremiumCards();vgRenderPremiumPackCards();vgRefreshPremiumPublishLock();return;
     }
     try{
       const [walletResult,inventoryResult]=await Promise.all([
@@ -447,12 +448,12 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       const voidPalette=document.querySelector('[data-vg-palette="void"]');
       if(nether)nether.hidden=!paletteUnlocks.has("editor_pack_nether");
       if(voidPalette)voidPalette.hidden=!paletteUnlocks.has("editor_pack_void");
-      vgPremiumStoreStatus.textContent=vgPremiumOwnerOverride?"Owner access verified by the server. Premium items can be claimed without spending.":("Account inventory synced · "+vgPremiumOwned.size+" premium unlocks.");
-      vgRenderPremiumCards();vgRefreshPremiumPublishLock();
+      vgPremiumStoreStatus.textContent=vgPremiumOwnerOverride?"Owner access verified by the server. All 350 skins and editor packs are available free.":("Account inventory synced · "+vgPremiumItems.filter(item=>vgPremiumOwned.has(item.id)).length+" / 350 premium skins owned.");
+      vgRenderPremiumCards();vgRenderPremiumPackCards();vgRefreshPremiumPublishLock();
     }catch(error){
       vgPremiumOwnerOverride=false;
       vgPremiumStoreStatus.textContent="Could not load premium inventory: "+(error.message||"Try again.");
-      vgRenderPremiumCards();vgRefreshPremiumPublishLock();
+      vgRenderPremiumCards();vgRenderPremiumPackCards();vgRefreshPremiumPublishLock();
     }
   }
   async function vgBuyPremiumItem(item){
@@ -467,7 +468,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     }catch(error){vgPremiumStoreStatus.textContent="Purchase failed: "+(error.message||"Please try again.");}
   }
   function vgLoadPremiumTemplate(item){
-    const skin=makePreset(item.presetKey);
+    const skin=makePremiumSkin(item);
     snapshot();pctx.clearRect(0,0,SIZE,SIZE);pctx.drawImage(skin,0,0);render();
     vgSetPremiumSource(item.id);
     say(item.name+" loaded. Edit it and download the PNG; this purchased template is private-only.");
@@ -919,6 +920,94 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     if(key!=="creeper"){r(40,32,8,2,t.accent);r(48,32,8,2,t.accent);r(32,48,8,2,t.accent);}
     return c;
   }
+  function makePremiumSkin(item){
+    const style=vgPremiumStyles[item.styleIndex]||vgPremiumStyles[0];
+    const palette=vgPremiumPalettes[item.paletteIndex]||vgPremiumPalettes[0];
+    const c=document.createElement("canvas");c.width=64;c.height=64;
+    const g=c.getContext("2d");
+    const fill=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h);};
+    const p=palette,m=style.motif;
+    // Head base: 64x64 Java/Bedrock skin UV islands.
+    fill(0,8,32,8,p.hair);fill(8,8,8,8,p.skin);fill(8,0,8,8,p.hair);
+    fill(16,0,8,8,p.skin);fill(24,8,8,8,p.hair);
+    fill(8,8,8,2,p.hair);fill(9,11,6,1,p.trim);
+    if(m%5===0||m%5===3){fill(8,8,2,3,p.deep);fill(14,8,2,3,p.deep);}
+    if(m%6===1){fill(8,8,8,2,p.deep);fill(8,10,2,2,p.trim);fill(14,10,2,2,p.trim);}
+    if(m%6===2){fill(8,10,8,2,p.deep);fill(9,10,2,1,p.accent);fill(13,10,2,1,p.accent);}
+    // Eyes, mask, nose and mouth.
+    fill(9,12,2,1,p.eyes);fill(13,12,2,1,p.eyes);
+    fill(11,13,2,1,p.secondary);fill(10,15,4,1,p.deep);
+    if(m%4===0||m%4===2){fill(8,14,8,2,p.deep);fill(10,14,4,1,p.accent);}
+    else if(m%4===1){fill(8,12,8,1,p.deep);fill(9,13,6,1,p.skin);}
+    // Hood/helmet overlay and emblem.
+    fill(40,8,8,1,p.trim);fill(40,9,1,5,p.deep);fill(47,9,1,5,p.deep);
+    fill(41,14,6,2,p.base);fill(42,14,4,1,p.accent);
+    fill(40,0,8,1,p.accent);fill(32,8,2,6,p.secondary);fill(54,8,2,6,p.secondary);
+    fill(40,5,8,2,p.base);fill(42,6,4,1,p.trim);
+    if(m%7===0){fill(33,5,4,2,p.trim);fill(54,5,4,2,p.trim);}
+    // Torso base and detailed front/back panels.
+    fill(16,20,24,12,p.deep);fill(20,20,8,12,p.base);fill(32,20,8,12,p.deep);
+    fill(20,20,8,2,p.trim);fill(21,22,6,1,p.secondary);
+    fill(22,24,4,6,p.secondary);fill(23,24,2,5,p.accent);
+    fill(20,30,8,2,p.deep);fill(21,30,6,1,p.trim);
+    fill(32,20,8,2,p.secondary);fill(33,22,6,8,p.deep);fill(35,24,2,5,p.base);
+    fill(34,30,4,1,p.trim);
+    // Shoulder armour, side stitching, chest crest and role-specific motifs.
+    fill(16,20,4,3,p.secondary);fill(28,20,4,3,p.secondary);
+    fill(16,23,4,7,p.base);fill(28,23,4,7,p.base);
+    fill(17,21,2,1,p.trim);fill(29,21,2,1,p.trim);
+    if(m%8===0){fill(22,25,1,4,p.trim);fill(25,25,1,4,p.trim);fill(23,27,2,2,p.accent);}
+    else if(m%8===1){fill(22,25,4,1,p.accent);fill(23,26,2,4,p.trim);fill(22,30,4,1,p.accent);}
+    else if(m%8===2){fill(22,25,4,4,p.deep);fill(23,26,2,2,p.accent);fill(23,29,2,1,p.trim);}
+    else if(m%8===3){fill(20,24,8,1,p.accent);fill(20,27,8,1,p.trim);fill(23,25,2,2,p.deep);}
+    else if(m%8===4){fill(23,24,2,6,p.trim);fill(21,26,6,1,p.accent);fill(22,28,4,1,p.accent);}
+    else if(m%8===5){fill(21,25,6,1,p.accent);fill(22,26,4,3,p.secondary);fill(23,27,2,1,p.trim);}
+    else if(m%8===6){fill(20,25,2,4,p.trim);fill(26,25,2,4,p.trim);fill(23,27,2,3,p.accent);}
+    else{fill(22,24,4,1,p.trim);fill(21,26,6,3,p.accent);fill(23,29,2,1,p.trim);}
+    // Arm sleeves, gauntlets and layered shoulder plates.
+    fill(40,20,16,12,p.base);fill(44,20,4,12,p.secondary);
+    fill(40,20,4,3,p.deep);fill(48,20,4,3,p.deep);fill(52,20,4,12,p.deep);
+    fill(44,20,4,2,p.trim);fill(44,27,4,2,p.accent);fill(44,30,4,2,p.deep);
+    fill(32,52,16,12,p.base);fill(36,52,4,12,p.secondary);
+    fill(32,52,4,3,p.deep);fill(40,52,4,3,p.deep);fill(44,52,4,12,p.deep);
+    fill(36,52,4,2,p.trim);fill(36,59,4,2,p.accent);fill(36,62,4,2,p.deep);
+    // Arm overlay pads, cuffs, and insignia.
+    fill(44,36,4,3,p.trim);fill(44,39,4,5,p.secondary);
+    fill(36,36,4,3,p.accent);fill(36,39,4,5,p.deep);
+    fill(40,36,2,3,p.base);fill(48,36,2,3,p.base);
+    // Trousers, shin guards, knees, boots and left/right leg surfaces.
+    fill(0,20,16,12,p.deep);fill(4,20,4,12,p.base);fill(12,20,4,12,p.deep);
+    fill(4,20,4,2,p.trim);fill(4,22,4,6,p.secondary);fill(4,28,4,4,p.deep);
+    fill(16,52,16,12,p.deep);fill(20,52,4,12,p.base);fill(28,52,4,12,p.deep);
+    fill(20,52,4,2,p.trim);fill(20,54,4,6,p.secondary);fill(20,60,4,4,p.deep);
+    // Boot plates and knees.
+    fill(4,28,4,2,p.accent);fill(20,60,4,2,p.accent);
+    fill(0,36,16,3,p.secondary);fill(4,36,4,2,p.trim);
+    fill(16,36,16,3,p.secondary);fill(20,36,4,2,p.trim);
+    fill(0,39,16,7,p.deep);fill(16,39,16,7,p.deep);
+    // Armour/cape second layer on body and head; transparent gaps remain usable.
+    fill(16,36,4,3,p.trim);fill(28,36,4,3,p.trim);
+    fill(20,36,8,2,p.trim);fill(21,38,6,6,p.secondary);
+    fill(23,39,2,4,p.accent);fill(20,44,8,2,p.deep);
+    fill(32,36,8,2,p.accent);fill(34,38,4,7,p.deep);
+    fill(35,39,2,4,p.trim);fill(32,45,8,2,p.base);
+    // Pixel runes/tech lines make each archetype read differently.
+    const stripeY=40+(m%5);
+    fill(21,stripeY,2,1,p.accent);fill(25,stripeY,2,1,p.trim);
+    fill(17,41+(m%3),2,1,p.accent);fill(29,41+(m%3),2,1,p.accent);
+    // Distinct cape/back and forearm markings.
+    if(m%3===0){fill(33,39,1,6,p.accent);fill(36,39,1,6,p.trim);fill(34,42,3,1,p.secondary);}
+    else if(m%3===1){fill(34,40,4,1,p.trim);fill(35,41,2,3,p.accent);fill(34,45,4,1,p.secondary);}
+    else{fill(35,39,2,6,p.accent);fill(33,42,6,1,p.trim);}
+    // Decorative micro-pixels: deterministic, so every template is stable.
+    for(let i=0;i<16;i++){
+      const x=20+((i*3+m*5+item.paletteIndex)%8);
+      const y=22+((i*5+m*2+item.styleIndex)%10);
+      fill(x,y,1,1,(i%3===0)?p.trim:p.accent);
+    }
+    return c;
+  }
+
   const presetNames={ninja:"Shadow Ninja",frost:"Frost Explorer",creeper:"Creeper",royal:"Royal Knight",robot:"Neon Robot",shadow_dragon:"Shadow Dragon",warden_sentinel:"Warden Sentinel",void_knight:"Void Knight"};
   document.querySelectorAll("[data-preset]").forEach(button=>button.addEventListener("click",()=>{
     const key=button.dataset.preset,skin=makePreset(key);
