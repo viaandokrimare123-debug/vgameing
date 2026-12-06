@@ -119,6 +119,16 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
 .vg-community-stars button:disabled{cursor:default;opacity:.65}
 .vg-community-stars span{font-size:11px;color:#b6c7d8;margin-left:3px}
 @media(max-width:560px){.vg-community-publish,.vg-community-toolbar{grid-template-columns:1fr}.vg-community-publish-copy,#vgSkinPublishButton,#vgSkinPublishStatus{grid-column:1}.vg-community-toolbar #vgCommunityCount{text-align:left}}
+
+.vg-external-skin-card{cursor:default;min-height:190px}
+.vg-external-skin-card .vg-external-rating{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:5px 2px;border-top:1px solid rgba(0,243,255,.15)}
+.vg-external-rating>small{font-size:10px;color:#b6c7d8}
+.vg-external-stars{display:flex;gap:4px;justify-content:center}
+.vg-external-stars button{display:inline-flex;align-items:center;justify-content:center;min-width:26px;min-height:28px;padding:1px 3px;border:1px solid rgba(255,200,87,.45);border-radius:6px;background:#17243a;color:#ffc857;font-size:18px;line-height:1;cursor:pointer}
+.vg-external-stars button:hover,.vg-external-stars button:focus-visible{background:#3b2d13;border-color:#ffc857;transform:scale(1.08)}
+.vg-external-rating .vg-external-rating-summary{font-size:9px;color:#f5cf75}
+.vg-external-load{width:100%;padding:6px 4px;border:1px solid #00cfe8;border-radius:7px;background:#092b39;color:#e9fbff;font-size:10px;font-weight:800;cursor:pointer}
+.vg-external-load:disabled{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
@@ -1235,16 +1245,46 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   webSkinLoadMore.textContent="LOAD COMMUNITY SKINS";
   webSkinCount.textContent="Loading community skins…";
 
+  const vgExternalRatingMap=new Map();
+  async function vgExternalRateSkin(externalId,rating,summaryNode){
+    if(!vgCommunityUser){vgPublishStatus.textContent="Sign in to V-Gaming to rate community skins.";vgStartLoginFlow();return;}
+    const {error}=await vgCommunityClient.from("vg_external_skin_ratings").upsert({
+      provider:"mosaicary",external_skin_id:String(externalId),user_id:vgCommunityUser.id,rating
+    },{onConflict:"provider,external_skin_id,user_id"});
+    if(error){say("Rating failed: "+error.message);vgPublishStatus.textContent="Rating failed: "+error.message;return;}
+    const {data,readError}=await vgCommunityClient.from("vg_external_skin_rating_summary")
+      .select("average_rating,rating_count").eq("provider","mosaicary").eq("external_skin_id",String(externalId)).maybeSingle();
+    if(readError){say("Rating saved, but the updated total could not be loaded.");return;}
+    const summary={average_rating:Number(data?.average_rating)||0,rating_count:Number(data?.rating_count)||0};
+    vgExternalRatingMap.set(String(externalId),summary);
+    summaryNode.textContent="★ "+summary.average_rating.toFixed(1)+" / 5 · "+summary.rating_count+" rating"+(summary.rating_count===1?"":"s");
+    say("Your "+rating+"-star rating was saved.");
+  }
+
   function makeCommunityCard(item,token){
     if(!item||!item.id||!item.picture||!item.png||communitySeen.has(item.id))return;
     communitySeen.add(item.id);
-    const card=document.createElement("button");card.type="button";card.className="web-skin-card";
+    const card=document.createElement("article");card.className="web-skin-card vg-external-skin-card";
     const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.width=64;img.height=64;img.alt=item.name||"Minecraft skin";img.src=item.picture;
     const title=document.createElement("b");title.textContent=item.name||"Community skin";
     const sub=document.createElement("small");sub.textContent=item.by?"by "+item.by:"Community design";
-    card.append(img,title,sub);webSkinGrid.append(card);
-    card.addEventListener("click",async()=>{
-      card.disabled=true;sub.textContent="Loading texture…";
+    const ratingWrap=document.createElement("div");ratingWrap.className="vg-external-rating";
+    const ratingHelp=document.createElement("small");ratingHelp.textContent=vgCommunityUser?"Rate this skin":"Sign in to rate";
+    const ratingButtons=document.createElement("div");ratingButtons.className="vg-external-stars";
+    const summary=vgExternalRatingMap.get(String(item.id))||{average_rating:0,rating_count:0};
+    const ratingSummary=document.createElement("small");ratingSummary.className="vg-external-rating-summary";
+    ratingSummary.textContent="★ "+Number(summary.average_rating).toFixed(1)+" / 5 · "+summary.rating_count+" ratings";
+    for(let value=1;value<=5;value++){
+      const star=document.createElement("button");star.type="button";star.textContent="★";star.setAttribute("aria-label","Rate "+value+" out of 5 stars");
+      star.title="Rate "+value+" out of 5";
+      star.addEventListener("click",event=>{event.stopPropagation();vgExternalRateSkin(item.id,value,ratingSummary);});
+      ratingButtons.append(star);
+    }
+    ratingWrap.append(ratingHelp,ratingButtons,ratingSummary);
+    const loadButton=document.createElement("button");loadButton.type="button";loadButton.className="vg-external-load";loadButton.textContent="LOAD SKIN";
+    card.append(img,title,sub,ratingWrap,loadButton);webSkinGrid.append(card);
+    loadButton.addEventListener("click",async()=>{
+      loadButton.disabled=true;loadButton.textContent="LOADING…";sub.textContent="Loading texture…";
       try{
         let bitmap=communityCache.get(item.id);
         if(!bitmap){
@@ -1263,11 +1303,11 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
         await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
         document.querySelectorAll(".web-skin-card").forEach(node=>node.classList.toggle("selected",node===card));
         document.querySelectorAll("[data-preset]").forEach(node=>node.classList.remove("selected"));
-        sub.textContent="Loaded";card.disabled=false;
+        sub.textContent="Loaded";loadButton.disabled=false;loadButton.textContent="LOAD SKIN";
         document.querySelector(".preview-hint").textContent=(item.name||"Community skin")+" loaded. Customize it with 3D Paint.";
         say((item.name||"Community skin")+" loaded into the editor.");
       }catch(error){
-        sub.textContent="Unavailable — retry";card.disabled=false;
+        sub.textContent="Unavailable — retry";loadButton.disabled=false;loadButton.textContent="RETRY LOAD";
         say("Could not load this skin: "+error.message);
       }
     });
@@ -1289,6 +1329,16 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       const data=await response.json();
       if(token!==skinCatalogRenderToken)return;
       const items=Array.isArray(data.skins)?data.skins:[];
+      if(vgCommunityClient&&items.length){
+        const ids=items.filter(item=>item&&item.id).map(item=>String(item.id));
+        if(ids.length){
+          const {data:ratings,error:ratingError}=await vgCommunityClient.from("vg_external_skin_rating_summary")
+            .select("external_skin_id,average_rating,rating_count").eq("provider","mosaicary").in("external_skin_id",ids);
+          if(!ratingError)(ratings||[]).forEach(row=>vgExternalRatingMap.set(String(row.external_skin_id),{
+            average_rating:Number(row.average_rating)||0,rating_count:Number(row.rating_count)||0
+          }));
+        }
+      }
       communityTotal=Number(data.total)||communityTotal;
       communityNextUrl=data.next||null;
       let added=0;
