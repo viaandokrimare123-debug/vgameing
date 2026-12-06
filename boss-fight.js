@@ -9,6 +9,8 @@
   let initialized = false;
   let busy = false;
   let raidState = null;
+  let raidRewardClaimBusy = false;
+  const raidRewardClaimedCycles = new Set();
   let eventEndAt = 0;
   let stateRefreshBusy = false;
   let bossRealtimeChannel = null;
@@ -46,6 +48,37 @@
       globalStatus.style.color = isError ? '#fda4af' : '';
     }
     if (log) log.textContent = message;
+  }
+
+  async function maybeClaimRaidReward(state) {
+    if (!state || !state.defeated || !window.vgAuthUser || raidRewardClaimBusy) return;
+    const cycle = String(state.cycle_started_at || "");
+    const userId = String(window.vgAuthUser.id || "");
+    const claimKey = userId + ":" + cycle;
+    if (!cycle || !userId || raidRewardClaimedCycles.has(claimKey)) return;
+    const sb = client();
+    if (!sb || !sb.functions) return;
+    raidRewardClaimBusy = true;
+    try {
+      const result = await sb.functions.invoke("vgameing-economy", { body: { action: "boss_reward" } });
+      const data = result.data || {};
+      const message = String(data.error || (result.error && result.error.message) || "");
+      if (result.error || data.error) {
+        if (/already claimed|join the raid|land at least one/i.test(message)) raidRewardClaimedCycles.add(claimKey);
+        return;
+      }
+      if (data.success) {
+        raidRewardClaimedCycles.add(claimKey);
+        setStatus("🏆 RAID REWARD CLAIMED · +" + Number(data.reward || 0) + " V-Coins" +
+          (Number(data.cores_awarded || 0) ? " · +" + Number(data.cores_awarded) + " V-Core" : "") +
+          " · " + Number(data.damage || 0).toLocaleString() + " confirmed damage.");
+        window.dispatchEvent(new Event("vg-auth-ready"));
+      }
+    } catch (error) {
+      console.warn("[Vgameing] Raid reward check failed:", error);
+    } finally {
+      raidRewardClaimBusy = false;
+    }
   }
 
   function paintState(state) {
@@ -110,6 +143,7 @@
     else if (!hadState && !state.defeated) setStatus('GLOBAL RAID ONLINE · every strike counts for all players.');
     paintCountdown();
     refreshFactionTotals(state);
+    if (state.defeated) maybeClaimRaidReward(state);
   }
 
   function paintCountdown() {
@@ -277,6 +311,7 @@
 
   if ($("vgJoinFactionBtn")) $("vgJoinFactionBtn").addEventListener("click", joinFaction);
   window.addEventListener("vg-auth-ready", loadFactionStatus);
+  window.addEventListener("vg-auth-ready", () => { if (raidState && raidState.defeated) maybeClaimRaidReward(raidState); });
 
   async function attack() {
     if (busy || !raidState || raidState.defeated) return;
