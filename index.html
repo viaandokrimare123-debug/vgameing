@@ -442,6 +442,11 @@
           <div id="bossFightApp" class="space-y-5 rounded-2xl border border-purple-400/30 bg-neon-card p-5 sm:p-7">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"><div><div class="text-xs font-black tracking-widest text-purple-200">GLOBAL DRAGON SHIELD</div><div id="bossFightHpText" class="text-sm font-black text-neon-pink">0 / 100,000 attacks</div></div><div id="bossFightStatus" role="status" aria-live="polite" class="text-xs text-gray-300">Connecting to global raid…</div></div>
             <div class="h-4 overflow-hidden rounded-full border border-purple-400/30 bg-black/50"><div id="bossFightHpBar" class="h-full w-0 bg-gradient-to-r from-purple-500 via-neon-pink to-neon-cyan transition-all duration-300"></div></div>
+            <div id="vgRaidPhasePanel" class="rounded-xl border border-purple-300/30 bg-black/35 p-4" aria-live="polite">
+              <div class="flex flex-wrap items-center justify-between gap-2"><b id="vgRaidPhaseName" class="text-sm font-black text-purple-200">PHASE 1 · CRYSTAL SHIELD</b><span id="vgRaidPhaseBuff" class="text-[10px] font-bold text-neon-cyan">TEAM BUFF: CRYSTAL SCOUT</span></div>
+              <p id="vgRaidPhaseDescription" class="mt-2 text-xs text-gray-300">Community strikes are weakening the crystal shield.</p>
+              <div class="mt-3 grid grid-cols-4 gap-1 text-[9px] font-black text-center"><span id="vgRaidPhaseStep1" class="rounded bg-purple-400/30 p-2">CRYSTALS</span><span id="vgRaidPhaseStep2" class="rounded bg-white/5 p-2">PILLARS</span><span id="vgRaidPhaseStep3" class="rounded bg-white/5 p-2">BREATH</span><span id="vgRaidPhaseStep4" class="rounded bg-white/5 p-2">ENRAGE</span></div>
+            </div>
             <div id="bossFightArena" class="min-h-56 rounded-2xl border border-purple-400/20 bg-[radial-gradient(circle_at_50%_30%,#30205b,#100b1b_55%,#05060b)] flex flex-col items-center justify-center p-6 text-center">
               <div id="bossFightBoss" class="select-none text-7xl sm:text-8xl drop-shadow-[0_0_24px_rgba(168,85,247,.65)]" aria-label="Ender Dragon boss">🐉</div>
               <div class="mt-3 text-xl font-black text-white">THE ENDER DRAGON</div>
@@ -2539,7 +2544,7 @@
                     username:window.vgProfile.gamer_tag,
                     game:game,
                     score:Number(score)||0,
-                    xp:game==='reaction'?10:5
+                    xp:(game==='reaction'?10:5)*((window.vgXpMultiplier===2&&(game==='reaction'||game==='cps'))?2:1)
                 });
                 if(result.error) console.warn('Live leaderboard submit failed:',result.error);
                 else await loadLiveLeaderboard(game);
@@ -3527,12 +3532,67 @@ function renderMobTable() {
 </script>
 <style>.vg-polish-reveal{opacity:.01;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}.vg-polish-reveal.vg-polish-visible{opacity:1;transform:none}#seedVaultContent.vg-polish-reveal{opacity:1!important;transform:none!important;visibility:visible!important}</style>
 
+<!-- V-GAMING SECRET VAULT + KONAMI OVERDRIVE -->
+<script>
+(function(){
+  'use strict';
+  var claimKey='vg_secret_vault_claims_v1',buffer='',sequence=[];
+  var rewards={BEDROCK:{coins:25,cores:0},GOJO:{coins:0,cores:1},VGAMEING:{coins:50,cores:1}};
+  var konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  function toast(message){
+    var node=document.getElementById('vgSecretToast');
+    if(!node){node=document.createElement('div');node.id='vgSecretToast';node.setAttribute('role','status');document.body.appendChild(node);}
+    node.textContent=message;node.style.display='block';clearTimeout(node._hideTimer);
+    node._hideTimer=setTimeout(function(){node.style.display='none';},3200);
+  }
+  function isTyping(target){return !!(target&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)));}
+  function claim(word){
+    var claims={};try{claims=JSON.parse(localStorage.getItem(claimKey)||'{}')||{};}catch(_){}
+    if(claims[word]){toast('🔐 SECRET ALREADY CLAIMED · '+word);return;}
+    var reward=rewards[word];if(!reward)return;
+    try{
+      var coins=Number(localStorage.getItem('vgaming_vcoins')||0)||0;
+      var cores=Number(localStorage.getItem('vgaming_vcores')||0)||0;
+      localStorage.setItem('vgaming_vcoins',String(coins+reward.coins));
+      localStorage.setItem('vgaming_vcores',String(cores+reward.cores));
+      claims[word]=Date.now();localStorage.setItem(claimKey,JSON.stringify(claims));
+    }catch(error){toast('Browser storage is blocked; secret reward was not saved.');return;}
+    document.body.classList.add('vg-secret-glitch');
+    setTimeout(function(){document.body.classList.remove('vg-secret-glitch');},1000);
+    toast('✦ SECRET UNLOCKED: '+word+' · +'+reward.coins+' local V-Coins · +'+reward.cores+' local V-Cores');
+    var balance=document.getElementById('vgCoinBalance');if(balance)balance.textContent=(Number(localStorage.getItem('vgaming_vcoins')||0))+' V-Coins';
+  }
+  function activateOverdrive(){
+    window.vgXpMultiplier=2;
+    document.body.classList.add('vg-neon-overdrive');
+    toast('⚡ NEON OVERDRIVE · 2× Reaction/CPS XP for 60 seconds!');
+    clearTimeout(window.__vgOverdriveTimer);
+    window.__vgOverdriveTimer=setTimeout(function(){
+      window.vgXpMultiplier=1;document.body.classList.remove('vg-neon-overdrive');
+      toast('NEON OVERDRIVE ENDED');
+    },60000);
+  }
+  document.addEventListener('keydown',function(event){
+    if(isTyping(event.target))return;
+    sequence.push(event.key.length===1?event.key.toLowerCase():event.key);
+    if(sequence.length>konami.length)sequence.shift();
+    if(sequence.length===konami.length&&sequence.every(function(key,index){return key===konami[index];})){
+      sequence=[];activateOverdrive();return;
+    }
+    if(event.key.length===1&&/[a-z0-9]/i.test(event.key)){
+      buffer=(buffer+event.key.toUpperCase()).slice(-24);
+      Object.keys(rewards).forEach(function(word){if(buffer.endsWith(word))claim(word);});
+    }
+  });
+})();
+</script>
 <!-- V-GAMING ELITE FEATURES PACK -->
 <style>
 @keyframes vgVerifyPulse{0%,100%{filter:drop-shadow(0 0 2px #00f3ff);transform:scale(1)}50%{filter:drop-shadow(0 0 9px #00f3ff) drop-shadow(0 0 18px #7000ff);transform:scale(1.13)}}
 .vg-verified-tick:not(.hidden){animation:vgVerifyPulse 2.5s ease-in-out infinite}
 .vg-agent-ring{border:2px solid transparent;background:linear-gradient(#090912,#090912) padding-box,conic-gradient(from var(--vg-angle,0deg),#00f3ff,#7000ff,#ff0055,#00f3ff) border-box;animation:vgRingSpin 5s linear infinite}
 @keyframes vgRingSpin{to{--vg-angle:360deg}}
+.vg-neon-overdrive{animation:vgOverdriveHue 1.2s linear infinite}.vg-neon-overdrive header{box-shadow:0 0 32px #00f3ff99,0 0 55px #a855f766}.vg-secret-glitch{animation:vgSecretFlash .48s steps(2,end) 2}@keyframes vgOverdriveHue{50%{filter:hue-rotate(65deg) saturate(1.6)}}@keyframes vgSecretFlash{0%,100%{filter:none}25%{filter:hue-rotate(120deg) contrast(1.4)}50%{filter:invert(.12) hue-rotate(250deg)}}#vgSecretToast{position:fixed;z-index:2147483646;top:18px;left:50%;transform:translateX(-50%);max-width:min(92vw,440px);padding:12px 18px;border:1px solid #00f3ff99;border-radius:13px;background:#071421f2;color:#dffcff;font:900 12px/1.5 ui-monospace,monospace;text-align:center;box-shadow:0 0 28px #00f3ff44;pointer-events:none}
 #vgBossBanner{background:linear-gradient(90deg,#100a25,#071c2b,#100a25);border-bottom:1px solid #00f3ff55;padding:9px 14px;text-align:center;font:800 11px/1.5 ui-monospace,monospace;letter-spacing:.07em;color:#e5fbff}
 #vgBossTrack{display:inline-block;width:min(260px,42vw);height:7px;border-radius:99px;background:#25233b;overflow:hidden;vertical-align:middle;margin:0 8px}
 #vgBossFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#00f3ff,#7000ff);box-shadow:0 0 12px #00f3ff;transition:width .25s}
