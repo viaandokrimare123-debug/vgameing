@@ -3908,6 +3908,21 @@ function renderMobTable() {
  window.vgRedeemSecretCode=async function(code){if(!window.vgAuthUser&&typeof window.vgEnsureActiveAuth==="function")await window.vgEnsureActiveAuth();if(!window.vgAuthUser){if(typeof window.openLogin==="function")window.openLogin();throw new Error("Sign in first, then enter the code again.");}const result=await call("redeem_code",{code:String(code||"").toUpperCase()});await vgRefreshWallet();return result;};
  window.vgSubmitArcadeReward=async function(game,score,details={}){const names={reaction:"reaction_test",cps:"click_speed",zombie:"zombie_defense"};const name=names[game];if(!name)return null;const result=await call("arcade_reward",{game:name,score:Number(score),...details});await vgRefreshWallet();return result;};
  window.vgAdminGrant=async function(coins=0,cores=0){const result=await call("admin_grant",{coins:Number(coins),cores:Number(cores)});await vgRefreshWallet();return result;};
+ window.vgRunOwnerGrant=async function(){
+   const coinField=document.getElementById("vgAdminGrantCoins");
+   const coreField=document.getElementById("vgAdminGrantCores");
+   const status=document.getElementById("vgAdminGrantStatus");
+   const coins=Number(coinField?.value||0), cores=Number(coreField?.value||0);
+   if(!Number.isInteger(coins)||!Number.isInteger(cores)||coins<0||coins>1000||cores<0||cores>10||(coins===0&&cores===0)){
+     if(status)status.textContent="Enter 1–1,000 V-Coins and/or 1–10 V-Cores.";
+     return;
+   }
+   try{
+     const result=await window.vgAdminGrant(coins,cores);
+     if(status)status.textContent="Granted to owner wallet · "+(coins?"+"+coins+" V-Coins ":"")+(cores?"+"+cores+" V-Cores":"");
+     if(coinField)coinField.value="0";if(coreField)coreField.value="0";
+   }catch(error){if(status)status.textContent=String(error?.message||"Grant failed. Owner permission required.");}
+ };
  $("vgCoinLauncher").addEventListener("click",show);$("vgCoinClose").addEventListener("click",hide);$("vgCoinOverlay").addEventListener("click",e=>{if(e.target===$("vgCoinOverlay"))hide();});document.addEventListener("keydown",e=>{if(e.key==="Escape")hide();});
  window.addEventListener("vg-auth-ready",()=>{vgRefreshWallet();listenBroadcasts();});
  if(typeof vgSupabase!=="undefined"&&vgSupabase){vgSupabase.auth.onAuthStateChange(()=>{setTimeout(()=>{vgRefreshWallet();listenBroadcasts();},250);});}
