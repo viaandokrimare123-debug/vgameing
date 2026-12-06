@@ -267,13 +267,80 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   const vgStorageBucket="vg-community-skins";
   const vgPremiumStoreStatus=document.getElementById("vgPremiumSkinStoreStatus");
   const vgPremiumStoreGrid=document.getElementById("vgPremiumSkinGrid");
-  const vgPremiumItems=[
-    {id:"premium_skin_shadow_dragon",name:"Shadow Dragon",description:"Premium 64×64 skin template · private-use only",price:"950 V-Coins",currency:"coins",type:"premium_skin",presetKey:"shadow_dragon",icon:"🐉"},
-    {id:"premium_skin_warden_sentinel",name:"Warden Sentinel",description:"Premium guardian skin · private-use only",price:"1,250 V-Coins",currency:"coins",type:"premium_skin",presetKey:"warden_sentinel",icon:"🛡️"},
-    {id:"premium_skin_void_knight",name:"Void Knight",description:"Rare V-Core skin template · private-use only",price:"1 V-Core",currency:"cores",type:"premium_skin",presetKey:"void_knight",icon:"⚔️"},
+  const vgPremiumStyles=[
+    {name:"Shadow Dragon",category:"Fantasy",icon:"🐉",motif:0},
+    {name:"Warden Sentinel",category:"Fantasy",icon:"🛡️",motif:1},
+    {name:"Void Knight",category:"Fantasy",icon:"⚔️",motif:2},
+    {name:"Cyber Ronin",category:"Tech",icon:"🤖",motif:3},
+    {name:"Crimson Shinobi",category:"Combat",icon:"🥷",motif:4},
+    {name:"Frost Mage",category:"Elemental",icon:"❄️",motif:5},
+    {name:"Nether Samurai",category:"Combat",icon:"🔥",motif:6},
+    {name:"Ender Phantom",category:"Fantasy",icon:"🟣",motif:7},
+    {name:"Emerald Ranger",category:"Nature",icon:"🏹",motif:8},
+    {name:"Royal Champion",category:"Fantasy",icon:"👑",motif:9},
+    {name:"Ocean Guardian",category:"Nature",icon:"🌊",motif:10},
+    {name:"Storm Pilot",category:"Tech",icon:"⚡",motif:11},
+    {name:"Star Guardian",category:"Fantasy",icon:"⭐",motif:12},
+    {name:"Desert Nomad",category:"Explorer",icon:"🏜️",motif:13},
+    {name:"Lava Titan",category:"Elemental",icon:"🌋",motif:14},
+    {name:"Crystal Sorcerer",category:"Elemental",icon:"💎",motif:15},
+    {name:"Obsidian Assassin",category:"Combat",icon:"🗡️",motif:16},
+    {name:"Sakura Duelist",category:"Combat",icon:"🌸",motif:17},
+    {name:"Redstone Engineer",category:"Tech",icon:"🔴",motif:18},
+    {name:"Sky Pirate",category:"Explorer",icon:"🏴‍☠️",motif:19},
+    {name:"Deep Sea Diver",category:"Explorer",icon:"🤿",motif:20},
+    {name:"Moon Priest",category:"Fantasy",icon:"🌙",motif:21},
+    {name:"Solar Paladin",category:"Fantasy",icon:"☀️",motif:22},
+    {name:"Jungle Stalker",category:"Nature",icon:"🌿",motif:23},
+    {name:"Arctic Scout",category:"Explorer",icon:"🦊",motif:24},
+    {name:"Ancient Explorer",category:"Explorer",icon:"🧭",motif:25},
+    {name:"Plague Alchemist",category:"Fantasy",icon:"⚗️",motif:26},
+    {name:"Phantom Thief",category:"Combat",icon:"🎭",motif:27},
+    {name:"Neon Racer",category:"Tech",icon:"🏎️",motif:28},
+    {name:"Forest Druid",category:"Nature",icon:"🌳",motif:29},
+    {name:"Mech Vanguard",category:"Tech",icon:"🦾",motif:30},
+    {name:"Slime Alchemist",category:"Elemental",icon:"🧪",motif:31},
+    {name:"Blaze Warrior",category:"Elemental",icon:"🔥",motif:32},
+    {name:"Ghast Hunter",category:"Combat",icon:"👻",motif:33},
+    {name:"Copper Golem",category:"Tech",icon:"⚙️",motif:34}
+  ];
+  const vgPremiumPalettes=[
+    {name:"Obsidian",base:"#202333",deep:"#090c16",secondary:"#34394d",trim:"#9099b4",accent:"#00f3ff",skin:"#c99b7b",hair:"#171522",eyes:"#00f3ff"},
+    {name:"Crimson",base:"#7c2035",deep:"#270d1c",secondary:"#a83345",trim:"#f5b1a5",accent:"#ff485f",skin:"#d8a17f",hair:"#351321",eyes:"#ffe1a8"},
+    {name:"Glacier",base:"#397b9c",deep:"#112c46",secondary:"#75bcd4",trim:"#dff8ff",accent:"#54ecff",skin:"#e8c5a5",hair:"#243a58",eyes:"#58f2ff"},
+    {name:"Emerald",base:"#24724e",deep:"#0c2a25",secondary:"#3caa71",trim:"#b7f28a",accent:"#38ffc0",skin:"#d3a47e",hair:"#15372b",eyes:"#a4ff70"},
+    {name:"Royal",base:"#354a9b",deep:"#111a45",secondary:"#576ac4",trim:"#f6d77b",accent:"#ffd34e",skin:"#e0b18d",hair:"#211d39",eyes:"#fbe38e"},
+    {name:"Solar",base:"#b46b21",deep:"#3b1d13",secondary:"#e6a53b",trim:"#fff0ae",accent:"#ffdc55",skin:"#e0ae86",hair:"#58311e",eyes:"#fff2a8"},
+    {name:"Amethyst",base:"#68449a",deep:"#211538",secondary:"#976bd2",trim:"#dfc7ff",accent:"#c58cff",skin:"#d4a6b8",hair:"#2a1b45",eyes:"#dfb2ff"},
+    {name:"Ocean",base:"#176d82",deep:"#0b2638",secondary:"#239db0",trim:"#a5f3fc",accent:"#2ce5ed",skin:"#d4a27d",hair:"#15364b",eyes:"#7ff7ff"},
+    {name:"Sakura",base:"#ad6689",deep:"#3a1b36",secondary:"#d18eb1",trim:"#ffe1f0",accent:"#ff8fcb",skin:"#f0c5b7",hair:"#54304a",eyes:"#ffd3ed"},
+    {name:"Inferno",base:"#9b3922",deep:"#32120e",secondary:"#d35a2e",trim:"#ffd08b",accent:"#ff8b32",skin:"#d7a17b",hair:"#3e1e1b",eyes:"#ffe09a"}
+  ];
+  const vgPremiumLegacyIds={"0:0":"premium_skin_shadow_dragon","1:2":"premium_skin_warden_sentinel","2:6":"premium_skin_void_knight"};
+  let vgPremiumSequence=4;
+  const vgPremiumItems=[];
+  vgPremiumStyles.forEach((style,styleIndex)=>{
+    vgPremiumPalettes.forEach((palette,paletteIndex)=>{
+      const legacyId=vgPremiumLegacyIds[styleIndex+":"+paletteIndex];
+      const id=legacyId||("premium_skin_"+String(vgPremiumSequence++).padStart(3,"0"));
+      vgPremiumItems.push({
+        id,name:style.name+" · "+palette.name,
+        description:style.category+" design · private-use template · downloadable 64×64 PNG",
+        price:"5 V-Cores",currency:"cores",type:"premium_skin",presetKey:id,
+        styleIndex,paletteIndex,category:style.category,icon:style.icon
+      });
+    });
+  });
+  const vgPremiumPackItems=[
     {id:"editor_pack_nether",name:"Nether Palette Pack",description:"Unlocks the NETHER+ editor colour set",price:"650 V-Coins",currency:"coins",type:"editor_pack",paletteKey:"nether_plus",icon:"🔥"},
     {id:"editor_pack_void",name:"Void Palette Pack",description:"Unlocks the VOID editor colour set",price:"2 V-Cores",currency:"cores",type:"editor_pack",paletteKey:"void",icon:"🌌"}
   ];
+  if(vgPremiumItems.length!==350)throw new Error("Premium skin catalogue must contain 350 unique items.");
+  const vgPremiumSearch=document.getElementById("vgPremiumSearch");
+  const vgPremiumCategoryFilter=document.getElementById("vgPremiumCategoryFilter");
+  const vgPremiumCount=document.getElementById("vgPremiumCount");
+  const vgPremiumLoadMore=document.getElementById("vgPremiumLoadMore");
+  let vgPremiumVisible=24;
   let vgPremiumOwned=new Set(),vgPremiumOwnerOverride=false,vgPremiumSourceItemId=null;
   try{vgPremiumSourceItemId=sessionStorage.getItem("vg-premium-skin-source")||null;}catch(e){}
   function vgSetPremiumSource(itemId){
@@ -288,30 +355,75 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     vgPublishButton.textContent=privateOnly?"PRIVATE TEMPLATE · DOWNLOAD PNG":(vgCommunityUser?"PUBLISH CURRENT SKIN":"SIGN IN TO PUBLISH");
     if(privateOnly&&vgPublishStatus)vgPublishStatus.textContent="🔒 Private-use premium template selected. You can keep editing and download its PNG, but public publishing is disabled.";
   }
+  function vgPremiumFilteredItems(){
+    const query=String(vgPremiumSearch?.value||"").trim().toLowerCase();
+    const category=String(vgPremiumCategoryFilter?.value||"all");
+    return vgPremiumItems.filter(item=>
+      (category==="all"||item.category===category) &&
+      (item.name+" "+item.category+" "+item.description).toLowerCase().includes(query)
+    );
+  }
+  function vgDrawPremiumThumb(item,canvas){
+    const skin=makePremiumSkin(item),ctx=canvas.getContext("2d");
+    canvas.width=48;canvas.height=84;ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,48,84);
+    ctx.drawImage(skin,8,8,8,8,12,0,24,24);
+    ctx.drawImage(skin,44,20,4,12,0,24,12,36);
+    ctx.drawImage(skin,20,20,8,12,12,24,24,36);
+    ctx.drawImage(skin,36,52,4,12,36,24,12,36);
+    ctx.drawImage(skin,4,20,4,12,12,60,12,24);
+    ctx.drawImage(skin,20,52,4,12,24,60,12,24);
+  }
   function vgRenderPremiumCards(){
     if(!vgPremiumStoreGrid)return;
+    const filtered=vgPremiumFilteredItems();
+    const visible=filtered.slice(0,vgPremiumVisible);
     vgPremiumStoreGrid.replaceChildren();
-    vgPremiumItems.forEach(item=>{
+    visible.forEach(item=>{
       const owned=vgPremiumOwned.has(item.id);
-      const card=document.createElement("article");card.className="vg-community-card";
-      const icon=document.createElement("span");icon.textContent=item.icon;icon.style.fontSize="28px";
+      const card=document.createElement("article");card.className="vg-premium-card";
+      const thumb=document.createElement("canvas");thumb.className="vg-premium-preview";thumb.setAttribute("aria-label",item.name+" skin preview");
+      vgDrawPremiumThumb(item,thumb);
+      const tag=document.createElement("span");tag.className="vg-premium-tag";tag.textContent=item.category.toUpperCase()+" · 64×64";
       const title=document.createElement("b");title.textContent=item.name;
-      const description=document.createElement("small");description.textContent=item.description;
-      const price=document.createElement("small");price.textContent=owned?"✓ OWNED · "+item.type.toUpperCase():(vgPremiumOwnerOverride?"OWNER ACCESS · FREE":item.price);
+      const desc=document.createElement("small");desc.textContent=item.description;
+      const price=document.createElement("small");price.textContent=owned?"✓ OWNED · PRIVATE USE ONLY":(vgPremiumOwnerOverride?"OWNER UNLOCK · FREE":"5 V-CORES");
       const button=document.createElement("button");button.type="button";button.className="skin-load-more";
-      button.textContent=owned?(item.presetKey?"LOAD TEMPLATE":"APPLY PALETTE"):(vgCommunityUser?(vgPremiumOwnerOverride?"CLAIM OWNER UNLOCK":"BUY · "+item.price):"SIGN IN TO BUY");
+      button.textContent=owned?"LOAD & EDIT PNG":(vgCommunityUser?(vgPremiumOwnerOverride?"ADD TO INVENTORY":"BUY · 5 V-CORES"):"SIGN IN TO BUY");
       button.addEventListener("click",async()=>{
         if(!vgCommunityUser){vgStartLoginFlow();return;}
-        if(owned){
-          if(item.presetKey)vgLoadPremiumTemplate(item);
-          else vgApplyPremiumPalette(item);
-          return;
-        }
+        if(owned){vgLoadPremiumTemplate(item);return;}
         await vgBuyPremiumItem(item);
       });
-      card.append(icon,title,description,price,button);vgPremiumStoreGrid.append(card);
+      card.append(thumb,tag,title,desc,price,button);vgPremiumStoreGrid.append(card);
+    });
+    if(vgPremiumCount)vgPremiumCount.textContent="Showing "+visible.length+" of "+filtered.length+" · 350 total";
+    if(vgPremiumLoadMore){
+      vgPremiumLoadMore.hidden=visible.length>=filtered.length;
+      vgPremiumLoadMore.textContent="LOAD MORE ("+Math.max(0,filtered.length-visible.length)+" LEFT)";
+    }
+  }
+  function vgRenderPremiumPackCards(){
+    if(!vgPremiumPackGrid)return;
+    vgPremiumPackGrid.replaceChildren();
+    vgPremiumPackItems.forEach(item=>{
+      const owned=vgPremiumOwned.has(item.id),card=document.createElement("article");
+      card.className="vg-premium-card";
+      const icon=document.createElement("span");icon.textContent=item.icon;icon.style.fontSize="28px";
+      const title=document.createElement("b");title.textContent=item.name;
+      const desc=document.createElement("small");desc.textContent=item.description;
+      const price=document.createElement("small");price.textContent=owned?"✓ OWNED":item.price;
+      const button=document.createElement("button");button.type="button";button.className="skin-load-more";
+      button.textContent=owned?"APPLY PALETTE":("BUY · "+item.price);
+      button.addEventListener("click",async()=>{
+        if(!vgCommunityUser){vgStartLoginFlow();return;}
+        if(owned)vgApplyPremiumPalette(item);else await vgBuyPremiumItem(item);
+      });
+      card.append(icon,title,desc,price,button);vgPremiumPackGrid.append(card);
     });
   }
+  if(vgPremiumSearch)vgPremiumSearch.addEventListener("input",()=>{vgPremiumVisible=24;vgRenderPremiumCards();});
+  if(vgPremiumCategoryFilter)vgPremiumCategoryFilter.addEventListener("change",()=>{vgPremiumVisible=24;vgRenderPremiumCards();});
+  if(vgPremiumLoadMore)vgPremiumLoadMore.addEventListener("click",()=>{vgPremiumVisible+=24;vgRenderPremiumCards();});
   async function vgLoadPremiumStore(){
     if(!vgCommunityClient||!vgPremiumStoreGrid)return;
     if(!vgCommunityUser){
