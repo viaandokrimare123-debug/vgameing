@@ -922,7 +922,7 @@
             const startupTasks = [
                 () => initHomeFeatured(),
                 () => startNewQuiz(),
-                () => renderSeeds(seedCollection),
+                () => renderSeeds(allSeedCollection),
                 () => renderSeedOfDay(),
                 () => refreshSeedVaultAccess(),
                 () => renderThumbnailsAndVideos(),
@@ -1196,7 +1196,7 @@
                 try {
                     const authenticated = typeof window.refreshSeedVaultAccess === 'function' && window.refreshSeedVaultAccess();
                     if (authenticated && typeof window.renderSeeds === 'function') {
-                        if (typeof seedCollection !== 'undefined') window.renderSeeds(seedCollection); else window.renderSeeds();
+                        if (typeof seedCollection !== 'undefined') window.renderSeeds(allSeedCollection); else window.renderSeeds();
                     }
                 } catch (error) { console.error('[V-Gaming] Seed Vault render failed:', error); }
             }
@@ -3595,7 +3595,7 @@ function renderMobTable() {
 (function(){
   'use strict';
   var buffer='',sequence=[],pendingCodes=new Set();
-  var rewards={BEDROCK:{},GOJO:{},HUSSAIN:{},VGAMEING:{}};
+  var rewards={BEDROCK:{},GOJO:{},HUSSAIN:{},VGAMEING:{},KONAMI:{},REDSTONE:{}};
   var konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
   function toast(message){
     var node=document.getElementById('vgSecretToast');
@@ -3620,6 +3620,7 @@ function renderMobTable() {
   function activateOverdrive(){
     window.vgXpMultiplier=2;
     document.body.classList.add('vg-neon-overdrive');
+    claim('KONAMI');
     toast('⚡ NEON OVERDRIVE · 2× Reaction/CPS XP for 60 seconds!');
     clearTimeout(window.__vgOverdriveTimer);
     window.__vgOverdriveTimer=setTimeout(function(){
@@ -3889,14 +3890,16 @@ function renderMobTable() {
  const OWNER_EMAIL="viaandokrimare123@gmail.com";
  const $=id=>document.getElementById(id);
  let vgEconomyOwner=false, vgEconomyBusy=false, vgInventoryCache=[];
+ window.vgOwnerAuthorized=false;
+ window.vgPremiumSeedUnlocks=Object.create(null);
  function setStatus(message,error=false){const el=$("vgCoinStatus");if(el){el.textContent=message;el.style.color=error?"#fda4af":"#a5f3fc";}}
  function client(){return typeof vgSupabase!=="undefined"&&vgSupabase?vgSupabase:null;}
  async function call(action,payload={}){const sb=client();if(!sb||!window.vgAuthUser)throw new Error("Login with Google first to use V-Coins.");const {data,error}=await sb.functions.invoke("vgameing-economy",{body:{action,...payload}});if(error)throw new Error(error.message||"Economy service is unavailable.");if(data&&data.error)throw new Error(data.error);return data;}
  function show(){ $("vgCoinOverlay").classList.add("vg-open");$("vgCoinOverlay").setAttribute("aria-hidden","false");vgRefreshWallet(); }
  function hide(){ $("vgCoinOverlay").classList.remove("vg-open");$("vgCoinOverlay").setAttribute("aria-hidden","true"); }
  async function vgRefreshWallet(){
-   if(!window.vgAuthUser){$("vgCoinLauncherBalance").textContent="LOGIN";$("vgCoinLauncherCores").textContent="0";$("vgCoinBigBalance").textContent="Login required";$("vgCoinCoreBalance").textContent="Sign in to view V-Cores";$("vgCoinAccountLabel").textContent="Use the site login first";$("vgCoinRole").textContent="GUEST";$("vgCoinOwnerNote").textContent="Sign in to save progress."; if(window.vgClearPrivateConsoles)window.vgClearPrivateConsoles(); vgEconomyOwner=false;const t=$("displayUserTag");if(t)t.classList.remove("vg-owner-tag");const b=$("vgVerifiedBadge");if(b){b.style.display="";b.textContent="✓";}return;}
-   try{const data=await call("get_wallet");vgEconomyOwner=!!data.owner;
+   if(!window.vgAuthUser){window.vgOwnerAuthorized=false;window.vgPremiumSeedUnlocks=Object.create(null);if(window.vgRefreshSeedVault)window.vgRefreshSeedVault();$("vgCoinLauncherBalance").textContent="LOGIN";$("vgCoinLauncherCores").textContent="0";$("vgCoinBigBalance").textContent="Login required";$("vgCoinCoreBalance").textContent="Sign in to view V-Cores";$("vgCoinAccountLabel").textContent="Use the site login first";$("vgCoinRole").textContent="GUEST";$("vgCoinOwnerNote").textContent="Sign in to save progress."; if(window.vgClearPrivateConsoles)window.vgClearPrivateConsoles(); vgEconomyOwner=false;const t=$("displayUserTag");if(t)t.classList.remove("vg-owner-tag");const b=$("vgVerifiedBadge");if(b){b.style.display="";b.textContent="✓";}return;}
+   try{const data=await call("get_wallet");vgEconomyOwner=!!data.owner;window.vgOwnerAuthorized=vgEconomyOwner;
      const balance=data.unlimited?"∞ UNLIMITED":String(data.balance??0)+" 🪙";
      $("vgCoinLauncherBalance").textContent=data.unlimited?"∞":String(data.balance??0);
      $("vgCoinLauncherCores").textContent=data.unlimited?"∞":String(data.cores??0);
@@ -3923,7 +3926,7 @@ function renderMobTable() {
  const vgThemeColors={theme_purple:"#a855f7",theme_emerald:"#22c55e",theme_solar:"#fbbf24",core_theme_void:"#8b5cf6",core_theme_glacier:"#38bdf8"};
  function vgApplyTheme(id){const color=vgThemeColors[id];if(!color)return;let style=document.getElementById("vgEconomyThemeStyle");if(!style){style=document.createElement("style");style.id="vgEconomyThemeStyle";document.head.appendChild(style);}style.textContent="#vgCoinLauncher{color:"+color+"!important;border-color:"+color+"99!important;box-shadow:0 0 25px "+color+"33!important}#vgCoinPanel{border-color:"+color+"88!important}#vgCoinPanel .vgce-btn:not(.gold){border-color:"+color+"88!important;color:"+color+"!important}#vgCoinPanel .vgce-btn:not(.gold):hover{background:"+color+"22!important}";document.documentElement.dataset.vgShopTheme=id;}
  function vgEquipTheme(id){if(!vgInventoryCache.some(item=>item.item_id===id&&item.item_type==="theme")){setStatus("Unlock this theme before equipping it.",true);return;}if(!vgThemeColors[id]){setStatus("This theme is not configurable yet.",true);return;}try{localStorage.setItem("vg_equipped_theme",id);}catch(_){}vgApplyTheme(id);setStatus("Theme equipped on this browser. Your unlock stays on your account.");}
- async function vgLoadInventory(){if(!window.vgAuthUser){$("vgCoinInventory").textContent="Login to view inventory.";vgInventoryCache=[];return;}try{const sb=client();const {data,error}=await sb.from("vg_inventory").select("item_id,item_type,item_value,quantity").eq("user_id",window.vgAuthUser.id).order("updated_at",{ascending:false});if(error)throw error;vgInventoryCache=data||[];const host=$("vgCoinInventory");if(!vgInventoryCache.length){host.textContent="No cosmetics unlocked yet.";return;}host.innerHTML=vgInventoryCache.map(x=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff12"><span>'+String(x.item_value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+' ×'+Number(x.quantity||1)+' ('+String(x.item_type)+')</span>'+(x.item_type==="theme"?'<button class="vgce-btn" type="button" onclick="vgEquipTheme(\''+String(x.item_id)+'\')">EQUIP</button>':'')+'</div>').join("");let equipped="";try{equipped=localStorage.getItem("vg_equipped_theme")||"";}catch(_){}if(equipped&&vgInventoryCache.some(x=>x.item_id===equipped&&x.item_type==="theme"))vgApplyTheme(equipped);}catch(e){$("vgCoinInventory").textContent="Inventory unavailable: "+e.message;}}
+ async function vgLoadInventory(){if(!window.vgAuthUser){$("vgCoinInventory").textContent="Login to view inventory.";vgInventoryCache=[];return;}try{const sb=client();const {data,error}=await sb.from("vg_inventory").select("item_id,item_type,item_value,quantity").eq("user_id",window.vgAuthUser.id).order("updated_at",{ascending:false});if(error)throw error;vgInventoryCache=data||[];window.vgPremiumSeedUnlocks=Object.create(null);vgInventoryCache.filter(x=>x.item_type==="premium_seed").forEach(x=>{window.vgPremiumSeedUnlocks[x.item_id]=x.item_value;});if(window.vgRefreshSeedVault)window.vgRefreshSeedVault();window.dispatchEvent(new CustomEvent("vg-inventory-updated",{detail:{items:vgInventoryCache.map(x=>({item_id:x.item_id,item_type:x.item_type}))}}));const host=$("vgCoinInventory");if(!vgInventoryCache.length){host.textContent="No cosmetics unlocked yet.";return;}host.innerHTML=vgInventoryCache.map(x=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff12"><span>'+String(x.item_value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+' ×'+Number(x.quantity||1)+' ('+String(x.item_type)+')</span>'+(x.item_type==="theme"?'<button class="vgce-btn" type="button" onclick="vgEquipTheme(\''+String(x.item_id)+'\')">EQUIP</button>':'')+'</div>').join("");let equipped="";try{equipped=localStorage.getItem("vg_equipped_theme")||"";}catch(_){}if(equipped&&vgInventoryCache.some(x=>x.item_id===equipped&&x.item_type==="theme"))vgApplyTheme(equipped);}catch(e){$("vgCoinInventory").textContent="Inventory unavailable: "+e.message;}}
  async function vgSendBroadcast(){const input=$("vgBroadcastInput");try{const r=await call("broadcast",{message:input.value});input.value="";setStatus("📡 Broadcast sent to connected players.");showBroadcast(r.broadcast.message);await vgLoadBroadcastHistory();}catch(e){setStatus(e.message,true);}}
  async function vgLoadBroadcastHistory(){try{const sb=client();const {data,error}=await sb.from("vg_broadcasts").select("id,message,created_at").eq("active",true).order("created_at",{ascending:false}).limit(5);if(error)throw error;$("vgAdminBroadcastHistory").innerHTML=data&&data.length?data.map(x=>'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff18;padding:7px 0"><span>'+String(x.message).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</span><button class="vgce-btn" onclick="vgStopBroadcast('+x.id+')">DISMISS</button></div>').join(""):"No active broadcasts.";}catch(e){$("vgAdminBroadcastHistory").textContent="Could not load broadcasts.";}}
  async function vgStopBroadcast(id){try{await call("deactivate_broadcast",{id});setStatus("Broadcast dismissed.");await vgLoadBroadcastHistory();}catch(e){setStatus(e.message,true);}}
@@ -4197,6 +4200,24 @@ if("serviceWorker" in navigator){
 </script>
 
 <script src="./boss-fight.js" defer></script>
+<script>
+(function(){
+ 'use strict';
+ console.log('%c╔══════════════════════════════════════╗\\n║  V-GAMING HUB // DEVELOPER CONSOLE   ║\\n║  Neon systems online · play fair     ║\\n╚══════════════════════════════════════╝','color:#00f3ff;background:#071421;padding:8px 12px;border:1px solid #00f3ff;border-radius:8px;font:900 12px/1.6 monospace;text-shadow:0 0 8px #00f3ff');
+ function isEditable(target){return !!(target&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)));}
+ document.addEventListener('keydown',async function(event){
+   if(!event.ctrlKey||!(event.code==='Backquote'||event.keyCode===192)||isEditable(event.target))return;
+   event.preventDefault();
+   if(!window.vgOwnerAuthorized){if(typeof window.vgShowToast==='function')window.vgShowToast('🔒 Owner shortcut only.');else console.info('[V-Gaming] Owner shortcut only.');return;}
+   try{
+     if(typeof window.vgLoadPrivateConsoles==='function')await window.vgLoadPrivateConsoles();
+     const button=document.getElementById('adminNavBtn');
+     if(button)button.click();
+     else if(typeof window.vgShowToast==='function')window.vgShowToast('Owner console is still syncing. Open V-Coins and retry.');
+   }catch(error){console.warn('[V-Gaming] Owner shortcut could not open the console:',error);}
+ });
+})();
+</script>
 </body>
 </html>
 
