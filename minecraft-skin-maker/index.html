@@ -301,6 +301,8 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     if(!vgCommunityClient||!vgPremiumStoreGrid)return;
     if(!vgCommunityUser){
       vgPremiumOwned=new Set();vgPremiumOwnerOverride=false;
+      const nether=document.querySelector('[data-vg-palette="nether_plus"]'),voidPalette=document.querySelector('[data-vg-palette="void"]');
+      if(nether)nether.hidden=true;if(voidPalette)voidPalette.hidden=true;
       vgPremiumStoreStatus.textContent="Sign in to purchase account-bound templates and editor packs.";
       vgRenderPremiumCards();vgRefreshPremiumPublishLock();return;
     }
@@ -366,6 +368,8 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       ?"Signed in. Your published skin will appear in the public gallery."
       :"Sign in on V-Gaming Hub first to publish and rate skins.";
     vgPublishButton.textContent=vgCommunityUser?"PUBLISH CURRENT SKIN":"SIGN IN TO PUBLISH";
+    await vgLoadPremiumStore();
+    vgRefreshPremiumPublishLock();
   }
 
   async function vgLoadCommunitySkins(){
@@ -446,7 +450,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       if(bitmap.width!==64||bitmap.height!==64){bitmap.close();throw new Error("Skin must be 64×64");}
       snapshot();pctx.clearRect(0,0,SIZE,SIZE);pctx.drawImage(bitmap,0,0,SIZE,SIZE);bitmap.close();
       if(skinViewer)await skinViewer.loadSkin(pixels,{model:row.model==="slim"?"slim":"default"});
-      render();say(row.skin_name+" loaded from the V-Gaming community.");
+      render();vgSetPremiumSource(null);say(row.skin_name+" loaded from the V-Gaming community.");
       document.querySelector(".preview-hint").textContent=row.skin_name+" community skin loaded. Customize it with 3D Paint.";
       vgShowPublishedEditorRating(row);
     }catch(error){say("Could not load community skin: "+error.message);}
@@ -467,6 +471,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
 
   async function vgPublishCurrentSkin(){
     if(!vgCommunityUser){vgPublishStatus.textContent="Sign in on V-Gaming Hub first.";return;}
+    if(vgPremiumSourceItemId&&!vgPremiumOwnerOverride){vgRefreshPremiumPublishLock();vgPublishStatus.textContent="Private-only premium template: editing and PNG download are allowed, public publishing is blocked.";return;}
     const name=document.getElementById("vgSkinPublishName").value.trim();
     const description=document.getElementById("vgSkinPublishDescription").value.trim();
     const model=document.getElementById("vgSkinPublishModel").value;
@@ -485,9 +490,10 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       });
       if(uploadError)throw uploadError;
       const {error:insertError}=await vgCommunityClient.from("vg_community_skins").insert({
-        user_id:vgCommunityUser.id,skin_name:name,description,image_path:path,model,is_published:true
+        user_id:vgCommunityUser.id,skin_name:name,description,image_path:path,model,is_published:true,
+        premium_source_item_id:vgPremiumSourceItemId
       });
-      if(insertError)throw insertError;
+      if(insertError){await vgCommunityClient.storage.from(vgStorageBucket).remove([path]);throw insertError;}
       vgPublishStatus.textContent="Published! Your skin is now in the community gallery.";
       document.getElementById("vgSkinPublishName").value="";
       document.getElementById("vgSkinPublishDescription").value="";
@@ -498,7 +504,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       console.warn("V-Gaming skin publish error",error);
     }finally{
       vgPublishButton.disabled=false;
-      vgPublishButton.textContent=vgCommunityUser?"PUBLISH CURRENT SKIN":"SIGN IN TO PUBLISH";
+      vgRefreshPremiumPublishLock();
     }
   }
 
@@ -516,6 +522,8 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       vgCommunityUser=session?.user||null;
       vgPublishStatus.textContent=vgCommunityUser?"Signed in. You can publish and rate skins.":"Sign in on V-Gaming Hub to publish and rate skins.";
       vgPublishButton.textContent=vgCommunityUser?"PUBLISH CURRENT SKIN":"SIGN IN TO PUBLISH";
+      vgLoadPremiumStore().catch(error=>console.warn("V-Gaming premium inventory refresh failed",error));
+      vgRefreshPremiumPublishLock();
       vgRenderCommunitySkins();
     });
   }
@@ -568,7 +576,9 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     neon:["#050816","#ffffff","#00f3ff","#00b7ff","#7c3aed","#a855f7","#ff3cac","#ff1744","#facc15","#22c55e","#111827","#64748b"],
     pastel:["#fff1f2","#ffe4e6","#fbcfe8","#f5d0fe","#e9d5ff","#ddd6fe","#c7d2fe","#bfdbfe","#bae6fd","#a7f3d0","#d9f99d","#fef3c7"],
     earth:["#1c1917","#292524","#57534e","#78716c","#a8a29e","#d6d3d1","#7c2d12","#9a3412","#a16207","#365314","#166534","#164e63"],
-    nether:["#190b16","#3f0d24","#7f1d1d","#b91c1c","#ef4444","#f97316","#f59e0b","#facc15","#581c87","#7e22ce","#c026d3","#f0abfc"]
+    nether:["#190b16","#3f0d24","#7f1d1d","#b91c1c","#ef4444","#f97316","#f59e0b","#facc15","#581c87","#7e22ce","#c026d3","#f0abfc"],
+    nether_plus:["#120813","#2a0b1c","#5b1230","#9f1239","#dc2626","#f97316","#fbbf24","#fde047","#7c2d12","#b45309","#f0abfc","#fff1f2"],
+    void:["#05030c","#100b22","#21133d","#3b1f6b","#6d28d9","#8b5cf6","#a78bfa","#c4b5fd","#00f3ff","#0891b2","#ec4899","#f5d0fe"]
   };
   let tool="brush",drawing=false,lastPoint=null;
   const SKIN_AUTOSAVE_KEY="vgameing.skin-studio.autosave.v1";
@@ -759,7 +769,10 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       frost:{hair:"#24324b",skin:"#efc7a4",eyes:"#5eeaff",shirt:"#38a9d6",trim:"#dff8ff",pants:"#254b8b",boots:"#172b50",accent:"#9cecff"},
       creeper:{hair:"#3d9c43",skin:"#65bb55",eyes:"#101a16",shirt:"#398d3f",trim:"#8ce477",pants:"#286a35",boots:"#153f2a",accent:"#152c20"},
       royal:{hair:"#3a241a",skin:"#e8bd91",eyes:"#24180f",shirt:"#234c9c",trim:"#facc15",pants:"#25315e",boots:"#171b2b",accent:"#f59e0b"},
-      robot:{hair:"#64748b",skin:"#64748b",eyes:"#22f0ff",shirt:"#475569",trim:"#22d3ee",pants:"#334155",boots:"#111827",accent:"#a855f7"}
+      robot:{hair:"#64748b",skin:"#64748b",eyes:"#22f0ff",shirt:"#475569",trim:"#22d3ee",pants:"#334155",boots:"#111827",accent:"#a855f7"},
+      shadow_dragon:{hair:"#170e24",skin:"#bd8c72",eyes:"#ff4f87",shirt:"#24152d",trim:"#e11d48",pants:"#171525",boots:"#090812",accent:"#00f3ff"},
+      warden_sentinel:{hair:"#102b2c",skin:"#4b7771",eyes:"#00f3ff",shirt:"#163a3c",trim:"#22d3ee",pants:"#10252d",boots:"#071419",accent:"#a3e635"},
+      void_knight:{hair:"#19122d",skin:"#b18fa7",eyes:"#c4b5fd",shirt:"#252044",trim:"#8b5cf6",pants:"#17142c",boots:"#090713",accent:"#00f3ff"}
     };
     const t=themes[key]||themes.ninja,c=document.createElement("canvas");c.width=64;c.height=64;
     const g=c.getContext("2d"),r=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h);};
@@ -779,9 +792,10 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     if(key!=="creeper"){r(40,32,8,2,t.accent);r(48,32,8,2,t.accent);r(32,48,8,2,t.accent);}
     return c;
   }
-  const presetNames={ninja:"Shadow Ninja",frost:"Frost Explorer",creeper:"Creeper",royal:"Royal Knight",robot:"Neon Robot"};
+  const presetNames={ninja:"Shadow Ninja",frost:"Frost Explorer",creeper:"Creeper",royal:"Royal Knight",robot:"Neon Robot",shadow_dragon:"Shadow Dragon",warden_sentinel:"Warden Sentinel",void_knight:"Void Knight"};
   document.querySelectorAll("[data-preset]").forEach(button=>button.addEventListener("click",()=>{
     const key=button.dataset.preset,skin=makePreset(key);
+    vgSetPremiumSource(null);
     snapshot();pctx.clearRect(0,0,SIZE,SIZE);pctx.drawImage(skin,0,0);render();
     say(presetNames[key]+" loaded! Turn on 3D Paint to customize it.");
     document.querySelectorAll("[data-preset]").forEach(item=>item.classList.toggle("selected",item===button));
