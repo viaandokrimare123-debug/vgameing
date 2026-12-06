@@ -120,7 +120,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
 .vg-community-stars span{font-size:11px;color:#b6c7d8;margin-left:3px}
 @media(max-width:560px){.vg-community-publish,.vg-community-toolbar{grid-template-columns:1fr}.vg-community-publish-copy,#vgSkinPublishButton,#vgSkinPublishStatus{grid-column:1}.vg-community-toolbar #vgCommunityCount{text-align:left}}
 
-.vg-external-skin-card{cursor:default;min-height:190px}
+.vg-external-skin-card{cursor:default;min-height:160px}.vg-editor-rating{margin:10px 0 2px;padding:10px;border:1px solid rgba(255,200,87,.35);border-radius:10px;background:rgba(20,30,48,.9);display:flex;flex-direction:column;align-items:center;gap:6px}.vg-editor-rating[hidden]{display:none}.vg-editor-rating>b{color:#fff2c8;font-size:12px}.vg-editor-rating>small{color:#b6c7d8;font-size:10px;text-align:center}.vg-editor-rating .vg-external-stars button{min-width:34px;min-height:34px;font-size:22px}
 .vg-external-skin-card .vg-external-rating{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:5px 2px;border-top:1px solid rgba(0,243,255,.15)}
 .vg-external-rating>small{font-size:10px;color:#b6c7d8}
 .vg-external-stars{display:flex;gap:4px;justify-content:center}
@@ -141,7 +141,8 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   <div class="layout">
     <section class="panel easy-panel">
       <div class="panelhead"><div><h2>🎨 3D SKIN STUDIO</h2><span class="sub">Choose a skin or colour, then paint directly on the character</span></div><span class="sub">64 × 64 PNG</span></div>
-      <div class="editor easy-editor"><div class="classic-layout"><div><div class="preview-box"><div class="preview-title"><strong>LIVE 3D CHARACTER</strong><span>Drag to rotate</span></div><canvas id="skinPreview"></canvas><div class="preview-hint">Turn on 3D Paint, then click or drag over the character.</div><div class="preview-actions"><button id="paint3dBtn" class="primary" type="button">🖌️ PAINT ON 3D</button><span id="paint3dStatus">PAINT MODE OFF · DRAG TO ROTATE</span></div></div></div><aside class="classic-side"><h3>🧍 SKIN EDITOR</h3><p>Paint right on the 3D character. Turn 3D Paint off whenever you want to rotate or zoom it.</p><p><b>Studio features</b><br>• Paint directly on the 3D skin<br>• Five ready-made designs<br>• Colour palette and eraser<br>• Import / export PNG</p><p>Pick a ready-made skin to start, or create your own from a blank texture.</p></aside></div>
+      <div class="editor easy-editor"><div class="classic-layout"><div><div class="preview-box"><div class="preview-title"><strong>LIVE 3D CHARACTER</strong><span>Drag to rotate</span></div><canvas id="skinPreview"></canvas><div class="preview-hint">Turn on 3D Paint, then click or drag over the character.</div>
+<div id="vgEditorSkinRating" class="vg-editor-rating" hidden><b id="vgEditorRatingTitle">Rate this loaded skin</b><small>Rate it here after loading it into the 3D studio.</small><div id="vgEditorRatingStars" class="vg-external-stars"></div><small id="vgEditorRatingSummary" class="vg-external-rating-summary">★ 0.0 / 5 · 0 ratings</small><small id="vgEditorRatingStatus" aria-live="polite"></small></div><div class="preview-actions"><button id="paint3dBtn" class="primary" type="button">🖌️ PAINT ON 3D</button><span id="paint3dStatus">PAINT MODE OFF · DRAG TO ROTATE</span></div></div></div><aside class="classic-side"><h3>🧍 SKIN EDITOR</h3><p>Paint right on the 3D character. Turn 3D Paint off whenever you want to rotate or zoom it.</p><p><b>Studio features</b><br>• Paint directly on the 3D skin<br>• Five ready-made designs<br>• Colour palette and eraser<br>• Import / export PNG</p><p>Pick a ready-made skin to start, or create your own from a blank texture.</p></aside></div>
         <section class="ready-skins"><div class="ready-head"><strong>✨ READY-MADE SKINS</strong><span>Tap one to load it, then customize it</span></div><div class="skin-grid">
           <button class="skin-preset" type="button" data-preset="ninja"><span class="skin-art ninja-art">🥷</span><b>Shadow Ninja</b><small>Dark stealth style</small></button>
           <button class="skin-preset" type="button" data-preset="frost"><span class="skin-art frost-art">❄️</span><b>Frost Explorer</b><small>Ice blue outfit</small></button>
@@ -1246,18 +1247,41 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
   webSkinCount.textContent="Loading community skins…";
 
   const vgExternalRatingMap=new Map();
-  async function vgExternalRateSkin(externalId,rating,summaryNode){
-    if(!vgCommunityUser){vgPublishStatus.textContent="Sign in to V-Gaming to rate community skins.";vgStartLoginFlow();return;}
+  const vgEditorRating=document.getElementById("vgEditorSkinRating");
+  const vgEditorRatingTitle=document.getElementById("vgEditorRatingTitle");
+  const vgEditorRatingStars=document.getElementById("vgEditorRatingStars");
+  const vgEditorRatingSummary=document.getElementById("vgEditorRatingSummary");
+  const vgEditorRatingStatus=document.getElementById("vgEditorRatingStatus");
+  let vgLoadedExternalSkin=null;
+  function vgShowEditorRating(item){
+    vgLoadedExternalSkin=item;
+    const summary=vgExternalRatingMap.get(String(item.id))||{average_rating:0,rating_count:0};
+    vgEditorRatingTitle.textContent="Rate: "+(item.name||"Loaded community skin");
+    vgEditorRatingSummary.textContent="★ "+Number(summary.average_rating).toFixed(1)+" / 5 · "+summary.rating_count+" ratings";
+    vgEditorRatingStatus.textContent=vgCommunityUser?"Choose 1–5 stars. You can update your rating later.":"Sign in to V-Gaming to submit a rating.";
+    vgEditorRatingStars.replaceChildren();
+    for(let value=1;value<=5;value++){
+      const star=document.createElement("button");star.type="button";star.textContent="★";
+      star.setAttribute("aria-label","Rate "+value+" out of 5 stars");star.title="Rate "+value+" out of 5";
+      star.addEventListener("click",()=>vgExternalRateSkin(item.id,value,vgEditorRatingSummary,vgEditorRatingStatus));
+      vgEditorRatingStars.append(star);
+    }
+    vgEditorRating.hidden=false;
+    vgEditorRating.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+  async function vgExternalRateSkin(externalId,rating,summaryNode,statusNode){
+    if(!vgCommunityUser){statusNode.textContent="Please sign in first. Returning to this editor after login.";vgPublishStatus.textContent="Sign in to V-Gaming to rate community skins.";vgStartLoginFlow();return;}
     const {error}=await vgCommunityClient.from("vg_external_skin_ratings").upsert({
       provider:"mosaicary",external_skin_id:String(externalId),user_id:vgCommunityUser.id,rating
     },{onConflict:"provider,external_skin_id,user_id"});
-    if(error){say("Rating failed: "+error.message);vgPublishStatus.textContent="Rating failed: "+error.message;return;}
+    if(error){statusNode.textContent="Rating failed: "+error.message;say("Rating failed: "+error.message);vgPublishStatus.textContent="Rating failed: "+error.message;return;}
     const {data,error:readError}=await vgCommunityClient.from("vg_external_skin_rating_summary")
       .select("average_rating,rating_count").eq("provider","mosaicary").eq("external_skin_id",String(externalId)).maybeSingle();
-    if(readError){say("Rating saved, but the updated total could not be loaded.");return;}
+    if(readError){statusNode.textContent="Rating saved, but average could not refresh: "+readError.message;say("Rating saved, but the updated total could not be loaded.");return;}
     const summary={average_rating:Number(data?.average_rating)||0,rating_count:Number(data?.rating_count)||0};
     vgExternalRatingMap.set(String(externalId),summary);
     summaryNode.textContent="★ "+summary.average_rating.toFixed(1)+" / 5 · "+summary.rating_count+" rating"+(summary.rating_count===1?"":"s");
+    statusNode.textContent="Your "+rating+"-star rating is saved. Average includes all users.";
     say("Your "+rating+"-star rating was saved.");
   }
 
@@ -1268,21 +1292,8 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.width=64;img.height=64;img.alt=item.name||"Minecraft skin";img.src=item.picture;
     const title=document.createElement("b");title.textContent=item.name||"Community skin";
     const sub=document.createElement("small");sub.textContent=item.by?"by "+item.by:"Community design";
-    const ratingWrap=document.createElement("div");ratingWrap.className="vg-external-rating";
-    const ratingHelp=document.createElement("small");ratingHelp.textContent=vgCommunityUser?"Rate this skin":"Sign in to rate";
-    const ratingButtons=document.createElement("div");ratingButtons.className="vg-external-stars";
-    const summary=vgExternalRatingMap.get(String(item.id))||{average_rating:0,rating_count:0};
-    const ratingSummary=document.createElement("small");ratingSummary.className="vg-external-rating-summary";
-    ratingSummary.textContent="★ "+Number(summary.average_rating).toFixed(1)+" / 5 · "+summary.rating_count+" ratings";
-    for(let value=1;value<=5;value++){
-      const star=document.createElement("button");star.type="button";star.textContent="★";star.setAttribute("aria-label","Rate "+value+" out of 5 stars");
-      star.title="Rate "+value+" out of 5";
-      star.addEventListener("click",event=>{event.stopPropagation();vgExternalRateSkin(item.id,value,ratingSummary);});
-      ratingButtons.append(star);
-    }
-    ratingWrap.append(ratingHelp,ratingButtons,ratingSummary);
     const loadButton=document.createElement("button");loadButton.type="button";loadButton.className="vg-external-load";loadButton.textContent="LOAD SKIN";
-    card.append(img,title,sub,ratingWrap,loadButton);webSkinGrid.append(card);
+    card.append(img,title,sub,loadButton);webSkinGrid.append(card);
     loadButton.addEventListener("click",async()=>{
       loadButton.disabled=true;loadButton.textContent="LOADING…";sub.textContent="Loading texture…";
       try{
@@ -1305,6 +1316,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
         document.querySelectorAll("[data-preset]").forEach(node=>node.classList.remove("selected"));
         sub.textContent="Loaded";loadButton.disabled=false;loadButton.textContent="LOAD SKIN";
         document.querySelector(".preview-hint").textContent=(item.name||"Community skin")+" loaded. Customize it with 3D Paint.";
+        vgShowEditorRating(item);
         say((item.name||"Community skin")+" loaded into the editor.");
       }catch(error){
         sub.textContent="Unavailable — retry";loadButton.disabled=false;loadButton.textContent="RETRY LOAD";
