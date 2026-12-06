@@ -58,6 +58,34 @@
     const target = Number(state.target_clicks) || TARGET;
     const percent = Math.min(100, count / target * 100);
     const countText = count.toLocaleString() + ' / ' + target.toLocaleString();
+    const phases = [
+      {name:'PHASE 1 · CRYSTAL SHIELD',buff:'TEAM BUFF: CRYSTAL SCOUT',description:'0–25% · Community strikes weaken the End Crystals. Crystal Scout highlights the shield weak point.'},
+      {name:'PHASE 2 · PILLAR ASSAULT',buff:'TEAM BUFF: PILLAR GUARD',description:'25–50% · The obsidian pillars activate. Pillar Guard is now unlocked for the whole raid.'},
+      {name:'PHASE 3 · DRAGON BREATH',buff:'TEAM BUFF: BREATH WARD',description:'50–75% · Breath zones sweep the arena. Breath Ward is unlocked for every raider.'},
+      {name:'PHASE 4 · ENRAGE',buff:'TEAM BUFF: FINAL SURGE',description:'75–100% · The dragon enrages. Final Surge is active until the community completes the raid.'}
+    ];
+    const phaseIndex = state.defeated ? 3 : Math.min(3, Math.floor(percent / 25));
+    const phase = phases[phaseIndex];
+    const phaseName = $('vgRaidPhaseName');
+    const phaseBuff = $('vgRaidPhaseBuff');
+    const phaseDescription = $('vgRaidPhaseDescription');
+    if (phaseName) phaseName.textContent = state.defeated ? '🏆 RAID COMPLETE · DRAGON DEFEATED' : phase.name;
+    if (phaseBuff) phaseBuff.textContent = state.defeated ? 'TEAM BUFF: VICTORY AURA' : phase.buff;
+    if (phaseDescription) phaseDescription.textContent = state.defeated ? 'The community defeated the Ender Dragon. Victory Aura is unlocked for this raid cycle.' : phase.description;
+    for (let i = 0; i < 4; i++) {
+      const step = $('vgRaidPhaseStep' + (i + 1));
+      if (step) {
+        step.style.background = i <= phaseIndex ? 'rgba(168,85,247,.35)' : 'rgba(255,255,255,.04)';
+        step.style.border = i === phaseIndex ? '1px solid #00f3ff' : '1px solid transparent';
+        step.style.color = i <= phaseIndex ? '#e9d5ff' : '#9ca3af';
+      }
+    }
+    const arena = $('bossFightArena');
+    if (arena) {
+      arena.dataset.phase = String(phaseIndex + 1);
+      arena.style.boxShadow = phaseIndex === 2 ? 'inset 0 0 45px rgba(249,115,22,.18)' : phaseIndex === 3 ? 'inset 0 0 55px rgba(239,68,68,.24)' : '';
+      arena.style.borderColor = phaseIndex === 2 ? 'rgba(249,115,22,.65)' : phaseIndex === 3 ? 'rgba(239,68,68,.7)' : '';
+    }
 
     const hpText = $('bossFightHpText');
     const hpBar = $('bossFightHpBar');
