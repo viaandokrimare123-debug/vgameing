@@ -291,27 +291,36 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       const title=document.createElement("b");title.textContent=row.skin_name;
       const desc=document.createElement("small");desc.textContent=row.description||"Community creation";
       const meta=document.createElement("small");meta.textContent=(row.model==="slim"?"Slim model":"Classic model")+" · "+new Date(row.created_at).toLocaleDateString();
-      const stars=document.createElement("div");stars.className="vg-community-stars";
-      const canRate=!!vgCommunityUser&&vgCommunityUser.id!==row.user_id;
-      const ratingLabel=document.createElement("small");
-      ratingLabel.textContent=!vgCommunityUser?"Sign in, then choose a star to rate":canRate?"Rate this skin (1–5 stars)":"Your skin · you cannot rate your own skin";
-      ratingLabel.style.display="block";ratingLabel.style.width="100%";ratingLabel.style.color="#b6c7d8";
-      stars.append(ratingLabel);
-      for(let value=1;value<=5;value++){
-        const star=document.createElement("button");star.type="button";star.textContent=value<=Math.round(Number(row.average_rating))?"★":"☆";
-        star.setAttribute("aria-label","Rate "+value+" out of 5 stars");
-        star.title=vgCommunityUser?(canRate?"Rate "+value+" out of 5":"You cannot rate your own skin"):"Sign in to rate this skin";
-        star.disabled=!!vgCommunityUser&&!canRate;
-        star.addEventListener("click",()=>{if(!vgCommunityUser){vgPublishStatus.textContent="Sign in to V-Gaming to rate skins. Returning here after login…";vgStartLoginFlow();return;}vgRateCommunitySkin(row.id,value);});
-        stars.append(star);
-      }
-      const ratingText=document.createElement("span");
-      ratingText.textContent=Number(row.average_rating).toFixed(1)+" / 5 · "+row.rating_count+" rating"+(row.rating_count===1?"":"s");
-      stars.append(ratingText);
       const load=document.createElement("button");load.type="button";load.className="skin-load-more";load.textContent="LOAD IN EDITOR";
       load.addEventListener("click",()=>vgLoadPublishedSkin(row,card));
-      card.append(img,title,desc,meta,stars,load);vgCommunityGrid.append(card);
+      card.append(img,title,desc,meta,load);vgCommunityGrid.append(card);
     });
+  }
+
+  function vgShowPublishedEditorRating(row){
+    if(!vgEditorRating)return;
+    if(vgCommunityUser&&vgCommunityUser.id===row.user_id){vgEditorRating.hidden=true;return;}
+    vgEditorRatingTitle.textContent="Rate: "+row.skin_name;
+    vgEditorRatingSummary.textContent="★ "+Number(row.average_rating||0).toFixed(1)+" / 5 · "+Number(row.rating_count||0)+" ratings";
+    vgEditorRatingStatus.textContent=vgCommunityUser?"Choose 1–5 stars. You can update your rating later.":"Sign in to V-Gaming to submit a rating.";
+    vgEditorRatingStars.replaceChildren();
+    for(let value=1;value<=5;value++){
+      const star=document.createElement("button");star.type="button";star.textContent="★";
+      star.setAttribute("aria-label","Rate "+value+" out of 5 stars");star.title="Rate "+value+" out of 5";
+      star.addEventListener("click",async()=>{
+        if(!vgCommunityUser){vgEditorRatingStatus.textContent="Please sign in first.";vgStartLoginFlow();return;}
+        vgEditorRatingStatus.textContent="Saving your rating…";
+        await vgRateCommunitySkin(row.id,value);
+        const latest=vgCommunityRows.find(x=>String(x.id)===String(row.id));
+        if(latest){
+          vgEditorRatingSummary.textContent="★ "+Number(latest.average_rating||0).toFixed(1)+" / 5 · "+Number(latest.rating_count||0)+" ratings";
+          vgEditorRatingStatus.textContent="Your "+value+"-star rating is saved. Average includes all users.";
+        }
+      });
+      vgEditorRatingStars.append(star);
+    }
+    vgEditorRating.hidden=false;
+    vgEditorRating.scrollIntoView({behavior:"smooth",block:"nearest"});
   }
 
   async function vgLoadPublishedSkin(row,card){
@@ -327,10 +336,10 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       if(skinViewer)await skinViewer.loadSkin(pixels,{model:row.model==="slim"?"slim":"default"});
       render();say(row.skin_name+" loaded from the V-Gaming community.");
       document.querySelector(".preview-hint").textContent=row.skin_name+" community skin loaded. Customize it with 3D Paint.";
+      vgShowPublishedEditorRating(row);
     }catch(error){say("Could not load community skin: "+error.message);}
     finally{if(status){status.disabled=false;status.textContent="LOAD IN EDITOR";}}
   }
-
   async function vgRateCommunitySkin(skinId,rating){
     if(!vgCommunityUser){vgPublishStatus.textContent="Sign in on V-Gaming Hub to rate skins.";return;}
     try{
