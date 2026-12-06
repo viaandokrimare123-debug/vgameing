@@ -1252,7 +1252,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       provider:"mosaicary",external_skin_id:String(externalId),user_id:vgCommunityUser.id,rating
     },{onConflict:"provider,external_skin_id,user_id"});
     if(error){say("Rating failed: "+error.message);vgPublishStatus.textContent="Rating failed: "+error.message;return;}
-    const {data,readError}=await vgCommunityClient.from("vg_external_skin_rating_summary")
+    const {data,error:readError}=await vgCommunityClient.from("vg_external_skin_rating_summary")
       .select("average_rating,rating_count").eq("provider","mosaicary").eq("external_skin_id",String(externalId)).maybeSingle();
     if(readError){say("Rating saved, but the updated total could not be loaded.");return;}
     const summary={average_rating:Number(data?.average_rating)||0,rating_count:Number(data?.rating_count)||0};
