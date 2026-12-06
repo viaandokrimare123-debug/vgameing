@@ -2418,26 +2418,44 @@
             if (count) count.textContent = String(seedCollection.length);
             return true;
         }
+        const premiumSeedCatalog = [
+            { name: "Ancient City Rush // GOD TIER", premium_item_id: "seed_ancient_city", price_label: "1,500 V-Coins", version: "Premium · test your version", tags: ["Deep Dark", "Ancient City"], desc: "A sealed premium seed. Unlock it to reveal its code; generation can differ between Java and Bedrock." },
+            { name: "Woodland Mansion Run // GOD TIER", premium_item_id: "seed_mansion_rush", price_label: "1,750 V-Coins", version: "Premium · test your version", tags: ["Woodland Mansion", "Forest"], desc: "A sealed premium seed drop. Unlock it to reveal its code and verify it in Minecraft." },
+            { name: "Void Islands // V-CORE DROP", premium_item_id: "seed_void_islands", price_label: "1 V-Core", version: "Rare V-Core drop", tags: ["End Islands", "Survival"], desc: "An ultra-rare sealed seed. Unlock with a V-Core, then test it in your edition and version." }
+        ];
+        const allSeedCollection = seedCollection.concat(premiumSeedCatalog);
+
         function renderSeeds(seedsToRender) {
             const grid = document.getElementById('seedsGrid');
             if (!grid) return;
-            const source = Array.isArray(seedsToRender) ? seedsToRender : seedCollection;
+            const source = Array.isArray(seedsToRender) ? seedsToRender : allSeedCollection;
             const count = document.getElementById('seedVaultCount'), resultCounter = document.getElementById('seedVaultResultCount');
-            if (count) count.textContent = String(seedCollection.length);
+            if (count) count.textContent = String(allSeedCollection.length);
             if (resultCounter) resultCounter.textContent = source.length + (source.length === 1 ? ' seed' : ' seeds');
             if (!source.length) { grid.innerHTML = '<div class="vgsv-empty">No seeds match that search. Try a different biome, structure, or seed number.</div>'; return; }
             grid.innerHTML = source.map(function (s) {
                 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-                const name=String(s.name||'Minecraft Seed'), version=String(s.version||'Version varies'), desc=String(s.desc||'Explore this Minecraft world seed.'), seed=String(s.seed??'');
-                const tags=Array.isArray(s.tags)&&s.tags.length?'<div class="mt-3 flex flex-wrap gap-1">'+s.tags.map(tag=>'<span class="rounded-md border border-slate-700 px-2 py-1 text-[9px] text-slate-400">'+esc(tag)+'</span>').join('')+'</div>':'';
-                return `<article class="vg-seed-card"><div><div class="flex flex-wrap items-start justify-between gap-2"><h3>${esc(name)}</h3><span class="shrink-0 rounded-md border border-green-400/25 bg-green-400/10 px-2 py-1 text-[9px] font-bold text-green-300">${esc(version)}</span></div><p class="mt-3">${esc(desc)}</p>${tags}</div><div class="vgsv-seed-number"><span>${esc(seed)}</span><button type="button" data-seed="${esc(seed)}" onclick="copyVgSeed(this)">COPY SEED</button></div></article>`;
+                const premiumId = String(s.premium_item_id || '');
+                const unlockedValue = premiumId && window.vgPremiumSeedUnlocks ? window.vgPremiumSeedUnlocks[premiumId] : null;
+                const locked = !!premiumId && !unlockedValue;
+                const seed = locked ? '••••••••••' : String(unlockedValue || (s.seed ?? ''));
+                const name = String(s.name || 'Minecraft Seed'), version = String(s.version || 'Version varies'), desc = String(s.desc || 'Explore this Minecraft world seed.');
+                const tags = Array.isArray(s.tags) && s.tags.length ? '<div class="mt-3 flex flex-wrap gap-1">' + s.tags.map(tag => '<span class="rounded-md border border-slate-700 px-2 py-1 text-[9px] text-slate-400">' + esc(tag) + '</span>').join('') + '</div>' : '';
+                const button = premiumId
+                    ? (locked ? '<button type="button" onclick="window.vgBuyItem(&quot;' + esc(premiumId) + '&quot;)">UNLOCK · ' + esc(s.price_label || 'PREMIUM') + '</button>' : '<button type="button" data-seed="' + esc(seed) + '" onclick="copyVgSeed(this)">COPY SEED</button>')
+                    : '<button type="button" data-seed="' + esc(seed) + '" onclick="copyVgSeed(this)">COPY SEED</button>';
+                const valueClass = locked ? 'style="color:#9ca3af;letter-spacing:.12em"' : '';
+                const badgeClass = premiumId ? 'border-purple-400/30 bg-purple-400/10 text-purple-200' : 'border-green-400/25 bg-green-400/10 text-green-300';
+                return '<article class="vg-seed-card"><div><div class="flex flex-wrap items-start justify-between gap-2"><h3>' + esc(name) + '</h3><span class="shrink-0 rounded-md border ' + badgeClass + ' px-2 py-1 text-[9px] font-bold">' + esc(version) + '</span></div><p class="mt-3">' + esc(desc) + '</p>' + tags + '</div><div class="vgsv-seed-number"><span ' + valueClass + '>' + esc(seed || 'SEALED') + '</span>' + button + '</div></article>';
             }).join('');
         }
         function filterSeeds() {
-            const input=document.getElementById('seedSearchInput'); if(!input)return;
-            const query=input.value.trim().toLowerCase();
-            renderSeeds(seedCollection.filter(seed=>String(seed.name||'').toLowerCase().includes(query)||String(seed.desc||'').toLowerCase().includes(query)||(Array.isArray(seed.tags)&&seed.tags.some(tag=>String(tag).toLowerCase().includes(query)))||String(seed.seed??'').includes(query)||String(seed.version||'').toLowerCase().includes(query)));
+            const input = document.getElementById('seedSearchInput'); if (!input) return;
+            const query = input.value.trim().toLowerCase();
+            renderSeeds(allSeedCollection.filter(seed => String(seed.name || '').toLowerCase().includes(query) || String(seed.desc || '').toLowerCase().includes(query) || (Array.isArray(seed.tags) && seed.tags.some(tag => String(tag).toLowerCase().includes(query))) || String(seed.seed ?? '').includes(query) || String(seed.version || '').toLowerCase().includes(query)));
         }
+        window.vgRefreshSeedVault = filterSeeds;
+
         function renderSeedOfDay() {
             const host=document.getElementById('seedOfDaySpotlight');
             if(!host || !Array.isArray(seedCollection) || !seedCollection.length) return;
