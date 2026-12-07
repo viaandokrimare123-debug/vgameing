@@ -1,47 +1,11 @@
-/* V-GAMEING Arcade Zone 2.0 — 36 additional mini-games.
+/* V-GAMEING Arcade — Pattern Master (100-step memory challenge).
    Uses the existing gameplay container and score pipeline; no existing game is replaced. */
 (function () {
   'use strict';
   const games = [
-    ["color-rush","Color Rush","🎨","Tap the color named at the top before time runs out.","reflex","cyan"],
-    ["dodge-master","Dodge Master","🧱","Move left and right to avoid incoming blocks.","keyboard","pink"],
-    ["beat-tap","Beat Tap","🎵","Tap when the pulse reaches the target zone.","rhythm","purple"],
-    ["target-smash","Target Smash","🎯","Hit as many moving targets as you can.","reflex","green"],
-    ["whack-a-block","Whack-a-Block","🔨","Smash blocks as they pop up.","reflex","yellow"],
-    ["lightning-reflex","Lightning Reflex","⚡","Wait for GO, then react as quickly as possible.","reaction","cyan"],
-    ["number-merge","Number Merge","🔢","Choose matching number tiles to build your score.","grid","purple"],
-    ["sudoku-rush","Sudoku Rush","🧩","Complete the 4×4 number grid without repeating rows or columns.","grid","green"],
-    ["slide-puzzle","Slide Puzzle","🔀","Arrange the numbered tiles in order.","sliding","cyan"],
-    ["word-hunter","Word Hunter","🔤","Find the hidden word in the letter board.","word","pink"],
-    ["maze-escape","Maze Escape","🌀","Navigate the maze to reach the exit.","maze","purple"],
-    ["pattern-master","Pattern Master","🧠","Watch the sequence and repeat it correctly.","memory","yellow"],
-    ["mini-kart","Mini Kart","🏎️","Steer through traffic and collect points.","keyboard","pink"],
-    ["hoop-hero","Hoop Hero","🏀","Time your shots and score baskets.","timing","orange"],
-    ["penalty-king","Penalty King","⚽","Pick your shot direction and beat the keeper.","timing","green"],
-    ["bowling-blitz","Bowling Blitz","🎳","Set your aim and knock down the pins.","timing","purple"],
-    ["mini-golf","Mini Golf","⛳","Choose your power and putt into the hole.","timing","green"],
-    ["snow-dash","Snow Dash","❄️","Dodge snow obstacles for as long as possible.","keyboard","cyan"],
-    ["neon-pong","Neon Pong","🏓","Keep the ball bouncing with your paddle.","pong","cyan"],
-    ["asteroid-storm","Asteroid Storm","☄️","Clear the asteroid field by tapping asteroids.","reflex","pink"],
-    ["road-hopper","Road Hopper","🐸","Cross the busy road without getting hit.","keyboard","green"],
-    ["sky-jumper","Sky Jumper","🪂","Jump between platforms and climb higher.","keyboard","purple"],
-    ["pixel-fishing","Pixel Fishing","🎣","Tap to cast, then reel in when the signal appears.","reaction","cyan"],
-    ["tower-stack","Tower Stack","🏗️","Drop moving blocks and build the tallest tower.","timing","yellow"],
-    ["ragdoll-bounce","Ragdoll Bounce","🤸","Launch, bounce and collect stars.","timing","pink"],
-    ["gravity-flip","Gravity Flip","🪐","Flip gravity to pass through the gates.","keyboard","purple"],
-    ["bubble-pop","Bubble Pop","🫧","Pop matching bubbles before they float away.","reflex","cyan"],
-    ["monster-grow","Monster Grow","👾","Collect energy orbs and grow your monster.","reflex","green"],
-    ["catch-it","Catch It","🧺","Catch falling objects and avoid the junk.","catch","yellow"],
-    ["mini-tower-defense","Mini Tower Defense","🛡️","Place defenders along the path and stop the creeps.","defense","purple"]
+    ["pattern-master","Pattern Master","🧠","Memorize and repeat the growing sequence. Reach up to 100 steps.","memory","yellow"]
   ];
-  const extra = [
-    ["space-defender","Space Defender","🚀","Defend your ship from incoming waves.","reflex","cyan"],
-    ["neon-runner","Neon Runner","🏃","Dodge obstacles and keep running.","keyboard","pink"],
-    ["snake-evolution","Snake Evolution","🐍","Collect food and grow without hitting yourself.","snake","green"],
-    ["brick-breaker","Brick Breaker","🧱","Break the wall with your bouncing ball.","pong","yellow"],
-    ["memory-master","Memory Master","🃏","Remember and match the hidden pairs.","pairs","purple"],
-    ["pixel-racer","Pixel Racer","🏁","Race through traffic and beat your distance record.","keyboard","cyan"]
-  ];
+  const extra = [];
   const all = games.concat(extra);
   const $ = id => document.getElementById(id);
   let timer = null, timeout = null, keyHandler = null, score = 0, ended = false, gameStart = 0;
@@ -264,7 +228,7 @@
     `;
     document.head.appendChild(style);
     const panel=document.createElement('section');panel.id='vgxArcadePanel';
-    panel.innerHTML='<h3>⚡ ARCADE EXPANSION · 36 NEW GAMES</h3><p class="vgx-sub">More ways to play. Every game has its own score entry. Search and pick your next challenge.</p><input id="vgxArcadeSearch" type="search" placeholder="Search 36 mini-games…" aria-label="Search mini-games"><div id="vgxArcadeGrid"></div>';
+    panel.innerHTML='<h3>🧠 PATTERN MASTER · 100 STEPS</h3><p class="vgx-sub">More ways to play. Every game has its own score entry. Search and pick your next challenge.</p><input id="vgxArcadeSearch" type="search" placeholder="Search Pattern Master…" aria-label="Search mini-games"><div id="vgxArcadeGrid"></div>';
     menu.appendChild(panel);
     const grid=$('vgxArcadeGrid');
     function paint(q=''){grid.innerHTML='';all.filter(g=>(g[1]+' '+g[3]).toLowerCase().includes(q.toLowerCase())).forEach(g=>{const card=document.createElement('article');card.className='vgx-card';card.innerHTML='<div class="emoji">'+g[2]+'</div><h4>'+esc(g[1])+'</h4><p>'+esc(g[3])+'</p><button type="button">PLAY NOW</button>';card.querySelector('button').onclick=()=>launch(g[0]);grid.appendChild(card);});}
