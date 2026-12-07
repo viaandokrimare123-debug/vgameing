@@ -94,12 +94,50 @@
     timeout=setTimeout(()=>{if(ended)return;ready=true;started=performance.now();a.innerHTML='<button class="vgx-greenpad">TAP NOW!</button>';a.querySelector('button').onclick=()=>{if(!ready||ended)return;const ms=Math.round(performance.now()-started);setScore(Math.max(0,1000-ms));a.innerHTML='<div class="vgx-big">'+ms+' ms</div>';timeout=setTimeout(finish,1200);};},1200+Math.random()*2600);
   }
   function runMemory(id) {
-    const a=base(id,all.find(g=>g[0]===id)[1],'Watch the sequence, then repeat it using the four pads.');
-    const colors=['CYAN','PINK','GREEN','GOLD'], seq=Array.from({length:4},()=>Math.floor(Math.random()*4)); let pos=0, locked=true;
-    a.innerHTML='<div class="vgx-hint" id="vgxMemHint">WATCH THE SEQUENCE</div><div class="vgx-pads">'+colors.map((c,i)=>'<button class="vgx-pad vgx-'+c.toLowerCase()+'" data-i="'+i+'">'+c+'</button>').join('')+'</div>';
-    const pads=[...a.querySelectorAll('.vgx-pad')]; let n=0;
-    function flash(){if(n>=seq.length){locked=false;$('vgxMemHint').textContent='YOUR TURN';return;}const p=pads[seq[n++]];p.classList.add('lit');timeout=setTimeout(()=>{p.classList.remove('lit');timeout=setTimeout(flash,260);},420);}
-    flash();pads.forEach((p,i)=>p.onclick=()=>{if(locked||ended)return;if(seq[pos]===i){pos++;setScore(pos*100);if(pos===seq.length)finish();}else finish();});
+    const a=base(id,all.find(g=>g[0]===id)[1],'Memorize the pattern: 1 note, then 2, then 3… up to 100. Repeat each full sequence.');
+    const colors=['CYAN','PINK','GREEN','GOLD'];
+    const seq=[Math.floor(Math.random()*colors.length)];
+    let inputPos=0, locked=true, flashIndex=0, roundToken=0;
+    a.innerHTML='<div class="vgx-hint" id="vgxMemHint">STEP 1 / 100 · WATCH</div><div class="vgx-pads">'+colors.map((c,i)=>'<button class="vgx-pad vgx-'+c.toLowerCase()+'" data-i="'+i+'">'+c+'</button>').join('')+'</div><div class="vgx-hint" id="vgxMemProgress">Repeat the 1 note</div>';
+    const pads=[...a.querySelectorAll('.vgx-pad')];
+    function showRound(){
+      if(ended)return;
+      locked=true;inputPos=0;flashIndex=0;const token=++roundToken;
+      $('vgxMemHint').textContent='STEP '+seq.length+' / 100 · WATCH';
+      $('vgxMemProgress').textContent='Memorize '+seq.length+' '+(seq.length===1?'note':'notes');
+      function flashNext(){
+        if(ended||token!==roundToken)return;
+        if(flashIndex>=seq.length){
+          locked=false;
+          $('vgxMemHint').textContent='STEP '+seq.length+' / 100 · YOUR TURN';
+          $('vgxMemProgress').textContent='Repeat all '+seq.length+' notes in order';
+          return;
+        }
+        const pad=pads[seq[flashIndex++]];
+        pad.classList.add('lit');
+        timeout=setTimeout(()=>{pad.classList.remove('lit');timeout=setTimeout(flashNext,Math.max(120,300-seq.length));},Math.max(220,520-seq.length*2));
+      }
+      timeout=setTimeout(flashNext,350);
+    }
+    pads.forEach((pad,index)=>pad.onclick=()=>{
+      if(locked||ended)return;
+      if(seq[inputPos]!==index){finish();return;}
+      inputPos++;
+      if(inputPos===seq.length){
+        setScore(seq.length);
+        if(seq.length>=100){
+          $('vgxMemHint').textContent='PERFECT · 100 / 100';
+          $('vgxMemProgress').textContent='You completed all 100 steps!';
+          finish();
+          return;
+        }
+        seq.push(Math.floor(Math.random()*colors.length));
+        showRound();
+      } else {
+        $('vgxMemProgress').textContent='Correct: '+inputPos+' / '+seq.length;
+      }
+    });
+    showRound();
   }
   function runGrid(id) {
     const g=all.find(x=>x[0]===id), a=base(id,g[1],g[3]); const nums=[1,2,3,4,5,6,7,8,9];
