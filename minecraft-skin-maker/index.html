@@ -186,6 +186,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     <select id="vgSkinPublishModel" aria-label="Skin model"><option value="classic">Classic arms</option><option value="slim">Slim arms</option></select>
     <button id="vgSkinPublishButton" type="button" class="skin-load-more">PUBLISH CURRENT SKIN</button>
     <small id="vgSkinPublishStatus" aria-live="polite">Sign in on V-Gaming Hub to publish and rate skins.</small>
+    <small style="grid-column:1/-1;color:#8edff0">🛡️ V-SAFE TRIPLE SHIELD · Every skin is checked by 3 AI systems. Unclear or unsafe uploads stay unpublished.</small>
   </div>
   <div class="vg-community-toolbar">
     <input id="vgCommunitySearch" type="search" placeholder="Search community skins…" autocomplete="off" aria-label="Search community skins">
@@ -494,9 +495,9 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     if(error)throw error;
     vgCommunityUser=data.session?.user||null;
     vgPublishStatus.textContent=vgCommunityUser
-      ?"Signed in. Your published skin will appear in the public gallery."
+      ?"Signed in. Every upload must pass all three V-SAFE AI checks before publication."
       :"Sign in on V-Gaming Hub first to publish and rate skins.";
-    vgPublishButton.textContent=vgCommunityUser?"PUBLISH CURRENT SKIN":"SIGN IN TO PUBLISH";
+    vgPublishButton.textContent=vgCommunityUser?"CHECK WITH V-SAFE AI":"SIGN IN TO PUBLISH";
     await vgLoadPremiumStore();
     vgRefreshPremiumPublishLock();
   }
@@ -606,33 +607,32 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     const model=document.getElementById("vgSkinPublishModel").value;
     if(name.length<2||name.length>48){vgPublishStatus.textContent="Enter a skin name between 2 and 48 characters.";return;}
     if(description.length>240){vgPublishStatus.textContent="Description must be 240 characters or less.";return;}
-    vgPublishButton.disabled=true;vgPublishButton.textContent="PUBLISHING…";
-    let path=null;
+    vgPublishButton.disabled=true;vgPublishButton.textContent="V-SAFE CHECKING 3 AIs…";
+    vgPublishStatus.textContent="Checking image and listing text with three independent safety systems. Nothing is public until all checks pass.";
     try{
-      const blob=await (await fetch(pixels.toDataURL("image/png"))).blob();
-      const bitmap=await createImageBitmap(blob);
-      const valid=bitmap.width===64&&bitmap.height===64;bitmap.close();
-      if(!valid||blob.type!=="image/png")throw new Error("The editor texture must be a valid 64×64 PNG.");
-      path=vgCommunityUser.id+"/"+crypto.randomUUID()+".png";
-      const {error:uploadError}=await vgCommunityClient.storage.from(vgStorageBucket).upload(path,blob,{
-        contentType:"image/png",cacheControl:"3600",upsert:false
+      const imageDataUrl=pixels.toDataURL("image/png");
+      const {data,error}=await vgCommunityClient.functions.invoke("v-safe-moderate",{
+        body:{
+          image_data_url:imageDataUrl,
+          skin_name:name,
+          description,
+          model,
+          premium_source_item_id:vgPremiumSourceItemId||null
+        }
       });
-      if(uploadError)throw uploadError;
-      const {error:insertError}=await vgCommunityClient.from("vg_community_skins").insert({
-        user_id:vgCommunityUser.id,skin_name:name,description,image_path:path,model,is_published:true,
-        premium_source_item_id:vgPremiumSourceItemId
-      });
-      if(insertError){await vgCommunityClient.storage.from(vgStorageBucket).remove([path]);throw insertError;}
-      vgPublishStatus.textContent="Published! Your skin is now in the community gallery.";
+      if(error)throw error;
+      if(!data||data.status!=="approved")throw new Error(data?.error||"V-SAFE did not approve this upload. It was not published.");
+      vgPublishStatus.textContent="✓ All three V-SAFE checks passed. Your skin is now in the community gallery.";
       document.getElementById("vgSkinPublishName").value="";
       document.getElementById("vgSkinPublishDescription").value="";
       await vgLoadCommunitySkins();
       document.getElementById("vgCommunityTitle").scrollIntoView({behavior:"smooth",block:"start"});
     }catch(error){
-      vgPublishStatus.textContent="Publish failed: "+(error.message||"Please try again.");
-      console.warn("V-Gaming skin publish error",error);
+      vgPublishStatus.textContent="Not published: "+(error.message||"V-SAFE is unavailable. Nothing was made public.");
+      console.warn("V-SAFE skin publish error",error);
     }finally{
       vgPublishButton.disabled=false;
+      vgPublishButton.textContent=vgCommunityUser?"CHECK WITH V-SAFE AI":"SIGN IN TO PUBLISH";
       vgRefreshPremiumPublishLock();
     }
   }
@@ -649,8 +649,8 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
     vgLoadCommunitySkins();
     vgCommunityClient.auth.onAuthStateChange((_event,session)=>{
       vgCommunityUser=session?.user||null;
-      vgPublishStatus.textContent=vgCommunityUser?"Signed in. You can publish and rate skins.":"Sign in on V-Gaming Hub to publish and rate skins.";
-      vgPublishButton.textContent=vgCommunityUser?"PUBLISH CURRENT SKIN":"SIGN IN TO PUBLISH";
+      vgPublishStatus.textContent=vgCommunityUser?"Signed in. All uploads require three V-SAFE AI checks before publication.":"Sign in on V-Gaming Hub to publish and rate skins.";
+      vgPublishButton.textContent=vgCommunityUser?"CHECK WITH V-SAFE AI":"SIGN IN TO PUBLISH";
       vgLoadPremiumStore().catch(error=>console.warn("V-Gaming premium inventory refresh failed",error));
       vgRefreshPremiumPublishLock();
       vgRenderCommunitySkins();
