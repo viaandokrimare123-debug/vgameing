@@ -539,8 +539,45 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       const meta=document.createElement("small");meta.textContent=(row.model==="slim"?"Slim model":"Classic model")+" · "+new Date(row.created_at).toLocaleDateString();
       const load=document.createElement("button");load.type="button";load.className="skin-load-more";load.textContent="LOAD IN EDITOR";
       load.addEventListener("click",()=>vgLoadPublishedSkin(row,card));
-      card.append(img,title,desc,meta,load);vgCommunityGrid.append(card);
+      const reportRow=document.createElement("div");reportRow.style.cssText="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px";
+      const reason=document.createElement("select");reason.setAttribute("aria-label","Report reason");reason.style.cssText="min-width:0;flex:1";
+      [["inappropriate","Inappropriate content"],["hate","Hateful content"],["harassment","Harassment"],["dangerous","Dangerous content"],["spam","Spam or scam"],["copyright","Copyright concern"],["other","Other concern"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;reason.append(option);});
+      const report=document.createElement("button");report.type="button";report.className="skin-load-more";report.textContent="⚑ REPORT";
+      report.addEventListener("click",()=>vgReportCommunitySkin(row,reason,report));
+      reportRow.append(reason,report);
+      card.append(img,title,desc,meta,load,reportRow);vgCommunityGrid.append(card);
     });
+  }
+
+  async function vgReportCommunitySkin(row,reason,button){
+    if(!vgCommunityUser){vgStartLoginFlow();return;}
+    if(!confirm("Report this creation for "+reason.options[reason.selectedIndex].text+"? Reports are reviewed by V-SAFE AI after 8 different accounts report the same creation."))return;
+    button.disabled=true;button.textContent="SENDING…";
+    try{
+      const {data,error}=await vgCommunityClient.rpc("vg_report_community_skin",{
+        p_skin_id:row.id,p_reason:reason.value
+      });
+      if(error)throw error;
+      if(!data?.new_report){
+        vgPublishStatus.textContent="You have already reported this creation. One report per account is allowed.";
+      }else if(data.recheck_required){
+        vgPublishStatus.textContent="8+ unique reports received. The creation is hidden while all three V-SAFE AIs recheck it.";
+        const {data:scan,error:scanError}=await vgCommunityClient.functions.invoke("v-safe-moderate",{
+          body:{action:"report_recheck",skin_id:row.id}
+        });
+        if(scanError)throw scanError;
+        if(scan?.status==="restored")vgPublishStatus.textContent="V-SAFE rechecked the reported creation: all three checks passed, so it is visible again.";
+        else vgPublishStatus.textContent=scan?.message||scan?.error||"The creation remains hidden after its safety recheck.";
+      }else{
+        vgPublishStatus.textContent="Report received ("+data.report_count+" of 8 distinct reports needed for an automatic AI recheck).";
+      }
+      await vgLoadCommunitySkins();
+    }catch(error){
+      vgPublishStatus.textContent="Report could not be completed: "+(error.message||"Please try again.");
+      console.warn("V-SAFE report error",error);
+    }finally{
+      button.disabled=false;button.textContent="⚑ REPORT";
+    }
   }
 
   function vgShowPublishedEditorRating(row){
