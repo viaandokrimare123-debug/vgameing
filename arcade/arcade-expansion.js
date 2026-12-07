@@ -176,7 +176,8 @@
     a.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{if(b.disabled||open.length===2)return;let i=+b.dataset.i;b.textContent=vals[i];open.push({b,v:vals[i]});if(open.length===2){if(open[0].v===open[1].v){open.forEach(x=>{x.b.disabled=true;x.b.classList.add('correct');});matched++;setScore(score+100);open=[];if(matched===4)finish();}else{let pair=open;open=[];timeout=setTimeout(()=>pair.forEach(x=>x.b.textContent='?'),650);}}});
   }
   function runCatch(id) {
-    const a=base(id,'Catch It','Click falling stars. Avoid the trash icons.');countdown(20,'TIME');
+    const a=base(id,'Catch It','Click falling stars. Avoid the trash icons.');
+    let left=20;const clock=document.createElement('div');clock.className='vgx-clock';clock.textContent='TIME 20s';a.appendChild(clock);timeout=setTimeout(finish,20000);
     let tick=0;timer=setInterval(()=>{if(ended)return;tick++;const bad=Math.random()<.25,b=button(a,bad?'🗑️':'⭐',()=>{if(ended)return;if(bad){finish();return;}setScore(score+10);b.remove();},'vgx-fall');b.style.left=(5+Math.random()*85)+'%';b.style.top='10%';b.style.animationDuration=(1.2+Math.random())+'s';timeout=setTimeout(()=>b.remove(),2200);},650);
   }
   function runDefense(id) {
@@ -233,7 +234,8 @@
   }
   window.launchArcadeExpansion=launch;
   window.stopArcadeExpansion=clearRun;
-  const oldExit=window.exitGame;
+  const oldStop=window.stopActiveGame;
+  if(typeof oldStop==='function'){window.stopActiveGame=function(){clearRun();return oldStop.apply(this,arguments);};}
   window.addEventListener('DOMContentLoaded',render);
   if(document.readyState!=='loading')render();
   document.addEventListener('click',e=>{if(e.target.closest('#gameplayContainer [onclick*="exitGame"]'))clearRun();});
