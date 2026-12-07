@@ -1,11 +1,47 @@
-/* V-GAMEING Arcade — Pattern Master (100-step memory challenge).
+/* V-GAMEING Arcade Zone 2.0 — 36 additional mini-games.
    Uses the existing gameplay container and score pipeline; no existing game is replaced. */
 (function () {
   'use strict';
   const games = [
-    ["pattern-master","Pattern Master","🧠","Memorize and repeat the growing sequence. Reach up to 100 steps.","memory","yellow"]
+    ["color-rush","Color Rush","🎨","Tap the color named at the top before time runs out.","reflex","cyan"],
+    ["dodge-master","Dodge Master","🧱","Move left and right to avoid incoming blocks.","keyboard","pink"],
+    ["beat-tap","Beat Tap","🎵","Tap when the pulse reaches the target zone.","rhythm","purple"],
+    ["target-smash","Target Smash","🎯","Hit as many moving targets as you can.","reflex","green"],
+    ["whack-a-block","Whack-a-Block","🔨","Smash blocks as they pop up.","reflex","yellow"],
+    ["lightning-reflex","Lightning Reflex","⚡","Wait for GO, then react as quickly as possible.","reaction","cyan"],
+    ["number-merge","Number Merge","🔢","Choose matching number tiles to build your score.","grid","purple"],
+    ["sudoku-rush","Sudoku Rush","🧩","Complete the 4×4 number grid without repeating rows or columns.","grid","green"],
+    ["slide-puzzle","Slide Puzzle","🔀","Arrange the numbered tiles in order.","sliding","cyan"],
+    ["word-hunter","Word Hunter","🔤","Find the hidden word in the letter board.","word","pink"],
+    ["maze-escape","Maze Escape","🌀","Navigate the maze to reach the exit.","maze","purple"],
+    ["pattern-master","Pattern Master","🧠","Watch the sequence and repeat it correctly.","memory","yellow"],
+    ["mini-kart","Mini Kart","🏎️","Steer through traffic and collect points.","keyboard","pink"],
+    ["hoop-hero","Hoop Hero","🏀","Time your shots and score baskets.","timing","orange"],
+    ["penalty-king","Penalty King","⚽","Pick your shot direction and beat the keeper.","timing","green"],
+    ["bowling-blitz","Bowling Blitz","🎳","Set your aim and knock down the pins.","timing","purple"],
+    ["mini-golf","Mini Golf","⛳","Choose your power and putt into the hole.","timing","green"],
+    ["snow-dash","Snow Dash","❄️","Dodge snow obstacles for as long as possible.","keyboard","cyan"],
+    ["neon-pong","Neon Pong","🏓","Keep the ball bouncing with your paddle.","pong","cyan"],
+    ["asteroid-storm","Asteroid Storm","☄️","Clear the asteroid field by tapping asteroids.","reflex","pink"],
+    ["road-hopper","Road Hopper","🐸","Cross the busy road without getting hit.","keyboard","green"],
+    ["sky-jumper","Sky Jumper","🪂","Jump between platforms and climb higher.","keyboard","purple"],
+    ["pixel-fishing","Pixel Fishing","🎣","Tap to cast, then reel in when the signal appears.","reaction","cyan"],
+    ["tower-stack","Tower Stack","🏗️","Drop moving blocks and build the tallest tower.","timing","yellow"],
+    ["ragdoll-bounce","Ragdoll Bounce","🤸","Launch, bounce and collect stars.","timing","pink"],
+    ["gravity-flip","Gravity Flip","🪐","Flip gravity to pass through the gates.","keyboard","purple"],
+    ["bubble-pop","Bubble Pop","🫧","Pop matching bubbles before they float away.","reflex","cyan"],
+    ["monster-grow","Monster Grow","👾","Collect energy orbs and grow your monster.","reflex","green"],
+    ["catch-it","Catch It","🧺","Catch falling objects and avoid the junk.","catch","yellow"],
+    ["mini-tower-defense","Mini Tower Defense","🛡️","Place defenders along the path and stop the creeps.","defense","purple"]
   ];
-  const extra = [];
+  const extra = [
+    ["space-defender","Space Defender","🚀","Defend your ship from incoming waves.","reflex","cyan"],
+    ["neon-runner","Neon Runner","🏃","Dodge obstacles and keep running.","keyboard","pink"],
+    ["snake-evolution","Snake Evolution","🐍","Collect food and grow without hitting yourself.","snake","green"],
+    ["brick-breaker","Brick Breaker","🧱","Break the wall with your bouncing ball.","pong","yellow"],
+    ["memory-master","Memory Master","🃏","Remember and match the hidden pairs.","pairs","purple"],
+    ["pixel-racer","Pixel Racer","🏁","Race through traffic and beat your distance record.","keyboard","cyan"]
+  ];
   const all = games.concat(extra);
   const $ = id => document.getElementById(id);
   let timer = null, timeout = null, keyHandler = null, score = 0, ended = false, gameStart = 0;
@@ -58,50 +94,12 @@
     timeout=setTimeout(()=>{if(ended)return;ready=true;started=performance.now();a.innerHTML='<button class="vgx-greenpad">TAP NOW!</button>';a.querySelector('button').onclick=()=>{if(!ready||ended)return;const ms=Math.round(performance.now()-started);setScore(Math.max(0,1000-ms));a.innerHTML='<div class="vgx-big">'+ms+' ms</div>';timeout=setTimeout(finish,1200);};},1200+Math.random()*2600);
   }
   function runMemory(id) {
-    const a=base(id,all.find(g=>g[0]===id)[1],'Memorize the pattern: 1 note, then 2, then 3… up to 100. Repeat each full sequence.');
-    const colors=['CYAN','PINK','GREEN','GOLD'];
-    const seq=[Math.floor(Math.random()*colors.length)];
-    let inputPos=0, locked=true, flashIndex=0, roundToken=0;
-    a.innerHTML='<div class="vgx-hint" id="vgxMemHint">STEP 1 / 100 · WATCH</div><div class="vgx-pads">'+colors.map((c,i)=>'<button class="vgx-pad vgx-'+c.toLowerCase()+'" data-i="'+i+'">'+c+'</button>').join('')+'</div><div class="vgx-hint" id="vgxMemProgress">Repeat the 1 note</div>';
-    const pads=[...a.querySelectorAll('.vgx-pad')];
-    function showRound(){
-      if(ended)return;
-      locked=true;inputPos=0;flashIndex=0;const token=++roundToken;
-      $('vgxMemHint').textContent='STEP '+seq.length+' / 100 · WATCH';
-      $('vgxMemProgress').textContent='Memorize '+seq.length+' '+(seq.length===1?'note':'notes');
-      function flashNext(){
-        if(ended||token!==roundToken)return;
-        if(flashIndex>=seq.length){
-          locked=false;
-          $('vgxMemHint').textContent='STEP '+seq.length+' / 100 · YOUR TURN';
-          $('vgxMemProgress').textContent='Repeat all '+seq.length+' notes in order';
-          return;
-        }
-        const pad=pads[seq[flashIndex++]];
-        pad.classList.add('lit');
-        timeout=setTimeout(()=>{pad.classList.remove('lit');timeout=setTimeout(flashNext,Math.max(120,300-seq.length));},Math.max(220,520-seq.length*2));
-      }
-      timeout=setTimeout(flashNext,350);
-    }
-    pads.forEach((pad,index)=>pad.onclick=()=>{
-      if(locked||ended)return;
-      if(seq[inputPos]!==index){finish();return;}
-      inputPos++;
-      if(inputPos===seq.length){
-        setScore(seq.length);
-        if(seq.length>=100){
-          $('vgxMemHint').textContent='PERFECT · 100 / 100';
-          $('vgxMemProgress').textContent='You completed all 100 steps!';
-          finish();
-          return;
-        }
-        seq.push(Math.floor(Math.random()*colors.length));
-        showRound();
-      } else {
-        $('vgxMemProgress').textContent='Correct: '+inputPos+' / '+seq.length;
-      }
-    });
-    showRound();
+    const a=base(id,all.find(g=>g[0]===id)[1],'Watch the sequence, then repeat it using the four pads.');
+    const colors=['CYAN','PINK','GREEN','GOLD'], seq=Array.from({length:4},()=>Math.floor(Math.random()*4)); let pos=0, locked=true;
+    a.innerHTML='<div class="vgx-hint" id="vgxMemHint">WATCH THE SEQUENCE</div><div class="vgx-pads">'+colors.map((c,i)=>'<button class="vgx-pad vgx-'+c.toLowerCase()+'" data-i="'+i+'">'+c+'</button>').join('')+'</div>';
+    const pads=[...a.querySelectorAll('.vgx-pad')]; let n=0;
+    function flash(){if(n>=seq.length){locked=false;$('vgxMemHint').textContent='YOUR TURN';return;}const p=pads[seq[n++]];p.classList.add('lit');timeout=setTimeout(()=>{p.classList.remove('lit');timeout=setTimeout(flash,260);},420);}
+    flash();pads.forEach((p,i)=>p.onclick=()=>{if(locked||ended)return;if(seq[pos]===i){pos++;setScore(pos*100);if(pos===seq.length)finish();}else finish();});
   }
   function runGrid(id) {
     const g=all.find(x=>x[0]===id), a=base(id,g[1],g[3]); const nums=[1,2,3,4,5,6,7,8,9];
@@ -228,7 +226,7 @@
     `;
     document.head.appendChild(style);
     const panel=document.createElement('section');panel.id='vgxArcadePanel';
-    panel.innerHTML='<h3>🧠 PATTERN MASTER · 100 STEPS</h3><p class="vgx-sub">More ways to play. Every game has its own score entry. Search and pick your next challenge.</p><input id="vgxArcadeSearch" type="search" placeholder="Search Pattern Master…" aria-label="Search mini-games"><div id="vgxArcadeGrid"></div>';
+    panel.innerHTML='<h3>⚡ ARCADE EXPANSION · 36 NEW GAMES</h3><p class="vgx-sub">More ways to play. Every game has its own score entry. Search and pick your next challenge.</p><input id="vgxArcadeSearch" type="search" placeholder="Search 36 mini-games…" aria-label="Search mini-games"><div id="vgxArcadeGrid"></div>';
     menu.appendChild(panel);
     const grid=$('vgxArcadeGrid');
     function paint(q=''){grid.innerHTML='';all.filter(g=>(g[1]+' '+g[3]).toLowerCase().includes(q.toLowerCase())).forEach(g=>{const card=document.createElement('article');card.className='vgx-card';card.innerHTML='<div class="emoji">'+g[2]+'</div><h4>'+esc(g[1])+'</h4><p>'+esc(g[3])+'</p><button type="button">PLAY NOW</button>';card.querySelector('button').onclick=()=>launch(g[0]);grid.appendChild(card);});}
