@@ -1342,9 +1342,10 @@
             currentQuizIndex = 0;
             quizScore = 0;
             quizAnswerLocked = false;
-            // No-repeat rotation: show unseen questions first and remember them between visits.
-            // Once every question has appeared, begin a fresh cycle.
-            const seenKey = 'vg_quiz_seen_questions_v1';
+            // Strict no-repeat cycle: never fill a round with questions already shown.
+            // If fewer than five unseen questions remain, make a shorter final round.
+            // Start a new cycle only when the next round begins and no unseen questions remain.
+            const seenKey = 'vg_quiz_seen_questions_v2';
             let seenQuestions = [];
             try {
                 const saved = JSON.parse(localStorage.getItem(seenKey) || '[]');
@@ -1353,7 +1354,6 @@
                 console.warn('[V-Gaming] Could not read quiz history:', error);
             }
 
-            const unseen = quizMasterPool.filter(q => !seenQuestions.includes(q.q));
             const shuffleQuestions = (items) => {
                 const copy = [...items];
                 for (let i = copy.length - 1; i > 0; i--) {
@@ -1363,18 +1363,17 @@
                 return copy;
             };
 
-            // Fill a five-question round with unseen questions first.
-            const freshFirst = [
-                ...shuffleQuestions(unseen),
-                ...shuffleQuestions(quizMasterPool.filter(q => seenQuestions.includes(q.q)))
-            ];
-            currentQuizQuestions = freshFirst.slice(0, Math.min(5, quizMasterPool.length));
+            let unseen = quizMasterPool.filter(q => !seenQuestions.includes(q.q));
+            if (unseen.length === 0) {
+                // All questions have been seen; begin a completely fresh cycle.
+                seenQuestions = [];
+                unseen = [...quizMasterPool];
+            }
 
+            currentQuizQuestions = shuffleQuestions(unseen).slice(0, 5);
             const updatedSeen = [...new Set([...seenQuestions, ...currentQuizQuestions.map(q => q.q)])];
             try {
-                localStorage.setItem(seenKey, JSON.stringify(
-                    updatedSeen.length >= quizMasterPool.length ? [] : updatedSeen
-                ));
+                localStorage.setItem(seenKey, JSON.stringify(updatedSeen));
             } catch (error) {
                 console.warn('[V-Gaming] Could not save quiz history:', error);
             }
