@@ -1342,13 +1342,42 @@
             currentQuizIndex = 0;
             quizScore = 0;
             quizAnswerLocked = false;
-            // Fisher-Yates shuffle avoids the bias from sorting with a random comparator.
-            const shuffled = [...quizMasterPool];
-            for (let i = shuffled.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            // No-repeat rotation: show unseen questions first and remember them between visits.
+            // Once every question has appeared, begin a fresh cycle.
+            const seenKey = 'vg_quiz_seen_questions_v1';
+            let seenQuestions = [];
+            try {
+                const saved = JSON.parse(localStorage.getItem(seenKey) || '[]');
+                if (Array.isArray(saved)) seenQuestions = saved.filter(q => typeof q === 'string');
+            } catch (error) {
+                console.warn('[V-Gaming] Could not read quiz history:', error);
             }
-            currentQuizQuestions = shuffled.slice(0, 5);
+
+            const unseen = quizMasterPool.filter(q => !seenQuestions.includes(q.q));
+            const shuffleQuestions = (items) => {
+                const copy = [...items];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            };
+
+            // Fill a five-question round with unseen questions first.
+            const freshFirst = [
+                ...shuffleQuestions(unseen),
+                ...shuffleQuestions(quizMasterPool.filter(q => seenQuestions.includes(q.q)))
+            ];
+            currentQuizQuestions = freshFirst.slice(0, Math.min(5, quizMasterPool.length));
+
+            const updatedSeen = [...new Set([...seenQuestions, ...currentQuizQuestions.map(q => q.q)])];
+            try {
+                localStorage.setItem(seenKey, JSON.stringify(
+                    updatedSeen.length >= quizMasterPool.length ? [] : updatedSeen
+                ));
+            } catch (error) {
+                console.warn('[V-Gaming] Could not save quiz history:', error);
+            }
             renderQuizCardShell();
             loadQuizQuestion();
         }
