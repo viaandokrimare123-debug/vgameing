@@ -393,7 +393,21 @@
                     <h2 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan to-neon-pink">⚡ Gaming Arcade Hub</h2>
                     <p class="text-xs sm:text-sm text-gray-400">Select a game below, set a high score, and rank on the global leaderboard!</p>
                 </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-neon-card border border-neon-cyan/30 rounded-2xl p-6 flex flex-col justify-between hover:border-neon-cyan transition neon-glow-cyan">
+                        <div class="space-y-3"><div class="text-3xl">⚡</div><h3 class="text-xl font-bold text-neon-cyan">Reaction Test</h3><p class="text-sm text-gray-400">Measure your neural response time in milliseconds.</p></div>
+                        <button onclick="launchGame('reaction')" class="mt-6 w-full py-2.5 rounded bg-neon-cyan text-black font-bold text-sm tracking-wide hover:opacity-95 transition">PLAY NOW</button>
+                    </div>
+                    <div class="bg-neon-card border border-neon-pink/30 rounded-2xl p-6 flex flex-col justify-between hover:border-neon-pink transition neon-glow-pink">
+                        <div class="space-y-3"><div class="text-3xl">🖱️</div><h3 class="text-xl font-bold text-neon-pink">Click-Speed (CPS)</h3><p class="text-sm text-gray-400">How many clicks can you generate in 5 seconds?</p></div>
+                        <button onclick="launchGame('cps')" class="mt-6 w-full py-2.5 rounded bg-neon-pink text-white font-bold text-sm tracking-wide hover:opacity-95 transition">PLAY NOW</button>
+                    </div>
+                    <div class="bg-neon-card border border-neon-green/30 rounded-2xl p-6 flex flex-col justify-between hover:border-neon-green transition neon-glow-green">
+                        <div class="space-y-3"><div class="text-3xl">🧟</div><h3 class="text-xl font-bold text-neon-green">Zombie Defense</h3><p class="text-sm text-gray-400">Eliminate the zombie horde before time runs out!</p></div>
+                        <button onclick="launchGame('zombie')" class="mt-6 w-full py-2.5 rounded bg-neon-green text-black font-bold text-sm tracking-wide hover:opacity-95 transition">PLAY NOW</button>
+                    </div>
                 </div>
+            </div>
             <div id="gameplayContainer" class="hidden max-w-xl mx-auto bg-neon-card border border-gray-800 rounded-2xl p-6 text-center space-y-6">
                 <div class="flex justify-between items-center">
                     <button onclick="exitGame()" class="text-xs text-gray-400 hover:text-white">&larr; Back to Arcade</button>
@@ -700,11 +714,10 @@
                 <h2 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan to-neon-pink">🏆 Global Leaderboard</h2>
                 <p class="text-xs text-gray-400">Automatic real-time scores tied to verified Gamer Tags</p>
             </div>
-            <div class="flex flex-wrap justify-center gap-2 border-b border-gray-800 pb-3">
-                <button onclick="switchLeaderboardTab('arcade_pattern-master')" id="lbTabArcadePatternMaster" class="px-3 py-1.5 rounded text-xs font-bold text-gray-400 hover:text-white transition">Pattern Master</button>
-                <button onclick="switchLeaderboardTab('arcade_geometry-dash')" id="lbTabArcadeGeometryDash" class="px-3 py-1.5 rounded text-xs font-bold text-gray-400 hover:text-white transition">Geometry Dash</button>
-                <button onclick="switchLeaderboardTab('arcade_fruit-ninja')" id="lbTabArcadeFruitNinja" class="px-3 py-1.5 rounded text-xs font-bold text-gray-400 hover:text-white transition">Fruit Ninja</button>
-                <button onclick="switchLeaderboardTab('arcade_crossy-road')" id="lbTabArcadeCrossyRoad" class="px-3 py-1.5 rounded text-xs font-bold text-gray-400 hover:text-white transition">Crossy Road</button>
+            <div class="flex justify-center gap-2 border-b border-gray-800 pb-3">
+                <button onclick="switchLeaderboardTab('reaction')" id="lbTabReaction" class="px-4 py-1.5 rounded text-xs font-bold bg-neon-cyan text-black transition">Reaction</button>
+                <button onclick="switchLeaderboardTab('cps')" id="lbTabCps" class="px-4 py-1.5 rounded text-xs font-bold text-gray-400 hover:text-white transition">CPS</button>
+                <button onclick="switchLeaderboardTab('zombie')" id="lbTabZombie" class="px-4 py-1.5 rounded text-xs font-bold text-gray-400 hover:text-white transition">Zombie</button>
             </div>
             <div class="bg-neon-card border border-gray-800 rounded-xl overflow-hidden">
                 <table class="w-full text-left border-collapse text-sm">
@@ -2466,9 +2479,9 @@
         window.addEventListener('vg-auth-ready',refreshSeedVaultAccess);
 
         // --- Live Supabase Leaderboards & Arcade System ---
-        let leaderboards = JSON.parse(localStorage.getItem('vgaming_leaderboards')) || { reaction: [], cps: [], zombie: [], 'arcade_pattern-master': [], 'arcade_geometry-dash': [], 'arcade_fruit-ninja': [], 'arcade_crossy-road': [] };
+        let leaderboards = JSON.parse(localStorage.getItem('vgaming_leaderboards')) || { reaction: [], cps: [], zombie: [] };
         // Clean any old guest/local-only records and keep up to 28 visible ranks.
-        ['reaction','cps','zombie','arcade_pattern-master','arcade_geometry-dash','arcade_fruit-ninja','arcade_crossy-road'].forEach(function(g){
+        ['reaction','cps','zombie'].forEach(function(g){
             leaderboards[g]=(leaderboards[g]||[]).filter(function(item){ const n=String(item.name||'').trim().toLowerCase(); return n!=='guest' && !n.startsWith('guest '); }).slice(0,28);
         });
         let liveLeaderboardChannel = null;
@@ -2571,16 +2584,9 @@
         let activeLbTab = 'reaction';
         function switchLeaderboardTab(game) {
             activeLbTab = game;
-            const tabIds = {
-                reaction:'lbTabReaction', cps:'lbTabCps', zombie:'lbTabZombie',
-                'arcade_pattern-master':'lbTabArcadePatternMaster',
-                'arcade_geometry-dash':'lbTabArcadeGeometryDash',
-                'arcade_fruit-ninja':'lbTabArcadeFruitNinja',
-                'arcade_crossy-road':'lbTabArcadeCrossyRoad'
-            };
-            Object.entries(tabIds).forEach(([key,id]) => {
-                const el=document.getElementById(id);
-                if(el) el.className = key === game ? "px-3 py-1.5 rounded text-xs font-bold bg-neon-cyan text-black transition" : "px-3 py-1.5 rounded text-xs font-bold text-gray-400 hover:text-white transition";
+            ['reaction', 'cps', 'zombie'].forEach(g => {
+                const el=document.getElementById(`lbTab${g.charAt(0).toUpperCase() + g.slice(1)}`);
+                if(el) el.className = g === game ? "px-4 py-1.5 rounded text-xs font-bold bg-neon-cyan text-black transition" : "px-4 py-1.5 rounded text-xs font-bold text-gray-400 hover:text-white transition";
             });
             loadLiveLeaderboard(game);
         }
@@ -2589,7 +2595,7 @@
             const tbody=document.getElementById('leaderboardTableBody');
             const header=document.getElementById('lbScoreHeader');
             if(!tbody||!header)return;
-            header.innerText=activeLbTab==='reaction'?'Score (ms)':(activeLbTab==='cps'?'Score (CPS)':(activeLbTab==='zombie'?'Score (Kills)':'Score'));
+            header.innerText=activeLbTab==='reaction'?'Score (ms)':(activeLbTab==='cps'?'Score (CPS)':'Score (Kills)');
             const data=leaderboards[activeLbTab]||[];
             if(!data.length){
                 tbody.innerHTML=`<tr><td colspan="3" class="p-6 text-center text-gray-500">No records found. Play a game to claim #1!</td></tr>`;
@@ -4213,7 +4219,6 @@ if("serviceWorker" in navigator){
 })();
 </script>
 <script src="./arcade/arcade-expansion.js" defer></script>
-    <script src="./arcade/featured-trio.js" defer></script>
 </body>
 </html>
 
