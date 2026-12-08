@@ -378,7 +378,7 @@
             </div>
             <div id="quizCard" class="bg-neon-card border border-neon-yellow/30 rounded-2xl p-6 sm:p-8 space-y-6 shadow-[0_0_20px_rgba(250,204,21,0.15)]">
                 <div class="flex justify-between items-center text-xs text-gray-400 font-mono">
-                    <span id="quizProgress">Question 1 of 5</span>
+                    <span id="quizProgress">Question 1 of 10</span>
                     <span id="quizScoreTracker">Score: 0</span>
                 </div>
                 <div id="quizQuestion" class="text-lg font-bold text-white min-h-[60px]">Loading question...</div>
@@ -1316,7 +1316,7 @@
         }
 
         // --- Daily Minecraft Quiz Engine ---
-        const quizMasterPool = [
+        let quizMasterPool = [
             { q: "Which mob drops Ender Pearls?", options: ["Enderman", "Creeper", "Zombie", "Skeleton"], answer: 0 },
             { q: "What tool is required to mine Diamond Ore?", options: ["Wooden Pickaxe", "Iron Pickaxe or better", "Golden Pickaxe", "Iron Shovel"], answer: 1 },
             { q: "Which mob explodes when it gets too close to the player?", options: ["Spider", "Creeper", "Witch", "Phantom"], answer: 1 },
@@ -1331,21 +1331,93 @@
             { q: "Which item is needed to craft a torch?", options: ["Stick and coal/charcoal", "Iron and string", "Sand and flint", "Copper and wood"], answer: 0 }
         ];
 
+        const QUIZ_BANK_URL = "https://zenodo.org/records/11583478/files/Multi-Theme%20MCQ%20Dataset.csv?download=1";
+        const QUIZ_BANK_TARGET = 1000;
+        const QUIZ_BANK_ATTRIBUTION = "Question dataset: Zhenyu Cui, Minecraft MCQ Datasets (2024), Zenodo, DOI 10.5281/zenodo.11583478, CC BY 4.0.";
+        let quizBankLoaded = false;
+        let quizBankError = "";
+
+        function parseQuizCsv(text) {
+            const rows = [];
+            let row = [], cell = "", quoted = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (ch === '"') {
+                    if (quoted && text[i + 1] === '"') { cell += '"'; i++; }
+                    else quoted = !quoted;
+                } else if (ch === "," && !quoted) {
+                    row.push(cell); cell = "";
+                } else if ((ch === "\n" || ch === "\r") && !quoted) {
+                    if (ch === "\r" && text[i + 1] === "\n") i++;
+                    row.push(cell); cell = "";
+                    if (row.some(value => value.trim())) rows.push(row);
+                    row = [];
+                } else cell += ch;
+            }
+            if (cell.length || row.length) { row.push(cell); rows.push(row); }
+            if (!rows.length) return [];
+            const headers = rows.shift().map(value => value.trim().toLowerCase());
+            return rows.map(values => Object.fromEntries(headers.map((header, index) => [header, values[index] || ""])));
+        }
+
+        function normalizeQuizDatasetRow(row) {
+            const questionField = row.q || row.question || row.question_text || "";
+            const answerField = row.a || row.answer || row.correct_answer || "";
+            const message = row.message || row.prompt || "";
+            const raw = String(questionField || message);
+            const questionMatch = raw.match(/Question:\\s*([\\s\\S]*?)(?=\\s*Options:|$)/i);
+            const optionMatch = raw.match(/Options:\\s*A\\.\\s*([\\s\\S]*?)\\s*B\\.\\s*([\\s\\S]*?)\\s*C\\.\\s*([\\s\\S]*?)\\s*D\\.\\s*([\\s\\S]*?)(?=\\s*Correct Answer:|$)/i);
+            if (!questionMatch || !optionMatch) return null;
+            const options = optionMatch.slice(1, 5).map(value => value.trim());
+            const answerMatch = String(answerField || message).match(/(?:Correct Answer:\\s*)?\\b([A-D])\\b\\s*$/i);
+            if (options.some(value => !value) || !answerMatch) return null;
+            const q = questionMatch[1].trim().replace(/\\s+/g, " ");
+            if (q.length < 12 || options.some(value => value.length > 120)) return null;
+            const meta = String(message);
+            const difficulty = (meta.match(/Difficulty:\\s*(Easy|Medium|Hard)/i) || [])[1] || "Mixed";
+            const topic = (meta.match(/Topic:\\s*([^\\n]+?)(?:\\s+Key Word:|\\s+Question:|$)/i) || [])[1] || "Minecraft";
+            return { q, options, answer: answerMatch[1].toUpperCase().charCodeAt(0) - 65, difficulty, topic };
+        }
+
+        async function loadMinecraftQuizBank() {
+            if (quizBankLoaded) return;
+            try {
+                const response = await fetch(QUIZ_BANK_URL, { cache: "force-cache" });
+                if (!response.ok) throw new Error("Question bank download returned HTTP " + response.status);
+                const csv = await response.text();
+                const parsed = parseQuizCsv(csv).map(normalizeQuizDatasetRow).filter(Boolean);
+                const unique = [];
+                const seen = new Set();
+                for (const question of parsed) {
+                    const key = question.q.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+                    if (!seen.has(key)) { seen.add(key); unique.push(question); }
+                    if (unique.length === QUIZ_BANK_TARGET) break;
+                }
+                if (unique.length < QUIZ_BANK_TARGET) throw new Error("Only " + unique.length + " valid unique questions were parsed; 1,000 are required.");
+                quizMasterPool = unique;
+                quizBankLoaded = true;
+                quizBankError = "";
+            } catch (error) {
+                quizBankError = error && error.message ? error.message : "Could not load the question bank.";
+                console.warn("[V-Gaming] 1,000-question bank unavailable; using offline fallback.", error);
+            }
+        }
+
         let currentQuizQuestions = [];
         let currentQuizIndex = 0;
         let quizScore = 0;
         let quizAnswerLocked = false;
 
-        function startNewQuiz() {
+        async function startNewQuiz() {
             const card = document.getElementById('quizCard');
             if (!card) return;
             currentQuizIndex = 0;
             quizScore = 0;
             quizAnswerLocked = false;
-            // Strict no-repeat cycle: never fill a round with questions already shown.
-            // If fewer than five unseen questions remain, make a shorter final round.
-            // Start a new cycle only when the next round begins and no unseen questions remain.
-            const seenKey = 'vg_quiz_seen_questions_v2';
+            card.innerHTML = '<div class="py-8 text-center text-neon-cyan font-bold">Loading Minecraft question bank…</div>';
+            await loadMinecraftQuizBank();
+            // Strict no-repeat cycle: a question is not shown again until the full bank is exhausted.
+            const seenKey = quizBankLoaded ? 'vg_quiz_seen_questions_1000_v1' : 'vg_quiz_seen_questions_fallback_v1';
             let seenQuestions = [];
             try {
                 const saved = JSON.parse(localStorage.getItem(seenKey) || '[]');
@@ -1353,7 +1425,6 @@
             } catch (error) {
                 console.warn('[V-Gaming] Could not read quiz history:', error);
             }
-
             const shuffleQuestions = (items) => {
                 const copy = [...items];
                 for (let i = copy.length - 1; i > 0; i--) {
@@ -1362,22 +1433,27 @@
                 }
                 return copy;
             };
-
             let unseen = quizMasterPool.filter(q => !seenQuestions.includes(q.q));
             if (unseen.length === 0) {
-                // All questions have been seen; begin a completely fresh cycle.
                 seenQuestions = [];
                 unseen = [...quizMasterPool];
             }
-
-            currentQuizQuestions = shuffleQuestions(unseen).slice(0, 5);
+            currentQuizQuestions = shuffleQuestions(unseen).slice(0, Math.min(10, unseen.length));
             const updatedSeen = [...new Set([...seenQuestions, ...currentQuizQuestions.map(q => q.q)])];
-            try {
-                localStorage.setItem(seenKey, JSON.stringify(updatedSeen));
-            } catch (error) {
-                console.warn('[V-Gaming] Could not save quiz history:', error);
-            }
+            try { localStorage.setItem(seenKey, JSON.stringify(updatedSeen)); }
+            catch (error) { console.warn('[V-Gaming] Could not save quiz history:', error); }
             renderQuizCardShell();
+            if (quizBankError) {
+                const warning = document.createElement('p');
+                warning.className = 'mb-3 text-xs text-amber-300';
+                warning.textContent = 'Offline fallback: the 1,000-question bank could not load, so this round uses the built-in 12 questions. Check your connection and try again.';
+                card.prepend(warning);
+            } else {
+                const attribution = document.createElement('p');
+                attribution.className = 'mb-2 text-[10px] text-gray-500';
+                attribution.textContent = QUIZ_BANK_ATTRIBUTION + ' Questions are from a 2024 dataset; some version-specific facts may need review.';
+                card.prepend(attribution);
+            }
             loadQuizQuestion();
         }
 
