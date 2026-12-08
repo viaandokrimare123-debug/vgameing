@@ -1,4 +1,4 @@
-const VERSION = "vgameing-pwa-v3-skinmaker";
+const VERSION = "vgameing-pwa-v4-auto-update";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
@@ -83,16 +83,18 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  // Network-first keeps deployed HTML, CSS and JS fresh; cached copies are
+  // used only when the device is offline.
   event.respondWith((async () => {
     const cache = await caches.open(APP_CACHE);
-    const cached = await cache.match(request);
-    if (cached) return cached;
     try {
-      const response = await fetch(request);
-      if (response && response.ok) cache.put(request, response.clone());
+      const response = await fetch(request, { cache: "no-cache" });
+      if (response && response.ok && response.type !== "opaque") {
+        await cache.put(request, response.clone());
+      }
       return response;
     } catch (error) {
-      return cached || Response.error();
+      return (await cache.match(request)) || Response.error();
     }
   })());
 });
