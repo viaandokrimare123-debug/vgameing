@@ -1421,8 +1421,18 @@
             quizAnswerLocked = false;
             card.innerHTML = '<div class="py-8 text-center text-neon-cyan font-bold">Loading Minecraft question bank…</div>';
             await loadMinecraftQuizBank();
+            if (!quizBankLoaded) {
+                card.innerHTML = `
+                    <div class="py-7 text-center space-y-3">
+                        <div class="text-2xl font-black text-amber-300">Question bank unavailable</div>
+                        <p class="text-sm text-gray-300">The 1,000-question bank did not load, so this quiz has been paused instead of showing the old 12 questions.</p>
+                        <p class="text-xs text-gray-500 break-words">${String(quizBankError || 'Unknown loading error').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</p>
+                        <button type="button" onclick="resetAndRestartQuiz()" class="px-5 py-2 rounded-xl bg-neon-yellow text-black font-bold">RETRY QUESTION BANK</button>
+                    </div>`;
+                return;
+            }
             // Strict no-repeat cycle: a question is not shown again until the full bank is exhausted.
-            const seenKey = quizBankLoaded ? 'vg_quiz_seen_questions_1000_v1' : 'vg_quiz_seen_questions_fallback_v1';
+            const seenKey = 'vg_quiz_seen_questions_1000_v1';
             let seenQuestions = [];
             try {
                 const saved = JSON.parse(localStorage.getItem(seenKey) || '[]');
@@ -1448,17 +1458,10 @@
             try { localStorage.setItem(seenKey, JSON.stringify(updatedSeen)); }
             catch (error) { console.warn('[V-Gaming] Could not save quiz history:', error); }
             renderQuizCardShell();
-            if (quizBankError) {
-                const warning = document.createElement('p');
-                warning.className = 'mb-3 text-xs text-amber-300';
-                warning.textContent = 'Offline fallback: the 1,000-question bank could not load, so this round uses the built-in 12 questions. Check your connection and try again.';
-                card.prepend(warning);
-            } else {
-                const attribution = document.createElement('p');
-                attribution.className = 'mb-2 text-[10px] text-gray-500';
-                attribution.textContent = QUIZ_BANK_ATTRIBUTION + ' Questions are from a 2024 dataset; some version-specific facts may need review.';
-                card.prepend(attribution);
-            }
+            const attribution = document.createElement('p');
+            attribution.className = 'mb-2 text-[10px] text-gray-500';
+            attribution.textContent = QUIZ_BANK_ATTRIBUTION + ' Questions are from a 2024 dataset; some version-specific facts may need review.';
+            card.prepend(attribution);
             loadQuizQuestion();
         }
 
