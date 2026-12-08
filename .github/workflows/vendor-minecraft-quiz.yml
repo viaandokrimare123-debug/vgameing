@@ -1,0 +1,39 @@
+name: Vendor Minecraft quiz bank
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/vendor-minecraft-quiz.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  vendor-question-bank:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download the licensed Minecraft MCQ dataset
+        run: |
+          mkdir -p arcade
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://zenodo.org/records/11583478/files/Multi-Theme%20MCQ%20Dataset.csv?download=1" \
+            --output arcade/Multi-Theme-MCQ-Dataset.csv
+          test -s arcade/Multi-Theme-MCQ-Dataset.csv
+          echo "Downloaded $(wc -l < arcade/Multi-Theme-MCQ-Dataset.csv) CSV lines"
+      - name: Commit the local question bank
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add arcade/Multi-Theme-MCQ-Dataset.csv
+          if git diff --cached --quiet; then
+            echo "Question bank is already up to date."
+          else
+            git commit -m "Add local Minecraft quiz question bank"
+            git push origin HEAD:main
+          fi
