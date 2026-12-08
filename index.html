@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="vgameing-build" content="2026-12-05-minecraft-skin-maker-v1">
+    <meta name="vgameing-build" content="2026-12-08-owner-hq-ui-v1">
     <meta name="theme-color" content="#0b0f19">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -122,6 +122,16 @@
         .vg-hero-shine{position:relative;overflow:hidden}.vg-hero-shine:after{content:"";position:absolute;inset:-80% -20%;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.07) 50%,transparent 58%);transform:translateX(-55%) rotate(8deg);animation:vgShine 7s linear infinite;pointer-events:none}@keyframes vgShine{to{transform:translateX(55%) rotate(8deg)}}
         .vg-glass{background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(18px)}
         .vg-float{animation:vgFloat 5s ease-in-out infinite}@keyframes vgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+        /* Owner HQ quick access: appears only after the server authorizes this account. */
+        #vgOwnerQuickAccess{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:2147483000;display:none;align-items:center;gap:9px;padding:12px 16px;border:1px solid rgba(250,204,21,.7);border-radius:14px;background:linear-gradient(135deg,rgba(43,29,5,.97),rgba(13,15,25,.97));color:#fde68a;font:950 11px/1.2 ui-monospace,monospace;letter-spacing:.09em;box-shadow:0 8px 32px rgba(0,0,0,.45),0 0 24px rgba(250,204,21,.16);cursor:pointer;backdrop-filter:blur(14px);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+        #vgOwnerQuickAccess.vg-owner-ready{display:inline-flex;animation:vgOwnerReveal .35s ease both}
+        #vgOwnerQuickAccess:hover{transform:translateY(-3px);border-color:#fde68a;box-shadow:0 12px 36px rgba(0,0,0,.5),0 0 28px rgba(250,204,21,.25)}
+        #vgOwnerQuickAccess .vg-owner-crown{font-size:17px;filter:drop-shadow(0 0 7px #facc15)}
+        @keyframes vgOwnerReveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+        #vgOwnerAdminSection{scroll-margin-top:24px}
+        @media(max-width:640px){#vgOwnerQuickAccess{left:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:11px 13px;font-size:10px}}
+        @media(prefers-reduced-motion:reduce){#vgOwnerQuickAccess,#vgOwnerQuickAccess.vg-owner-ready{animation:none;transition:none}#vgOwnerQuickAccess:hover{transform:none}}
 </style>
 <style>
 .vg-shake{animation:vgShake .16s linear 2!important}@keyframes vgShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -969,6 +979,7 @@
             document.getElementById("tab-admin")?.remove();
             document.getElementById("vgOwnerAdminSection")?.remove();
             document.getElementById("communitySeedAdminPanel")?.remove();
+            document.getElementById("vgOwnerQuickAccess")?.remove();
         }
         async function loadVgPrivateConsoles() {
             if (vgPrivateConsoleLoadPromise) return vgPrivateConsoleLoadPromise;
@@ -1010,6 +1021,7 @@
                     const communitySeedForm = document.getElementById("communitySeedForm");
                     if (communitySeedForm && !document.getElementById("communitySeedAdminPanel") && payload.seed_admin_html) communitySeedForm.insertAdjacentHTML("afterend", payload.seed_admin_html);
                     if (document.getElementById("communitySeedAdminPanel") && window.refreshCommunitySeedAdmin) await window.refreshCommunitySeedAdmin();
+                    ensureVgOwnerQuickAccess();
                     return !!document.getElementById("tab-admin") && !!document.getElementById("vgOwnerAdminSection") && !!document.getElementById("communitySeedAdminPanel");
                 } catch (error) {
                     console.warn("[V-Gaming] Private console could not be loaded:", error);
@@ -1022,6 +1034,36 @@
         }
         window.vgLoadPrivateConsoles = loadVgPrivateConsoles;
         window.vgClearPrivateConsoles = clearVgPrivateConsoles;
+
+        function ensureVgOwnerQuickAccess() {
+            // The button is created only after vgameing-private-consoles returns authorized:true.
+            if (!document.getElementById("vgOwnerAdminSection")) return false;
+            let button = document.getElementById("vgOwnerQuickAccess");
+            if (!button) {
+                button = document.createElement("button");
+                button.id = "vgOwnerQuickAccess";
+                button.type = "button";
+                button.className = "vg-owner-ready";
+                button.setAttribute("aria-label", "Open private V-Gaming Owner Console");
+                button.innerHTML = '<span class="vg-owner-crown" aria-hidden="true">👑</span><span>OWNER HQ</span><span aria-hidden="true">↗</span>';
+                button.addEventListener("click", () => {
+                    const overlay = document.getElementById("vgCoinOverlay");
+                    const panel = document.getElementById("vgOwnerAdminSection");
+                    if (overlay) {
+                        overlay.classList.add("vg-open");
+                        overlay.setAttribute("aria-hidden", "false");
+                    }
+                    window.setTimeout(() => {
+                        const target = document.getElementById("vgOwnerAdminSection");
+                        if (target) target.scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+                        else if (typeof window.vgShowToast === "function") window.vgShowToast("Owner console is still loading. Try again in a moment.");
+                    }, 180);
+                });
+                document.body.appendChild(button);
+            }
+            button.classList.add("vg-owner-ready");
+            return true;
+        }
 
         async function loadAdminStats(){
             const gate=document.getElementById("adminStatsGate"), panel=document.getElementById("adminStatsPanel"), refresh=document.getElementById("adminRefreshBtn"), status=document.getElementById("adminStatsStatus");
