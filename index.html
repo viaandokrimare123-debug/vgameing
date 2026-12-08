@@ -1365,17 +1365,17 @@
             const answerField = row.a || row.answer || row.correct_answer || "";
             const message = row.message || row.prompt || "";
             const raw = String(questionField || message);
-            const questionMatch = raw.match(/Question:\\s*([\\s\\S]*?)(?=\\s*Options:|$)/i);
-            const optionMatch = raw.match(/Options:\\s*A\\.\\s*([\\s\\S]*?)\\s*B\\.\\s*([\\s\\S]*?)\\s*C\\.\\s*([\\s\\S]*?)\\s*D\\.\\s*([\\s\\S]*?)(?=\\s*Correct Answer:|$)/i);
+            const questionMatch = raw.match(/Question:\s*([\s\S]*?)(?=\s*Options:|$)/i);
+            const optionMatch = raw.match(/Options:\s*A\.\s*([\s\S]*?)\s*B\.\s*([\s\S]*?)\s*C\.\s*([\s\S]*?)\s*D\.\s*([\s\S]*?)(?=\s*Correct Answer:|$)/i);
             if (!questionMatch || !optionMatch) return null;
             const options = optionMatch.slice(1, 5).map(value => value.trim());
-            const answerMatch = String(answerField || message).match(/(?:Correct Answer:\\s*)?\\b([A-D])\\b\\s*$/i);
+            const answerMatch = String(answerField || message).match(/(?:Correct Answer:\s*)?\b([A-D])\b\s*$/i);
             if (options.some(value => !value) || !answerMatch) return null;
-            const q = questionMatch[1].trim().replace(/\\s+/g, " ");
+            const q = questionMatch[1].trim().replace(/\s+/g, " ");
             if (q.length < 12 || options.some(value => value.length > 120)) return null;
             const meta = String(message);
-            const difficulty = (meta.match(/Difficulty:\\s*(Easy|Medium|Hard)/i) || [])[1] || "Mixed";
-            const topic = (meta.match(/Topic:\\s*([^\\n]+?)(?:\\s+Key Word:|\\s+Question:|$)/i) || [])[1] || "Minecraft";
+            const difficulty = (meta.match(/Difficulty:\s*(Easy|Medium|Hard)/i) || [])[1] || "Mixed";
+            const topic = (meta.match(/Topic:\s*([^\n]+?)(?:\s+Key Word:|\s+Question:|$)/i) || [])[1] || "Minecraft";
             return { q, options, answer: answerMatch[1].toUpperCase().charCodeAt(0) - 65, difficulty, topic };
         }
 
