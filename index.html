@@ -1331,7 +1331,7 @@
             { q: "Which item is needed to craft a torch?", options: ["Stick and coal/charcoal", "Iron and string", "Sand and flint", "Copper and wood"], answer: 0 }
         ];
 
-        const QUIZ_BANK_URL = "https://zenodo.org/records/11583478/files/Multi-Theme%20MCQ%20Dataset.csv?download=1";
+        const QUIZ_BANK_URL = new URL("./arcade/Multi-Theme-MCQ-Dataset.csv", document.baseURI).href;
         const QUIZ_BANK_TARGET = 1000;
         const QUIZ_BANK_ATTRIBUTION = "Question dataset: Zhenyu Cui, Minecraft MCQ Datasets (2024), Zenodo, DOI 10.5281/zenodo.11583478, CC BY 4.0.";
         let quizBankLoaded = false;
@@ -1387,7 +1387,7 @@
         async function loadMinecraftQuizBank() {
             if (quizBankLoaded) return;
             try {
-                const response = await fetch(QUIZ_BANK_URL, { cache: "force-cache" });
+                const response = await fetch(QUIZ_BANK_URL, { cache: "no-cache" });
                 if (!response.ok) throw new Error("Question bank download returned HTTP " + response.status);
                 const csv = await response.text();
                 const parsed = parseQuizCsv(csv).map(normalizeQuizDatasetRow).filter(Boolean);
