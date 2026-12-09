@@ -1022,7 +1022,8 @@
                     if (communitySeedForm && !document.getElementById("communitySeedAdminPanel") && payload.seed_admin_html) communitySeedForm.insertAdjacentHTML("afterend", payload.seed_admin_html);
                     if (document.getElementById("communitySeedAdminPanel") && window.refreshCommunitySeedAdmin) await window.refreshCommunitySeedAdmin();
                     ensureVgOwnerQuickAccess();
-                    return !!document.getElementById("tab-admin") && !!document.getElementById("vgOwnerAdminSection") && !!document.getElementById("communitySeedAdminPanel");
+                    if (document.getElementById("vgAdminPlayerList")) await vgAdminRefreshUsers();
+                    return !!document.getElementById("tab-admin") && !!document.getElementById("vgOwnerAdminSection");
                 } catch (error) {
                     console.warn("[V-Gaming] Private console could not be loaded:", error);
                     clearVgPrivateConsoles();
@@ -1065,6 +1066,110 @@
             return true;
         }
 
+
+        // Owner-only player tools. The database RPCs re-check vg_admins on every request.
+        let vgAdminUsersCache = [];
+        function vgAdminElement(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined && text !== null) node.textContent = String(text);
+            return node;
+        }
+        function vgAdminRenderUsers() {
+            const host = document.getElementById("vgAdminPlayerList");
+            const search = document.getElementById("vgAdminPlayerSearch");
+            const count = document.getElementById("vgAdminPlayerCount");
+            if (!host) return;
+            const query = String(search?.value || "").trim().toLowerCase();
+            const filtered = vgAdminUsersCache.filter(user =>
+                [user.gamer_tag, user.email, user.user_id, user.ban_reason]
+                    .some(value => String(value || "").toLowerCase().includes(query))
+            );
+            if (count) count.textContent = filtered.length + " / " + vgAdminUsersCache.length + " players";
+            host.replaceChildren();
+            if (!filtered.length) {
+                host.appendChild(vgAdminElement("p", "rounded-xl border border-dashed border-gray-700 p-5 text-center text-xs text-gray-400",
+                    vgAdminUsersCache.length ? "No players match that search." : "No accounts were returned."));
+                return;
+            }
+            filtered.forEach(user => {
+                const card = vgAdminElement("article", "rounded-xl border border-gray-800 bg-black/30 p-4");
+                const top = vgAdminElement("div", "flex flex-wrap items-start justify-between gap-3");
+                const identity = vgAdminElement("div", "min-w-0 flex-1");
+                identity.appendChild(vgAdminElement("div", "break-words text-sm font-black text-white", user.gamer_tag || "Player"));
+                identity.appendChild(vgAdminElement("div", "mt-1 break-all text-xs text-gray-400", user.email || "No email on record"));
+                identity.appendChild(vgAdminElement("div", "mt-1 break-all font-mono text-[10px] text-gray-600", user.user_id || ""));
+                const state = vgAdminElement("span",
+                    user.is_banned ? "rounded-lg border border-red-400/30 bg-red-400/10 px-2 py-1 text-[10px] font-black text-red-300" :
+                    "rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-2 py-1 text-[10px] font-black text-emerald-300",
+                    user.is_banned ? "RESTRICTED" : "ACTIVE");
+                top.append(identity, state);
+                const meta = vgAdminElement("div", "mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-gray-500");
+                const joined = user.created_at ? new Date(user.created_at).toLocaleDateString() : "Unknown";
+                const lastSeen = user.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString() : "Never signed in";
+                meta.appendChild(vgAdminElement("span", "", "Joined: " + joined));
+                meta.appendChild(vgAdminElement("span", "", "Last sign-in: " + lastSeen));
+                card.append(top, meta);
+                if (user.is_banned && user.ban_reason) card.appendChild(vgAdminElement("p", "mt-2 text-xs text-red-200/80", "Reason: " + user.ban_reason));
+                const actions = vgAdminElement("div", "mt-3 flex justify-end");
+                const self = user.user_id === window.vgAuthUser?.id;
+                const action = vgAdminElement("button",
+                    user.is_banned ? "rounded-lg border border-emerald-400/40 px-3 py-2 text-[10px] font-black text-emerald-300 hover:bg-emerald-400/10" :
+                    "rounded-lg border border-red-400/40 px-3 py-2 text-[10px] font-black text-red-300 hover:bg-red-400/10",
+                    self ? "OWNER ACCOUNT" : (user.is_banned ? "UNBAN PLAYER" : "RESTRICT PLAYER"));
+                action.type = "button";
+                action.disabled = self;
+                if (self) action.title = "The owner account cannot be restricted.";
+                action.addEventListener("click", () => vgAdminSetPlayerBan(user.user_id, !!user.is_banned, user.gamer_tag || user.email || "player"));
+                actions.appendChild(action);
+                card.appendChild(actions);
+                host.appendChild(card);
+            });
+        }
+        async function vgAdminRefreshUsers() {
+            const status = document.getElementById("vgAdminPlayerStatus");
+            const host = document.getElementById("vgAdminPlayerList");
+            if (!host) return;
+            if (!window.vgAuthUser || !vgSupabase) {
+                if (status) status.textContent = "Sign in with the owner account to load player management.";
+                return;
+            }
+            if (status) status.textContent = "Loading protected player list…";
+            try {
+                const { data, error } = await vgSupabase.rpc("vg_admin_list_users");
+                if (error) throw error;
+                vgAdminUsersCache = Array.isArray(data) ? data : [];
+                vgAdminRenderUsers();
+                if (status) status.textContent = "Secure player list updated · " + vgAdminUsersCache.length + " accounts.";
+            } catch (error) {
+                if (status) status.textContent = "Player list unavailable: " + String(error?.message || "Owner permission required.");
+                host.replaceChildren(vgAdminElement("p", "rounded-xl border border-red-400/20 bg-red-400/5 p-4 text-xs text-red-200", "The database rejected this request. Your owner access remains protected."));
+            }
+        }
+        async function vgAdminSetPlayerBan(userId, currentlyBanned, displayName) {
+            if (!userId || userId === window.vgAuthUser?.id) return;
+            let reason = "";
+            if (currentlyBanned) {
+                if (!confirm("Remove the restriction from " + displayName + "?")) return;
+            } else {
+                reason = String(prompt("Reason for restricting " + displayName + " (keep it brief):") || "").trim();
+                if (!reason) return;
+                if (!confirm("Apply this restriction to " + displayName + "?")) return;
+            }
+            const status = document.getElementById("vgAdminPlayerStatus");
+            if (status) status.textContent = currentlyBanned ? "Removing restriction…" : "Applying restriction…";
+            try {
+                const result = await vgSupabase.rpc(currentlyBanned ? "vg_admin_unban_user" : "vg_admin_ban_user",
+                    currentlyBanned ? { target_user: userId } : { target_user: userId, ban_reason: reason });
+                if (result.error) throw result.error;
+                if (status) status.textContent = currentlyBanned ? "Player restriction removed." : "Player restriction applied.";
+                await vgAdminRefreshUsers();
+            } catch (error) {
+                if (status) status.textContent = "Action failed: " + String(error?.message || "Owner permission required.");
+            }
+        }
+        window.vgAdminRefreshUsers = vgAdminRefreshUsers;
+        window.vgAdminRenderUsers = vgAdminRenderUsers;
         async function loadAdminStats(){
             const gate=document.getElementById("adminStatsGate"), panel=document.getElementById("adminStatsPanel"), refresh=document.getElementById("adminRefreshBtn"), status=document.getElementById("adminStatsStatus");
             if(!gate||!panel)return;
