@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="vgameing-build" content="2026-12-08-owner-hq-ui-v1">
+    <meta name="vgameing-build" content="2026-12-09-quest-progression-v1">
     <meta name="theme-color" content="#0b0f19">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -110,6 +110,18 @@
         #tab-seeds .vgsv-grid .vg-seed-card button:hover{background:#22c55e;color:#06110a}
         #tab-seeds .vgsv-empty{grid-column:1/-1;padding:32px 18px;text-align:center;border:1px dashed #334155;border-radius:16px;color:#94a3b8}
         #vgQuestWidget{z-index:9998}
+
+        /* Daily Mission progression panel */
+        .vg-progress-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+        .vg-progress-stat{min-width:0;padding:13px;border:1px solid rgba(0,243,255,.16);border-radius:14px;background:linear-gradient(145deg,rgba(0,243,255,.07),rgba(176,0,255,.045))}
+        .vg-progress-stat b{display:block;color:#f8fafc;font-size:clamp(18px,3vw,25px);font-weight:1000;line-height:1.2}
+        .vg-progress-stat span{display:block;margin-top:4px;color:#94a3b8;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+        .vg-xp-track{height:9px;overflow:hidden;border:1px solid #334155;border-radius:999px;background:#080b13}
+        .vg-xp-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#00f3ff,#b000ff);box-shadow:0 0 14px #00f3ff66;transition:width .45s ease}
+        .vg-mission.done{border-color:#22c55e!important;background:linear-gradient(120deg,rgba(34,197,94,.12),rgba(0,243,255,.05))!important}
+        .vg-mission.done:after{content:"✓ COMPLETE";margin-left:auto;color:#86efac;font-size:9px;font-weight:1000;letter-spacing:.1em}
+        @media(max-width:520px){.vg-progress-panel{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.vg-progress-stat{padding:10px 8px}.vg-progress-stat span{font-size:8px}}
+        @media(prefers-reduced-motion:reduce){.vg-xp-fill{transition:none}}
         /* V-Gaming professional polish + music permission */
         .vg-pro-shell{position:relative}.vg-pro-shell:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 0%,rgba(0,243,255,.045) 35%,transparent 55%,rgba(176,0,255,.045) 85%,transparent 100%);opacity:.8}
         header{box-shadow:0 8px 35px rgba(0,0,0,.25)}
@@ -530,6 +542,15 @@
               <div><h2 class="text-2xl font-black text-neon-purple">🎯 Daily Missions</h2><p class="text-xs text-gray-400">Complete all 4 missions for today's reward.</p></div>
               <div class="text-right"><div id="vgMissionProgress" class="text-neon-cyan font-black">0 / 4</div><div class="text-xs text-gray-500">missions complete</div></div>
             </div>
+            <div class="vg-progress-panel" aria-label="Your daily progression">
+              <div class="vg-progress-stat"><b id="vgPlayerLevel">LVL 1</b><span>Player level</span></div>
+              <div class="vg-progress-stat"><b id="vgPlayerXp">0 XP</b><span>Total XP · This device</span></div>
+              <div class="vg-progress-stat"><b id="vgPlayerStreak">0 🔥</b><span>Day streak</span></div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between gap-3 text-[10px] font-bold text-gray-400"><span id="vgXpLevelLabel">LEVEL 1 PROGRESS</span><span id="vgXpNextLabel">0 / 500 XP</span></div>
+              <div class="vg-xp-track" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0" id="vgXpProgressBar"><div id="vgXpProgressFill" class="vg-xp-fill"></div></div>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <button id="missionHouse" class="vg-mission" onclick="completeMission('house')"><span>🏠</span><div><b>Build a starter house</b><small> — Mark complete when you've built one in Minecraft.</small></div></button>
               <button id="missionQuiz" class="vg-mission" onclick="completeMission('quiz')"><span>🎯</span><div><b>Score 80%+ in Quiz</b><small>Test your Minecraft knowledge.</small></div></button>
@@ -538,8 +559,8 @@
             </div>
             <div id="vgMissionReward" class="hidden rounded-xl border border-neon-yellow/40 bg-neon-yellow/10 p-5 text-center">
               <div class="text-2xl font-black text-neon-yellow">🏆 MISSION COMPLETE!</div>
-              <p class="mt-2 text-sm text-gray-200">+500 XP &nbsp; • &nbsp; +100 V-Coins</p>
-              <p class="mt-1 text-xs text-neon-cyan font-bold">🏅 Badge unlocked: DAILY WARRIOR</p>
+              <p class="mt-2 text-sm text-gray-200">+500 XP &nbsp; • &nbsp; DAILY WARRIOR badge</p>
+              <p class="mt-1 text-xs text-gray-400">XP is a local profile progression score. V-Coins are only awarded by the secure reward service.</p>
             </div>
           </div>
         </section>
@@ -3650,47 +3671,112 @@ function renderMobTable() {
 
 <script>
 (function(){
-  const missionKey="vg_daily_missions_"+new Date().toISOString().slice(0,10);
+  const pad=n=>String(n).padStart(2,"0");
+  const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
+  const shiftDay=(key,amount)=>{const d=new Date(key+"T12:00:00");d.setDate(d.getDate()+amount);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
+  const missionKey="vg_daily_missions_"+dayKey();
+  const progressKey="vg_player_progress_v1";
   const defaults={house:false,quiz:false,reaction:false,seed:false};
-  let missions=JSON.parse(localStorage.getItem(missionKey)||"null")||defaults;
-  function saveMissions(){localStorage.setItem(missionKey,JSON.stringify(missions));}
-  window.updateMissionUI=function(){
-    let done=Object.values(missions).filter(Boolean).length;
-    document.getElementById("vgMissionProgress")?.replaceChildren(document.createTextNode(done+" / 4"));
-    Object.keys(missions).forEach(k=>document.getElementById("mission"+k.charAt(0).toUpperCase()+k.slice(1))?.classList.toggle("done",missions[k]));
+  let missions={...defaults};
+  let progress={xp:0,streak:0,lastActiveDay:"",claimedDays:[]};
+  try{
+    const saved=JSON.parse(localStorage.getItem(missionKey)||"null");
+    if(saved&&typeof saved==="object") Object.keys(defaults).forEach(k=>missions[k]=saved[k]===true);
+  }catch(e){console.warn("[V-Gaming] Daily mission save could not be read.",e);}
+  try{
+    const saved=JSON.parse(localStorage.getItem(progressKey)||"null");
+    if(saved&&typeof saved==="object"){
+      progress.xp=Math.max(0,Math.floor(Number(saved.xp)||0));
+      progress.streak=Math.max(0,Math.floor(Number(saved.streak)||0));
+      progress.lastActiveDay=typeof saved.lastActiveDay==="string"?saved.lastActiveDay:"";
+      progress.claimedDays=Array.isArray(saved.claimedDays)?saved.claimedDays.filter(x=>typeof x==="string").slice(-90):[];
+    }
+  }catch(e){console.warn("[V-Gaming] Player progression save could not be read.",e);}
+  function saveAll(){
+    try{localStorage.setItem(missionKey,JSON.stringify(missions));localStorage.setItem(progressKey,JSON.stringify(progress));}
+    catch(e){console.warn("[V-Gaming] Progress could not be saved on this device.",e);}
+  }
+  function levelData(){
+    const level=Math.floor(progress.xp/500)+1;
+    const into=progress.xp%500;
+    return {level,into,remaining:500-into};
+  }
+  function renderProgress(){
+    const done=Object.values(missions).filter(Boolean).length;
+    const level=levelData();
+    const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+    set("vgMissionProgress",done+" / 4");
+    set("vgPlayerLevel","LVL "+level.level);
+    set("vgPlayerXp",progress.xp.toLocaleString()+" XP");
+    set("vgPlayerStreak",progress.streak+" 🔥");
+    set("vgXpLevelLabel","LEVEL "+level.level+" PROGRESS");
+    set("vgXpNextLabel",level.into+" / 500 XP");
+    const fill=document.getElementById("vgXpProgressFill");
+    if(fill)fill.style.width=(level.into/5)+"%";
+    const bar=document.getElementById("vgXpProgressBar");
+    if(bar)bar.setAttribute("aria-valuenow",String(level.into));
+    Object.keys(missions).forEach(k=>{
+      const button=document.getElementById("mission"+k.charAt(0).toUpperCase()+k.slice(1));
+      if(button){button.classList.toggle("done",missions[k]);button.setAttribute("aria-pressed",missions[k]?"true":"false");}
+    });
     const reward=document.getElementById("vgMissionReward");
-    if(reward) reward.classList.toggle("hidden",done<4);
-  };
+    if(reward)reward.classList.toggle("hidden",done<4);
+  }
+  function updateStreak(today){
+    if(progress.lastActiveDay===today)return;
+    if(progress.lastActiveDay===shiftDay(today,-1))progress.streak+=1;
+    else progress.streak=1;
+    progress.lastActiveDay=today;
+  }
+  window.updateMissionUI=renderProgress;
   window.completeMission=function(name){
-    missions[name]=true; saveMissions(); updateMissionUI();
-    if(Object.values(missions).every(Boolean)) alert("🏆 Daily Missions complete! +500 XP +100 V-Coins + DAILY WARRIOR badge!");
+    if(!Object.prototype.hasOwnProperty.call(defaults,name)||missions[name])return;
+    missions[name]=true;
+    const today=dayKey();
+    updateStreak(today);
+    progress.xp+=100;
+    if(Object.values(missions).every(Boolean)&&!progress.claimedDays.includes(today)){
+      progress.xp+=100;
+      progress.claimedDays.push(today);
+      progress.claimedDays=progress.claimedDays.slice(-90);
+      if(typeof window.vgToast==="function")window.vgToast("🏆 DAILY WARRIOR UNLOCKED","+500 XP total earned from today's missions.");
+      else alert("🏆 Daily Missions complete! You earned 500 local XP and the DAILY WARRIOR badge.");
+    }else if(typeof window.vgToast==="function"){
+      window.vgToast("MISSION COMPLETE","+100 local XP added to your player level.");
+    }
+    saveAll();
+    renderProgress();
   };
   window.calculateXpTool=function(){
-    const level=Math.max(0,Number(document.getElementById("toolXpLevel").value)||0), pct=Math.min(99,Math.max(0,Number(document.getElementById("toolXpPercent").value)||0));
-    document.getElementById("toolXpResult").textContent="Level "+level+" • "+pct+"% toward level "+(level+1);
+    const level=Math.max(0,Number(document.getElementById("toolXpLevel")?.value)||0);
+    const pct=Math.min(99,Math.max(0,Number(document.getElementById("toolXpPercent")?.value)||0));
+    const result=document.getElementById("toolXpResult");
+    if(result)result.textContent="Level "+level+" • "+pct+"% toward level "+(level+1);
   };
   window.calculateEnchantTool=function(){
-    const base=Math.max(0,Number(document.getElementById("toolEnchantBase").value)||0), uses=Math.max(0,Number(document.getElementById("toolEnchantUses").value)||0);
-    const penalty=Math.min(39,Math.pow(2,uses)-1), total=base+penalty;
-    document.getElementById("toolEnchantResult").textContent="Approx. anvil cost: "+total+" levels";
+    const base=Math.max(0,Number(document.getElementById("toolEnchantBase")?.value)||0),uses=Math.max(0,Number(document.getElementById("toolEnchantUses")?.value)||0);
+    const penalty=Math.min(39,Math.pow(2,uses)-1),total=base+penalty;
+    const result=document.getElementById("toolEnchantResult");if(result)result.textContent="Approx. anvil cost: "+total+" levels";
   };
   window.calculateCoordsTool=function(){
-    const x=Number(document.getElementById("toolCoordX").value)||0,z=Number(document.getElementById("toolCoordZ").value)||0;
-    document.getElementById("toolCoordResult").textContent="Nether: X "+Math.round(x/8)+", Z "+Math.round(z/8)+" • Overworld: X "+(x*8)+", Z "+(z*8);
+    const x=Number(document.getElementById("toolCoordX")?.value)||0,z=Number(document.getElementById("toolCoordZ")?.value)||0;
+    const result=document.getElementById("toolCoordResult");if(result)result.textContent="Nether: X "+Math.round(x/8)+", Z "+Math.round(z/8)+" • Overworld: X "+(x*8)+", Z "+(z*8);
   };
   window.calculateStackTool=function(){
-    const items=Math.max(0,Math.floor(Number(document.getElementById("toolStackItems").value)||0)), size=Math.max(1,Math.floor(Number(document.getElementById("toolStackSize").value)||64));
-    document.getElementById("toolStackResult").textContent=Math.floor(items/size)+" full stack(s) + "+(items%size)+" item(s)";
+    const items=Math.max(0,Math.floor(Number(document.getElementById("toolStackItems")?.value)||0)),size=Math.max(1,Math.floor(Number(document.getElementById("toolStackSize")?.value)||64));
+    const result=document.getElementById("toolStackResult");if(result)result.textContent=Math.floor(items/size)+" full stack(s) + "+(items%size)+" item(s)";
   };
   window.calculateSmeltTool=function(){
-    const items=Math.max(0,Math.floor(Number(document.getElementById("toolSmeltItems").value)||0)), sec=Math.max(1,Number(document.getElementById("toolSmeltSeconds").value)||10);
-    const total=items*sec; document.getElementById("toolSmeltResult").textContent=total+" seconds • "+(total/60).toFixed(1)+" minutes";
+    const items=Math.max(0,Math.floor(Number(document.getElementById("toolSmeltItems")?.value)||0)),sec=Math.max(1,Number(document.getElementById("toolSmeltSeconds")?.value)||10),total=items*sec;
+    const result=document.getElementById("toolSmeltResult");if(result)result.textContent=total+" seconds • "+(total/60).toFixed(1)+" minutes";
   };
   window.calculateRedstoneTool=function(){
-    const count=Math.max(1,Math.floor(Number(document.getElementById("toolRedstoneRepeaters").value)||1)), delay=Math.min(4,Math.max(1,Number(document.getElementById("toolRedstoneDelay").value)||1));
-    const ticks=count*delay; document.getElementById("toolRedstoneResult").textContent=ticks+" redstone ticks • "+(ticks/10).toFixed(1)+" seconds";
+    const count=Math.max(1,Math.floor(Number(document.getElementById("toolRedstoneRepeaters")?.value)||1)),delay=Math.min(4,Math.max(1,Number(document.getElementById("toolRedstoneDelay")?.value)||1)),ticks=count*delay;
+    const result=document.getElementById("toolRedstoneResult");if(result)result.textContent=ticks+" redstone ticks • "+(ticks/10).toFixed(1)+" seconds";
   };
-  window.addEventListener("DOMContentLoaded",function(){updateMissionUI(); calculateXpTool();calculateEnchantTool();calculateCoordsTool();calculateStackTool();calculateSmeltTool();calculateRedstoneTool();});
+  window.addEventListener("DOMContentLoaded",function(){
+    renderProgress();window.calculateXpTool();window.calculateEnchantTool();window.calculateCoordsTool();window.calculateStackTool();window.calculateSmeltTool();window.calculateRedstoneTool();
+  });
 })();
 </script>
 <!-- ================= V-GAMING GEMINI AI CHATBOT ================= -->
