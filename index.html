@@ -1404,25 +1404,26 @@
 
         function normalizeQuizDatasetRow(inputRow) {
             const row = Object.fromEntries(Object.entries(inputRow || {}).map(([key, value]) => [String(key).trim().toLowerCase(), value]));
-            const candidates = [row.q, row.question, row.question_text, row.message, row.prompt]
+            const candidates = [row.q, row.question, row.question_text, row.message, row.prompt, row["question message"]]
                 .filter(value => typeof value === "string" && value.trim());
             let questionMatch = null;
             let optionMatch = null;
+            let matchedCandidate = "";
             for (const candidate of candidates) {
-                const qMatch = candidate.match(/Question:\\s*([\\s\\S]*?)(?=\\s*Options:|$)/i);
-                const oMatch = candidate.match(/Options:\\s*A\\.\\s*([\\s\\S]*?)\\s*B\\.\\s*([\\s\\S]*?)\\s*C\\.\\s*([\\s\\S]*?)\\s*D\\.\\s*([\\s\\S]*?)(?=\\s*Correct Answer:|$)/i);
-                if (qMatch && oMatch) { questionMatch = qMatch; optionMatch = oMatch; break; }
+                const qMatch = candidate.match(/Question:\s*([\s\S]*?)(?=\s*Options:|$)/i);
+                const oMatch = candidate.match(/Options:\s*A\.\s*([\s\S]*?)\s*B\.\s*([\s\S]*?)\s*C\.\s*([\s\S]*?)\s*D\.\s*([\s\S]*?)(?=\s*Correct Answer:|$)/i);
+                if (qMatch && oMatch) { questionMatch = qMatch; optionMatch = oMatch; matchedCandidate = candidate; break; }
             }
             if (!questionMatch || !optionMatch) return null;
             const options = optionMatch.slice(1, 5).map(value => value.trim());
             const answerSource = String(row.a || row.answer || row.correct_answer || candidates.find(value => /Correct Answer:/i.test(value)) || "");
-            const answerMatch = answerSource.match(/(?:Correct Answer:\\s*)?\\b([A-D])\\b\\s*$/i);
+            const answerMatch = answerSource.match(/(?:Correct Answer:\s*)?([A-D])\s*$/i);
             if (options.some(value => !value) || !answerMatch) return null;
-            const q = questionMatch[1].trim().replace(/\\s+/g, " ");
+            const q = questionMatch[1].trim().replace(/\s+/g, " ");
             if (q.length < 12 || options.some(value => value.length > 180)) return null;
-            const meta = String(row.message || row.prompt || "");
-            const difficulty = (meta.match(/Difficulty:\\s*(Easy|Medium|Hard)/i) || [])[1] || "Mixed";
-            const topic = (meta.match(/Topic:\\s*([^\\n]+?)(?:\\s+Key Word:|\\s+Question:|$)/i) || [])[1] || "Minecraft";
+            const meta = String(row["question message"] || row.message || row.prompt || matchedCandidate);
+            const difficulty = (meta.match(/Difficulty:\s*(Easy|Medium|Hard)/i) || [])[1] || "Mixed";
+            const topic = (meta.match(/Topic:\s*([^\n]+?)(?:\s+Key Word:|\s+Question:|$)/i) || [])[1] || "Minecraft";
             return { q, options, answer: answerMatch[1].toUpperCase().charCodeAt(0) - 65, difficulty, topic };
         }
 
