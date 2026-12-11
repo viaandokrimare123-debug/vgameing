@@ -787,6 +787,7 @@
     <!-- Footer -->
     <footer class="border-t border-gray-800/80 py-6 text-center text-xs text-gray-500 mt-12 bg-neon-card/30">
         <p>V-Gaming Hub &bull; Official Channel: <a href="https://www.youtube.com/@travelwithme123m" target="_blank" class="text-neon-pink hover:underline">@travelwithme123m</a> &bull; Verified Server Sign-In</p>
+        <p id="vgVisitorCounter" class="mt-2 text-[11px] text-gray-400" aria-live="polite">👁️ Visitors: counting…</p>
     </footer>
 
     <!-- ================= JAVASCRIPT ================= -->
@@ -806,6 +807,36 @@
                                 "sb_publishable_LJYIhtSx9nbKbt9VjLXkeg_ubMt_KSI"
                             );
                             window.vgSupabase = vgSupabase;
+                            // Privacy-friendly visitor counter: random browser ID, no IP or personal data.
+                            (async function trackVgVisitor(){
+                                try {
+                                    const storageKey = "vg_visitor_id_v1";
+                                    let visitorId = localStorage.getItem(storageKey);
+                                    if (!visitorId) {
+                                        visitorId = (window.crypto && crypto.randomUUID)
+                                            ? crypto.randomUUID()
+                                            : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+                                                const r = Math.random() * 16 | 0;
+                                                return (c === "x" ? r : (r & 3 | 8)).toString(16);
+                                            });
+                                        localStorage.setItem(storageKey, visitorId);
+                                    }
+                                    await window.vgSupabase.from("vg_visitor_events").insert({
+                                        visitor_id: visitorId,
+                                        page_path: location.pathname.slice(0, 300) || "/"
+                                    });
+                                    const { data, error } = await window.vgSupabase.rpc("vg_visitor_summary");
+                                    const counter = document.getElementById("vgVisitorCounter");
+                                    if (!error && data && data.length && counter) {
+                                        counter.textContent = "👁️ " + Number(data[0].unique_visitors).toLocaleString() +
+                                            " visitors · " + Number(data[0].total_page_views).toLocaleString() + " page views";
+                                    } else if (counter) {
+                                        counter.textContent = "👁️ Visitor count unavailable";
+                                    }
+                                } catch (error) {
+                                    console.warn("[V-Gaming] Visitor tracking unavailable:", error);
+                                }
+                            })();
                             window.vgEnsureActiveAuth = async function(){
                                 try {
                                     const response = await window.vgSupabase.auth.getSession();
