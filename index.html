@@ -3799,8 +3799,8 @@ function renderMobTable() {
   async function loadMissionAdminQueue(client,user){
     const panel=document.getElementById("vgMissionAdminPanel"),list=document.getElementById("vgMissionAdminList");
     if(!panel||!list)return;
-    const {data:adminRow,error:adminError}=await client.from("vg_admins").select("user_id").eq("user_id",user.id).maybeSingle();
-    if(adminError||!adminRow){panel.classList.add("hidden");return;}
+    const {data:isAdmin,error:adminError}=await client.rpc("vg_is_daily_mission_admin");
+    if(adminError||isAdmin!==true){panel.classList.add("hidden");return;}
     panel.classList.remove("hidden");list.replaceChildren();
     const {data,error}=await client.from("vg_daily_mission_submissions")
       .select("id,user_id,mission_id,mission_date,evidence_note,evidence_url,created_at")
