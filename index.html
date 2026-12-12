@@ -3841,19 +3841,27 @@ function renderMobTable() {
       const title=document.createElement("b");title.className="block text-xs text-white";title.textContent=(missionNames[row.mission_id]||row.mission_id)+" · "+row.mission_date;
       const owner=document.createElement("p");owner.className="mt-1 text-[10px] text-gray-400";owner.textContent="Player: "+row.user_id;
       const note=document.createElement("p");note.className="mt-2 text-xs text-gray-200";note.textContent=row.evidence_note;
-      if(row.evidence_url){const link=document.createElement("a");link.className="mt-2 inline-block text-xs text-neon-cyan underline";link.href=row.evidence_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open submitted evidence";card.appendChild(link);}else{const proof=document.createElement("p");proof.className="mt-2 text-[10px] text-amber-300";proof.textContent="In-site quiz result · review score details above";card.appendChild(proof);}
+      card.append(title,owner,note);
+      if(row.evidence_url){
+        const link=document.createElement("a");link.className="mt-2 inline-block text-xs text-neon-cyan underline";link.href=row.evidence_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open submitted evidence";card.appendChild(link);
+        const preview=document.createElement("img");preview.className="mt-2 max-h-56 max-w-full rounded-lg border border-gray-700 object-contain";preview.src=row.evidence_url;preview.alt="Submitted mission evidence preview";preview.loading="lazy";preview.referrerPolicy="no-referrer";preview.onerror=()=>preview.remove();card.appendChild(preview);
+        const warning=document.createElement("p");warning.className="mt-2 text-[10px] text-amber-300";warning.textContent="Check that this is original gameplay evidence, not a Google/search image, stock image, or another player's screenshot.";card.appendChild(warning);
+      }else{const proof=document.createElement("p");proof.className="mt-2 text-[10px] text-amber-300";proof.textContent="In-site quiz result · review score details above";card.appendChild(proof);}
       const actions=document.createElement("div");actions.className="mt-3 flex gap-2";
       const approve=document.createElement("button");approve.className="rounded-md bg-green-500 px-3 py-2 text-xs font-bold text-black";approve.textContent="VERIFY +100 XP";
       const reject=document.createElement("button");reject.className="rounded-md border border-red-400 px-3 py-2 text-xs font-bold text-red-300";reject.textContent="REJECT";
+      const selfReview=row.user_id===user.id;
+      if(selfReview){approve.disabled=true;approve.title="Another admin must review your own submission";const blocked=document.createElement("p");blocked.className="text-xs text-red-300";blocked.textContent="Self-review blocked: another admin must verify this submission.";card.appendChild(blocked);}
       const review=async approved=>{
         approve.disabled=true;reject.disabled=true;
-        const {error:reviewError}=await client.rpc("vg_review_daily_mission_submission",{p_submission_id:row.id,p_approved:approved,p_review_note:approved?"Evidence accepted":"Evidence did not sufficiently prove completion"});
-        if(reviewError){setText("vgMissionFeedback","Review failed: "+reviewError.message);approve.disabled=false;reject.disabled=false;return;}
+        const {error:reviewError}=await client.rpc("vg_review_daily_mission_submission",{p_submission_id:row.id,p_approved:approved,p_review_note:approved?"Original gameplay evidence checked by reviewer":"Evidence did not sufficiently prove completion"});
+        if(reviewError){setText("vgMissionFeedback","Review failed: "+reviewError.message);approve.disabled=selfReview;reject.disabled=false;return;}
         setText("vgMissionFeedback",approved?"Mission verified. XP awarded by Supabase.":"Submission rejected. Player may resubmit.");
         await loadMissionProgress();
       };
-      approve.addEventListener("click",()=>review(true));reject.addEventListener("click",()=>review(false));
-      actions.append(approve,reject);card.append(title,owner,note,link,actions);list.appendChild(card);
+      if(!selfReview)approve.addEventListener("click",()=>review(true));
+      reject.addEventListener("click",()=>review(false));
+      actions.append(approve,reject);card.appendChild(actions);list.appendChild(card);
     });
   }
   window.addEventListener("vg-auth-ready",loadMissionProgress);
