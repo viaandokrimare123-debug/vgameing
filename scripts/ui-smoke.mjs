@@ -46,9 +46,9 @@ try {
       const ids=["vgTaskbar","vgCoinLauncher","vgChatButton","vgQuestWidget","vgEliteBtn"];
       const boxes=ids.map(id=>{const el=document.getElementById(id);if(!el)return null;const style=getComputedStyle(el),r=el.getBoundingClientRect();if(style.display==="none"||style.visibility==="hidden"||!r.width||!r.height)return null;return {id,left:r.left,right:r.right,top:r.top,bottom:r.bottom};}).filter(Boolean);
       const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
-      return boxes.flatMap((a,i)=>boxes.slice(i+1).filter(b=>overlap(a,b)).map(b=>a.id+" / "+b.id));
+      return {pairs:boxes.flatMap((a,i)=>boxes.slice(i+1).filter(b=>overlap(a,b)).map(b=>a.id+" / "+b.id)),boxes};
     });
-    if(collisions.length) throw new Error("Mobile dock controls overlap at "+width+"px: "+collisions.join(", "));
+    if(collisions.pairs.length) throw new Error("Mobile dock controls overlap at "+width+"px: "+collisions.pairs.join(", ")+"; "+JSON.stringify(collisions.boxes));
   }
   await page.setViewportSize({width:390,height:844});
   await page.locator("#vgMobileMenuButton").click();
