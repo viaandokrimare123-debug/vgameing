@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   responsive-interactions:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +40,8 @@ jobs:
           node-version: 20
       - name: Install browser test runner
         run: npm install --no-save playwright@1.56.1
+      - name: Check UI test syntax
+        run: node --check scripts/ui-smoke.mjs
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Verify responsive pages and core interactions
