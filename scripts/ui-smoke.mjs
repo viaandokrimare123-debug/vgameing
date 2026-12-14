@@ -51,7 +51,26 @@ try {
   await page.locator('#navLinks button[data-tab="tools"]').click();
   await page.locator("#tab-tools .vg-tool-card button").first().click();
   if (!(await page.locator("#toolXpResult").textContent()).trim()) throw new Error("Minecraft XP calculator did not return a result");
-  console.log("Hub navigation, mobile menu, arcade launch/exit and calculator interactions passed");
+  await page.locator("#vgMobileMenuButton").click();
+  await page.locator('#navLinks button[data-tab="challenges"]').click();
+  await page.locator('#tab-challenges button[onclick="generateChallenge()"]').click();
+  if ((await page.locator("#challengeText").textContent()).includes("Click generate")) throw new Error("Challenge generator did not produce a challenge");
+
+  await page.locator("#vgMobileMenuButton").click();
+  await page.locator('#navLinks button[data-tab="community"]').click();
+  await page.locator("#tab-community .community-tab").nth(1).click();
+  if (!(await page.locator("#community-panel-redstone").isVisible()) || !(await page.locator("#rsResult").textContent()).trim()) throw new Error("Redstone Lab calculator did not open or calculate");
+  console.log("Hub navigation, mobile menu, Arcade, XP calculator, challenge generator and Redstone Lab interactions passed");
+
+  await page.goto(base + "/creator-tools/",{waitUntil:"domcontentloaded"});
+  await page.locator("#hookTopic").fill("V-GAMEING test");
+  await page.locator('button[onclick="makeHook()"]').click();
+  if ((await page.locator("#hookResult").textContent()).includes("Your hooks will appear here")) throw new Error("Creator hook generator did not produce a result");
+
+  await page.goto(base + "/minecraft-skin-maker/",{waitUntil:"domcontentloaded"});
+  await page.locator('[data-preset="ninja"]').click();
+  if (!(await page.locator("#status").textContent()).includes("Shadow Ninja")) throw new Error("Skin Maker preset selection failed");
+  console.log("Creator hook generation and Skin Maker preset selection passed");
 
   await page.goto(base + "/python-lab.html",{waitUntil:"domcontentloaded"});
   await page.locator('[data-example="hello"]').click();
