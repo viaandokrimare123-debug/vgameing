@@ -69,7 +69,28 @@ try {
       if(layout.width>width+2) throw new Error("Hub section overflows at "+width+"px: "+tab+" ("+layout.width+"px)");
     }
   }
-  console.log("All accessible hub sections opened without horizontal overflow at 390px, 768px and 1280px");
+console.log("All accessible hub sections opened without horizontal overflow at 390px, 768px and 1280px");
+  await page.setViewportSize({width:390,height:844});
+  const mobileDialogs=[
+    {id:"loginModal",panel:""},
+    {id:"gamerTagModal",panel:""},
+    {id:"vgFriendChatModal",panel:""},
+    {id:"vgSeedModal",panel:".vg-seed-window"}
+  ];
+  for(const dialog of mobileDialogs){
+    const bounds=await page.locator("#"+dialog.id).evaluate((overlay,{panelSelector})=>{
+      overlay.classList.remove("hidden");
+      overlay.classList.add("open");
+      overlay.style.display="flex";
+      const panel=panelSelector?overlay.querySelector(panelSelector):overlay.firstElementChild;
+      const box=panel.getBoundingClientRect();
+      return {align:getComputedStyle(overlay).alignItems,left:box.left,right:box.right,top:box.top,bottom:box.bottom};
+    },{panelSelector:dialog.panel});
+    if(bounds.align!=="flex-end"||bounds.left<0||bounds.right>391||bounds.top<0||bounds.bottom>845) throw new Error("Mobile dialog does not fit the bottom-sheet layout: "+dialog.id+" "+JSON.stringify(bounds));
+    await page.locator("#"+dialog.id).evaluate(el=>{el.classList.add("hidden");el.classList.remove("open");el.style.display="";});
+  }
+  console.log("Login, Gamer Tag, friend chat and seed preview fit the mobile bottom-sheet layout without backend actions");
+
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>window.switchTab("settings"));
   const originalLight=await page.locator("body").evaluate(el=>el.classList.contains("vg-light"));
