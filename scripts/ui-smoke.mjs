@@ -40,10 +40,15 @@ try {
 
   await page.goto(base + "/",{waitUntil:"domcontentloaded"});
   await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>{
+    let button=document.getElementById("vgOwnerQuickAccess");
+    if(!button){button=document.createElement("button");button.id="vgOwnerQuickAccess";button.textContent="OWNER HQ";document.body.appendChild(button);}
+    button.classList.add("vg-owner-ready");
+  });
   for (const width of [390,768,1280]) {
     await page.setViewportSize({width,height:844});
     const collisions = await page.evaluate(() => {
-      const ids=["vgTaskbar","vgCoinLauncher","vgChatButton","vgQuestWidget","vgEliteBtn"];
+      const ids=["vgTaskbar","vgCoinLauncher","vgChatButton","vgQuestWidget","vgEliteBtn","vgOwnerQuickAccess"];
       const boxes=ids.map(id=>{const el=document.getElementById(id);if(!el)return null;const style=getComputedStyle(el),r=el.getBoundingClientRect();if(style.display==="none"||style.visibility==="hidden"||!r.width||!r.height)return null;return {id,left:r.left,right:r.right,top:r.top,bottom:r.bottom};}).filter(Boolean);
       const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
       return {pairs:boxes.flatMap((a,i)=>boxes.slice(i+1).filter(b=>overlap(a,b)).map(b=>a.id+" / "+b.id)),boxes};

@@ -4786,6 +4786,13 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
   #vgEliteBtn{display:none}
   #vgQuestWidget{right:12px;bottom:calc(184px + env(safe-area-inset-bottom)) !important;width:min(320px,calc(100vw - 24px))}
 }
+#vgOwnerQuickAccess{left:18px;bottom:calc(158px + env(safe-area-inset-bottom))}
+@media(max-width:720px){
+  #vgOwnerQuickAccess{left:10px;bottom:calc(146px + env(safe-area-inset-bottom));max-width:calc(100vw - 20px);padding:9px 11px}
+}
+@media(min-width:721px) and (max-width:1024px){
+  #vgOwnerQuickAccess{left:12px;bottom:calc(156px + env(safe-area-inset-bottom))}
+}
 @media(prefers-reduced-motion:reduce){
   #vgTaskbar .vg-task-btn{transition:none}
 }
