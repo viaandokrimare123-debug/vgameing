@@ -80,6 +80,27 @@ try {
   await page.locator('#tab-arcade button[onclick*="launchGame"]').first().click();
   if (!(await page.locator("#gameplayContainer").isVisible())) throw new Error("Reaction game did not open");
   await page.locator('#gameplayContainer button[onclick="exitGame()"]').click();
+  for (const width of [390,768,1280]) {
+    await page.setViewportSize({width,height:844});
+    await page.locator("#vgCoinLauncher").click();
+    if (!(await page.locator("#vgCoinOverlay").getAttribute("class")).includes("vg-open")) throw new Error("V-Coin economy did not open");
+    const coinBounds=await page.locator("#vgCoinPanel").boundingBox();
+    if(!coinBounds||coinBounds.x<0||coinBounds.y<0||coinBounds.x+coinBounds.width>width+1||coinBounds.y+coinBounds.height>844+1) throw new Error("V-Coin panel escaped the viewport at "+width+"px");
+    await page.locator("#vgCoinClose").click();
+    if ((await page.locator("#vgCoinOverlay").getAttribute("class")).includes("vg-open")) throw new Error("V-Coin economy did not close");
+    if(width<=1024) await page.locator('#vgTaskbar button[onclick*="vgEliteBtn"]').click();
+    else await page.locator("#vgEliteBtn").click();
+    if (!(await page.locator("#vgElitePanel").getAttribute("class")).includes("open")) throw new Error("Player Core did not open at "+width+"px");
+    const coreBounds=await page.locator(".vg-elite-wrap").boundingBox();
+    if(!coreBounds||coreBounds.x<0||coreBounds.x+coreBounds.width>width+1) throw new Error("Player Core escaped the viewport at "+width+"px");
+    await page.locator("#vgEliteClose").click();
+    await page.locator("#vgQuestToggle").click();
+    if(await page.locator("#vgQuestToggle").getAttribute("aria-expanded")!=="true"||!(await page.locator("#vgQuestBody").isVisible())) throw new Error("Quest panel did not expand at "+width+"px");
+    await page.locator("#vgQuestToggle").click();
+    if(await page.locator("#vgQuestToggle").getAttribute("aria-expanded")!=="false") throw new Error("Quest panel did not collapse at "+width+"px");
+  }
+  console.log("V-Coin, Player Core and quest controls opened, fit and closed at 390px, 768px and 1280px");
+  await page.setViewportSize({width:390,height:844});
   await page.locator("#vgMobileMenuButton").click();
   await page.locator('#navLinks button[data-tab="tools"]').click();
   await page.locator("#tab-tools .vg-tool-card button").first().click();

@@ -78,6 +78,38 @@ body.vg-ui-page:before{background-image:linear-gradient(rgba(255,255,255,.018) 1
 .vg-ui-hub #vgCoinOverlay{backdrop-filter:blur(12px)}
 .vg-ui-hub #vgCoinPanel,.vg-ui-hub #vgOwnerConsoleMount>div{border:1px solid rgba(0,243,255,.2);border-radius:22px;background:linear-gradient(145deg,#151d30,#0b101b);box-shadow:var(--vg-shadow)}
 .vg-ui-hub #vgOwnerConsoleMount [class*=card],.vg-ui-hub #vgOwnerConsoleMount [class*=panel]{border-radius:16px}
+.vg-ui-hub #vgCoinPanel .vgce-card{
+  border-color:rgba(107,137,184,.28);
+  border-radius:17px;
+  background:linear-gradient(145deg,rgba(20,31,49,.98),rgba(10,16,28,.98));
+  box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 30px rgba(0,0,0,.18);
+  transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.vg-ui-hub #vgCoinPanel .vgce-card:hover{border-color:rgba(0,243,255,.4);transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,.28),0 0 22px rgba(0,243,255,.08)}
+.vg-ui-hub #vgCoinPanel .vgce-muted{color:#a6b2c6;line-height:1.55}
+.vg-ui-hub #vgCoinPanel .vgce-btn{min-height:42px;padding:10px 13px;border-radius:12px;font-size:11px;letter-spacing:.035em}
+.vg-ui-hub #vgCoinPanel .vgce-btn:focus-visible,.vg-ui-hub #vgElitePanel button:focus-visible{outline:2px solid var(--vg-cyan);outline-offset:3px}
+.vg-ui-hub #vgElitePanel .vg-elite-wrap{border-color:rgba(0,243,255,.28);background:radial-gradient(ellipse at 92% 0%,rgba(106,76,198,.16),transparent 38%),linear-gradient(145deg,#141d30,#0b101b);box-shadow:0 28px 80px rgba(0,0,0,.48)}
+.vg-ui-hub #vgElitePanel .vg-elite-card{border-color:rgba(105,130,172,.28);background:linear-gradient(145deg,rgba(20,29,47,.97),rgba(10,15,26,.97));box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 28px rgba(0,0,0,.18)}
+.vg-ui-hub #vgElitePanel .vg-elite-btn{min-height:40px;padding:9px 12px;border-radius:11px;transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.vg-ui-hub #vgQuestWidget .vgq-shell{border-color:rgba(0,243,255,.32);border-radius:18px;background:linear-gradient(145deg,rgba(18,27,43,.98),rgba(9,14,24,.98));box-shadow:0 18px 44px rgba(0,0,0,.34),0 0 24px rgba(0,243,255,.08)}
+.vg-ui-hub #vgQuestWidget .vgq-head{border-bottom:1px solid rgba(255,255,255,.07)}
+.vg-ui-hub #vgQuestWidget .vgq-toggle{min-height:36px;padding:7px 11px;border-radius:10px}
+.vg-ui-hub #vgOwnerConsoleMount{min-width:0;max-width:100%}
+.vg-ui-hub #vgOwnerConsoleMount table{max-width:100%;overflow-x:auto;border-color:rgba(111,136,177,.24)}
+.vg-ui-hub #vgOwnerConsoleMount th,.vg-ui-hub #vgOwnerConsoleMount td{border-color:rgba(111,136,177,.2)}
+.vg-ui-hub #vgOwnerConsoleMount input,.vg-ui-hub #vgOwnerConsoleMount select,.vg-ui-hub #vgOwnerConsoleMount textarea{min-height:42px;border-radius:11px}
+.vg-ui-hub #vgOwnerConsoleMount button:not(:disabled){min-height:38px;border-radius:10px}
+@media(max-width:720px){
+  .vg-ui-hub #vgCoinOverlay{padding:10px}
+  .vg-ui-hub #vgCoinPanel{width:100%;max-height:calc(100dvh - 20px);padding:15px;border-radius:18px}
+  .vg-ui-hub #vgCoinPanel .vgce-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .vg-ui-hub #vgCoinPanel .vgce-card{padding:13px}
+  .vg-ui-hub #vgElitePanel{padding:10px;overscroll-behavior:contain}
+  .vg-ui-hub #vgElitePanel .vg-elite-wrap{margin:6px auto;padding:15px;border-radius:19px}
+  .vg-ui-hub #vgOwnerConsoleMount{overflow-x:auto;overscroll-behavior-inline:contain}
+  .vg-ui-hub #vgOwnerConsoleMount table{min-width:580px}
+}
 
 /* Creator Studio keeps its workspace tools while sharing the hub finish. */
 .vg-ui-creator .studio-sidebar{background:rgba(8,13,24,.96);border-color:rgba(93,122,165,.25);box-shadow:12px 0 42px rgba(0,0,0,.18);backdrop-filter:blur(18px)}
@@ -119,6 +151,9 @@ body.vg-ui-page:before{background-image:linear-gradient(rgba(255,255,255,.018) 1
 .vg-ui-hub.vg-light{background-color:#eef2ff;background-image:linear-gradient(180deg,#f5f7ff,#e8edf8);color:#111827}
 .vg-ui-hub.vg-light .vg-home-hero{background:linear-gradient(135deg,#fff,#e9f4ff 55%,#f0eaff)!important}
 .vg-ui-hub.vg-light .vg-home-hero p{color:#46556c}
+.vg-ui-hub.vg-light #vgCoinPanel .vgce-card,.vg-ui-hub.vg-light #vgElitePanel .vg-elite-card{background:linear-gradient(145deg,#fff,#eef3fa);border-color:rgba(71,91,124,.2);color:#172033}
+.vg-ui-hub.vg-light #vgCoinPanel .vgce-muted{color:#53627a}
+.vg-ui-hub.vg-light #vgQuestWidget .vgq-shell{background:linear-gradient(145deg,#fff,#eef3fa);color:#172033}
 .vg-ui-hub.vg-light .vg-setting-row{background:#fff}
 .vg-ui-page .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.vg-ui-page *,.vg-ui-page *:before,.vg-ui-page *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
