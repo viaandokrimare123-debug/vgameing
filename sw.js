@@ -1,4 +1,4 @@
-const VERSION = "vgameing-pwa-v4-auto-update";
+const VERSION = "vgameing-pwa-v5-iconic-ui";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
@@ -14,6 +14,7 @@ const APP_FILES = [
   "./assets/favicon.png",
   "./assets/pwa-icon.svg",
   "./assets/vgameing-logo.svg",
+  "./assets/vgameing-ui.css",
   "./boss-fight.js"
 ].map(path => new URL(path, SCOPE_URL).href);
 
