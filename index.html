@@ -170,7 +170,7 @@
             </div>
             
             <nav id="navLinks" class="hidden md:flex flex-wrap items-center justify-center gap-1 sm:gap-2 text-xs font-bold uppercase tracking-wider">
-                <button onclick="switchTab('home')" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan bg-neon-cyan/10 border border-neon-cyan/30" data-tab="home">Home</button>
+                <button onclick="switchTab('home')" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan bg-neon-cyan/10 border border-neon-cyan/30" data-tab="home" aria-current="page">Home</button>
                 <button onclick="switchTab('challenges')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="challenges">Challenges</button>
                 <button onclick="switchTab('quiz')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="quiz">Daily Quiz</button>
                 <button onclick="switchTab('arcade')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="arcade">Arcade</button>
@@ -1397,6 +1397,12 @@
             targetSection.style.setProperty('visibility', 'visible');
             targetSection.style.setProperty('opacity', '1');
             window.vgActiveTab = tabId;
+            document.querySelectorAll('#vgTaskbar .vg-task-btn[data-tab]').forEach(function (button) {
+                const isActive = button.dataset.tab === tabId;
+                button.classList.toggle('is-active', isActive);
+                if (isActive) button.setAttribute('aria-current', 'page');
+                else button.removeAttribute('aria-current');
+            });
 
             if (tabId === 'seeds') {
                 try {
@@ -3389,13 +3395,13 @@ function renderMobTable() {
   @media(hover:none) and (pointer:coarse){button,a{ -webkit-tap-highlight-color:transparent }button{touch-action:manipulation}}
 </style>
 <nav id="vgTaskbar" aria-label="V-Gaming quick navigation">
-  <button class="vg-task-btn" data-mobile-primary="true" onclick="switchTab('home')"><span>🏠</span>Home</button>
-  <button class="vg-task-btn" onclick="switchTab('challenges')"><span>🎲</span>Challenges</button>
-  <button class="vg-task-btn" onclick="switchTab('quiz')"><span>🧠</span>Quiz</button>
-  <button class="vg-task-btn" data-mobile-primary="true" onclick="switchTab('arcade')"><span>🎮</span>Arcade</button>
-  <button class="vg-task-btn" data-mobile-primary="true" onclick="switchTab('seeds')"><span>🌱</span>Seeds</button>
-  <button class="vg-task-btn" onclick="switchTab('community')"><span>🧩</span>Community</button>
-  <button class="vg-task-btn" onclick="switchTab('leaderboard')"><span>🏆</span>Ranks</button>
+  <button class="vg-task-btn is-active" data-tab="home" aria-current="page" data-mobile-primary="true" onclick="switchTab('home')"><span>🏠</span>Home</button>
+  <button class="vg-task-btn" data-tab="challenges" onclick="switchTab('challenges')"><span>🎲</span>Challenges</button>
+  <button class="vg-task-btn" data-tab="quiz" onclick="switchTab('quiz')"><span>🧠</span>Quiz</button>
+  <button class="vg-task-btn" data-tab="arcade" data-mobile-primary="true" onclick="switchTab('arcade')"><span>🎮</span>Arcade</button>
+  <button class="vg-task-btn" data-tab="seeds" data-mobile-primary="true" onclick="switchTab('seeds')"><span>🌱</span>Seeds</button>
+  <button class="vg-task-btn" data-tab="community" onclick="switchTab('community')"><span>🧩</span>Community</button>
+  <button class="vg-task-btn" data-tab="leaderboard" onclick="switchTab('leaderboard')"><span>🏆</span>Ranks</button>
   <div class="vg-task-divider"></div>
   <button class="vg-task-btn" type="button" onclick="vgToggleMusicPanel()"><span>⚙️</span>Settings</button>
   <button class="vg-task-btn vg-ai-task" type="button" onclick="document.getElementById('vgChatButton').click()"><span>🤖</span>AI</button>
@@ -4727,6 +4733,38 @@ if ("serviceWorker" in navigator) {
 </script>
 <!-- Arcade Expansion removed: original three games remain in the main Arcade. -->
 <script src="./arcade-career.js" defer></script>
+
+<style id="vg-mobile-dock-overrides">
+/* Mobile controls sit above the thumb dock and respect device safe areas. */
+body{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+#vgTaskbar{bottom:max(7px,env(safe-area-inset-bottom));scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#vgTaskbar::-webkit-scrollbar{display:none}
+#vgTaskbar .vg-task-btn.is-active{color:#ecfeff;background:linear-gradient(135deg,rgba(0,243,255,.2),rgba(132,105,255,.18));border-color:rgba(0,243,255,.55);box-shadow:inset 0 0 0 1px rgba(0,243,255,.12),0 0 18px rgba(0,243,255,.16)}
+#vgTaskbar .vg-task-btn:focus-visible{outline:2px solid #00f3ff;outline-offset:2px}
+@media(max-width:720px){
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  #vgTaskbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:3px}
+  #vgTaskbar .vg-task-btn[data-mobile-primary="true"]{width:100%;min-width:0;max-width:none;min-height:56px;flex:none}
+  #vgCoinLauncher{left:10px;bottom:calc(84px + env(safe-area-inset-bottom));padding:9px 11px}
+  #vgChatButton{right:12px;bottom:calc(84px + env(safe-area-inset-bottom));width:56px;height:56px}
+  #vgQuestWidget{right:10px;bottom:calc(154px + env(safe-area-inset-bottom));width:min(320px,calc(100vw - 20px))}
+  #vgChatWindow{right:10px;bottom:calc(150px + env(safe-area-inset-bottom));width:calc(100vw - 20px);height:min(540px,calc(100dvh - 184px));max-height:calc(100dvh - 184px)}
+  #vgCoinPanel{max-height:calc(100dvh - 28px);padding:13px}
+  main>section{scroll-margin-top:86px}
+}
+@media(min-width:721px) and (max-width:1024px){
+  #vgTaskbar{width:calc(100vw - 24px);justify-content:flex-start;overflow-x:auto;overflow-y:hidden;gap:4px}
+  #vgTaskbar .vg-task-btn{flex:0 0 72px;min-width:0;max-width:none;padding:8px 4px}
+  #vgTaskbar .vg-task-btn span{font-size:19px}
+  #vgCoinLauncher{left:12px;bottom:calc(88px + env(safe-area-inset-bottom))}
+  #vgChatButton{right:14px;bottom:calc(88px + env(safe-area-inset-bottom))}
+  #vgEliteBtn{display:none}
+  #vgQuestWidget{right:12px;bottom:calc(164px + env(safe-area-inset-bottom));width:min(320px,calc(100vw - 24px))}
+}
+@media(prefers-reduced-motion:reduce){
+  #vgTaskbar .vg-task-btn{transition:none}
+}
+</style>
 </body>
 </html>
 

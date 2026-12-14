@@ -40,10 +40,22 @@ try {
 
   await page.goto(base + "/",{waitUntil:"domcontentloaded"});
   await page.setViewportSize({width:390,height:844});
+  for (const width of [390,768,1280]) {
+    await page.setViewportSize({width,height:844});
+    const collisions = await page.evaluate(() => {
+      const ids=["vgTaskbar","vgCoinLauncher","vgChatButton","vgQuestWidget","vgEliteBtn"];
+      const boxes=ids.map(id=>{const el=document.getElementById(id);if(!el)return null;const style=getComputedStyle(el),r=el.getBoundingClientRect();if(style.display==="none"||style.visibility==="hidden"||!r.width||!r.height)return null;return {id,left:r.left,right:r.right,top:r.top,bottom:r.bottom};}).filter(Boolean);
+      const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+      return boxes.flatMap((a,i)=>boxes.slice(i+1).filter(b=>overlap(a,b)).map(b=>a.id+" / "+b.id));
+    });
+    if(collisions.length) throw new Error("Mobile dock controls overlap at "+width+"px: "+collisions.join(", "));
+  }
+  await page.setViewportSize({width:390,height:844});
   await page.locator("#vgMobileMenuButton").click();
   if (await page.locator("#vgMobileMenuButton").getAttribute("aria-expanded") !== "true") throw new Error("Mobile menu did not announce its open state");
   await page.locator('#navLinks button[data-tab="arcade"]').click();
   if (await page.locator("#tab-arcade").getAttribute("aria-hidden") !== "false") throw new Error("Arcade navigation failed");
+  if (await page.locator('#vgTaskbar .vg-task-btn[data-tab="arcade"]').getAttribute("aria-current") !== "page") throw new Error("Quick dock active state did not follow Arcade");
   await page.locator('#tab-arcade button[onclick*="launchGame"]').first().click();
   if (!(await page.locator("#gameplayContainer").isVisible())) throw new Error("Reaction game did not open");
   await page.locator('#gameplayContainer button[onclick="exitGame()"]').click();
