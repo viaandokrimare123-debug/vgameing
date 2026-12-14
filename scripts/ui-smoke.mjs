@@ -50,7 +50,23 @@ try {
     });
     if(collisions.pairs.length) throw new Error("Mobile dock controls overlap at "+width+"px: "+collisions.pairs.join(", ")+"; "+JSON.stringify(collisions.boxes));
   }
+  const hubTabs=["settings","home","challenges","quiz","arcade","seeds","boss-fight","tools","community","leaderboard","youtube","shorts"];
+  for (const width of [390,768,1280]) {
+    await page.setViewportSize({width,height:844});
+    for (const tab of hubTabs) {
+      await page.evaluate(tab=>window.switchTab(tab),tab);
+      await page.waitForTimeout(60);
+      const layout=await page.evaluate(tab=>{
+        const section=document.getElementById("tab-"+tab);
+        return {visible:!!section&&section.getAttribute("aria-hidden")==="false",width:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)};
+      },tab);
+      if(!layout.visible) throw new Error("Hub section did not open: "+tab);
+      if(layout.width>width+2) throw new Error("Hub section overflows at "+width+"px: "+tab+" ("+layout.width+"px)");
+    }
+  }
+  console.log("All accessible hub sections opened without horizontal overflow at 390px, 768px and 1280px");
   await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>window.switchTab("home"));
   await page.locator("#vgMobileMenuButton").click();
   if (await page.locator("#vgMobileMenuButton").getAttribute("aria-expanded") !== "true") throw new Error("Mobile menu did not announce its open state");
   await page.locator('#navLinks button[data-tab="arcade"]').click();
