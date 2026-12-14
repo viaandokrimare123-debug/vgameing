@@ -196,3 +196,99 @@ body.vg-ui-page:before{background-image:linear-gradient(rgba(255,255,255,.018) 1
 .vg-ui-hub.vg-light #tab-arcade #arcadeMenu>div.grid>div,.vg-ui-hub.vg-light #tab-arcade #gameplayContainer,.vg-ui-hub.vg-light #tab-arcade #gameArena,.vg-ui-hub.vg-light #tab-tools .vg-tool-card{background:linear-gradient(145deg,#fff,#f1f5fa)!important;color:#111827!important}
 .vg-ui-hub.vg-light #tab-home #vgYoutubeMilestoneCard{background:linear-gradient(140deg,#fff,#edf3fb)!important}
 .vg-ui-hub.vg-no-neon .vg-home-hero,.vg-ui-hub.vg-no-neon #tab-home [aria-label="Quick access tools"]>div:nth-of-type(2)>a,.vg-ui-hub.vg-no-neon #tab-home [aria-label="Quick access tools"]>div:nth-of-type(2)>button,.vg-ui-hub.vg-no-neon #tab-arcade #arcadeMenu>div.grid>div{box-shadow:none!important}
+
+/* Mobile-first sheets for dialogs and floating chat. */
+.vg-ui-hub #loginModal,
+.vg-ui-hub #gamerTagModal,
+.vg-ui-hub #vgFriendChatModal,
+.vg-ui-hub #vgSeedModal,
+.vg-ui-hub #vgCoinOverlay,
+.vg-ui-hub #vgElitePanel{
+  overscroll-behavior:contain;
+}
+.vg-ui-hub #loginModal>div,
+.vg-ui-hub #gamerTagModal>div{
+  border-color:rgba(0,243,255,.36);
+  box-shadow:0 24px 70px rgba(0,0,0,.52),0 0 28px rgba(0,243,255,.08);
+}
+.vg-ui-hub #vgSeedModal .vg-seed-window{
+  border-color:rgba(0,243,255,.32);
+  background:radial-gradient(ellipse at 90% 0%,rgba(112,0,255,.14),transparent 45%),linear-gradient(145deg,#121b2d,#0b1019);
+  box-shadow:var(--vg-shadow),0 0 28px rgba(0,243,255,.07);
+}
+@media(max-width:720px){
+  .vg-ui-hub #loginModal,
+  .vg-ui-hub #gamerTagModal,
+  .vg-ui-hub #vgFriendChatModal,
+  .vg-ui-hub #vgSeedModal{
+    align-items:flex-end!important;
+    padding:10px 10px calc(10px + env(safe-area-inset-bottom))!important;
+  }
+  .vg-ui-hub #loginModal>div,
+  .vg-ui-hub #gamerTagModal>div{
+    width:min(100%,480px);
+    max-height:calc(100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin:0 auto;
+    overflow-y:auto;
+    padding:20px!important;
+    border-radius:23px 23px 14px 14px!important;
+  }
+  .vg-ui-hub #vgFriendChatModal>div{
+    width:100%;
+    max-width:none;
+    height:min(78vh,680px);
+    height:min(78dvh,680px);
+    max-height:calc(100vh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin:0;
+    border-radius:23px 23px 14px 14px;
+  }
+  .vg-ui-hub #vgSeedModal .vg-seed-window{
+    width:100%;
+    max-height:calc(100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y:auto;
+    padding:18px;
+    border-radius:23px 23px 14px 14px;
+  }
+  .vg-ui-hub #vgCoinOverlay{
+    align-items:flex-end;
+    padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  .vg-ui-hub #vgCoinPanel{
+    max-height:calc(100vh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height:calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-radius:23px 23px 14px 14px;
+    padding:16px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+  .vg-ui-hub #vgElitePanel{
+    padding:max(8px,env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  .vg-ui-hub #vgElitePanel .vg-elite-wrap{
+    max-height:calc(100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y:auto;
+    margin:0 auto;
+    padding:16px;
+  }
+  .vg-ui-hub #vgChatWindow{
+    left:8px;
+    right:8px;
+    bottom:calc(82px + env(safe-area-inset-bottom));
+    width:auto;
+    height:min(70vh,560px);
+    height:min(70dvh,560px);
+    max-height:calc(100vh - 170px - env(safe-area-inset-bottom));
+    max-height:calc(100dvh - 170px - env(safe-area-inset-bottom));
+    border-radius:20px;
+  }
+  .vg-ui-hub #loginModal button,
+  .vg-ui-hub #gamerTagModal button,
+  .vg-ui-hub #vgFriendChatModal button,
+  .vg-ui-hub #vgSeedModal button,
+  .vg-ui-hub #vgCoinPanel button,
+  .vg-ui-hub #vgElitePanel button{
+    min-height:44px;
+  }
+}
