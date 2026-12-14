@@ -123,3 +123,10 @@ body.vg-ui-page:before{background-image:linear-gradient(rgba(255,255,255,.018) 1
 .vg-ui-page .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.vg-ui-page *,.vg-ui-page *:before,.vg-ui-page *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .vg-ui-hub.vg-no-anim *, .vg-ui-hub.vg-no-anim *:before,.vg-ui-hub.vg-no-anim *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+/* Keep the existing appearance controls meaningful after the visual refresh. */
+.vg-ui-hub.vg-light .bg-neon-card,.vg-ui-hub.vg-light .vg-setting-card,.vg-ui-hub.vg-light .vg-tool-card,.vg-ui-hub.vg-light #vgCoinPanel{background:linear-gradient(145deg,#fff,#f1f5fa)!important;color:#111827!important;box-shadow:0 14px 34px rgba(27,42,65,.1)}
+.vg-ui-hub.vg-light #tab-home [aria-label="Quick access tools"]>div:nth-of-type(2)>a,.vg-ui-hub.vg-light #tab-home [aria-label="Quick access tools"]>div:nth-of-type(2)>button{background:linear-gradient(145deg,#fff,#f1f5fa)!important}
+.vg-ui-hub.vg-light #tab-arcade #arcadeMenu>div.grid>div,.vg-ui-hub.vg-light #tab-arcade #gameplayContainer,.vg-ui-hub.vg-light #tab-arcade #gameArena,.vg-ui-hub.vg-light #tab-tools .vg-tool-card{background:linear-gradient(145deg,#fff,#f1f5fa)!important;color:#111827!important}
+.vg-ui-hub.vg-light #tab-home #vgYoutubeMilestoneCard{background:linear-gradient(140deg,#fff,#edf3fb)!important}
+.vg-ui-hub.vg-no-neon .vg-home-hero,.vg-ui-hub.vg-no-neon #tab-home [aria-label="Quick access tools"]>div:nth-of-type(2)>a,.vg-ui-hub.vg-no-neon #tab-home [aria-label="Quick access tools"]>div:nth-of-type(2)>button,.vg-ui-hub.vg-no-neon #tab-arcade #arcadeMenu>div.grid>div{box-shadow:none!important}

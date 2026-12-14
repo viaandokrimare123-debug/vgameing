@@ -44,7 +44,7 @@ try {
   if (await page.locator("#vgMobileMenuButton").getAttribute("aria-expanded") !== "true") throw new Error("Mobile menu did not announce its open state");
   await page.locator('#navLinks button[data-tab="arcade"]').click();
   if (await page.locator("#tab-arcade").getAttribute("aria-hidden") !== "false") throw new Error("Arcade navigation failed");
-  await page.locator('#tab-arcade button[onclick*="launchGame"]').click();
+  await page.locator('#tab-arcade button[onclick*="launchGame"]').first().click();
   if (!(await page.locator("#gameplayContainer").isVisible())) throw new Error("Reaction game did not open");
   await page.locator('#gameplayContainer button[onclick="exitGame()"]').click();
   await page.locator("#vgMobileMenuButton").click();
