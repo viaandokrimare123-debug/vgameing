@@ -130,6 +130,21 @@ try {
   await page.locator('[data-example="hello"]').click();
   if (!(await page.locator("#code").inputValue()).includes("Hello, V-Gaming")) throw new Error("Python example selection failed");
   console.log("Python Lab example interaction passed");
+
+  const touchPage=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+  await touchPage.route("https://**.supabase.co/**",route=>route.abort());
+  await touchPage.goto(base + "/",{waitUntil:"domcontentloaded"});
+  await touchPage.locator("#vgMobileMenuButton").tap();
+  if(await touchPage.locator("#vgMobileMenuButton").getAttribute("aria-expanded")!=="true") throw new Error("Touch navigation menu did not open");
+  await touchPage.locator('#navLinks button[data-tab="tools"]').tap();
+  if(await touchPage.locator("#tab-tools").getAttribute("aria-hidden")!=="false") throw new Error("Touch navigation did not open Tools");
+  await touchPage.locator('#vgTaskbar button[data-tab="seeds"]').tap();
+  if(await touchPage.locator("#tab-seeds").getAttribute("aria-hidden")!=="false"||await touchPage.locator('#vgTaskbar button[data-tab="seeds"]').getAttribute("aria-current")!=="page") throw new Error("Touch quick dock did not open Seeds");
+  await touchPage.locator("#vgCoinLauncher").tap();
+  if(!(await touchPage.locator("#vgCoinOverlay").getAttribute("class")).includes("vg-open")) throw new Error("Touch wallet launcher did not open");
+  await touchPage.locator("#vgCoinClose").tap();
+  if((await touchPage.locator("#vgCoinOverlay").getAttribute("class")).includes("vg-open")) throw new Error("Touch wallet close did not work");
+  console.log("Real touch emulation passed for menu, dock and wallet controls");
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
