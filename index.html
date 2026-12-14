@@ -3899,42 +3899,96 @@ function renderMobTable() {
   });
 })();
 </script>
-<!-- ================= V-GAMING GEMINI AI CHATBOT ================= -->
+<!-- ================= V-GAMING AI CHAT ================= -->
 <style>
-#vgChatButton{position:fixed;right:20px;bottom:96px;z-index:2147483647;pointer-events:auto!important;width:62px;height:62px;border:0;border-radius:50%;background:linear-gradient(135deg,#00f3ff,#b000ff);color:#000;font-size:26px;font-weight:900;cursor:pointer;box-shadow:0 0 25px rgba(0,243,255,.45);transition:.2s ease}#vgChatButton:hover{transform:scale(1.08);box-shadow:0 0 35px rgba(176,0,255,.55)}
-#vgChatWindow{position:fixed;right:20px;bottom:170px;z-index:9999;width:min(390px,calc(100vw - 30px));height:540px;background:#0b0a14;border:1px solid rgba(0,243,255,.4);border-radius:20px;box-shadow:0 0 35px rgba(0,243,255,.2);display:none;overflow:hidden;color:#fff;font-family:Arial,sans-serif}
+#vgChatButton{position:fixed;right:20px;bottom:96px;z-index:2147483647;display:grid;place-items:center;width:62px;height:62px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:linear-gradient(135deg,#00f3ff,#8b5cf6);color:#071018;font-size:26px;font-weight:900;cursor:pointer;box-shadow:0 10px 36px rgba(0,243,255,.3);transition:transform .2s ease,box-shadow .2s ease}
+#vgChatButton:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 14px 42px rgba(0,243,255,.42)}
+#vgChatWindow{position:fixed;right:20px;bottom:170px;z-index:9999;width:min(430px,calc(100vw - 30px));height:min(620px,calc(100dvh - 195px));min-height:360px;background:linear-gradient(145deg,#101827,#090e18);border:1px solid rgba(0,243,255,.32);border-radius:22px;box-shadow:0 26px 80px rgba(0,0,0,.55),0 0 34px rgba(0,243,255,.12);display:none;overflow:hidden;color:#f4f7ff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 #vgChatWindow.open{display:flex;flex-direction:column}
-.vg-chat-head{padding:14px 16px;background:linear-gradient(90deg,#15132a,#241039);border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:space-between}
-.vg-chat-title{font-weight:900;color:#00f3ff}.vg-chat-status{font-size:10px;color:#00ff66;margin-top:2px}.vg-chat-close{background:none;border:0;color:#aaa;font-size:22px;cursor:pointer}
-#vgMessages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-.vg-msg{max-width:86%;padding:10px 12px;border-radius:13px;white-space:pre-line;line-height:1.45;font-size:13px}
-.vg-bot{align-self:flex-start;background:#171522;border:1px solid #29243a}.vg-user{align-self:flex-end;background:linear-gradient(135deg,#6d20c9,#b000ff)}
-.vg-quick{padding:9px;display:flex;gap:6px;overflow-x:auto;border-top:1px solid #222}.vg-quick button{white-space:nowrap;background:#15131f;color:#ddd;border:1px solid #393044;border-radius:16px;padding:6px 9px;font-size:11px;cursor:pointer}
-.vg-quick button:hover{border-color:#00f3ff;color:#fff}.vg-input{display:flex;gap:7px;padding:10px;border-top:1px solid #222}
-#vgChatInput{flex:1;background:#08070d;color:#fff;border:1px solid #342b43;border-radius:10px;padding:10px;outline:none}#vgChatInput:focus{border-color:#00f3ff}
-#vgSend{border:0;border-radius:10px;padding:0 14px;background:#00f3ff;color:#000;font-weight:900;cursor:pointer}#vgSend:disabled{opacity:.6;cursor:wait}
-@media(max-width:600px){#vgChatButton{right:14px;bottom:84px}#vgChatWindow{right:10px;bottom:158px;height:500px}}
+.vg-chat-head{flex:0 0 auto;padding:14px 16px;background:linear-gradient(115deg,rgba(0,243,255,.11),rgba(139,92,246,.15));border-bottom:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vg-chat-title{font-weight:900;color:#e9fbff;font-size:15px}.vg-chat-status{font-size:10px;color:#8ee9d0;margin-top:3px}.vg-chat-head-actions{display:flex;align-items:center;gap:7px}
+.vg-chat-icon-btn{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(151,172,203,.22);border-radius:11px;background:rgba(5,10,19,.42);color:#dce7f7;font-size:16px;cursor:pointer}
+.vg-chat-icon-btn:hover{border-color:rgba(0,243,255,.45);color:#fff}
+.vg-chat-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(5,10,19,.28)}
+.vg-chat-options label{display:grid;gap:5px;min-width:0;color:#93a3ba;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.vg-chat-options select{width:100%;min-width:0;height:36px;padding:0 9px;border:1px solid #2a3a52;border-radius:10px;background:#0c1422;color:#e8f2ff;font-size:12px}
+#vgMessages{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.vg-msg{max-width:88%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:13px}
+.vg-bot{align-self:flex-start;background:rgba(25,35,52,.92);border:1px solid rgba(93,119,154,.25);color:#e9f1ff;border-bottom-left-radius:5px}
+.vg-user{align-self:flex-end;background:linear-gradient(135deg,#087b91,#5b55ce);color:#fff;border-bottom-right-radius:5px}
+.vg-typing{color:#9fb2c8;font-style:italic}.vg-typing:after{content:"";display:inline-block;width:18px;height:5px;margin-left:5px;background:radial-gradient(circle,#00f3ff 1.5px,transparent 2px) left center/6px 6px repeat-x;animation:vgTyping .8s steps(3,end) infinite}
+@keyframes vgTyping{to{width:6px}}
+.vg-chat-quickbar{flex:0 0 auto;border-top:1px solid rgba(255,255,255,.07);padding:8px 10px 5px}
+.vg-chat-quick-label{display:block;margin:0 2px 6px;color:#7788a2;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.vg-quick{display:flex;gap:6px;overflow-x:auto;padding:0 1px 5px;scrollbar-width:thin}
+.vg-quick button{flex:0 0 auto;min-height:34px;white-space:nowrap;background:#121d2d;color:#cbd8e9;border:1px solid #2b3b53;border-radius:999px;padding:6px 10px;font-size:10px;font-weight:750;cursor:pointer}
+.vg-quick button:hover{border-color:#00f3ff;color:#fff;background:#102734}
+.vg-input{flex:0 0 auto;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.07);background:rgba(5,10,19,.6)}
+#vgChatInput{flex:1;min-width:0;height:46px;background:#0a111e;color:#fff;border:1px solid #2e3d55;border-radius:13px;padding:0 12px;font-size:16px;outline:none}
+#vgChatInput:focus{border-color:#00dbe6;box-shadow:0 0 0 3px rgba(0,243,255,.12)}
+#vgSend{flex:0 0 auto;min-width:70px;border:0;border-radius:13px;padding:0 14px;background:linear-gradient(110deg,#00f3ff,#89a2ff);color:#061018;font-weight:900;cursor:pointer}
+#vgSend:disabled,#vgChatClear:disabled{opacity:.55;cursor:wait}
+#vgChatStatusLine{flex:0 0 auto;min-height:18px;margin:0;padding:0 13px 6px;color:#74849d;font-size:10px}
+#vgChatWindow :focus-visible{outline:2px solid #00f3ff;outline-offset:2px}
+@media(max-width:600px){
+ #vgChatButton{right:12px;bottom:calc(94px + env(safe-area-inset-bottom));width:58px;height:58px}
+ #vgChatWindow{left:8px;right:8px;bottom:calc(158px + env(safe-area-inset-bottom));width:auto;height:min(600px,calc(100dvh - 184px - env(safe-area-inset-bottom)));min-height:300px;border-radius:20px}
+ .vg-chat-head{padding:12px}
+ #vgMessages{padding:12px}
+ .vg-msg{max-width:94%;font-size:13px}
+ .vg-input{padding:8px 9px calc(8px + env(safe-area-inset-bottom))}
+}
+@media(max-height:560px) and (max-width:600px){
+ #vgChatWindow{bottom:calc(96px + env(safe-area-inset-bottom));height:calc(100dvh - 108px - env(safe-area-inset-bottom));min-height:240px}
+}
+@media(prefers-reduced-motion:reduce){#vgChatButton,.vg-quick button{transition:none}#vgChatWindow *{animation:none!important}}
 </style>
 
-<button id="vgChatButton" type="button" aria-label="Open V-Gaming AI">🤖</button>
+<button id="vgChatButton" type="button" aria-label="Open V-GAMEING AI chat" aria-controls="vgChatWindow" aria-expanded="false">🤖</button>
 
-<div id="vgChatWindow">
+<div id="vgChatWindow" role="dialog" aria-label="V-GAMEING AI chat" aria-hidden="true">
   <div class="vg-chat-head">
-    <div><div class="vg-chat-title">🤖 V-Gaming AI</div><div class="vg-chat-status">● V-GAMING AI • ONLINE</div></div>
-    <button class="vg-chat-close" type="button" id="vgChatClose">×</button>
+    <div><div class="vg-chat-title">🤖 V-GAMEING AI</div><div class="vg-chat-status" id="vgChatStatus">● READY · FOLLOW-UP CONTEXT ON</div></div>
+    <div class="vg-chat-head-actions">
+      <button class="vg-chat-icon-btn" type="button" id="vgChatClear" aria-label="Clear this conversation" title="Clear conversation">↺</button>
+      <button class="vg-chat-icon-btn" type="button" id="vgChatClose" aria-label="Close V-GAMEING AI chat" title="Close chat">×</button>
+    </div>
   </div>
-  <div id="vgMessages"></div>
-  <div class="vg-quick">
-    <button type="button" data-vg-q="Give me a Minecraft tip">⛏️ Tip</button>
-    <button type="button" data-vg-q="Give me a Minecraft quiz question">🎯 Quiz</button>
-    <button type="button" data-vg-q="Give me a Minecraft seed idea">🌱 Seed</button>
-    <button type="button" data-vg-q="How do I find diamonds in Minecraft?">💎 Diamonds</button>
-    <button type="button" data-vg-q="What is Redstone in Minecraft?">🔴 Redstone</button>
+  <div class="vg-chat-options">
+    <label for="vgChatMode">Assistant mode
+      <select id="vgChatMode">
+        <option value="general">General help</option>
+        <option value="gaming">Gaming</option>
+        <option value="minecraft">Minecraft</option>
+        <option value="creator">Creator help</option>
+        <option value="coding">Coding</option>
+      </select>
+    </label>
+    <label for="vgChatLanguage">Reply language
+      <select id="vgChatLanguage">
+        <option value="auto">Match my language</option>
+        <option value="english">English</option>
+        <option value="hindi">Hindi</option>
+        <option value="hinglish">Hinglish</option>
+      </select>
+    </label>
   </div>
-  <div class="vg-input">
-    <input id="vgChatInput" placeholder="Ask V-Gaming AI anything..." autocomplete="off">
-    <button id="vgSend" type="button">Send</button>
+  <div id="vgMessages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+  <div class="vg-chat-quickbar">
+    <span class="vg-chat-quick-label">Quick starts</span>
+    <div class="vg-quick">
+      <button type="button" data-vg-q="Give me one useful Minecraft tip for a new world">⛏️ Minecraft tip</button>
+      <button type="button" data-vg-q="Give me a short Minecraft quiz question and wait for my answer">🎯 Quiz me</button>
+      <button type="button" data-vg-q="Explain one Redstone idea for a beginner">🔴 Redstone</button>
+      <button type="button" data-vg-q="Help me plan a gaming video idea with a strong opening">🎬 Video idea</button>
+    </div>
   </div>
+  <form class="vg-input" id="vgChatForm">
+    <label class="sr-only" for="vgChatInput">Message V-GAMEING AI</label>
+    <input id="vgChatInput" maxlength="1200" placeholder="Ask a question or follow up…" autocomplete="off">
+    <button id="vgSend" type="submit">Send</button>
+  </form>
+  <p id="vgChatStatusLine" role="status" aria-live="polite"></p>
 </div>
 
 <script>
@@ -3942,102 +3996,197 @@ function renderMobTable() {
   const SUPABASE_URL="https://xtmjivldcwyajgyhmygk.supabase.co";
   const FUNCTION_URL=SUPABASE_URL+"/functions/v1/bright-api";
   const SUPABASE_PUBLISHABLE_KEY="sb_publishable_LJYIhtSx9nbKbt9VjLXkeg_ubMt_KSI";
+  const HISTORY_KEY="vgChatHistoryV2";
+  const MAX_HISTORY=12;
 
   const win=document.getElementById("vgChatWindow");
   const button=document.getElementById("vgChatButton");
   const close=document.getElementById("vgChatClose");
+  const clear=document.getElementById("vgChatClear");
   const input=document.getElementById("vgChatInput");
+  const form=document.getElementById("vgChatForm");
   const send=document.getElementById("vgSend");
   const messages=document.getElementById("vgMessages");
+  const status=document.getElementById("vgChatStatus");
+  const statusLine=document.getElementById("vgChatStatusLine");
+  const mode=document.getElementById("vgChatMode");
+  const language=document.getElementById("vgChatLanguage");
+  let conversation=[];
+  let typingNode=null;
+  let requestController=null;
 
-  function addMessage(text,type){
-    const d=document.createElement("div");
-    d.className="vg-msg "+(type==="user"?"vg-user":"vg-bot");
-    d.textContent=text;
-    messages.appendChild(d);
-    messages.scrollTop=messages.scrollHeight;
+  function loadConversation(){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(HISTORY_KEY)||"null");
+      const items=Array.isArray(saved)?saved:(saved&&Array.isArray(saved.messages)?saved.messages:[]);
+      conversation=items.slice(-MAX_HISTORY).filter(item=>item&&
+        (item.role==="user"||item.role==="assistant")&&
+        typeof item.text==="string"&&item.text.length<=1400);
+      if(saved&&!Array.isArray(saved)){
+        if(["general","gaming","minecraft","creator","coding"].includes(saved.mode))mode.value=saved.mode;
+        if(["auto","english","hindi","hinglish"].includes(saved.language))language.value=saved.language;
+      }
+    }catch(_){conversation=[];}
   }
 
-  // Fixed V-Gaming identity and community names (handled locally, no API call).
+  function saveConversation(){
+    try{
+      sessionStorage.setItem(HISTORY_KEY,JSON.stringify({
+        messages:conversation.slice(-MAX_HISTORY),
+        mode:mode.value,
+        language:language.value
+      }));
+    }catch(_){}
+  }
+
+  function addMessage(text,role,options){
+    const item=document.createElement("div");
+    item.className="vg-msg "+(role==="user"?"vg-user":"vg-bot");
+    if(options&&options.typing){item.classList.add("vg-typing");item.id="vgAiTyping";item.setAttribute("role","status");}
+    item.textContent=text;
+    messages.appendChild(item);
+    messages.scrollTop=messages.scrollHeight;
+    return item;
+  }
+
+  function renderConversation(){
+    messages.replaceChildren();
+    if(conversation.length){
+      conversation.forEach(item=>addMessage(item.text,item.role));
+    }else{
+      addMessage("Hi! I’m V-GAMEING AI. Choose a mode, ask a question, and follow up naturally. I can help with Minecraft, games, video ideas, or coding.","assistant");
+    }
+  }
+
+  function remember(text,role){
+    conversation.push({role:role,text:text.slice(0,1400)});
+    conversation=conversation.slice(-MAX_HISTORY);
+    saveConversation();
+  }
+
+  // These short identity replies are local and do not claim access to account data.
   function getVgIdentityReply(message){
     const q=String(message||"").trim();
-    const ownerName=/\bviaan\s+dokrimare\b/i;
-    const friendName=/\bhussain\b/i;
-    if(ownerName.test(q)){
-      return "Viaan Dokrimare is the owner of V-Gaming Hub. 👑";
-    }
-    if(friendName.test(q)){
-      return "Hussain is the owner's friend. 🤝";
-    }
-    const asksIdentity=/\\b(are you|you are|r u|who are you|what are you|your name|which ai|what ai|is this)\\b/i.test(q);
-    const mentionsOtherAi=/\b(chatgpt|chat gpt|gemini|google ai|copilot|claude|deepseek|grok|meta ai|llama)\b/i.test(q);
-    if(mentionsOtherAi && (asksIdentity || /^(chatgpt|chat gpt|gemini|google ai|copilot|claude|deepseek|grok|meta ai|llama)[?.! ]*$/i.test(q))){
-      return "No — I'm V-Gaming AI, the AI assistant of V-Gaming Hub. 🎮";
-    }
-    if(/\b(what is your name|whats your name|who are you)\b/i.test(q)){
-      return "I'm V-Gaming AI, the official AI assistant of V-Gaming Hub. 🎮";
+    if(/\bwhat is your name\b|\bwho are you\b/i.test(q)){
+      return "I’m V-GAMEING AI, the gaming assistant on this hub. 🎮";
     }
     return null;
   }
 
-  async function askGemini(message){
-    const response=await fetch(FUNCTION_URL,{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "apikey":SUPABASE_PUBLISHABLE_KEY,
-        "Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY
-      },
-      body:JSON.stringify({message:message})
-    });
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok){
-      throw new Error(data.error || data.message || ("HTTP "+response.status));
+  async function askGemini(message,history){
+    const controller=new AbortController();
+    requestController=controller;
+    const timeout=setTimeout(()=>controller.abort(),45000);
+    try{
+      const response=await fetch(FUNCTION_URL,{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "apikey":SUPABASE_PUBLISHABLE_KEY,
+          "Authorization":"Bearer "+SUPABASE_PUBLISHABLE_KEY
+        },
+        body:JSON.stringify({
+          message:message,
+          history:history.slice(-MAX_HISTORY),
+          mode:mode.value,
+          language:language.value
+        }),
+        signal:controller.signal
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+      if(typeof data.answer!=="string"||!data.answer.trim())throw new Error("The AI returned an empty answer.");
+      return data.answer.trim();
+    }finally{
+      clearTimeout(timeout);
+      if(requestController===controller)requestController=null;
     }
-    return data.answer || "Gemini returned no answer.";
   }
 
   async function sendMessage(prefilled){
-    const text=(prefilled || input.value).trim();
-    if(!text || send.disabled)return;
+    const text=String(prefilled||input.value).trim();
+    if(!text||send.disabled)return;
+    const previousTurns=conversation.slice(-MAX_HISTORY).map(item=>({role:item.role,text:item.text}));
+    remember(text,"user");
     addMessage(text,"user");
     input.value="";
     const identityReply=getVgIdentityReply(text);
     if(identityReply){
-      addMessage(identityReply,"bot");
+      remember(identityReply,"assistant");
+      addMessage(identityReply,"assistant");
       input.focus();
       return;
     }
     send.disabled=true;
-    send.textContent="...";
+    clear.disabled=true;
+    send.textContent="…";
+    status.textContent="● THINKING";
+    statusLine.textContent="Thinking through your question…";
+    typingNode=addMessage("V-GAMEING AI is thinking","assistant",{typing:true});
     try{
-      const answer=await askGemini(text);
-      addMessage(answer,"bot");
+      const answer=await askGemini(text,previousTurns);
+      remember(answer,"assistant");
+      typingNode?.remove();
+      typingNode=null;
+      addMessage(answer,"assistant");
+      statusLine.textContent="";
+      status.textContent="● READY · FOLLOW-UP CONTEXT ON";
     }catch(error){
-      console.error("V-Gaming AI error:",error);
-      addMessage("⚠️ Gemini is temporarily unavailable.\n\n"+error.message,"bot");
+      console.warn("V-GAMEING AI request failed:",error);
+      typingNode?.remove();
+      typingNode=null;
+      statusLine.textContent=error.name==="AbortError"
+        ?"The AI took too long to respond. Try again."
+        :"I couldn’t reach the AI service. Please try again shortly.";
+      addMessage(statusLine.textContent,"assistant");
+      status.textContent="● TEMPORARILY UNAVAILABLE";
     }finally{
       send.disabled=false;
+      clear.disabled=false;
       send.textContent="Send";
-      input.focus();
+      requestController=null;
+      if(win.classList.contains("open"))input.focus();
     }
   }
 
-  function toggle(){
-    win.classList.toggle("open");
-    if(win.classList.contains("open"))input.focus();
+  function setOpen(open){
+    win.classList.toggle("open",open);
+    win.setAttribute("aria-hidden",String(!open));
+    button.setAttribute("aria-expanded",String(open));
+    button.setAttribute("aria-label",open?"Close V-GAMEING AI chat":"Open V-GAMEING AI chat");
+    if(open)input.focus();
+    else button.focus();
   }
 
-  button.addEventListener("click",toggle);
-  close.addEventListener("click",toggle);
-  send.addEventListener("click",()=>sendMessage());
-  input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendMessage();}});
-  document.querySelectorAll("[data-vg-q]").forEach(b=>b.addEventListener("click",()=>sendMessage(b.dataset.vgQ)));
+  function clearConversation(){
+    if(requestController)return;
+    conversation=[];
+    saveConversation();
+    statusLine.textContent="Conversation cleared. Start a new question anytime.";
+    status.textContent="● READY · FOLLOW-UP CONTEXT ON";
+    renderConversation();
+  }
 
-  addMessage("Yo bro! 👋 I'm V-Gaming AI.\n\nAsk me about Minecraft, gaming, Redstone, mobs, crafting, Nether, End, seeds, or anything else. 🎮🔥","bot");
+  loadConversation();
+  renderConversation();
+  button.addEventListener("click",()=>setOpen(!win.classList.contains("open")));
+  close.addEventListener("click",()=>setOpen(false));
+  clear.addEventListener("click",clearConversation);
+  form.addEventListener("submit",event=>{event.preventDefault();sendMessage();});
+  input.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&win.classList.contains("open"))setOpen(false);
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&win.classList.contains("open"))setOpen(false);
+  });
+  mode.addEventListener("change",saveConversation);
+  language.addEventListener("change",saveConversation);
+  document.querySelectorAll("[data-vg-q]").forEach(item=>
+    item.addEventListener("click",()=>sendMessage(item.dataset.vgQ))
+  );
 })();
 </script>
-<!-- ================= END V-GAMING GEMINI AI CHATBOT ================= -->
+<!-- ================= END V-GAMEING AI CHAT ================= -->
 
 
 <style>
