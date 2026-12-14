@@ -122,8 +122,23 @@ try {
 
   await page.locator("#vgMobileMenuButton").click();
   await page.locator('#navLinks button[data-tab="community"]').click();
-  await page.locator("#tab-community .community-tab").nth(1).click();
-  if (!(await page.locator("#community-panel-redstone").isVisible()) || !(await page.locator("#rsResult").textContent()).trim()) throw new Error("Redstone Lab calculator did not open or calculate");
+  const communityNames=await page.locator("#tab-community .community-tab").evaluateAll(buttons=>buttons.map(button=>button.getAttribute("onclick")?.match(/showCommunityPanel\('([^']+)'\)/)?.[1]).filter(Boolean));
+  if(communityNames.length!==4) throw new Error("Expected four Community panels, found "+communityNames.length);
+  for(const width of [390,768,1280]){
+    await page.setViewportSize({width,height:844});
+    for(let index=0;index<communityNames.length;index++){
+      const name=communityNames[index];
+      await page.locator("#tab-community .community-tab").nth(index).click();
+      await page.waitForTimeout(60);
+      if(!(await page.locator("#community-panel-"+name).isVisible())) throw new Error("Community panel did not open: "+name);
+      if(await page.locator("#tab-community .community-panel:not(.hidden)").count()!==1) throw new Error("Community panel visibility state is inconsistent: "+name);
+      const pageWidth=await page.evaluate(()=>Math.max(document.documentElement.scrollWidth,document.body.scrollWidth));
+      if(pageWidth>width+2) throw new Error("Community panel overflows at "+width+"px: "+name);
+      if(name==="redstone"&&!(await page.locator("#rsResult").textContent()).trim()) throw new Error("Redstone Lab did not calculate");
+    }
+  }
+  console.log("Community seed, redstone, mob wiki and squad panels opened without overflow at 390px, 768px and 1280px");
+  await page.setViewportSize({width:390,height:844});
   console.log("Hub navigation, mobile menu, Arcade, XP calculator, challenge generator and Redstone Lab interactions passed");
 
   await page.goto(base + "/creator-tools/",{waitUntil:"domcontentloaded"});
