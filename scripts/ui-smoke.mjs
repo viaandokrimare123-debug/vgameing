@@ -1,0 +1,63 @@
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const root = path.resolve(fileURLToPath(new URL("../", import.meta.url)));
+const mime = {".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".svg":"image/svg+xml",".png":"image/png",".webmanifest":"application/manifest+json"};
+const server = createServer(async (req,res) => {
+  try {
+    const url = new URL(req.url || "/", "http://127.0.0.1");
+    let file = path.resolve(root, "." + decodeURIComponent(url.pathname));
+    if (file !== root && !file.startsWith(root + path.sep)) { res.writeHead(403); res.end("Forbidden"); return; }
+    try { if ((await stat(file)).isDirectory()) file = path.join(file, "index.html"); } catch {}
+    const body = await readFile(file);
+    res.writeHead(200, {"content-type":mime[path.extname(file)] || "application/octet-stream","cache-control":"no-store"});
+    res.end(body);
+  } catch { res.writeHead(404); res.end("Not found"); }
+});
+await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
+const address = server.address();
+const base = `http://127.0.0.1:${address.port}`;
+const browser = await chromium.launch({headless:true});
+const page = await browser.newPage({viewport:{width:390,height:844}});
+await page.route("https://**.supabase.co/**", route => route.abort());
+const pages = ["/","/creator-tools/","/minecraft-skin-maker/","/python-lab.html","/offline.html","/creator-tools/about.html","/creator-tools/contact.html","/creator-tools/privacy.html","/creator-tools/terms.html"];
+try {
+  for (const route of pages) {
+    await page.goto(base + route,{waitUntil:"domcontentloaded",timeout:45000});
+    const hasTheme = await page.locator('link[href*="vgameing-ui.css"]').count() === 1;
+    if (!hasTheme) throw new Error(`Shared theme missing on ${route}`);
+    for (const width of [390,768,1280]) {
+      await page.setViewportSize({width,height:900});
+      await page.waitForTimeout(80);
+      const overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth,document.body.scrollWidth) - window.innerWidth);
+      if (overflow > 2) throw new Error(`Horizontal overflow on ${route} at ${width}px: ${overflow}px`);
+    }
+    console.log(`Responsive check passed: ${route}`);
+  }
+
+  await page.goto(base + "/",{waitUntil:"domcontentloaded"});
+  await page.setViewportSize({width:390,height:844});
+  await page.locator("#vgMobileMenuButton").click();
+  if (await page.locator("#vgMobileMenuButton").getAttribute("aria-expanded") !== "true") throw new Error("Mobile menu did not announce its open state");
+  await page.locator('#navLinks button[data-tab="arcade"]').click();
+  if (await page.locator("#tab-arcade").getAttribute("aria-hidden") !== "false") throw new Error("Arcade navigation failed");
+  await page.locator('#tab-arcade button[onclick*="launchGame"]').click();
+  if (!(await page.locator("#gameplayContainer").isVisible())) throw new Error("Reaction game did not open");
+  await page.locator('#gameplayContainer button[onclick="exitGame()"]').click();
+  await page.locator("#vgMobileMenuButton").click();
+  await page.locator('#navLinks button[data-tab="tools"]').click();
+  await page.locator("#tab-tools .vg-tool-card button").first().click();
+  if (!(await page.locator("#toolXpResult").textContent()).trim()) throw new Error("Minecraft XP calculator did not return a result");
+  console.log("Hub navigation, mobile menu, arcade launch/exit and calculator interactions passed");
+
+  await page.goto(base + "/python-lab.html",{waitUntil:"domcontentloaded"});
+  await page.locator('[data-example="hello"]').click();
+  if (!(await page.locator("#code").inputValue()).includes("Hello, V-Gaming")) throw new Error("Python example selection failed");
+  console.log("Python Lab example interaction passed");
+} finally {
+  await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}

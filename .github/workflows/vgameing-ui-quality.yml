@@ -1,0 +1,46 @@
+name: V-GAMEING UI verification
+
+on:
+  pull_request:
+    paths:
+      - "*.html"
+      - "creator-tools/**"
+      - "minecraft-skin-maker/**"
+      - "assets/**"
+      - "sw.js"
+      - "scripts/ui-smoke.mjs"
+      - ".github/workflows/vgameing-ui-quality.yml"
+  push:
+    branches:
+      - codex/iconic-ui-revolution-20261214
+    paths:
+      - "*.html"
+      - "creator-tools/**"
+      - "minecraft-skin-maker/**"
+      - "assets/**"
+      - "sw.js"
+      - "scripts/ui-smoke.mjs"
+      - ".github/workflows/vgameing-ui-quality.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vgameing-ui-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  responsive-interactions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser test runner
+        run: npm install --no-save playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify responsive pages and core interactions
+        run: node scripts/ui-smoke.mjs
