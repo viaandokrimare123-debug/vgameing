@@ -71,7 +71,17 @@ try {
   }
   console.log("All accessible hub sections opened without horizontal overflow at 390px, 768px and 1280px");
   await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>window.switchTab("settings"));
+  const originalLight=await page.locator("body").evaluate(el=>el.classList.contains("vg-light"));
+  await page.locator("#setThemeBtn").click();
+  if(await page.locator("body").evaluate(el=>el.classList.contains("vg-light"))===originalLight) throw new Error("Account theme control did not change appearance");
   await page.evaluate(()=>window.switchTab("home"));
+  await page.evaluate(()=>window.switchTab("settings"));
+  if(await page.locator("body").evaluate(el=>el.classList.contains("vg-light"))===originalLight) throw new Error("Theme preference did not persist across hub navigation");
+  await page.locator("#setThemeBtn").click();
+  if(await page.locator("body").evaluate(el=>el.classList.contains("vg-light"))!==originalLight) throw new Error("Theme control did not restore its initial appearance");
+  await page.evaluate(()=>window.switchTab("home"));
+  console.log("Account appearance preference changed, persisted and restored");
   await page.locator("#vgMobileMenuButton").click();
   if (await page.locator("#vgMobileMenuButton").getAttribute("aria-expanded") !== "true") throw new Error("Mobile menu did not announce its open state");
   await page.locator('#navLinks button[data-tab="arcade"]').click();
@@ -124,6 +134,15 @@ try {
   await page.goto(base + "/minecraft-skin-maker/",{waitUntil:"domcontentloaded"});
   await page.locator('[data-preset="ninja"]').click();
   if (!(await page.locator("#status").textContent()).includes("Shadow Ninja")) throw new Error("Skin Maker preset selection failed");
+  await page.locator("#vgPremiumSearch").fill("Shadow Dragon");
+  const dragonMatches=await page.locator("#vgPremiumSkinGrid .vg-premium-card").count();
+  if(dragonMatches!==10||!(await page.locator("#vgPremiumCount").textContent()).includes("10 of 10")) throw new Error("Premium skin search did not filter the catalog correctly");
+  await page.locator("#vgPremiumSearch").fill("");
+  await page.locator("#vgPremiumCategoryFilter").selectOption("Tech");
+  const techTags=await page.locator("#vgPremiumSkinGrid .vg-premium-tag").allTextContents();
+  if(!techTags.length||techTags.some(tag=>!tag.startsWith("TECH"))) throw new Error("Premium skin category filter did not restrict results to Tech");
+  await page.locator("#vgPremiumCategoryFilter").selectOption("all");
+  console.log("Premium skin catalog search and category filtering passed without purchases");
   console.log("Creator hook generation and Skin Maker preset selection passed");
 
   await page.goto(base + "/python-lab.html",{waitUntil:"domcontentloaded"});
