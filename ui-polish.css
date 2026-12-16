@@ -1,0 +1,172 @@
+/* V-GAMEING shared UI system — non-destructive visual layer */
+:root{
+  --vg-ui-bg:#080d17;
+  --vg-ui-surface:rgba(17,24,39,.82);
+  --vg-ui-surface-raised:rgba(22,31,48,.94);
+  --vg-ui-line:rgba(148,163,184,.16);
+  --vg-ui-line-hot:rgba(0,243,255,.34);
+  --vg-ui-text:#f4f7fb;
+  --vg-ui-muted:#98a6ba;
+  --vg-ui-radius:18px;
+  --vg-ui-ease:cubic-bezier(.2,.75,.25,1);
+  --vg-ui-shadow:0 18px 50px rgba(0,0,0,.24);
+}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{
+  color:var(--vg-ui-text);
+  background-color:var(--vg-ui-bg);
+  background-image:
+    radial-gradient(ellipse at 10% 0%,rgba(0,243,255,.085),transparent 34%),
+    radial-gradient(ellipse at 92% 12%,rgba(132,72,255,.075),transparent 30%),
+    linear-gradient(180deg,#090e18 0%,#080b13 55%,#090b13 100%);
+  background-attachment:fixed;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+body:after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.15;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,#000 0%,transparent 78%);
+}
+::selection{background:rgba(0,243,255,.28);color:#fff}
+header,.top{
+  background:rgba(8,13,24,.82)!important;
+  border-color:rgba(0,243,255,.16)!important;
+  box-shadow:0 8px 35px rgba(0,0,0,.18);
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+  backdrop-filter:blur(18px) saturate(145%);
+}
+#navLinks{gap:5px!important}
+#navLinks .nav-btn{
+  border:1px solid transparent!important;border-radius:11px!important;
+  padding:9px 11px!important;letter-spacing:.08em;
+  transition:color .18s ease,background .18s ease,border-color .18s ease,transform .18s var(--vg-ui-ease)!important;
+}
+#navLinks .nav-btn:hover{
+  transform:translateY(-1px);
+  background:rgba(0,243,255,.075)!important;
+  border-color:rgba(0,243,255,.22)!important;color:#e9fcff!important;
+}
+#navLinks .nav-btn[aria-current="page"],#navLinks .nav-btn.active{
+  background:rgba(0,243,255,.105)!important;border-color:rgba(0,243,255,.28)!important;
+  box-shadow:inset 0 0 18px rgba(0,243,255,.04),0 4px 16px rgba(0,0,0,.12);
+}
+main{width:min(100% - 32px,1440px)!important;padding-top:clamp(22px,3vw,40px)!important;padding-bottom:120px!important}
+main>section[id^="tab-"]:not(.hidden){animation:vgUiSectionIn .38s var(--vg-ui-ease) both}
+@keyframes vgUiSectionIn{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:translateY(0)}}
+main h1,main h2,main h3{letter-spacing:-.025em;text-wrap:balance}
+main h1{line-height:1.04}
+main p{line-height:1.65}
+main .bg-neon-card,
+main .vg-setting-card,
+main .vg-tool-card,
+main .vg-polish-card,
+main #quizCard,
+main .vg-seed-card,
+main .vg-progress-stat{
+  background:linear-gradient(145deg,rgba(20,29,45,.93),rgba(10,16,27,.96))!important;
+  border-color:var(--vg-ui-line)!important;
+  border-radius:var(--vg-ui-radius)!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.16);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+}
+main [class*="rounded-2xl"][class*="border"],
+main [class*="rounded-3xl"][class*="border"]{
+  border-color:rgba(148,163,184,.17);
+  transition:border-color .2s ease,box-shadow .22s ease,background-color .22s ease;
+}
+main [class*="rounded-2xl"][class*="border"]:hover,
+main [class*="rounded-3xl"][class*="border"]:hover{
+  border-color:rgba(0,243,255,.27);
+  box-shadow:0 14px 40px rgba(0,0,0,.2),0 0 24px rgba(0,243,255,.035);
+}
+main a.group,main button.group,.vg-task-btn,.vg-setting-card,.vg-tool-card,.vg-seed-card{
+  transition:transform .2s var(--vg-ui-ease),border-color .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+main a.group:hover,main button.group:hover{transform:translateY(-3px)}
+main button:not(:disabled):active,main a.group:active{transform:translateY(0) scale(.985)}
+button:disabled{cursor:not-allowed;filter:saturate(.55)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid rgba(0,243,255,.85)!important;outline-offset:3px;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+select,textarea{
+  accent-color:#00dce8;
+}
+main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+main select,main textarea{
+  border-radius:11px;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+main input:focus,main select:focus,main textarea:focus{
+  border-color:rgba(0,243,255,.58)!important;
+  box-shadow:0 0 0 3px rgba(0,243,255,.08);
+}
+.vg-setting-row{
+  border-color:rgba(148,163,184,.12)!important;
+  background:rgba(255,255,255,.025)!important;
+  border-radius:12px!important;
+  transition:background .18s ease,border-color .18s ease;
+}
+.vg-setting-row:hover{background:rgba(0,243,255,.045)!important;border-color:rgba(0,243,255,.22)!important}
+#vgTaskbar{
+  border:1px solid rgba(148,163,184,.19)!important;
+  background:rgba(11,16,27,.84)!important;
+  box-shadow:0 14px 48px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.04)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+  backdrop-filter:blur(22px) saturate(145%)!important;
+}
+.vg-task-btn{
+  border-radius:12px!important;color:#b8c5d5!important;
+  transition:background .18s ease,color .18s ease,transform .18s var(--vg-ui-ease),box-shadow .18s ease!important;
+}
+.vg-task-btn:hover{
+  color:#fff!important;background:rgba(0,243,255,.09)!important;
+  box-shadow:inset 0 0 0 1px rgba(0,243,255,.16);
+  transform:translateY(-2px);
+}
+.vg-task-btn span{filter:drop-shadow(0 0 7px rgba(0,243,255,.12))}
+#vgCoinLauncher,#vgQuestWidget .vgq-shell,#vgOwnerQuickAccess{
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 14px 40px rgba(0,0,0,.34),0 0 24px rgba(0,243,255,.055);
+}
+#vgChatButton{
+  transition:transform .2s var(--vg-ui-ease),filter .2s ease,box-shadow .2s ease!important;
+  box-shadow:0 9px 32px rgba(0,0,0,.32),0 0 26px rgba(0,243,255,.24)!important;
+}
+#vgChatButton:hover{transform:translateY(-3px) scale(1.04)!important;filter:brightness(1.1)}
+#vgToastHost>*{backdrop-filter:blur(15px)}
+a{transition:color .16s ease}
+hr{border-color:rgba(148,163,184,.13)}
+/* Standalone V-GAMEING workspaces */
+body:has(.wrap) .panel,
+body:has(.layout) .panel,
+body:has(.topin) .panel,
+body:has(.layout) .card,
+body:has(.topin) .card{
+  border-color:rgba(148,163,184,.17)!important;
+  box-shadow:0 16px 48px rgba(0,0,0,.22)!important;
+  border-radius:20px!important;
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s var(--vg-ui-ease);
+}
+body:has(.layout) .panel:hover,
+body:has(.layout) .card:hover{border-color:rgba(0,229,255,.3)!important;box-shadow:0 20px 54px rgba(0,0,0,.27),0 0 24px rgba(0,229,255,.045)!important}
+body:has(.wrap) header,body:has(.topin) header{border-color:rgba(0,229,255,.17)!important}
+body:has(.wrap) .btn,body:has(.topin) button,body:has(.topin) .btn{
+  transition:transform .17s var(--vg-ui-ease),filter .17s ease,box-shadow .17s ease;
+}
+body:has(.wrap) .btn:hover,body:has(.topin) button:hover,body:has(.topin) .btn:hover{filter:brightness(1.08);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+@media(max-width:720px){
+  main{width:calc(100% - 20px)!important;padding-left:0!important;padding-right:0!important;padding-bottom:112px!important}
+  #navLinks{border-color:rgba(0,243,255,.16)!important;background:rgba(8,13,24,.97)!important}
+  #vgTaskbar{bottom:max(7px,env(safe-area-inset-bottom))!important}
+  main [class*="rounded-2xl"][class*="border"],main [class*="rounded-3xl"][class*="border"]{border-radius:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+body.vg-no-anim *,body.vg-no-anim *:before,body.vg-no-anim *:after{animation:none!important;transition:none!important}
