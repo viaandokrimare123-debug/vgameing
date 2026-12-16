@@ -238,6 +238,26 @@
     const truncate = (value, count) => String(value || "").length > count ? String(value).slice(0, count - 1) + "…" : String(value || "");
     const currentConversation = () => conversations.find(item => item.id === activeConversationId) || null;
 
+    // Local V-GAMEING easter eggs. These intentionally bypass the AI API.
+    const getVgIdentityReply = message => {
+      const q = String(message || "").trim();
+      if (/\\bviaan\\s+dokrimare\\b/i.test(q)) {
+        return "Viaan Dokrimare is the owner of V-Gaming Hub. 👑";
+      }
+      if (/\\bhussain\\b/i.test(q)) {
+        return "Hussain is the owner's friend. 🤝";
+      }
+      const asksIdentity = /\\b(are you|you are|r u|who are you|what are you|your name|which ai|what ai|is this)\\b/i.test(q);
+      const mentionsOtherAi = /\\b(chatgpt|chat gpt|gemini|google ai|copilot|claude|deepseek|grok|meta ai|llama)\\b/i.test(q);
+      if (mentionsOtherAi && (asksIdentity || /^(chatgpt|chat gpt|gemini|google ai|copilot|claude|deepseek|grok|meta ai|llama)[?.! ]*$/i.test(q))) {
+        return "No — I'm V-Gaming AI, the AI assistant of V-Gaming Hub. 🎮";
+      }
+      if (/\\b(what is your name|whats your name|who are you)\\b/i.test(q)) {
+        return "I'm V-Gaming AI, the official AI assistant of V-Gaming Hub. 🎮";
+      }
+      return null;
+    };
+
     const save = () => {
       try {
         conversations = conversations.slice(-50);
@@ -438,6 +458,19 @@
       save();
       renderHistory();
       input.value = "";
+      input.style.height = "auto";
+      setActiveTool(null);
+      closePopovers();
+
+      const identityReply = getVgIdentityReply(visibleText);
+      if (identityReply) {
+        record.answer = identityReply;
+        conversation.updatedAt = Date.now();
+        addMessage(identityReply, "bot");
+        save();
+        renderHistory();
+        return;
+      }
       input.style.height = "auto";
       setActiveTool(null);
       closePopovers();
