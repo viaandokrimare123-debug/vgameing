@@ -30,7 +30,9 @@
       ["technology","⚙️","Technology Expert","Computers, software and troubleshooting."],
       ["writing","✍️","Creative Writer","Stories, writing, brainstorming and editing."],
       ["productivity","📅","Productivity Assistant","Planning, organization and task breakdowns."],
-      ["knowledge","🧠","Knowledge Assistant","General knowledge and clear explanations."]
+      ["knowledge","🧠","Knowledge Assistant","General knowledge and clear explanations."],
+      ["research","🔎","Research Assistant","Compare information, explain evidence and distinguish verified facts from uncertainty."],
+      ["business","📈","Business Assistant","Explain business ideas, planning, marketing and project decisions."]
     ];
     const tools = [
       ["text","✍️","Text Generator","Write a clear, useful first draft for this request: "],
@@ -166,10 +168,15 @@
       typing.textContent = "V-GAMEING AI is thinking…";
       messages.appendChild(typing);
       messages.scrollTop = messages.scrollHeight;
-      const modeInstruction = "You are V-GAMEING AI, a helpful multi-domain assistant. Current specialist mode: " + m[2] + ". " + m[3] + " Answer the user's actual question, not only the selected specialty if the question is unrelated. Be accurate, clear, age-appropriate, and honest about limitations. For coding, provide complete relevant examples and explain them. Do not claim to have performed actions or accessed live data unless a connected tool actually did so.\n\nUser request: " + text;
+      const previousTurns = history.slice(-7, -1).filter(item => item.answer).map(item => "User: " + item.question + "\nV-GAMEING AI: " + item.answer).join("\n\n");
+      const modeInstruction = "You are V-GAMEING AI, a fast, accurate, friendly multi-domain assistant. Current specialist mode: " + m[2] + ". " + m[3] + " If General Assistant is selected, automatically identify the best domain for the question and answer as that specialist without asking the user to switch modes. Answer directly. SPEED: simple questions get an immediate 1-3 sentence answer; avoid long introductions, repetition and unnecessary steps. Keep complex answers focused. EMOJIS: use a few relevant emojis naturally in headings or key points (🎮 gaming, 💻 coding, 📚 study, 🔎 research, ⚡ tips); never clutter every sentence. Understand typos, informal wording and Hinglish; match the user's language. Be accurate, age-appropriate, and honest about uncertainty. For coding, provide complete relevant examples and explain them. Never invent current facts, citations, live research, or completed actions. Use recent conversation context for follow-ups when useful.\n\nRecent conversation:\n" + (previousTurns || "No earlier turns.") + "\n\nUser request: " + text;
+      let requestTimer;
       try {
+        const controller = new AbortController();
+        requestTimer = setTimeout(() => controller.abort(), 45000);
         const response = await fetch(FUNCTION_URL, {
           method: "POST",
+          signal: controller.signal,
           headers: {
             "Content-Type": "application/json",
             "apikey": SUPABASE_PUBLISHABLE_KEY,
@@ -186,8 +193,10 @@
         save();
       } catch (error) {
         typing.remove();
-        addMessage("The AI service is temporarily unavailable. Please try again in a moment. (" + error.message + ")", "bot");
+        const reason = error.name === "AbortError" ? "The request took too long. Try a shorter question." : "The AI service is temporarily unavailable. Please try again in a moment.";
+        addMessage("⚠️ " + reason, "bot");
       } finally {
+        if (requestTimer) clearTimeout(requestTimer);
         busy = false;
         send.disabled = false;
         send.textContent = "Send";
