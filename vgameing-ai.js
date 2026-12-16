@@ -51,7 +51,7 @@
     style.textContent = `
       #vgChatWindow{width:min(440px,calc(100vw - 24px))!important;height:min(720px,calc(100vh - 110px))!important;max-height:calc(100dvh - 110px)!important;display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(0,243,255,.32)!important;border-radius:22px!important;background:radial-gradient(ellipse at 10% 0%,rgba(0,243,255,.12),transparent 45%),linear-gradient(160deg,#101827,#080d18 70%)!important;box-shadow:0 24px 90px rgba(0,0,0,.62),0 0 38px rgba(0,243,255,.12)!important;z-index:99999}
       #vgChatWindow.open{display:flex!important}
-      #vgChatWindow .vg-chat-head{flex-shrink:0;padding:14px 16px!important;border-bottom:1px solid rgba(0,243,255,.18)!important;background:rgba(7,13,25,.88)!important}
+      .vg-quick{display:none!important}#vgChatWindow .vg-chat-head{flex-shrink:0;padding:14px 16px!important;border-bottom:1px solid rgba(0,243,255,.18)!important;background:rgba(7,13,25,.88)!important}
       #vgChatWindow .vg-chat-title{font-size:16px!important;font-weight:900;letter-spacing:.02em}
       #vgChatWindow #vgMessages{flex:1;min-height:120px;overflow-y:auto;padding:14px!important;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
       #vgChatWindow .vg-msg{max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;padding:11px 13px;border-radius:15px;font-size:13px}
