@@ -240,19 +240,20 @@
 
     // Local V-GAMEING easter eggs. These intentionally bypass the AI API.
     const getVgIdentityReply = message => {
-      const q = String(message || "").trim();
-      if (/\\bviaan\\s+dokrimare\\b/i.test(q)) {
+      // Normalize punctuation/spacing so names match whether typed alone or in a sentence.
+      const q = String(message || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      if (q.includes("viaan dokrimare")) {
         return "Viaan Dokrimare is the owner of V-Gaming Hub. 👑";
       }
-      if (/\\bhussain\\b/i.test(q)) {
+      if (q.split(" ").includes("hussain")) {
         return "Hussain is the owner's friend. 🤝";
       }
-      const asksIdentity = /\\b(are you|you are|r u|who are you|what are you|your name|which ai|what ai|is this)\\b/i.test(q);
-      const mentionsOtherAi = /\\b(chatgpt|chat gpt|gemini|google ai|copilot|claude|deepseek|grok|meta ai|llama)\\b/i.test(q);
-      if (mentionsOtherAi && (asksIdentity || /^(chatgpt|chat gpt|gemini|google ai|copilot|claude|deepseek|grok|meta ai|llama)[?.! ]*$/i.test(q))) {
+      const asksIdentity = ["are you","you are","r u","who are you","what are you","your name","which ai","what ai","is this"].some(part => q.includes(part));
+      const mentionsOtherAi = ["chatgpt","chat gpt","gemini","google ai","copilot","claude","deepseek","grok","meta ai","llama"].some(part => q.includes(part));
+      if (mentionsOtherAi && (asksIdentity || ["chatgpt","chat gpt","gemini","google ai","copilot","claude","deepseek","grok","meta ai","llama"].includes(q))) {
         return "No — I'm V-Gaming AI, the AI assistant of V-Gaming Hub. 🎮";
       }
-      if (/\\b(what is your name|whats your name|who are you)\\b/i.test(q)) {
+      if (["what is your name","whats your name","who are you"].some(part => q.includes(part))) {
         return "I'm V-Gaming AI, the official AI assistant of V-Gaming Hub. 🎮";
       }
       return null;
