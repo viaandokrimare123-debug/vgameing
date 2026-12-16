@@ -1,4 +1,4 @@
-/* V-GAMEING AI multi-domain upgrade — progressive enhancement for the existing Gemini/Supabase chat. */
+/* V-GAMEING AI — ChatGPT-inspired interface with persistent local conversations. */
 (() => {
   const boot = () => {
     const win = document.getElementById("vgChatWindow");
@@ -6,13 +6,14 @@
     const oldInput = document.getElementById("vgChatInput");
     const oldSend = document.getElementById("vgSend");
     const close = document.getElementById("vgChatClose");
-    if (!win || !messages || !oldInput || !oldSend || !close || win.dataset.vgAiV2 === "1") return;
-    win.dataset.vgAiV2 = "1";
+    if (!win || !messages || !oldInput || !oldSend || !close || win.dataset.vgAiV3 === "1") return;
+    win.dataset.vgAiV3 = "1";
 
     const SUPABASE_URL = "https://xtmjivldcwyajgyhmygk.supabase.co";
     const FUNCTION_URL = SUPABASE_URL + "/functions/v1/bright-api";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LJYIhtSx9nbKbt9VjLXkeg_ubMt_KSI";
-    const HISTORY_KEY = "vg-ai-conversations-v2";
+    const STORAGE_KEY = "vg-ai-conversations-v3";
+    const LEGACY_KEY = "vg-ai-conversations-v2";
 
     const modes = [
       ["general","✨","General Assistant","Everyday questions, explanations and ideas."],
@@ -31,150 +32,440 @@
       ["writing","✍️","Creative Writer","Stories, writing, brainstorming and editing."],
       ["productivity","📅","Productivity Assistant","Planning, organization and task breakdowns."],
       ["knowledge","🧠","Knowledge Assistant","General knowledge and clear explanations."],
-      ["research","🔎","Research Assistant","Compare information, explain evidence and distinguish verified facts from uncertainty."],
-      ["business","📈","Business Assistant","Explain business ideas, planning, marketing and project decisions."]
+      ["research","🔎","Research Assistant","Compare information and explain evidence."],
+      ["business","📈","Business Assistant","Business ideas, planning and marketing."]
     ];
+
     const tools = [
-      ["text","✍️","Text Generator","Write a clear, useful first draft for this request: "],
-      ["code","⌨️","Code Generator","Create working, well-commented code for: "],
-      ["explain","🔍","Code Explainer","Explain this code step by step in beginner-friendly language: "],
-      ["debug","🛠️","Bug Finder","Help diagnose this bug. Ask for missing details if needed, explain the cause, then suggest a safe fix: "],
-      ["website","🌐","Website Idea","Generate a practical website concept with pages, features and a visual direction for: "],
-      ["challenge","🏆","Gaming Challenge","Create a fun, fair gaming challenge with rules, objective and difficulty: "],
-      ["script","🎬","YouTube Script","Write an engaging Hinglish-friendly YouTube script about: "],
-      ["title","💡","Title & Description","Suggest clickable but honest titles and a concise description for: "],
-      ["notes","📝","Study Notes","Create organized revision notes with key terms and examples about: "],
-      ["quiz","❓","Quiz Generator","Create a quiz on this topic, with answers and short explanations: "],
-      ["project","🚀","Project Ideas","Suggest achievable project ideas, materials and build steps for: "],
-      ["summary","📄","Text Summarizer","Summarize the following text, keeping the important facts: "]
+      ["text","✍️","Write anything","Write a useful first draft for: "],
+      ["code","⌨️","Write code","Create working, well-commented code for: "],
+      ["explain","🔍","Explain code","Explain this code in beginner-friendly steps: "],
+      ["debug","🛠️","Fix a bug","Help diagnose and safely fix this bug: "],
+      ["website","🌐","Website idea","Create a practical website concept for: "],
+      ["challenge","🏆","Gaming challenge","Create a fun, fair gaming challenge about: "],
+      ["script","🎬","YouTube script","Write an engaging Hinglish-friendly script about: "],
+      ["title","💡","Titles & description","Suggest clickable but honest titles for: "],
+      ["notes","📝","Study notes","Create organized revision notes about: "],
+      ["quiz","❓","Make a quiz","Create a quiz with answers about: "],
+      ["project","🚀","Project ideas","Suggest achievable project ideas for: "],
+      ["summary","📄","Summarize text","Summarize this text, keeping its key facts: "]
     ];
 
     const style = document.createElement("style");
-    style.textContent = `
-      #vgChatWindow{width:min(440px,calc(100vw - 24px))!important;height:min(720px,calc(100vh - 110px))!important;max-height:calc(100dvh - 110px)!important;display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(0,243,255,.32)!important;border-radius:22px!important;background:radial-gradient(ellipse at 10% 0%,rgba(0,243,255,.12),transparent 45%),linear-gradient(160deg,#101827,#080d18 70%)!important;box-shadow:0 24px 90px rgba(0,0,0,.62),0 0 38px rgba(0,243,255,.12)!important;z-index:99999}
-      #vgChatWindow.open{display:flex!important}
-      .vg-quick{display:none!important}#vgChatWindow .vg-chat-head{flex-shrink:0;padding:14px 16px!important;border-bottom:1px solid rgba(0,243,255,.18)!important;background:rgba(7,13,25,.88)!important}
-      #vgChatWindow .vg-chat-title{font-size:16px!important;font-weight:900;letter-spacing:.02em}
-      #vgChatWindow #vgMessages{flex:1;min-height:120px;overflow-y:auto;padding:14px!important;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
-      #vgChatWindow .vg-msg{max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;padding:11px 13px;border-radius:15px;font-size:13px}
-      #vgChatWindow .vg-user{align-self:flex-end;background:linear-gradient(135deg,#00d9e8,#00a6b8)!important;color:#031016!important;border:1px solid rgba(0,243,255,.55)}
-      #vgChatWindow .vg-bot{align-self:flex-start;background:rgba(20,31,48,.92)!important;color:#e5f3ff!important;border:1px solid rgba(0,243,255,.14)}
-      .vg-ai-toolbar{flex-shrink:0;padding:10px 12px;border-top:1px solid rgba(0,243,255,.14);background:rgba(5,11,21,.92);display:grid;gap:9px}
-      .vg-ai-row{display:flex;gap:8px;align-items:center}
-      .vg-ai-label{font-size:9px;font-weight:900;letter-spacing:.16em;color:#7dd3fc;text-transform:uppercase}
-      .vg-ai-select,.vg-ai-search{min-width:0;width:100%;background:#0b1422;color:#e5f3ff;border:1px solid rgba(0,243,255,.22);border-radius:10px;padding:9px 10px;font-size:12px;outline:none}
-      .vg-ai-select:focus,.vg-ai-search:focus{border-color:#00f3ff;box-shadow:0 0 0 2px rgba(0,243,255,.12)}
-      .vg-ai-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-      .vg-ai-tool{min-width:0;border:1px solid rgba(0,243,255,.15);background:rgba(17,29,46,.8);border-radius:10px;padding:8px 5px;color:#dbeafe;font-size:10px;font-weight:700;text-align:center;cursor:pointer;transition:transform .16s,border-color .16s,background .16s}
-      .vg-ai-tool:hover{transform:translateY(-1px);border-color:rgba(0,243,255,.65);background:rgba(0,243,255,.09)}
-      .vg-ai-tool span{display:block;font-size:16px;margin-bottom:3px}
-      .vg-ai-toolbar details summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#a5f3fc;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;list-style:none}
-      .vg-ai-toolbar details summary::-webkit-details-marker{display:none}
-      .vg-ai-toolgrid{max-height:155px;overflow:auto;margin-top:8px}
-      .vg-ai-inputrow{flex-shrink:0;display:flex;gap:8px;padding:11px 12px 13px;background:#070d18;border-top:1px solid rgba(0,243,255,.15)}
-      #vgChatInput{flex:1;min-width:0;background:#111d2d!important;color:#f8fafc!important;border:1px solid rgba(0,243,255,.25)!important;border-radius:12px!important;padding:11px 12px!important;font-size:13px!important;outline:none}
-      #vgChatInput:focus{border-color:#00f3ff!important}
-      #vgSend{border-radius:12px!important;padding:0 16px!important;background:linear-gradient(135deg,#00f3ff,#00b8ca)!important;color:#031016!important;font-weight:900}
-      .vg-ai-head-actions{display:flex;gap:6px;align-items:center}
-      .vg-ai-head-actions button{border:1px solid rgba(0,243,255,.2);border-radius:8px;padding:5px 8px;color:#a5f3fc;background:rgba(0,243,255,.06);font-size:10px;font-weight:800}
-      .vg-ai-mode-hint{font-size:10px;color:#8da6bd;line-height:1.35}
-      .vg-ai-typing{color:#67e8f9;font-size:12px;padding:5px 3px}
-      @media(max-width:600px){#vgChatWindow{right:10px!important;bottom:150px!important;width:calc(100vw - 20px)!important;height:min(690px,calc(100dvh - 170px))!important}}
-      @media(prefers-reduced-motion:reduce){#vgChatWindow *,#vgChatWindow *:before{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-    `;
-    style.textContent += "#vgChatWindow{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(920px,calc(100vw - 48px))!important;height:min(820px,calc(100dvh - 64px))!important;max-height:calc(100dvh - 64px)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:24px!important;background:#101319!important;box-shadow:0 32px 120px rgba(0,0,0,.72),0 0 0 100vmax rgba(0,0,0,.58)!important}#vgChatWindow.open{display:flex!important}#vgChatWindow .vg-chat-head{min-height:68px;padding:14px 20px!important;background:#101319!important;border-bottom:1px solid rgba(255,255,255,.08)!important}#vgChatWindow .vg-chat-title{font-size:16px!important;color:#f8fafc}#vgChatWindow .vg-chat-status{color:#94a3b8!important}.vg-quick{display:none!important}#vgChatWindow #vgMessages{padding:30px clamp(18px,7vw,88px)!important;gap:24px;background:#101319}#vgChatWindow .vg-msg{max-width:86%;font-size:15px;line-height:1.72;padding:0}#vgChatWindow .vg-user{max-width:78%;padding:12px 16px;border-radius:20px 20px 5px 20px!important;background:#263341!important;color:#f8fafc!important;border:1px solid rgba(255,255,255,.06)}#vgChatWindow .vg-bot{max-width:100%;background:transparent!important;color:#e5e7eb!important;border:0!important}.vg-ai-toolbar{padding:10px clamp(14px,6vw,76px) 8px;background:#101319;border-top:1px solid rgba(255,255,255,.07)}.vg-ai-select,.vg-ai-search{background:#191f28;color:#e5edf6;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px}.vg-ai-tool{background:#1a2029;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px;color:#dbe5ef}.vg-ai-inputrow{padding:10px clamp(14px,6vw,76px) 22px;background:#101319}.vg-ai-inputrow #vgChatInput{min-height:52px;background:#1b222c!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:17px!important;padding:15px 17px!important;font-size:14px!important}.vg-ai-inputrow #vgSend{width:52px;height:52px;border-radius:16px!important;background:#00cbd8!important;color:#061216!important;font-size:0!important}.vg-ai-inputrow #vgSend:after{content:'↑';font-size:23px}.vg-ai-head-actions button{padding:8px 11px;border-radius:10px;background:#1b222c;color:#dce6f2;border:1px solid rgba(255,255,255,.1)}.vg-ai-welcome{max-width:620px;margin:auto;width:100%;padding:34px 8px 24px;text-align:center}.vg-ai-welcome-mark{width:54px;height:54px;margin:0 auto 18px;border-radius:18px;display:grid;place-items:center;background:rgba(0,243,255,.1);border:1px solid rgba(0,243,255,.25);font-size:25px}.vg-ai-welcome h2{font-size:clamp(24px,4vw,34px);color:#f8fafc;margin:0 0 10px}.vg-ai-welcome p{font-size:14px;color:#9aa8b8;margin:0 auto 24px;max-width:470px}.vg-ai-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}.vg-ai-suggestion{border:1px solid rgba(255,255,255,.09);background:#191f28;border-radius:14px;padding:13px;color:#dce5ef;font-size:12px;cursor:pointer;text-align:left}.vg-ai-suggestion strong{display:block;color:#f4f8fc;font-size:13px;margin-bottom:4px}@media(max-width:600px){#vgChatWindow{left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important}#vgChatWindow #vgMessages{padding:22px 16px!important}.vg-ai-inputrow{padding:8px 12px 16px}.vg-ai-toolbar{padding:8px 12px}.vg-ai-suggestions{grid-template-columns:1fr 1fr}}";
-    style.textContent += "\n      #vgChatWindow{isolation:isolate;transform-origin:center center}\n      #vgChatWindow.open{animation:vgAiWindowIn .42s cubic-bezier(.2,.85,.25,1) both,vgAiGlow 5s ease-in-out .42s infinite alternate}\n      #vgChatWindow:before{content:\"\";position:absolute;inset:-2px;z-index:-1;pointer-events:none;border-radius:inherit;background:conic-gradient(from 0deg,transparent 0 18%,rgba(0,243,255,.38) 26%,transparent 36% 58%,rgba(93,110,255,.28) 68%,transparent 78%);filter:blur(18px);opacity:.45;animation:vgAiOrbit 12s linear infinite}\n      #vgChatWindow .vg-chat-head{position:relative;overflow:hidden}\n      #vgChatWindow .vg-chat-head:after{content:\"\";position:absolute;left:-35%;bottom:0;width:32%;height:1px;background:linear-gradient(90deg,transparent,#00f3ff,transparent);filter:drop-shadow(0 0 5px #00f3ff);animation:vgAiScan 6s ease-in-out infinite}\n      #vgChatWindow .vg-chat-title{background:linear-gradient(90deg,#fff,#a5f3fc,#fff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:vgAiTitleShine 6s linear infinite}\n      #vgChatWindow .vg-msg{animation:vgAiMessageIn .34s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}\n      #vgChatWindow .vg-user{box-shadow:0 5px 20px rgba(0,210,225,.08);transition:transform .2s,box-shadow .2s}\n      #vgChatWindow .vg-user:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,210,225,.16)}\n      #vgChatWindow .vg-bot{position:relative}\n      #vgChatWindow .vg-bot:before{content:\"✦\";position:absolute;left:-27px;top:1px;color:#67e8f9;font-size:13px;text-shadow:0 0 12px rgba(0,243,255,.75);animation:vgAiSpark 3s ease-in-out infinite}\n      #vgChatWindow .vg-ai-welcome{animation:vgAiWelcomeIn .65s cubic-bezier(.2,.8,.2,1) both}\n      #vgChatWindow .vg-ai-welcome-mark{animation:vgAiFloat 4s ease-in-out infinite,vgAiMarkGlow 3s ease-in-out infinite alternate}\n      #vgChatWindow .vg-ai-suggestion{transition:transform .22s,border-color .22s,background .22s,box-shadow .22s}\n      #vgChatWindow .vg-ai-suggestion:hover{transform:translateY(-4px);border-color:rgba(0,243,255,.5);box-shadow:0 10px 28px rgba(0,243,255,.09)}\n      #vgChatWindow .vg-ai-inputrow #vgSend{transition:transform .18s,filter .18s,box-shadow .18s}\n      #vgChatWindow .vg-ai-inputrow #vgSend:hover{transform:translateY(-2px) scale(1.035);filter:brightness(1.12);box-shadow:0 7px 22px rgba(0,220,235,.25)}\n      #vgChatWindow .vg-ai-typing{display:flex;align-items:center;gap:9px}\n      #vgChatWindow .vg-ai-typing:after{content:\"•••\";letter-spacing:3px;color:#00e7f5;animation:vgAiDots 1s ease-in-out infinite}\n      @keyframes vgAiWindowIn{from{opacity:0;transform:translate(-50%,-47%) scale(.965);filter:blur(8px)}to{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}}\n      @keyframes vgAiGlow{from{box-shadow:0 32px 110px rgba(0,0,0,.68),0 0 24px rgba(0,243,255,.07)}to{box-shadow:0 32px 110px rgba(0,0,0,.68),0 0 42px rgba(0,243,255,.16)}}\n      @keyframes vgAiOrbit{to{transform:rotate(360deg)}}\n      @keyframes vgAiScan{0%,100%{left:-35%;opacity:0}25%,75%{opacity:1}50%{left:105%}}\n      @keyframes vgAiTitleShine{to{background-position:200% center}}\n      @keyframes vgAiMessageIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}\n      @keyframes vgAiWelcomeIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}\n      @keyframes vgAiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}\n      @keyframes vgAiMarkGlow{from{box-shadow:0 0 12px rgba(0,243,255,.08)}to{box-shadow:0 0 30px rgba(0,243,255,.24)}}\n      @keyframes vgAiSpark{0%,100%{opacity:.45;transform:scale(.8) rotate(-15deg)}50%{opacity:1;transform:scale(1.15) rotate(15deg)}}\n      @keyframes vgAiDots{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}\n      @media(max-width:600px){#vgChatWindow.open{animation:vgAiMobileIn .34s cubic-bezier(.2,.85,.25,1) both,vgAiGlow 5s ease-in-out .34s infinite alternate}}\n      @keyframes vgAiMobileIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}\n      @media(prefers-reduced-motion:reduce){#vgChatWindow.open,#vgChatWindow:before,#vgChatWindow .vg-chat-title,#vgChatWindow .vg-chat-head:after,#vgChatWindow .vg-msg,#vgChatWindow .vg-ai-welcome,#vgChatWindow .vg-ai-welcome-mark,#vgChatWindow .vg-bot:before,#vgChatWindow .vg-ai-typing:after{animation:none!important}#vgChatWindow *{transition:none!important}}\n";
+    style.textContent = [
+      "#vgChatWindow{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(1050px,calc(100vw - 40px))!important;height:min(850px,calc(100dvh - 48px))!important;max-height:calc(100dvh - 48px)!important;display:none;flex-direction:column;overflow:hidden!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:22px!important;background:#212121!important;color:#ececec!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;box-shadow:0 28px 110px rgba(0,0,0,.72),0 0 0 100vmax rgba(0,0,0,.62)!important;z-index:2147483000!important}",
+      "#vgChatWindow.open{display:flex!important;animation:vgAiWindowEnter .28s cubic-bezier(.2,.8,.2,1) both!important}",
+      "@keyframes vgAiWindowEnter{from{opacity:0;transform:translate(-50%,-48%) scale(.985)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}",
+      "#vgChatWindow .vg-chat-head{height:62px;min-height:62px;flex:0 0 62px;display:flex;align-items:center;gap:12px;padding:0 18px!important;background:#212121!important;border-bottom:1px solid rgba(255,255,255,.08)!important;position:relative;z-index:5}",
+      "#vgChatWindow .vg-chat-title{font-size:15px!important;font-weight:750;letter-spacing:-.02em;color:#f5f5f5!important;background:none!important;-webkit-text-fill-color:currentColor!important;animation:none!important}",
+      "#vgChatWindow .vg-chat-status{margin-top:3px;font-size:10px;color:#9ca3af!important;letter-spacing:.04em}",
+      "#vgChatWindow .vg-chat-status:first-letter{color:#34d399}",
+      "#vgChatWindow .vg-chat-close{width:34px;height:34px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:#2b2b2b;color:#d4d4d4;font-size:23px;line-height:1;transition:background .16s,border-color .16s}",
+      "#vgChatWindow .vg-chat-close:hover{background:#3a3a3a;border-color:rgba(255,255,255,.18)}",
+      "#vgChatWindow .vg-ai-head-actions{display:flex;align-items:center;gap:7px;margin-left:auto}",
+      "#vgChatWindow .vg-ai-head-actions button{padding:8px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.10);background:#2b2b2b;color:#e5e5e5;font-size:11px;font-weight:650;white-space:nowrap;transition:background .16s,border-color .16s}",
+      "#vgChatWindow .vg-ai-head-actions button:hover{background:#383838;border-color:rgba(255,255,255,.2)}",
+      ".vg-ai-layout{display:flex;flex:1;min-height:0;position:relative;overflow:hidden;background:#212121}",
+      ".vg-ai-history{display:flex;flex:0 0 0;width:0;min-width:0;flex-direction:column;overflow:hidden;opacity:0;border-right:0 solid transparent;background:#171717;transition:width .22s ease,flex-basis .22s ease,opacity .16s ease}",
+      ".vg-ai-layout.history-open .vg-ai-history{width:270px;flex-basis:270px;opacity:1;border-right:1px solid rgba(255,255,255,.07)}",
+      ".vg-ai-history-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 13px 12px;color:#e5e5e5;font-size:12px;font-weight:750}",
+      ".vg-ai-history-top button{border:0;background:transparent;color:#9ca3af;font-size:19px;line-height:1;padding:2px 5px}",
+      ".vg-ai-history-note{margin:0 12px 12px;padding:9px 10px;border:1px solid rgba(255,255,255,.07);border-radius:9px;color:#9ca3af;font-size:10px;line-height:1.5;background:rgba(255,255,255,.025)}",
+      ".vg-ai-history-list{flex:1;min-height:0;overflow:auto;padding:0 8px 14px;display:flex;flex-direction:column;gap:4px}",
+      ".vg-ai-history-item{display:flex;align-items:center;gap:4px;min-width:0;border:1px solid transparent;border-radius:10px;padding:2px;background:transparent;transition:background .15s,border-color .15s}",
+      ".vg-ai-history-item:hover{background:#242424}.vg-ai-history-item.is-active{background:#292929;border-color:rgba(255,255,255,.07)}",
+      ".vg-ai-history-open{display:block;min-width:0;flex:1;padding:8px 7px;border:0;background:transparent;color:#e5e5e5;text-align:left;cursor:pointer}",
+      ".vg-ai-history-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:650}",
+      ".vg-ai-history-preview{display:block;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#888;font-size:10px}",
+      ".vg-ai-history-delete{width:27px;height:27px;flex:0 0 27px;border:0;border-radius:7px;background:transparent;color:#777;font-size:15px;opacity:0;cursor:pointer}",
+      ".vg-ai-history-item:hover .vg-ai-history-delete,.vg-ai-history-delete:focus{opacity:1}.vg-ai-history-delete:hover{background:#3b2525;color:#fca5a5}",
+      ".vg-ai-history-empty{padding:18px 12px;color:#858585;text-align:center;font-size:11px;line-height:1.6}",
+      ".vg-ai-main{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column;position:relative}",
+      "#vgChatWindow #vgMessages{display:flex;flex:1;min-height:120px;flex-direction:column;gap:22px;overflow-y:auto;scroll-behavior:smooth;padding:34px 22px 24px!important;background:#212121!important;scrollbar-width:thin;scrollbar-color:#555 transparent}",
+      "#vgChatWindow .vg-msg{max-width:min(760px,92%);padding:0;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.75;animation:vgAiMessageIn .22s ease both}",
+      "@keyframes vgAiMessageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}",
+      "#vgChatWindow .vg-user{align-self:flex-end;max-width:min(680px,82%);padding:11px 16px;border:1px solid rgba(255,255,255,.06);border-radius:18px 18px 5px 18px;background:#303030!important;color:#f1f1f1!important;box-shadow:none}",
+      "#vgChatWindow .vg-bot{align-self:flex-start;max-width:min(760px,96%);padding:0;background:transparent!important;border:0!important;border-radius:0;color:#e5e5e5!important}",
+      ".vg-ai-welcome{width:min(690px,100%);margin:auto;padding:44px 8px 38px;text-align:center;animation:vgAiWelcomeEnter .42s ease both}",
+      "@keyframes vgAiWelcomeEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}",
+      ".vg-ai-welcome-mark{width:48px;height:48px;margin:0 auto 20px;display:grid;place-items:center;border:1px solid rgba(0,210,220,.2);border-radius:16px;background:rgba(0,190,200,.08);color:#75e5e9;font-size:24px;box-shadow:0 0 30px rgba(0,190,200,.08);animation:vgAiMarkFloat 4s ease-in-out infinite}",
+      "@keyframes vgAiMarkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}",
+      ".vg-ai-welcome h2{margin:0 0 9px;color:#f5f5f5;font-size:clamp(25px,4vw,34px);font-weight:700;letter-spacing:-.045em}",
+      ".vg-ai-welcome p{max-width:470px;margin:0 auto 25px;color:#a3a3a3;font-size:13px;line-height:1.6}",
+      ".vg-ai-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;text-align:left}",
+      ".vg-ai-suggestion{min-width:0;padding:13px 14px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:#272727;color:#a3a3a3;text-align:left;font-size:11px;line-height:1.45;cursor:pointer;transition:transform .17s,border-color .17s,background .17s}",
+      ".vg-ai-suggestion strong{display:block;margin-bottom:4px;color:#e5e5e5;font-size:12px;font-weight:700}",
+      ".vg-ai-suggestion:hover{transform:translateY(-2px);border-color:rgba(0,215,225,.32);background:#2c2c2c}",
+      ".vg-ai-composer{position:relative;flex:0 0 auto;width:min(820px,calc(100% - 36px));margin:0 auto 16px;padding:0;background:transparent;border:0;display:flex;flex-direction:column;gap:7px}",
+      ".vg-ai-compose-box{border:1px solid #484848;border-radius:20px;background:#2b2b2b;box-shadow:0 5px 24px rgba(0,0,0,.16);transition:border-color .18s,box-shadow .18s}",
+      ".vg-ai-compose-box:focus-within{border-color:#6b7778;box-shadow:0 0 0 2px rgba(0,210,220,.05)}",
+      "#vgChatWindow #vgChatInput{display:block;width:100%;min-height:52px;max-height:190px;resize:none;overflow-y:auto;padding:16px 17px 7px!important;border:0!important;outline:0!important;border-radius:20px 20px 0 0!important;background:transparent!important;color:#f5f5f5!important;font:14px/1.55 Inter,ui-sans-serif,system-ui,sans-serif!important;box-shadow:none!important}",
+      "#vgChatWindow #vgChatInput::placeholder{color:#929292}",
+      ".vg-ai-compose-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 9px 9px}",
+      ".vg-ai-compose-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}",
+      ".vg-ai-control{display:inline-flex;align-items:center;gap:7px;max-width:210px;min-height:32px;padding:6px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:#363636;color:#e1e1e1;font-size:11px;font-weight:650;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s}",
+      ".vg-ai-control:hover,.vg-ai-control[aria-expanded=true]{background:#414141;border-color:rgba(255,255,255,.16)}",
+      ".vg-ai-control-icon{font-size:14px}.vg-ai-chevron{color:#999;font-size:12px}",
+      ".vg-ai-active-tool{display:inline-flex;align-items:center;gap:5px;max-width:180px;padding:6px 8px;border:1px solid rgba(0,210,220,.22);border-radius:9px;background:rgba(0,190,200,.08);color:#9be7e9;font-size:10px;white-space:nowrap}",
+      ".vg-ai-active-tool[hidden]{display:none}.vg-ai-active-tool span{overflow:hidden;text-overflow:ellipsis}",
+      ".vg-ai-active-tool button{border:0;background:transparent;color:#9be7e9;font-size:14px;cursor:pointer}",
+      "#vgChatWindow #vgSend{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border:0;border-radius:12px;background:#e8e8e8!important;color:#171717!important;font-size:22px!important;line-height:1;font-weight:800;box-shadow:none;transition:transform .16s,background .16s}",
+      "#vgChatWindow #vgSend:hover{transform:translateY(-1px);background:#fff!important;box-shadow:none}",
+      "#vgChatWindow #vgSend:disabled{opacity:.5;cursor:wait;transform:none}",
+      ".vg-ai-disclaimer{padding:0 8px;color:#858585;text-align:center;font-size:9px;line-height:1.4}",
+      ".vg-ai-popover{position:absolute;left:0;bottom:calc(100% + 11px);z-index:30;width:min(430px,calc(100vw - 60px));max-height:min(470px,58dvh);overflow:auto;padding:13px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:#252525;box-shadow:0 16px 55px rgba(0,0,0,.55);animation:vgAiPopoverIn .14s ease both}",
+      ".vg-ai-popover[hidden]{display:none!important}",
+      "@keyframes vgAiPopoverIn{from{opacity:0;transform:translateY(5px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}",
+      ".vg-ai-popover-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:11px}",
+      ".vg-ai-popover-heading strong{display:block;color:#f2f2f2;font-size:13px;font-weight:700}",
+      ".vg-ai-popover-heading small{display:block;margin-top:3px;color:#969696;font-size:10px;line-height:1.4}",
+      ".vg-ai-popover-close{width:25px;height:25px;border:0;border-radius:7px;background:#343434;color:#aaa;font-size:17px;line-height:1}",
+      ".vg-ai-search{display:block;width:100%;height:36px;margin:0 0 10px;padding:0 11px;border:1px solid rgba(255,255,255,.1);border-radius:9px;background:#1b1b1b;color:#eee;font-size:11px;outline:none}",
+      ".vg-ai-search:focus{border-color:rgba(0,210,220,.5)}.vg-ai-search::placeholder{color:#777}",
+      ".vg-ai-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}",
+      ".vg-ai-mode-option{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 8px;border:1px solid transparent;border-radius:10px;background:#2e2e2e;color:#ddd;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}",
+      ".vg-ai-mode-option:hover{background:#383838;border-color:rgba(255,255,255,.1)}.vg-ai-mode-option.is-active{background:rgba(0,190,200,.10);border-color:rgba(0,210,220,.35)}",
+      ".vg-ai-mode-icon{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.06);font-size:15px}",
+      ".vg-ai-mode-copy{display:block;min-width:0;flex:1}.vg-ai-mode-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eee;font-size:10px;font-weight:700}.vg-ai-mode-copy small{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#969696;font-size:9px}",
+      ".vg-ai-mode-check{color:#7de2e5;font-size:12px}.vg-ai-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}",
+      ".vg-ai-tool-option{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid rgba(255,255,255,.06);border-radius:10px;background:#2e2e2e;color:#e3e3e3;text-align:left;font-size:11px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}",
+      ".vg-ai-tool-option:hover{transform:translateY(-1px);background:#393939;border-color:rgba(0,210,220,.3)}",
+      ".vg-ai-tool-icon{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.06);font-size:15px}",
+      ".vg-ai-tool-arrow{margin-left:auto;color:#888}.vg-ai-empty{grid-column:1/-1;padding:16px;text-align:center;color:#888;font-size:11px}",
+      ".vg-ai-typing{align-self:flex-start;padding:8px 0;color:#a5a5a5;font-size:12px}.vg-ai-typing:after{content:'•••';display:inline-block;margin-left:7px;letter-spacing:3px;color:#79dadd;animation:vgAiTyping 1.1s ease-in-out infinite}",
+      "@keyframes vgAiTyping{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}",
+      "@media(max-width:700px){#vgChatWindow{left:0!important;top:0!important;right:0!important;bottom:0!important;transform:none!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important;box-shadow:none!important}#vgChatWindow.open{animation:vgAiMobileEnter .22s ease both!important}@keyframes vgAiMobileEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}#vgChatWindow .vg-chat-head{height:56px;min-height:56px;flex-basis:56px;padding:0 11px!important}.vg-ai-layout.history-open .vg-ai-history{position:absolute;inset:0 auto 0 0;width:min(310px,86vw);max-width:86vw;flex-basis:min(310px,86vw);z-index:20;box-shadow:16px 0 36px rgba(0,0,0,.35)}#vgChatWindow #vgMessages{padding:23px 14px 18px!important}.vg-ai-welcome{padding:25px 4px}.vg-ai-suggestions{gap:7px}.vg-ai-suggestion{padding:11px}.vg-ai-composer{width:calc(100% - 20px);margin-bottom:max(10px,env(safe-area-inset-bottom))}.vg-ai-popover{position:fixed;left:10px;right:10px;bottom:76px;width:auto;max-height:65dvh}.vg-ai-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vg-ai-head-actions{gap:5px!important}.vg-ai-head-actions button{padding:7px 8px!important;font-size:10px!important}}",
+      "@media(max-width:390px){.vg-ai-mode-grid,.vg-ai-tool-grid{grid-template-columns:1fr}.vg-ai-control{font-size:10px;padding:6px 8px}.vg-ai-history-open{padding:7px 5px}}",
+      "@media(prefers-reduced-motion:reduce){#vgChatWindow *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}"
+    ].join("\n");
     document.head.appendChild(style);
 
-    // Replace old listeners with the upgraded controls while keeping the existing open/close button.
-    const input = oldInput.cloneNode(true);
-    input.value = "";
-    input.placeholder = "Ask anything — gaming, coding, school, ideas...";
-    input.removeAttribute("onkeydown");
+    const input = document.createElement("textarea");
+    input.id = "vgChatInput";
+    input.rows = 1;
+    input.autocomplete = "off";
+    input.placeholder = "Message V-GAMEING AI";
+    input.setAttribute("aria-label", "Message V-GAMEING AI");
     oldInput.replaceWith(input);
+
     const send = oldSend.cloneNode(true);
-    send.textContent = "Send";
+    send.textContent = "↑";
+    send.setAttribute("aria-label", "Send message");
+    send.title = "Send message";
     oldSend.replaceWith(send);
 
     const head = win.querySelector(".vg-chat-head");
-    if (head) {
-      const actions = document.createElement("div");
-      actions.className = "vg-ai-head-actions";
-      actions.innerHTML = '<button type="button" id="vgAiNewChat">＋ New chat</button>';
-      head.appendChild(actions);
-    }
+    const actions = document.createElement("div");
+    actions.className = "vg-ai-head-actions";
+    actions.innerHTML = '<button type="button" id="vgAiHistoryToggle" aria-expanded="false">☷ History</button><button type="button" id="vgAiNewChat">＋ New chat</button>';
+    head.insertBefore(actions, close);
 
-    const toolbar = document.createElement("div");
-    toolbar.className = "vg-ai-toolbar";
-    const modeOptions = modes.map(m => '<option value="' + m[0] + '">' + m[1] + ' ' + m[2] + '</option>').join("");
-    toolbar.innerHTML =
-      '<div class="vg-ai-row"><div style="flex:1;min-width:0"><div class="vg-ai-label">Specialist mode</div><select id="vgAiMode" class="vg-ai-select" aria-label="Choose AI specialist mode">' + modeOptions + '</select></div></div>' +
-      '<div id="vgAiModeHint" class="vg-ai-mode-hint">Your all-purpose assistant. Ask about anything.</div>' +
-      '<details><summary><span>⚡ Quick AI tools</span><span>＋</span></summary><input id="vgAiToolSearch" class="vg-ai-search" style="margin-top:8px" placeholder="Search tools..." aria-label="Search AI tools"><div id="vgAiTools" class="vg-ai-tools vg-ai-toolgrid"></div></details>';
-    const inputRow = document.createElement("div");
-    inputRow.className = "vg-ai-inputrow";
-    const inputParent = win.querySelector(".vg-input");
-    inputRow.appendChild(input);
-    inputRow.appendChild(send);
-    if (inputParent) inputParent.replaceWith(toolbar, inputRow);
-    else win.append(toolbar, inputRow);
+    const oldQuick = win.querySelector(".vg-quick");
+    if (oldQuick) oldQuick.remove();
+    const oldInputRow = win.querySelector(".vg-input");
 
-    const modeSelect = toolbar.querySelector("#vgAiMode");
-    const modeHint = toolbar.querySelector("#vgAiModeHint");
-    const toolSearch = toolbar.querySelector("#vgAiToolSearch");
-    const toolGrid = toolbar.querySelector("#vgAiTools");
+    const layout = document.createElement("div");
+    layout.className = "vg-ai-layout";
+    const historyPanel = document.createElement("aside");
+    historyPanel.className = "vg-ai-history";
+    historyPanel.innerHTML =
+      '<div class="vg-ai-history-top"><span>Recent chats</span><button type="button" id="vgAiHistoryClose" aria-label="Close chat history">×</button></div>' +
+      '<div class="vg-ai-history-note">Chats are saved on this browser and device. They are not synced to other devices.</div>' +
+      '<div id="vgAiHistoryList" class="vg-ai-history-list"></div>';
+
+    const main = document.createElement("main");
+    main.className = "vg-ai-main";
+    main.appendChild(messages);
+
+    const composer = document.createElement("section");
+    composer.className = "vg-ai-composer";
+    composer.innerHTML =
+      '<section id="vgAiModeMenu" class="vg-ai-popover" hidden aria-label="Choose an assistant">' +
+        '<div class="vg-ai-popover-heading"><div><strong>Choose an assistant</strong><small>Pick the kind of help you need.</small></div><button type="button" class="vg-ai-popover-close" data-close-popover="mode" aria-label="Close">×</button></div>' +
+        '<input id="vgAiModeSearch" class="vg-ai-search" placeholder="Search assistants..." aria-label="Search assistants">' +
+        '<div id="vgAiModes" class="vg-ai-mode-grid"></div></section>' +
+      '<section id="vgAiToolsMenu" class="vg-ai-popover" hidden aria-label="Quick AI tools">' +
+        '<div class="vg-ai-popover-heading"><div><strong>Quick tools</strong><small>Select a tool, then describe what you need.</small></div><button type="button" class="vg-ai-popover-close" data-close-popover="tools" aria-label="Close">×</button></div>' +
+        '<input id="vgAiToolSearch" class="vg-ai-search" placeholder="Find a tool..." aria-label="Search quick tools">' +
+        '<div id="vgAiTools" class="vg-ai-tool-grid"></div></section>' +
+      '<div class="vg-ai-compose-box"><textarea id="vgAiComposerInput" rows="1" placeholder="Message V-GAMEING AI" aria-label="Message V-GAMEING AI"></textarea>' +
+        '<div class="vg-ai-compose-footer"><div class="vg-ai-compose-actions">' +
+          '<button type="button" id="vgAiModeButton" class="vg-ai-control" aria-haspopup="dialog" aria-expanded="false"><span id="vgAiModeIcon" class="vg-ai-control-icon">✨</span><span id="vgAiModeLabel">General</span><span class="vg-ai-chevron">⌄</span></button>' +
+          '<button type="button" id="vgAiToolsButton" class="vg-ai-control" aria-haspopup="dialog" aria-expanded="false"><span class="vg-ai-control-icon">＋</span> Tools <span class="vg-ai-chevron">⌄</span></button>' +
+          '<span id="vgAiActiveTool" class="vg-ai-active-tool" hidden><span id="vgAiActiveToolName"></span><button id="vgAiClearTool" type="button" aria-label="Clear selected tool">×</button></span>' +
+        '</div></div></div>' +
+      '<div class="vg-ai-disclaimer">V-GAMEING AI can make mistakes. Check important information.</div>';
+
+    const composerInput = composer.querySelector("#vgAiComposerInput");
+    composerInput.replaceWith(input);
+    const footer = composer.querySelector(".vg-ai-compose-footer");
+    footer.querySelector(".vg-ai-compose-actions").appendChild(send);
+
+    main.appendChild(composer);
+    layout.appendChild(historyPanel);
+    layout.appendChild(main);
+    if (oldInputRow) oldInputRow.replaceWith(layout);
+    else win.appendChild(layout);
+    win.classList.add("vg-ai-v3");
+
+    const historyToggle = head.querySelector("#vgAiHistoryToggle");
+    const historyClose = historyPanel.querySelector("#vgAiHistoryClose");
+    const historyList = historyPanel.querySelector("#vgAiHistoryList");
+    const newChatButton = head.querySelector("#vgAiNewChat");
+    const modeButton = composer.querySelector("#vgAiModeButton");
+    const modeIcon = composer.querySelector("#vgAiModeIcon");
+    const modeLabel = composer.querySelector("#vgAiModeLabel");
+    const modeMenu = composer.querySelector("#vgAiModeMenu");
+    const modeSearch = composer.querySelector("#vgAiModeSearch");
+    const modeGrid = composer.querySelector("#vgAiModes");
+    const toolsButton = composer.querySelector("#vgAiToolsButton");
+    const toolsMenu = composer.querySelector("#vgAiToolsMenu");
+    const toolSearch = composer.querySelector("#vgAiToolSearch");
+    const toolGrid = composer.querySelector("#vgAiTools");
+    const activeToolPill = composer.querySelector("#vgAiActiveTool");
+    const activeToolName = composer.querySelector("#vgAiActiveToolName");
+    const clearToolButton = composer.querySelector("#vgAiClearTool");
+
     let busy = false;
-    let history = [];
     let activeMode = "general";
-    try {
-      const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-      if (Array.isArray(saved)) history = saved.slice(-60);
-    } catch (_) {}
-    const esc = value => String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-    const modeFor = id => modes.find(m => m[0] === id) || modes[0];
-    const save = () => { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-60))); } catch (_) {} };
+    let activeTool = null;
+    let activeConversationId = null;
+    let conversations = [];
+
+    const makeId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("vg-" + Date.now() + "-" + Math.random().toString(36).slice(2,9));
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    const modeFor = id => modes.find(item => item[0] === id) || modes[0];
+    const truncate = (value, count) => String(value || "").length > count ? String(value).slice(0, count - 1) + "…" : String(value || "");
+    const currentConversation = () => conversations.find(item => item.id === activeConversationId) || null;
+
+    const save = () => {
+      try {
+        conversations = conversations.slice(-50);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+      } catch (_) {
+        const note = historyPanel.querySelector(".vg-ai-history-note");
+        if (note) note.textContent = "Browser storage is full or unavailable. Older chats may not save.";
+      }
+    };
+
+    const loadSavedChats = () => {
+      try {
+        const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (Array.isArray(current)) {
+          conversations = current.filter(item => item && item.id && Array.isArray(item.messages)).slice(-50);
+          return;
+        }
+      } catch (_) {}
+      // Migrate the earlier flat turn list into one conversation without deleting the old data.
+      try {
+        const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || "[]");
+        if (Array.isArray(legacy) && legacy.length) {
+          const migratedMessages = legacy.filter(turn => turn && turn.question).map(turn => ({
+            question: String(turn.question),
+            answer: String(turn.answer || ""),
+            mode: turn.mode || "general",
+            at: Number(turn.at) || Date.now()
+          }));
+          if (migratedMessages.length) {
+            const first = migratedMessages[0].question;
+            conversations = [{
+              id: makeId(),
+              title: truncate(first, 42) || "Previous conversation",
+              createdAt: migratedMessages[0].at,
+              updatedAt: migratedMessages[migratedMessages.length - 1].at,
+              messages: migratedMessages
+            }];
+            save();
+          }
+        }
+      } catch (_) {}
+    };
+
+    const renderHistory = () => {
+      historyList.innerHTML = "";
+      const sorted = conversations.slice().sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      if (!sorted.length) {
+        const empty = document.createElement("div");
+        empty.className = "vg-ai-history-empty";
+        empty.textContent = "Your saved chats will appear here.";
+        historyList.appendChild(empty);
+        return;
+      }
+      sorted.forEach(conversation => {
+        const row = document.createElement("div");
+        row.className = "vg-ai-history-item" + (conversation.id === activeConversationId ? " is-active" : "");
+        const openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.className = "vg-ai-history-open";
+        openButton.dataset.chatId = conversation.id;
+        const title = document.createElement("span");
+        title.className = "vg-ai-history-title";
+        title.textContent = conversation.title || "New chat";
+        const last = conversation.messages[conversation.messages.length - 1] || {};
+        const preview = document.createElement("span");
+        preview.className = "vg-ai-history-preview";
+        preview.textContent = truncate(last.answer || last.question || "Conversation", 56);
+        openButton.append(title, preview);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "vg-ai-history-delete";
+        remove.dataset.deleteChat = conversation.id;
+        remove.setAttribute("aria-label", "Delete chat");
+        remove.title = "Delete chat";
+        remove.textContent = "×";
+        row.append(openButton, remove);
+        historyList.appendChild(row);
+      });
+    };
+
     const addMessage = (value, type) => {
       const node = document.createElement("div");
       node.className = "vg-msg " + (type === "user" ? "vg-user" : "vg-bot");
       node.textContent = value;
       messages.appendChild(node);
       messages.scrollTop = messages.scrollHeight;
+      return node;
     };
+
     const renderWelcome = () => {
       messages.innerHTML = "";
       const welcome = document.createElement("section");
       welcome.className = "vg-ai-welcome";
-      welcome.innerHTML = '<div class="vg-ai-welcome-mark">✦</div><h2>What can I help with?</h2><p>Your V-GAMEING assistant for gaming, coding, learning, creativity and everyday questions.</p><div class="vg-ai-suggestions"><button class="vg-ai-suggestion" type="button" data-prompt="Help me improve FPS in my game"><strong>🎮 Gaming help</strong>Improve FPS and game settings</button><button class="vg-ai-suggestion" type="button" data-prompt="Help me build a website with HTML, CSS and JavaScript"><strong>💻 Coding</strong>Build or debug a project</button><button class="vg-ai-suggestion" type="button" data-prompt="Explain this topic in simple words"><strong>📚 Learn something</strong>Get a clear explanation</button><button class="vg-ai-suggestion" type="button" data-prompt="Give me 5 creative YouTube Shorts ideas"><strong>🎬 Creator ideas</strong>Find your next video idea</button></div>';
+      welcome.innerHTML =
+        '<div class="vg-ai-welcome-mark">✦</div><h2>What can I help with?</h2>' +
+        '<p>Your V-GAMEING assistant for gaming, coding, learning, creating and everyday questions.</p>' +
+        '<div class="vg-ai-suggestions">' +
+        '<button class="vg-ai-suggestion" type="button" data-prompt="Tell me 5 fun Roblox games to try"><strong>🎮 Find Roblox games</strong>Discover something fun to play</button>' +
+        '<button class="vg-ai-suggestion" type="button" data-prompt="Help me improve FPS in my game"><strong>⚡ Gaming help</strong>Improve game settings and FPS</button>' +
+        '<button class="vg-ai-suggestion" type="button" data-prompt="Help me build a website with HTML, CSS and JavaScript"><strong>💻 Build something</strong>Create or debug a project</button>' +
+        '<button class="vg-ai-suggestion" type="button" data-prompt="Explain this topic in simple words"><strong>📚 Learn something</strong>Get a clear explanation</button></div>';
       messages.appendChild(welcome);
     };
+
+    const renderConversation = conversation => {
+      messages.innerHTML = "";
+      if (!conversation || !conversation.messages.length) {
+        renderWelcome();
+        return;
+      }
+      conversation.messages.forEach(turn => {
+        addMessage(turn.question, "user");
+        if (turn.answer) addMessage(turn.answer, "bot");
+      });
+      messages.scrollTop = messages.scrollHeight;
+    };
+
+    const renderModes = (query = "") => {
+      const filtered = modes.filter(item => (item[2] + " " + item[3]).toLowerCase().includes(query.toLowerCase()));
+      modeGrid.innerHTML = filtered.map(item =>
+        '<button type="button" class="vg-ai-mode-option' + (item[0] === activeMode ? " is-active" : "") + '" data-mode="' + item[0] + '">' +
+        '<span class="vg-ai-mode-icon">' + item[1] + '</span><span class="vg-ai-mode-copy"><strong>' + escapeHtml(item[2]) +
+        '</strong><small>' + escapeHtml(item[3]) + '</small></span><span class="vg-ai-mode-check">' + (item[0] === activeMode ? "✓" : "") +
+        '</span></button>'
+      ).join("") || '<div class="vg-ai-empty">No assistants found.</div>';
+    };
+
     const renderTools = (query = "") => {
-      const filtered = tools.filter(t => (t[2] + " " + t[3]).toLowerCase().includes(query.toLowerCase()));
-      toolGrid.innerHTML = filtered.map(t => '<button type="button" class="vg-ai-tool" data-tool="' + t[0] + '"><span>' + t[1] + '</span>' + esc(t[2]) + '</button>').join("");
+      const filtered = tools.filter(item => (item[2] + " " + item[3]).toLowerCase().includes(query.toLowerCase()));
+      toolGrid.innerHTML = filtered.map(item =>
+        '<button type="button" class="vg-ai-tool-option" data-tool="' + item[0] + '">' +
+        '<span class="vg-ai-tool-icon">' + item[1] + '</span><span>' + escapeHtml(item[2]) + '</span><span class="vg-ai-tool-arrow">↗</span></button>'
+      ).join("") || '<div class="vg-ai-empty">No tools found.</div>';
     };
+
+    const closePopovers = () => {
+      modeMenu.hidden = true;
+      toolsMenu.hidden = true;
+      modeButton.setAttribute("aria-expanded", "false");
+      toolsButton.setAttribute("aria-expanded", "false");
+    };
+
     const updateMode = () => {
-      activeMode = modeSelect.value;
-      const m = modeFor(activeMode);
-      modeHint.textContent = m[3] + " The AI will receive this specialist instruction with your request.";
+      const selected = modeFor(activeMode);
+      modeIcon.textContent = selected[1];
+      modeLabel.textContent = activeMode === "general" ? "Assistant" : selected[2];
+      renderModes(modeSearch.value);
     };
-    const sendMessage = async (preset) => {
-      const text = String(preset || input.value || "").trim();
-      if (!text || busy) return;
-      const m = modeFor(activeMode);
-      addMessage(text, "user");
-      input.value = "";
-      const record = { question: text, mode: activeMode, answer: "", at: Date.now() };
-      history.push(record);
+
+    const setActiveTool = tool => {
+      activeTool = tool || null;
+      activeToolPill.hidden = !activeTool;
+      activeToolName.textContent = activeTool ? activeTool[1] + " " + activeTool[2] : "";
+      input.placeholder = activeTool ? "Describe what you want to " + activeTool[2].toLowerCase() + "..." : "Message V-GAMEING AI";
+    };
+
+    const createConversation = firstQuestion => {
+      const now = Date.now();
+      const conversation = {
+        id: makeId(),
+        title: truncate(firstQuestion, 42) || "New chat",
+        createdAt: now,
+        updatedAt: now,
+        messages: []
+      };
+      conversations.push(conversation);
+      activeConversationId = conversation.id;
+      return conversation;
+    };
+
+    const openConversation = id => {
+      const conversation = conversations.find(item => item.id === id);
+      if (!conversation) return;
+      activeConversationId = id;
+      const lastTurn = conversation.messages[conversation.messages.length - 1];
+      activeMode = lastTurn && lastTurn.mode ? lastTurn.mode : "general";
+      setActiveTool(null);
+      updateMode();
+      renderConversation(conversation);
+      renderHistory();
+      layout.classList.remove("history-open");
+      historyToggle.setAttribute("aria-expanded", "false");
+      input.focus();
+    };
+
+    const sendMessage = async preset => {
+      const visibleText = String(preset || input.value || "").trim();
+      if (!visibleText || busy) return;
+      const selectedMode = modeFor(activeMode);
+      const selectedTool = activeTool;
+      const requestText = selectedTool ? selectedTool[3] + visibleText : visibleText;
+      let conversation = currentConversation();
+      if (!conversation) conversation = createConversation(visibleText);
+      const record = { question: visibleText, mode: activeMode, tool: selectedTool ? selectedTool[2] : "", answer: "", at: Date.now() };
+      conversation.messages.push(record);
+      conversation.updatedAt = Date.now();
+      addMessage(visibleText, "user");
       save();
+      renderHistory();
+      input.value = "";
+      input.style.height = "auto";
+      setActiveTool(null);
+      closePopovers();
+
       busy = true;
       send.disabled = true;
       send.textContent = "…";
+      newChatButton.disabled = true;
       const typing = document.createElement("div");
       typing.className = "vg-ai-typing";
-      typing.textContent = "V-GAMEING AI is thinking…";
+      typing.textContent = "V-GAMEING AI is thinking";
       messages.appendChild(typing);
       messages.scrollTop = messages.scrollHeight;
-      const previousTurns = history.slice(-7, -1).filter(item => item.answer).map(item => "User: " + item.question + "\nV-GAMEING AI: " + item.answer).join("\n\n");
-      const modeInstruction = "You are V-GAMEING AI, a fast, accurate, friendly multi-domain assistant. Current specialist mode: " + m[2] + ". " + m[3] + " If General Assistant is selected, automatically identify the best domain for the question and answer as that specialist without asking the user to switch modes. Answer directly. SPEED: simple questions get an immediate 1-3 sentence answer; avoid long introductions, repetition and unnecessary steps. Keep complex answers focused. EMOJIS: use a few relevant emojis naturally in headings or key points (🎮 gaming, 💻 coding, 📚 study, 🔎 research, ⚡ tips); never clutter every sentence. Understand typos, informal wording and Hinglish; match the user's language. Be accurate, age-appropriate, and honest about uncertainty. For coding, provide complete relevant examples and explain them. Never invent current facts, citations, live research, or completed actions. Use recent conversation context for follow-ups when useful.\n\nRecent conversation:\n" + (previousTurns || "No earlier turns.") + "\n\nUser request: " + text;
+
+      const previousTurns = conversation.messages.slice(-7, -1).filter(turn => turn.answer).map(turn =>
+        "User: " + turn.question + "\nV-GAMEING AI: " + turn.answer
+      ).join("\n\n");
+      const toolInstruction = selectedTool ? "Use the " + selectedTool[2] + " workflow for this request. " : "";
+      const modeInstruction =
+        "You are V-GAMEING AI, a fast, accurate, friendly multi-domain assistant. Current specialist mode: " +
+        selectedMode[2] + ". " + selectedMode[3] + " " + toolInstruction +
+        " If General Assistant is selected, automatically identify the best domain for the question and answer as that specialist without asking the user to switch modes. " +
+        "Answer directly. Simple questions should get a quick 1-3 sentence answer. Avoid long introductions and repetition. " +
+        "Use a few relevant emojis naturally, not in every sentence. Understand typos, informal wording and Hinglish; match the user's language. " +
+        "Be accurate, age-appropriate and honest about uncertainty. Never invent live research, citations or completed actions. " +
+        "Use the recent conversation below when helpful.\n\nRecent conversation:\n" +
+        (previousTurns || "No earlier turns in this conversation.") + "\n\nUser request: " + requestText;
+
       let requestTimer;
       try {
         const controller = new AbortController();
@@ -195,43 +486,143 @@
         typing.remove();
         addMessage(answer, "bot");
         record.answer = answer;
-        save();
       } catch (error) {
         typing.remove();
-        const reason = error.name === "AbortError" ? "The request took too long. Try a shorter question." : "The AI service is temporarily unavailable. Please try again in a moment.";
-        addMessage("⚠️ " + reason, "bot");
+        record.answer = error.name === "AbortError"
+          ? "⚠️ The request took too long. Try a shorter question."
+          : "⚠️ The AI service is temporarily unavailable. Please try again in a moment.";
+        addMessage(record.answer, "bot");
       } finally {
+        conversation.updatedAt = Date.now();
+        save();
+        renderHistory();
         if (requestTimer) clearTimeout(requestTimer);
         busy = false;
         send.disabled = false;
-        send.textContent = "Send";
+        send.textContent = "↑";
+        newChatButton.disabled = false;
         input.focus();
       }
     };
 
-    modeSelect.addEventListener("change", updateMode);
-    messages.addEventListener("click", event => { const item = event.target.closest("[data-prompt]"); if (item) sendMessage(item.getAttribute("data-prompt")); });
+    historyToggle.addEventListener("click", () => {
+      const isOpen = layout.classList.toggle("history-open");
+      historyToggle.setAttribute("aria-expanded", String(isOpen));
+      closePopovers();
+    });
+    historyClose.addEventListener("click", () => {
+      layout.classList.remove("history-open");
+      historyToggle.setAttribute("aria-expanded", "false");
+    });
+    newChatButton.addEventListener("click", () => {
+      if (busy) return;
+      activeConversationId = null;
+      activeMode = "general";
+      setActiveTool(null);
+      updateMode();
+      renderWelcome();
+      renderHistory();
+      layout.classList.remove("history-open");
+      historyToggle.setAttribute("aria-expanded", "false");
+      closePopovers();
+      input.focus();
+    });
+
+    historyList.addEventListener("click", event => {
+      const deleteButton = event.target.closest("[data-delete-chat]");
+      if (deleteButton) {
+        event.stopPropagation();
+        const id = deleteButton.dataset.deleteChat;
+        conversations = conversations.filter(item => item.id !== id);
+        if (activeConversationId === id) {
+          activeConversationId = null;
+          renderWelcome();
+        }
+        save();
+        renderHistory();
+        return;
+      }
+      const openButton = event.target.closest("[data-chat-id]");
+      if (openButton) openConversation(openButton.dataset.chatId);
+    });
+
+    modeButton.addEventListener("click", () => {
+      const shouldOpen = modeMenu.hidden;
+      closePopovers();
+      modeMenu.hidden = !shouldOpen;
+      modeButton.setAttribute("aria-expanded", String(shouldOpen));
+      if (shouldOpen) {
+        modeSearch.value = "";
+        renderModes();
+        modeSearch.focus();
+      }
+    });
+
+    toolsButton.addEventListener("click", () => {
+      const shouldOpen = toolsMenu.hidden;
+      closePopovers();
+      toolsMenu.hidden = !shouldOpen;
+      toolsButton.setAttribute("aria-expanded", String(shouldOpen));
+      if (shouldOpen) {
+        toolSearch.value = "";
+        renderTools();
+        toolSearch.focus();
+      }
+    });
+
+    modeSearch.addEventListener("input", () => renderModes(modeSearch.value));
+    modeGrid.addEventListener("click", event => {
+      const button = event.target.closest("[data-mode]");
+      if (!button) return;
+      activeMode = button.dataset.mode;
+      updateMode();
+      closePopovers();
+    });
+
     toolSearch.addEventListener("input", () => renderTools(toolSearch.value));
     toolGrid.addEventListener("click", event => {
       const button = event.target.closest("[data-tool]");
       if (!button) return;
-      const tool = tools.find(t => t[0] === button.dataset.tool);
+      const tool = tools.find(item => item[0] === button.dataset.tool);
       if (!tool) return;
-      const detail = window.prompt("What should V-GAMEING AI help you with using " + tool[2] + "?");
-      if (detail && detail.trim()) sendMessage(tool[3] + detail.trim());
+      setActiveTool(tool);
+      closePopovers();
+      input.focus();
     });
+
+    clearToolButton.addEventListener("click", () => setActiveTool(null));
+    composer.querySelectorAll("[data-close-popover]").forEach(button => button.addEventListener("click", closePopovers));
+    messages.addEventListener("click", event => {
+      const item = event.target.closest("[data-prompt]");
+      if (item) sendMessage(item.getAttribute("data-prompt"));
+    });
+
     send.addEventListener("click", () => sendMessage());
+    input.addEventListener("input", () => {
+      input.style.height = "auto";
+      input.style.height = Math.min(input.scrollHeight, 190) + "px";
+    });
     input.addEventListener("keydown", event => {
       if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
         sendMessage();
       }
+      if (event.key === "Escape") closePopovers();
     });
-    const newChat = document.getElementById("vgAiNewChat");
-    if (newChat) newChat.addEventListener("click", () => { if (!busy) { renderWelcome(); input.focus(); } });
-    renderTools();
-    updateMode();
+    document.addEventListener("click", event => {
+      if (!composer.contains(event.target)) closePopovers();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && layout.classList.contains("history-open")) {
+        layout.classList.remove("history-open");
+        historyToggle.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    loadSavedChats();
+    renderHistory();
     renderWelcome();
+    updateMode();
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
