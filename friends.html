@@ -59,7 +59,7 @@ function show(id){$(id).classList.add('show')}function hide(id){$(id).classList.
 function setStatus(id,msg){$(id).textContent=msg||''}
 function isFriend(id){return friends.some(function(f){return f.id===id})}
 function updateHeader(){ $('friendTotal').textContent=friends.length; $('myTag').textContent=profile?profile.gamer_tag:'—'; }
-function login(){setStatus('gateStatus','Opening Google sign-in…');sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(function(r){if(r.error)setStatus('gateStatus','⚠ '+r.error.message)})}
+function login(){setStatus('gateStatus','Opening Google sign-in…');try{localStorage.setItem('vg-friends-return-at',String(Date.now()))}catch(e){}var hubPath=location.pathname.slice(0,location.pathname.lastIndexOf('/')+1);sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+hubPath}}).then(function(r){if(r.error)setStatus('gateStatus','⚠ '+r.error.message)})}
 $('authBtn').onclick=function(){if(user)sb.auth.signOut();else login()};$('gateLogin').onclick=login;
 async function ensureProfile(){
  var q=await sb.from('vg_profiles').select('user_id,gamer_tag').eq('user_id',user.id).maybeSingle();
