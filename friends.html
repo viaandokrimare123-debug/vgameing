@@ -96,7 +96,7 @@ async function enablePushNotifications(){
 }
 $('enablePush').onclick=enablePushNotifications;
 async function refreshPushStatus(){
- if(!user)return;
+ if(!user||!('Notification' in window)||!('serviceWorker' in navigator))return;
  try{
   if(Notification.permission!=='granted')return;
   var reg=await navigator.serviceWorker.getRegistration('./');
