@@ -1,4 +1,4 @@
-const VERSION = "vgameing-pwa-v4-auto-update";
+const VERSION = "vgameing-pwa-v5-gemini-ai-refresh";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
