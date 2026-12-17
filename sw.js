@@ -1,4 +1,4 @@
-const VERSION = "vgameing-pwa-v6-gemini-search-fix";
+const VERSION = "vgameing-pwa-v7-owner-unlimited-credits";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
