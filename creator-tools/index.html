@@ -252,8 +252,8 @@ footer.wrap{margin-top:28px}
 
 <section class="wallet-panel" id="creator-wallet">
   <div class="wallet-top">
-    <div><div class="ai-kicker">✦ CREATOR CREDIT WALLET</div><h2 style="margin:5px 0">Your generation credits</h2><p class="sub" style="margin:0">New accounts start with 2 free credits. Text AI tasks cost 1–3 credits; one AI thumbnail costs 5 credits.</p></div>
-    <div><div class="credit-count"><span id="creditBalance">—</span> <span style="font-size:13px">credits</span></div><div class="small" id="creditStatus">Connecting your secure wallet…</div></div>
+    <div><div class="ai-kicker">✦ CREATOR CREDIT WALLET</div><h2 style="margin:5px 0">Your generation credits</h2><p class="sub" id="creatorWalletDescription" style="margin:0">New accounts start with 2 free credits. Text AI tasks cost 1–3 credits; one AI thumbnail costs 5 credits.</p></div>
+    <div><div class="credit-count"><span id="creditBalance">—</span> <span style="font-size:13px">credits</span></div><div class="small" id="creditStatus">Connecting your secure wallet…</div><div id="ownerCreditsBadge" hidden style="margin-top:7px;display:inline-block;padding:5px 9px;border:1px solid #36d9c055;border-radius:999px;background:#06372f;color:#92ffe6;font-size:10px;font-weight:900;letter-spacing:.06em">✦ OWNER ACCESS · UNLIMITED</div></div>
   </div>
   <div class="pack-grid">
     <div class="pack"><strong>₹15</strong><b>8 credits</b><br><small>Mini pack · proposed price</small></div>
@@ -523,6 +523,7 @@ const CREATOR_AI_URL="https://xtmjivldcwyajgyhmygk.supabase.co/functions/v1/crea
 const CREATOR_AI_KEY="sb_publishable_LJYIhtSx9nbKbt9VjLXkeg_ubMt_KSI";
 const creatorSupabase=window.supabase.createClient("https://xtmjivldcwyajgyhmygk.supabase.co",CREATOR_AI_KEY);
 let creatorSession=null;
+let creatorOwnerUnlimited=false;
 let thumbnailDataUrl=null;
 const authRedirectUrl=window.location.origin+window.location.pathname;
 
@@ -544,6 +545,11 @@ function renderCreatorAuth(session){
   document.getElementById("authUserNote").textContent="Your account is connected to your creator wallet.";
   setAuthStatus("Signed in securely. Your creator wallet is linked to this account.");
  }else{
+  creatorOwnerUnlimited=false;
+  const badge=document.getElementById("ownerCreditsBadge");
+  if(badge)badge.hidden=true;
+  const description=document.getElementById("creatorWalletDescription");
+  if(description)description.textContent="New accounts start with 2 free credits. Text AI tasks cost 1–3 credits; one AI thumbnail costs 5 credits.";
   document.getElementById("creditBalance").textContent="—";
   document.getElementById("creditStatus").textContent="Sign in to load your wallet.";
   if(!creatorRecoveryMode)setAuthStatus("Sign in or create an account to unlock Creator AI.");
@@ -680,9 +686,18 @@ async function refreshCredits(){
  try{
   status.textContent="Loading wallet…";
   const data=await creatorRequest({mode:"wallet"});
-  document.getElementById("creditBalance").textContent=data.credits;
-  status.textContent="Account wallet connected.";
-  return data.credits;
+  creatorOwnerUnlimited=data.unlimited===true;
+  document.getElementById("creditBalance").textContent=creatorOwnerUnlimited?"∞":data.credits;
+  status.textContent=creatorOwnerUnlimited?"OWNER ACCESS · UNLIMITED CREDITS":"Account wallet connected.";
+  const badge=document.getElementById("ownerCreditsBadge");
+  if(badge)badge.hidden=!creatorOwnerUnlimited;
+  const description=document.getElementById("creatorWalletDescription");
+  if(description&&creatorOwnerUnlimited)description.textContent="Your owner account has unlimited Creator AI Flex credits. Provider rate limits still apply.";
+  const aiButton=document.getElementById("aiGenerateBtn");
+  if(aiButton&&creatorOwnerUnlimited)aiButton.textContent="✦ Generate with AI · FREE (OWNER)";
+  const imageButton=document.getElementById("imageGenerateBtn");
+  if(imageButton&&creatorOwnerUnlimited)imageButton.textContent="✦ Generate image · FREE (OWNER)";
+  return creatorOwnerUnlimited?"∞":data.credits;
  }catch(error){
   status.textContent=error.message;
   document.getElementById("creditBalance").textContent="—";
@@ -701,10 +716,11 @@ async function runCreatorAI(){
   const data=await creatorRequest({mode:document.getElementById("aiMode").value,topic,context:document.getElementById("aiContext").value,language:document.getElementById("aiLanguage").value,format:document.getElementById("aiFormat").value,tone:document.getElementById("aiTone").value});
   output.textContent=data.answer||"The AI returned an empty result. Try again.";
   if(data.sources?.length)output.textContent+="\n\nRESEARCH SOURCES\n"+data.sources.map(x=>"• "+x.title+" — "+x.url).join("\n");
-  if(Number.isFinite(data.credits))document.getElementById("creditBalance").textContent=data.credits;
-  status.textContent="Done · "+(data.model||"AI")+". Credits updated. Review and make it yours.";
+  if(data.unlimited||creatorOwnerUnlimited)document.getElementById("creditBalance").textContent="∞";
+  else if(Number.isFinite(data.credits))document.getElementById("creditBalance").textContent=data.credits;
+  status.textContent=data.unlimited?"Done · "+(data.model||"AI")+". Owner access · unlimited credits. Review and make it yours.":"Done · "+(data.model||"AI")+". Credits updated. Review and make it yours.";
  }catch(error){output.textContent="AI could not complete this request.\n\n"+error.message;status.textContent="Something needs attention.";await refreshCredits();}
- finally{button.disabled=false;button.textContent="✦ Generate with AI · 1–3 credits";}
+ finally{button.disabled=false;button.textContent=creatorOwnerUnlimited?"✦ Generate with AI · FREE (OWNER)":"✦ Generate with AI · 1–3 credits";}
 }
 async function generateThumbnail(){
  const prompt=document.getElementById("imagePrompt").value.trim();
@@ -738,13 +754,13 @@ async function generateThumbnail(){
    document.getElementById("thumbnailPreview").hidden=false;
    document.getElementById("thumbEmpty").hidden=true;
    document.getElementById("downloadThumbnailBtn").disabled=false;
-   status.textContent="Thumbnail ready · 5 credits used · "+data.credits+" credits left.";
-   document.getElementById("creditBalance").textContent=data.credits;
+   status.textContent=data.unlimited?"Thumbnail ready · Owner access · unlimited credits.":"Thumbnail ready · 5 credits used · "+data.credits+" credits left.";
+   document.getElementById("creditBalance").textContent=data.unlimited?"∞":data.credits;
   };
   image.onerror=()=>{throw new Error("The generated image could not be previewed.");};
   image.src=raw;
  }catch(error){status.textContent=error.message;await refreshCredits();}
- finally{button.disabled=false;button.textContent="✦ Generate image · 1 credit";}
+ finally{button.disabled=false;button.textContent=creatorOwnerUnlimited?"✦ Generate image · FREE (OWNER)":"✦ Generate image · 5 credits";}
 }
 function downloadThumbnail(){
  if(!thumbnailDataUrl)return;
