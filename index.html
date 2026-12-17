@@ -922,6 +922,7 @@
             const tag = document.getElementById("displayUserTag");
             if(tag) tag.innerText = currentUser;
             updateVgAuthUI(user);
+            try{const friendsReturnAt=Number(localStorage.getItem('vg-friends-return-at')||0);if(friendsReturnAt&&Date.now()-friendsReturnAt<600000){localStorage.removeItem('vg-friends-return-at');window.location.replace('./friends.html');return;}if(friendsReturnAt)localStorage.removeItem('vg-friends-return-at');}catch(e){}
             updateSettingsUI();
             updateAdminUI();
             closeLogin();
