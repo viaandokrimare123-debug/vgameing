@@ -170,3 +170,255 @@ body:has(.wrap) .btn:hover,body:has(.topin) button:hover,body:has(.topin) .btn:h
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 body.vg-no-anim *,body.vg-no-anim *:before,body.vg-no-anim *:after{animation:none!important;transition:none!important}
+
+
+/* ===== V-GAMEING V2: unmistakable app-style visual redesign ===== */
+:root{
+  --vg-bg:#070b13;
+  --vg-panel:#111a2a;
+  --vg-panel2:#172438;
+  --vg-border:rgba(108,226,255,.22);
+  --vg-aqua:#38e8f5;
+  --vg-violet:#a78bfa;
+  --vg-shadow:0 24px 70px rgba(0,0,0,.38);
+}
+body{
+  background:
+    radial-gradient(ellipse at 8% 2%,rgba(0,229,255,.16),transparent 32%),
+    radial-gradient(ellipse at 90% 7%,rgba(124,58,237,.15),transparent 30%),
+    radial-gradient(ellipse at 50% 85%,rgba(0,229,255,.045),transparent 42%),
+    #070b13!important;
+}
+body:after{opacity:.28;background-size:36px 36px}
+header{
+  min-height:76px!important;
+  border-bottom:1px solid rgba(56,232,245,.22)!important;
+  background:rgba(7,11,19,.88)!important;
+  box-shadow:0 10px 45px rgba(0,0,0,.38)!important;
+}
+header>div{
+  max-width:1480px!important;
+  min-height:76px;
+}
+header img{width:46px!important;height:46px!important;border-radius:15px!important;box-shadow:0 0 25px rgba(56,232,245,.22)}
+header .text-2xl{font-size:25px!important;letter-spacing:-.04em}
+#navLinks{gap:7px!important}
+#navLinks .nav-btn{
+  padding:10px 13px!important;
+  border-radius:12px!important;
+  font-size:10px!important;
+  letter-spacing:.09em!important;
+  color:#a8b8ca!important;
+  background:rgba(255,255,255,.025)!important;
+  border:1px solid rgba(255,255,255,.055)!important;
+  box-shadow:none!important;
+}
+#navLinks .nav-btn:hover{
+  color:#f2fdff!important;
+  background:rgba(0,229,255,.12)!important;
+  border-color:rgba(0,229,255,.35)!important;
+  box-shadow:0 6px 22px rgba(0,229,255,.09)!important;
+  transform:translateY(-2px)!important;
+}
+#navLinks .nav-btn.text-neon-cyan,
+#navLinks .nav-btn[aria-current="page"]{
+  color:#071119!important;
+  background:linear-gradient(120deg,#55f2f4,#a5f3fc)!important;
+  border-color:transparent!important;
+  box-shadow:0 5px 22px rgba(0,229,255,.22)!important;
+}
+main{
+  max-width:1480px!important;
+  padding-top:34px!important;
+}
+main>section[id^="tab-"]:not(.hidden){
+  animation:vgV2PageIn .48s cubic-bezier(.2,.8,.2,1) both!important;
+}
+@keyframes vgV2PageIn{from{opacity:0;transform:translateY(18px) scale(.995);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+/* Home hero gets a new large editorial layout */
+#tab-home{gap:48px!important}
+#tab-home>div:first-child{
+  min-height:410px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:24px!important;
+  padding:clamp(34px,6vw,78px)!important;
+  border-radius:32px!important;
+  border:1px solid rgba(71,226,245,.34)!important;
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(45,212,230,.25),transparent 48%),
+    radial-gradient(ellipse at 95% 100%,rgba(139,92,246,.20),transparent 34%),
+    linear-gradient(135deg,#142236 0%,#0b1321 56%,#11152a 100%)!important;
+  box-shadow:0 32px 100px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.08),0 0 55px rgba(0,229,255,.07)!important;
+  position:relative;
+  isolation:isolate;
+}
+#tab-home>div:first-child:before{
+  content:"";position:absolute;inset:14px;border:1px solid rgba(255,255,255,.055);
+  border-radius:23px;pointer-events:none;z-index:-1;
+}
+#tab-home>div:first-child:after{
+  content:"";position:absolute;top:0;left:12%;right:12%;height:1px;
+  background:linear-gradient(90deg,transparent,#65f5ff,rgba(167,139,250,.7),transparent);
+  filter:drop-shadow(0 0 9px rgba(56,232,245,.8));
+  animation:vgV2HeroLine 5s ease-in-out infinite alternate;
+}
+@keyframes vgV2HeroLine{from{opacity:.3;transform:scaleX(.55)}to{opacity:1;transform:scaleX(1)}}
+#tab-home>div:first-child .inline-block{
+  padding:9px 17px!important;border-radius:99px!important;
+  background:rgba(0,229,255,.1)!important;border-color:rgba(0,229,255,.3)!important;
+  color:#9bf7fb!important;font-size:10px!important;font-weight:900;letter-spacing:.2em;
+  box-shadow:0 0 28px rgba(0,229,255,.09);
+}
+#tab-home>div:first-child h1{
+  max-width:1000px;margin:0!important;
+  font-size:clamp(38px,6.4vw,76px)!important;
+  line-height:.99!important;letter-spacing:-.065em!important;
+  background:linear-gradient(100deg,#f8fdff 6%,#70f0f5 48%,#c4b5fd 94%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  text-shadow:0 12px 60px rgba(0,229,255,.10);
+}
+#tab-home>div:first-child p{max-width:690px!important;color:#aab8cc!important;font-size:15px!important;line-height:1.8!important}
+#tab-home>div:first-child .flex{gap:11px!important}
+#tab-home>div:first-child .flex button,
+#tab-home>div:first-child .flex a{
+  min-height:48px;padding:13px 20px!important;border-radius:13px!important;
+  font-size:10px!important;letter-spacing:.12em!important;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,filter .2s!important;
+}
+#tab-home>div:first-child .flex button:hover,
+#tab-home>div:first-child .flex a:hover{transform:translateY(-4px)!important;filter:brightness(1.12);box-shadow:0 14px 30px rgba(0,229,255,.12)}
+/* Section titles feel like app dashboard headers */
+#tab-home h2,main>section>div>h2{
+  font-size:clamp(21px,3vw,28px)!important;
+  letter-spacing:-.045em!important;
+}
+#tab-home section[aria-label="Quick access tools"]{padding:5px 0}
+#tab-home section[aria-label="Quick access tools"] .grid{
+  gap:15px!important;
+}
+#tab-home section[aria-label="Quick access tools"] .grid>*{
+  min-height:154px!important;
+  padding:22px!important;
+  display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;
+  border-radius:20px!important;
+  border:1px solid rgba(148,163,184,.17)!important;
+  background:linear-gradient(145deg,rgba(22,37,57,.96),rgba(11,19,31,.98))!important;
+  box-shadow:0 14px 38px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.045)!important;
+  position:relative;overflow:hidden;
+}
+#tab-home section[aria-label="Quick access tools"] .grid>*:before{
+  content:"";position:absolute;top:-75px;right:-55px;width:170px;height:170px;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,232,245,.12),transparent 68%);
+  transition:transform .35s ease;pointer-events:none;
+}
+#tab-home section[aria-label="Quick access tools"] .grid>*:hover{
+  transform:translateY(-7px)!important;
+  border-color:rgba(56,232,245,.48)!important;
+  box-shadow:0 22px 52px rgba(0,0,0,.32),0 0 28px rgba(0,229,255,.08)!important;
+}
+#tab-home section[aria-label="Quick access tools"] .grid>*:hover:before{transform:scale(1.4)}
+#tab-home section[aria-label="Quick access tools"] .grid>*>span:first-child{
+  font-size:30px!important;margin-bottom:14px;filter:drop-shadow(0 0 12px rgba(56,232,245,.3))
+}
+#tab-home section[aria-label="Quick access tools"] .grid>* strong{font-size:15px!important;letter-spacing:-.02em}
+#tab-home section[aria-label="Quick access tools"] .grid>* span:last-child{font-size:11px!important;line-height:1.5}
+/* All game, quiz, community and settings panels become intentional app surfaces */
+main .bg-neon-card,
+main #quizCard,
+main .vg-setting-card,
+main .vg-tool-card,
+main .vg-polish-card,
+main .vg-seed-card,
+main #arcadeMenu .grid>div,
+main #tab-challenges>div.bg-neon-card,
+main #tab-community .community-panel>div,
+main #tab-settings .vg-setting-card{
+  border-radius:21px!important;
+  border:1px solid rgba(132,169,203,.20)!important;
+  background:linear-gradient(145deg,rgba(21,34,53,.97),rgba(10,17,29,.98))!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.045)!important;
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .24s,box-shadow .24s!important;
+}
+main #arcadeMenu .grid>div:hover,
+main .vg-setting-card:hover,
+main .vg-tool-card:hover,
+main .vg-seed-card:hover{
+  transform:translateY(-5px)!important;
+  border-color:rgba(56,232,245,.4)!important;
+  box-shadow:0 25px 60px rgba(0,0,0,.32),0 0 26px rgba(0,229,255,.06)!important;
+}
+main button.bg-neon-cyan,main a.bg-neon-cyan,
+main button.bg-neon-pink,main a.bg-neon-pink{
+  border-radius:12px!important;font-weight:900!important;
+  box-shadow:0 7px 22px rgba(0,229,255,.12);
+  transition:transform .18s,filter .18s,box-shadow .18s!important;
+}
+main button.bg-neon-cyan:hover,main a.bg-neon-cyan:hover,
+main button.bg-neon-pink:hover,main a.bg-neon-pink:hover{
+  transform:translateY(-2px);filter:brightness(1.09);
+  box-shadow:0 12px 28px rgba(0,229,255,.2);
+}
+main input,main select,main textarea{
+  background-color:rgba(5,12,22,.72)!important;
+  border-color:rgba(148,163,184,.24)!important;
+  color:#effaff!important;
+  border-radius:12px!important;
+}
+main input:focus,main select:focus,main textarea:focus{
+  border-color:rgba(56,232,245,.7)!important;
+  box-shadow:0 0 0 4px rgba(56,232,245,.09)!important;
+}
+/* Mobile taskbar turns into a floating dock */
+#vgTaskbar{
+  padding:9px!important;
+  border:1px solid rgba(105,218,234,.25)!important;
+  border-radius:19px!important;
+  background:rgba(10,17,29,.91)!important;
+  box-shadow:0 18px 60px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.06)!important;
+}
+.vg-task-btn{border-radius:13px!important;padding:10px 12px!important}
+.vg-task-btn:hover{background:rgba(56,232,245,.12)!important;box-shadow:0 0 18px rgba(56,232,245,.12)!important}
+.vg-task-btn[data-mobile-primary="true"]{color:#e6fcff!important}
+#vgCoinLauncher{
+  border-radius:15px!important;border:1px solid rgba(250,204,21,.4)!important;
+  background:linear-gradient(135deg,#292044,#101726)!important;
+}
+#vgQuestWidget .vgq-shell{
+  border:1px solid rgba(56,232,245,.24)!important;
+  border-radius:19px!important;background:rgba(13,22,36,.94)!important;
+}
+/* Other V-GAMEING pages share the same cards, not just the hub */
+body:has(.wrap),body:has(.topin){
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(0,229,255,.14),transparent 34%),
+    radial-gradient(ellipse at 90% 12%,rgba(124,58,237,.12),transparent 30%),
+    #070b13!important;
+}
+body:has(.wrap) .panel,body:has(.topin) .panel,
+body:has(.wrap) .card,body:has(.topin) .card{
+  border-radius:22px!important;
+  border:1px solid rgba(132,169,203,.2)!important;
+  background:linear-gradient(145deg,rgba(21,34,53,.97),rgba(10,17,29,.98))!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.04)!important;
+}
+body:has(.wrap) .panel:hover,body:has(.topin) .panel:hover{
+  transform:translateY(-3px);border-color:rgba(56,232,245,.4)!important;
+}
+@media(max-width:720px){
+  header,header>div{min-height:62px!important}
+  #tab-home>div:first-child{min-height:350px!important;padding:30px 18px!important;border-radius:22px!important}
+  #tab-home>div:first-child h1{font-size:clamp(36px,11vw,54px)!important}
+  #tab-home section[aria-label="Quick access tools"] .grid>*{min-height:138px!important;padding:16px!important}
+  #tab-home section[aria-label="Quick access tools"] .grid>* strong{font-size:13px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+  #tab-home section[aria-label="Quick access tools"] .grid>*{animation:vgV2CardIn .5s cubic-bezier(.2,.8,.2,1) both}
+  #tab-home section[aria-label="Quick access tools"] .grid>*:nth-child(2){animation-delay:.04s}
+  #tab-home section[aria-label="Quick access tools"] .grid>*:nth-child(3){animation-delay:.08s}
+  #tab-home section[aria-label="Quick access tools"] .grid>*:nth-child(4){animation-delay:.12s}
+  #tab-home section[aria-label="Quick access tools"] .grid>*:nth-child(5){animation-delay:.16s}
+}
+@keyframes vgV2CardIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
