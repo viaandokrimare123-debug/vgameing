@@ -512,7 +512,7 @@
             "apikey": SUPABASE_PUBLISHABLE_KEY,
             "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY
           },
-          body: JSON.stringify({ message: modeInstruction })
+          body: JSON.stringify({ message: modeInstruction, userMessage: requestText })
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || data.message || ("HTTP " + response.status));
