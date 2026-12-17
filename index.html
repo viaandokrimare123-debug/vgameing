@@ -153,7 +153,7 @@
 .vg-toast-host{position:fixed;right:18px;bottom:96px;z-index:2147483500;display:flex;flex-direction:column;gap:10px;pointer-events:none;max-width:min(360px,calc(100vw - 24px))}.vg-toast-card{background:#10101cf5;border:1px solid #00f3ff88;border-radius:14px;padding:13px 16px;color:#fff;box-shadow:0 0 28px #00f3ff25;animation:vgToastIn .3s ease-out}.vg-toast-card b{font-size:11px;color:#00f3ff}.vg-toast-card p{font-size:12px;color:#cbd5e1;margin-top:3px}@keyframes vgToastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
 .vg-confetti{position:fixed;width:7px;height:10px;background:hsl(var(--hue) 95% 60%);z-index:2147483600;pointer-events:none;animation:vgConfettiFly .9s ease-out forwards}@keyframes vgConfettiFly{to{transform:translate(var(--dx),var(--dy)) rotate(500deg);opacity:0}}
 .vg-click-spark{position:fixed;width:5px;height:5px;background:#00f3ff;border-radius:1px;box-shadow:0 0 10px #00f3ff;z-index:2147483600;pointer-events:none;animation:vgSparkFly .5s ease-out forwards}@keyframes vgSparkFly{to{transform:translate(24px,-24px) scale(.1);opacity:0}}
-</style>  <link rel="stylesheet" href="./ui-polish.css?v=20261217-v2">
+</style>  <link rel="stylesheet" href="./ui-polish.css?v=20261217-home-v3">
 </head>
 <body class="bg-neon-dark text-gray-100 font-sans min-h-screen flex flex-col justify-between selection:bg-neon-cyan selection:text-black">
     <!-- Google OAuth is the single sign-in method; the modal opens only on user action. -->
@@ -305,40 +305,40 @@
 
         <!-- 1. HOME TAB -->
         <section id="tab-home" class="space-y-12">
-            <div class="relative bg-gradient-to-r from-neon-card via-neon-dark to-neon-card border border-neon-cyan/30 rounded-2xl p-8 sm:p-12 text-center space-y-6 neon-glow-cyan overflow-hidden">
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,243,255,0.08)_0,transparent_70%)] pointer-events-none"></div>
-                <div class="inline-block px-4 py-1 rounded-full bg-neon-pink/10 border border-neon-pink/30 text-neon-pink text-xs font-mono tracking-widest uppercase">Official V-Gaming Hub</div>
-                <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan via-white to-neon-pink neon-text-glow">Level Up Your Gaming Experience</h1>
-                <p class="text-gray-400 max-w-2xl mx-auto text-sm sm:text-base">Welcome to the community hub! Watch viral videos, view custom thumbnails, play arcade minigames, and explore world seeds.</p>
-                <div class="flex flex-wrap justify-center gap-4 pt-2">
-                    <button onclick="switchTab('youtube')" class="px-6 py-3 rounded-xl bg-neon-pink text-white font-extrabold text-sm tracking-wider hover:opacity-90 transition shadow-lg">WATCH POPULAR VIDEOS</button>
-                    <button onclick="switchTab('seeds')" class="px-6 py-3 rounded-xl border border-neon-green text-neon-green font-extrabold text-sm tracking-wider hover:bg-neon-green/10 transition">EXPLORE SEEDS</button>
-                    <button type="button" onclick="window.openVgTutorial&&window.openVgTutorial()" class="px-6 py-3 rounded-xl border border-neon-cyan/30 bg-neon-cyan/5 text-neon-cyan font-extrabold text-sm tracking-wider hover:bg-neon-cyan/10 transition">QUICK TOUR</button>
-                    <button id="vgInstallAppBtn" type="button" class="hidden px-6 py-3 rounded-xl border border-yellow-300/40 bg-yellow-300/10 text-yellow-100 font-extrabold text-sm tracking-wider hover:bg-yellow-300/20 transition">⬇ INSTALL V-GAMING</button>
+            <div class="vg-home-hero">
+                <div class="vg-home-hero-grid">
+                    <div class="vg-home-copy">
+                        <div class="vg-home-kicker"><span class="vg-home-live-dot"></span> THE OFFICIAL V-GAMEING UNIVERSE</div>
+                        <h1>YOUR NEXT<br><span>LEVEL STARTS HERE.</span></h1>
+                        <p>Play skill games, explore rare Minecraft worlds, build your own creations, and join a growing gaming community — all in one hub.</p>
+                        <div class="vg-home-actions">
+                            <button type="button" onclick="switchTab('arcade')" class="vg-home-primary">⚡ EXPLORE THE ARCADE <span>↗</span></button>
+                            <button type="button" onclick="switchTab('seeds')" class="vg-home-secondary">🌱 OPEN SEED VAULT</button>
+                            <button type="button" onclick="window.openVgTutorial&&window.openVgTutorial()" class="vg-home-tour">TAKE THE QUICK TOUR</button>
+                            <button id="vgInstallAppBtn" type="button" class="hidden vg-home-install">⬇ INSTALL V-GAMEING</button>
+                        </div>
+                        <div class="vg-home-proof"><span>✦ PLAY</span><i></i><span>✦ CREATE</span><i></i><span>✦ COMPETE</span></div>
+                    </div>
+                    <div class="vg-home-showcase" aria-label="Featured V-GAMEING features">
+                        <div class="vg-home-orbit vg-home-orbit-one"></div><div class="vg-home-orbit vg-home-orbit-two"></div><div class="vg-home-glow"></div>
+                        <div class="vg-home-core"><div class="vg-home-core-icon">⚡</div><div class="vg-home-core-name">V-GAMEING</div><div class="vg-home-core-sub">YOUR GAMING WORLD</div></div>
+                        <button type="button" class="vg-float-card vg-float-arcade" onclick="switchTab('arcade')"><span class="vg-float-icon">🎮</span><span><b>ARCADE</b><small>Play & beat records</small></span><em>↗</em></button>
+                        <button type="button" class="vg-float-card vg-float-seeds" onclick="switchTab('seeds')"><span class="vg-float-icon">🌍</span><span><b>SEED VAULT</b><small>Discover new worlds</small></span><em>↗</em></button>
+                        <button type="button" class="vg-float-card vg-float-quiz" onclick="switchTab('quiz')"><span class="vg-float-icon">🧠</span><span><b>QUIZ ARENA</b><small>Test your knowledge</small></span><em>↗</em></button>
+                        <div class="vg-home-spark vg-spark-a">✦</div><div class="vg-home-spark vg-spark-b">✧</div><div class="vg-home-spark vg-spark-c">·</div>
+                    </div>
                 </div>
+                <div class="vg-home-bottomline"><span><b>01</b> / DISCOVER</span><span>ONE HUB. ENDLESS WAYS TO PLAY.</span><span class="vg-home-scroll">SCROLL TO EXPLORE ↓</span></div>
             </div>
 
-            <section class="space-y-3" aria-label="Quick access tools">
-                <div class="flex items-center justify-between gap-3 flex-wrap">
-                    <h2 class="text-lg font-black text-white">⚡ Jump Into V-Gaming</h2>
-                    <span class="text-[10px] font-mono tracking-widest text-neon-cyan">QUICK ACCESS</span>
-                </div>
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    <a href="./creator-tools/" class="group rounded-xl border border-neon-green/30 bg-neon-card/90 p-4 hover:border-neon-green hover:-translate-y-0.5 transition">
-                        <span class="text-2xl">✦</span><strong class="mt-2 block text-sm text-white">Creator Studio</strong><span class="mt-1 block text-[10px] text-gray-400">Plan videos & create packs</span>
-                    </a>
-                    <a href="./python-lab.html" class="group rounded-xl border border-neon-cyan/30 bg-neon-card/90 p-4 hover:border-neon-cyan hover:-translate-y-0.5 transition">
-                        <span class="text-2xl">🐍</span><strong class="mt-2 block text-sm text-white">Python Lab</strong><span class="mt-1 block text-[10px] text-gray-400">Write & run real Python</span>
-                    </a>
-                    <a href="./minecraft-skin-maker/" class="group rounded-xl border border-purple-400/30 bg-neon-card/90 p-4 hover:border-purple-400 hover:-translate-y-0.5 transition">
-                        <span class="text-2xl">🎨</span><strong class="mt-2 block text-sm text-white">Minecraft Skin Maker</strong><span class="mt-1 block text-[10px] text-gray-400">Design & download a 64×64 skin</span>
-                    </a>
-                    <button type="button" onclick="switchTab('seeds')" class="text-left rounded-xl border border-green-400/30 bg-neon-card/90 p-4 hover:border-green-400 hover:-translate-y-0.5 transition">
-                        <span class="text-2xl">🌱</span><strong class="mt-2 block text-sm text-white">Seed Vault</strong><span class="mt-1 block text-[10px] text-gray-400">Explore 105 world seeds</span>
-                    </button>
-                    <button type="button" onclick="switchTab('boss-fight')" class="text-left rounded-xl border border-purple-400/30 bg-neon-card/90 p-4 hover:border-purple-400 hover:-translate-y-0.5 transition">
-                        <span class="text-2xl">🐉</span><strong class="mt-2 block text-sm text-white">World Boss</strong><span class="mt-1 block text-[10px] text-gray-400">Join the shared dragon raid</span>
-                    </button>
+            <section class="vg-home-quick" aria-label="Quick access tools">
+                <div class="vg-home-section-head"><div><span class="vg-home-section-kicker">YOUR TOOLKIT</span><h2>Jump into the action<span>.</span></h2></div><span class="vg-home-section-side">QUICK ACCESS <b>✦</b></span></div>
+                <div class="vg-home-quick-grid">
+                    <a href="./creator-tools/" class="vg-home-quick-card vg-quick-purple"><span class="vg-quick-top"><span class="vg-quick-icon">✦</span><span class="vg-quick-arrow">↗</span></span><strong>Creator Studio</strong><span>Plan videos & create packs</span><i>CREATE SOMETHING NEW</i></a>
+                    <a href="./python-lab.html" class="vg-home-quick-card vg-quick-blue"><span class="vg-quick-top"><span class="vg-quick-icon">🐍</span><span class="vg-quick-arrow">↗</span></span><strong>Python Lab</strong><span>Write & run real Python</span><i>BUILD WITH CODE</i></a>
+                    <a href="./minecraft-skin-maker/" class="vg-home-quick-card vg-quick-pink"><span class="vg-quick-top"><span class="vg-quick-icon">🎨</span><span class="vg-quick-arrow">↗</span></span><strong>Skin Maker</strong><span>Design a Minecraft skin</span><i>MAKE IT YOURS</i></a>
+                    <button type="button" onclick="switchTab('seeds')" class="vg-home-quick-card vg-quick-green"><span class="vg-quick-top"><span class="vg-quick-icon">🌱</span><span class="vg-quick-arrow">↗</span></span><strong>Seed Vault</strong><span>Explore Minecraft worlds</span><i>FIND YOUR NEXT WORLD</i></button>
+                    <button type="button" onclick="switchTab('boss-fight')" class="vg-home-quick-card vg-quick-orange"><span class="vg-quick-top"><span class="vg-quick-icon">🐉</span><span class="vg-quick-arrow">↗</span></span><strong>World Boss</strong><span>Join the shared dragon raid</span><i>FIGHT TOGETHER</i></button>
                 </div>
             </section>
 
