@@ -522,9 +522,12 @@
         record.answer = answer;
       } catch (error) {
         typing.remove();
-        record.answer = error.name === "AbortError"
-          ? "⚠️ The request took too long. Try a shorter question."
-          : "⚠️ The AI service is temporarily unavailable. Please try again in a moment.";
+        const detail = String(error && error.message || "").trim();
+        record.answer = error && error.name === "AbortError"
+          ? "⚠️ Gemini took too long to answer this time. Your message is saved — try again in a moment."
+          : detail && detail.length <= 280 && !/^(failed to fetch|networkerror|load failed)$/i.test(detail)
+            ? "⚠️ " + detail
+            : "⚠️ Couldn't connect to Gemini right now. Check your connection and try again.";
         addMessage(record.answer, "bot");
       } finally {
         conversation.updatedAt = Date.now();
