@@ -126,7 +126,8 @@ async function startCall(id,tag){
  try{$('callTitle').textContent='Calling '+tag;$('callIdle').hidden=false;$('incomingCall').hidden=true;$('activeCall').hidden=true;show('callOverlay');callStatus('Waiting for camera and microphone permission…');await media();makePeer();var s=await sb.from('vg_call_sessions').insert({caller_id:user.id,callee_id:id,status:'ringing'}).select('id,caller_id,callee_id').single();if(s.error)throw s.error;currentCall=s.data;var offer=await pc.createOffer();await pc.setLocalDescription(offer);await signal('offer',{type:offer.type,sdp:offer.sdp});showActive('Calling '+tag);callStatus('Ringing '+tag+'…')}catch(e){console.error(e);alert('Could not start call: '+e.message);await endCall(false)}
 }
 async function pollIncoming(){
- if(!user||currentCall||incomingCall||Date.now()-lastIncomingCheck<1300)return;lastIncomingCheck=Date.now();
+ if(!user||currentCall||Date.now()-lastIncomingCheck<1300)return;lastIncomingCheck=Date.now();
+ if(incomingCall){var state=await sb.from('vg_call_sessions').select('status').eq('id',incomingCall.id).maybeSingle();if(state.data&&state.data.status!=='ringing'){incomingCall=null;hide('callOverlay')}return}
  var q=await sb.from('vg_call_sessions').select('id,caller_id,created_at').eq('callee_id',user.id).eq('status','ringing').order('created_at',{ascending:false}).limit(1);
  if(q.error||!q.data||!q.data.length)return;var c=q.data[0];
  if(Date.now()-new Date(c.created_at).getTime()>120000){await sb.from('vg_call_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',c.id).eq('callee_id',user.id);return}
@@ -146,7 +147,7 @@ async function endCall(notify){
  if(pc){pc.close();pc=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
  $('localVideo').srcObject=null;$('remoteVideo').srcObject=null;currentCall=null;incomingCall=null;pendingIce=[];seen.clear();$('incomingCall').hidden=true;$('activeCall').hidden=true;$('callIdle').hidden=false;hide('callOverlay');
 }
-$('hangupBtn').onclick=function(){endCall(true)};$('callClose').onclick=function(){if(currentCall)endCall(true);else{incomingCall=null;hide('callOverlay')}};
+$('hangupBtn').onclick=function(){endCall(true)};$('callClose').onclick=async function(){if(currentCall){await endCall(true)}else if(incomingCall){var id=incomingCall.id;incomingCall=null;await sb.from('vg_call_sessions').update({status:'declined',ended_at:new Date().toISOString()}).eq('id',id).eq('callee_id',user.id);hide('callOverlay')}else hide('callOverlay')};
 $('muteBtn').onclick=function(){var t=stream?.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('muteBtn').textContent=t.enabled?'🎙 MUTE':'🔇 UNMUTE'};
 $('cameraBtn').onclick=function(){var t=stream?.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$('cameraBtn').textContent=t.enabled?'📷 CAMERA OFF':'📷 CAMERA ON'};
 setInterval(async function(){if(callBusy||!user)return;callBusy=true;try{await pollIncoming();if(currentCall){await pollCallState();await processSignals()}}catch(e){console.warn(e)}finally{callBusy=false}},1200);
