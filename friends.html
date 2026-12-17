@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0f19"><title>Friends Network | V-GAMEING</title>
 <link rel="icon" href="./assets/vgameing-logo.svg">
+<link rel="manifest" href="./manifest.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:dark;--cyan:#00f3ff;--purple:#b000ff;--green:#00ff88;--bg:#080b14;--panel:#111725;--muted:#8b98aa}
@@ -21,6 +22,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 22px 70px}.hero{position:relati
 .gate{max-width:520px;margin:40px auto;text-align:center;padding:30px;border:1px solid #00f3ff55;border-radius:22px;background:#101725}.gate h2{font-size:22px;margin:0 0 8px}.gate p{font-size:12px;color:#9ba9bc;line-height:1.7}.gate .btn{margin-top:12px}
 .overlay{position:fixed;inset:0;z-index:20;background:#02040bdc;backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px}.overlay.show{display:flex}.dialog{width:min(680px,100%);max-height:90vh;overflow:hidden;border:1px solid #00f3ff66;border-radius:20px;background:#0c1220;box-shadow:0 20px 80px #000b;display:flex;flex-direction:column}.dialog-head{padding:15px 18px;border-bottom:1px solid #29354a;display:flex;justify-content:space-between;align-items:center}.dialog-body{padding:15px;overflow:auto}.close{background:transparent;border:0;color:#9ba9bc;font-size:25px}.messages{height:min(45vh,390px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px}.bubble{max-width:82%;padding:10px 12px;border-radius:14px;background:#1a2639;color:#e8f0fa;font-size:12px;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#6e28a8}.bubble time{display:block;text-align:right;opacity:.55;font-size:9px;margin-top:5px}.video-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.video-grid video{width:100%;aspect-ratio:4/3;object-fit:cover;background:#05080f;border:1px solid #30415a;border-radius:13px}.call-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:13px}.call-status{text-align:center;color:#9eafc3;font-size:11px;padding:10px}.danger{background:#d22e55;color:white;border-color:#ff7390}
 footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1px solid #ffffff12}
+.push-setup{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding:12px 14px;border:1px solid #00f3ff33;border-radius:13px;background:#07111c99}.push-setup span{color:#9aabc0;font-size:10px}.push-setup .btn{padding:9px 12px}
 @media(max-width:780px){.grid{grid-template-columns:1fr}.topin{align-items:flex-start;flex-direction:column}.nav{width:100%}.nav a,.nav button{flex:1;text-align:center}.actions{justify-content:flex-start}}
 @media(max-width:460px){main{padding:18px 12px 50px}.person{align-items:flex-start;flex-wrap:wrap}.actions{width:100%;padding-left:54px}.actions button{flex:1}.row{align-items:stretch}.row .btn{padding-inline:10px}.video-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.hero,.panel{animation:rise .45s ease both}@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}}
@@ -29,7 +31,7 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
 <body>
 <header class="top"><div class="topin"><a class="brand" href="./index.html"><img src="./assets/vgameing-logo.svg" alt=""><span>V-GAMEING</span></a><nav class="nav"><a href="./index.html">← HUB HOME</a><a href="./index.html#community-panel-lfg">FIND A SQUAD</a><button id="authBtn" type="button">SIGN IN</button></nav></div></header>
 <main>
-<section class="hero"><div class="kicker">V-GAMEING // PLAYER NETWORK</div><h1>Your squad.<br><em>Your connection.</em></h1><p>Find your existing V-GAMEING friends, accept requests, chat in real time, and start private one-to-one video calls. Your Hub Gamer Tag and friend list are shared — no second account or duplicate friend system.</p><div class="stats"><div class="stat"><b id="friendTotal">—</b><small>FRIENDS</small></div><div class="stat"><b id="requestTotal">—</b><small>REQUESTS</small></div><div class="stat"><b id="myTag">—</b><small>YOUR GAMER TAG</small></div></div></section>
+<section class="hero"><div class="kicker">V-GAMEING // PLAYER NETWORK</div><h1>Your squad.<br><em>Your connection.</em></h1><p>Find your existing V-GAMEING friends, accept requests, chat in real time, and start private one-to-one video calls. Your Hub Gamer Tag and friend list are shared — no second account or duplicate friend system.</p><div class="stats"><div class="stat"><b id="friendTotal">—</b><small>FRIENDS</small></div><div class="stat"><b id="requestTotal">—</b><small>REQUESTS</small></div><div class="stat"><b id="myTag">—</b><small>YOUR GAMER TAG</small></div></div><div class="push-setup"><button class="btn secondary" id="enablePush" type="button">🔔 ENABLE CALL ALERTS</button><span id="pushStatus" aria-live="polite">Get incoming call alerts when Friends is in the background.</span></div></section>
 <section id="gate" class="gate"><div style="font-size:34px">🔐</div><h2>Sign in to your network</h2><p>Use the same Google account you use on V-GAMEING Hub. Your existing friends and messages will load automatically.</p><button class="btn" id="gateLogin">CONTINUE WITH GOOGLE</button><div class="status" id="gateStatus"></div></section>
 <section id="app" class="grid" hidden>
 <div class="panel"><h2>👥 Your Friends</h2><p class="sub">Your accepted V-GAMEING friendships, loaded directly from the Hub database.</p><div id="friends" class="list"><div class="empty">Loading your friends…</div></div><div class="notice">🎥 Calls are one-to-one and only available between accepted friends. Your camera and microphone are requested only after you press Call or Accept. You can mute, disable video, or end a call at any time. Calls are not recorded by this page.</div></div>
@@ -61,6 +63,47 @@ function isFriend(id){return friends.some(function(f){return f.id===id})}
 function updateHeader(){ $('friendTotal').textContent=friends.length; $('myTag').textContent=profile?profile.gamer_tag:'—'; }
 function login(){setStatus('gateStatus','Opening Google sign-in…');try{localStorage.setItem('vg-friends-return-at',String(Date.now()))}catch(e){}var hubPath=location.pathname.slice(0,location.pathname.lastIndexOf('/')+1);sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+hubPath}}).then(function(r){if(r.error)setStatus('gateStatus','⚠ '+r.error.message)})}
 $('authBtn').onclick=function(){if(user)sb.auth.signOut();else login()};$('gateLogin').onclick=login;
+function urlBase64ToUint8Array(base64String){
+ var padding='='.repeat((4-base64String.length%4)%4);
+ var raw=atob((base64String+padding).replace(/-/g,'+').replace(/_/g,'/'));
+ var output=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);return output;
+}
+async function enablePushNotifications(){
+ var status=$('pushStatus'),button=$('enablePush');
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+  status.textContent='This browser does not support background push alerts.';return;
+ }
+ if(Notification.permission==='denied'){status.textContent='Notifications are blocked in browser settings. Allow them for this site, then retry.';return}
+ button.disabled=true;status.textContent='Requesting notification permission…';
+ try{
+  var permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Notification permission was not granted.');
+  var registration=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+  await navigator.serviceWorker.ready;
+  var keyResult=await sb.functions.invoke('vg-call-push',{body:{action:'public-key'}});
+  if(keyResult.error)throw keyResult.error;
+  if(!keyResult.data||!keyResult.data.publicKey)throw new Error(keyResult.data?.error||'Push server is not configured yet.');
+  var subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(keyResult.data.publicKey)});
+  var json=subscription.toJSON();
+  var saved=await sb.from('vg_call_push_subscriptions').upsert({
+   user_id:user.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth,updated_at:new Date().toISOString()
+  },{onConflict:'endpoint'});
+  if(saved.error)throw saved.error;
+  status.textContent='✓ Background call alerts are enabled on this device.';
+  button.textContent='🔔 ALERTS ENABLED';
+ }catch(e){console.error(e);status.textContent='Could not enable alerts: '+(e.message||'Unknown error');button.disabled=false}
+}
+$('enablePush').onclick=enablePushNotifications;
+async function refreshPushStatus(){
+ if(!user)return;
+ try{
+  if(Notification.permission!=='granted')return;
+  var reg=await navigator.serviceWorker.getRegistration('./');
+  var sub=reg&&await reg.pushManager.getSubscription();
+  if(sub){$('pushStatus').textContent='✓ This device is ready for background call alerts.';$('enablePush').textContent='🔔 ALERTS ENABLED'}
+ }catch(e){}
+}
 async function ensureProfile(){
  var q=await sb.from('vg_profiles').select('user_id,gamer_tag').eq('user_id',user.id).maybeSingle();
  if(q.error)throw q.error;
@@ -71,6 +114,7 @@ async function ensureProfile(){
 async function boot(){
  $('gate').hidden=true;$('app').hidden=false;$('authBtn').textContent='SIGN OUT';$('myTag').textContent=profile.gamer_tag;
  await loadNetwork();
+ await refreshPushStatus();
 }
 async function loadNetwork(){
  if(!user||refreshing)return;refreshing=true;
@@ -123,7 +167,7 @@ async function startCall(id,tag){
  if(currentCall||incomingCall){alert('Finish your current call first.');return}
  if(!isFriend(id)){alert('Calls are only available with accepted V-GAMEING friends.');return}
  if(!confirm('Start a private video call with '+tag+'? Your browser will ask for camera and microphone permission.'))return;
- try{$('callTitle').textContent='Calling '+tag;$('callIdle').hidden=false;$('incomingCall').hidden=true;$('activeCall').hidden=true;show('callOverlay');callStatus('Waiting for camera and microphone permission…');await media();makePeer();var s=await sb.from('vg_call_sessions').insert({caller_id:user.id,callee_id:id,status:'ringing'}).select('id,caller_id,callee_id').single();if(s.error)throw s.error;currentCall=s.data;var offer=await pc.createOffer();await pc.setLocalDescription(offer);await signal('offer',{type:offer.type,sdp:offer.sdp});showActive('Calling '+tag);callStatus('Ringing '+tag+'…')}catch(e){console.error(e);alert('Could not start call: '+e.message);await endCall(true)}
+ try{$('callTitle').textContent='Calling '+tag;$('callIdle').hidden=false;$('incomingCall').hidden=true;$('activeCall').hidden=true;show('callOverlay');callStatus('Waiting for camera and microphone permission…');await media();makePeer();var s=await sb.from('vg_call_sessions').insert({caller_id:user.id,callee_id:id,status:'ringing'}).select('id,caller_id,callee_id').single();if(s.error)throw s.error;currentCall=s.data;sb.functions.invoke('vg-call-push',{body:{action:'send-call',callId:currentCall.id}}).then(function(r){if(r.error)console.warn('Background call alert:',r.error.message);else console.info('Background call alert:',r.data)}).catch(function(e){console.warn('Background call alert unavailable:',e)});var offer=await pc.createOffer();await pc.setLocalDescription(offer);await signal('offer',{type:offer.type,sdp:offer.sdp});showActive('Calling '+tag);callStatus('Ringing '+tag+'…')}catch(e){console.error(e);alert('Could not start call: '+e.message);await endCall(true)}
 }
 async function pollIncoming(){
  if(!user||currentCall||Date.now()-lastIncomingCheck<1300)return;lastIncomingCheck=Date.now();
