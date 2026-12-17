@@ -3308,7 +3308,45 @@
 function vgToast(title,message){if(!vgSettings.notifications)return;let host=document.getElementById("vgToastHost");if(!host){host=document.createElement("div");host.id="vgToastHost";host.className="vg-toast-host";document.body.appendChild(host);}const card=document.createElement("div");card.className="vg-toast-card";card.innerHTML='<b></b><p></p>';card.querySelector("b").textContent=title;card.querySelector("p").textContent=message;host.appendChild(card);vgPlayUiSound("success");setTimeout(()=>card.remove(),3600);}
 function vgConfettiBurst(parent){const r=(parent||document.body).getBoundingClientRect();for(let i=0;i<28;i++){const p=document.createElement("i");p.className="vg-confetti";p.style.left=(r.left+r.width/2)+"px";p.style.top=(r.top+r.height/2)+"px";p.style.setProperty("--dx",(Math.random()*240-120)+"px");p.style.setProperty("--dy",(Math.random()*-190-20)+"px");p.style.setProperty("--hue",Math.floor(Math.random()*360));document.body.appendChild(p);setTimeout(()=>p.remove(),1000);}}
 function unlockSpeedDemon(){if(localStorage.getItem("vg_speed_demon_unlocked"))return;localStorage.setItem("vg_speed_demon_unlocked","1");vgToast("🏆 ACHIEVEMENT UNLOCKED: SPEED DEMON","CPS milestone badge unlocked.");vgConfettiBurst(document.getElementById("gameArena"));}
-async function copyVgSeed(btn){const seed=String(btn.dataset.seed||"");if(!seed)return;try{await navigator.clipboard.writeText(seed);}catch(e){const x=document.createElement("textarea");x.value=seed;document.body.appendChild(x);x.select();try{document.execCommand("copy");}catch(_){}x.remove();}const card=btn.closest(".vg-seed-card");if(card){card.classList.add("vg-seed-copied");setTimeout(()=>card.classList.remove("vg-seed-copied"),1200);}const old=btn.dataset.oldText||btn.textContent;btn.dataset.oldText=old;btn.textContent="✅ Copied!";setTimeout(()=>{if(btn.isConnected)btn.textContent=old;},1200);vgToast("🌱 SEED COPIED","Seed "+seed+" copied to clipboard.");}
+async function copyVgSeed(btn){
+  if(!btn || btn.dataset.copyBusy==="1") return;
+  const seed=String(btn.dataset.seed||"").trim();
+  if(!seed || seed==="••••••••••"){vgToast("SEED UNAVAILABLE","This seed has no copyable value yet.");return;}
+  btn.dataset.copyBusy="1";
+  const old=btn.dataset.oldText||btn.textContent;
+  btn.disabled=true;
+  let copied=false;
+  try{
+    // Clipboard API must be called directly from this user click.
+    if(window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText==="function"){
+      await navigator.clipboard.writeText(seed);
+      copied=true;
+    }
+  }catch(_){}
+  if(!copied){
+    // Fallback for browsers that deny Clipboard API access.
+    const x=document.createElement("textarea");
+    x.value=seed;x.setAttribute("readonly","");
+    x.style.position="fixed";x.style.left="-9999px";x.style.top="0";x.style.opacity="0";
+    document.body.appendChild(x);x.focus();x.select();x.setSelectionRange(0,x.value.length);
+    try{copied=document.execCommand("copy")===true;}catch(_){copied=false;}
+    x.remove();
+  }
+  btn.disabled=false;delete btn.dataset.copyBusy;
+  if(copied){
+    const card=btn.closest(".vg-seed-card");
+    if(card){card.classList.add("vg-seed-copied");setTimeout(()=>card.classList.remove("vg-seed-copied"),1200);}
+    btn.textContent="✅ Copied!";
+    setTimeout(()=>{if(btn.isConnected)btn.textContent=old;},1400);
+    vgToast("🌱 SEED COPIED","Seed "+seed+" copied to clipboard.");
+  }else{
+    // Never claim success when the browser blocks clipboard access.
+    btn.textContent="COPY BLOCKED";
+    setTimeout(()=>{if(btn.isConnected)btn.textContent=old;},1800);
+    window.prompt("Clipboard access was blocked. Copy this seed:",seed);
+    vgToast("COPY NEEDS PERMISSION","Use the copy dialog to copy seed "+seed+".");
+  }
+}
 document.addEventListener("click",function(e){if(vgSettings?.animations===false||e.target.closest("input,textarea,select,button,a,[role=button]"))return;for(let i=0;i<4;i++){const p=document.createElement("i");p.className="vg-click-spark";p.style.left=e.clientX+"px";p.style.top=e.clientY+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),520);}});
 function renderMobTable() {
           const body = document.getElementById("mobTableBody"); if (!body) return;
@@ -4181,7 +4219,7 @@ function renderMobTable() {
  // Seed preview extracts the clicked card's visible text and seed-like value; imagery is illustrative, never asserted as verified.
  const seedModal=$('vgSeedModal');function openSeed(title,code,desc){$('vgSeedTitle').textContent=title||'Seed Preview';$('vgSeedCode').textContent=code||'Seed code not detected — open a specific seed card';$('vgSeedDesc').textContent=desc||'Preview of the selected seed. Review the original card for edition, biome details and verified coordinates.';$('vgSeedArt').innerHTML='<span>🌲</span><span>⛰️</span><span>🏰</span><span>🌸</span>';seedModal.classList.add('open');award('explorer');countAction()}
  $('vgSeedClose').onclick=()=>seedModal.classList.remove('open');seedModal.addEventListener('click',e=>{if(e.target===seedModal)seedModal.classList.remove('open')});$('vgDemoSeed').onclick=()=>openSeed('Sample World Preview','-20261009','Illustrative preview only: forests, mountains and a possible structure motif. This sample is not a verified Minecraft seed claim.');$('vgSeedCopy').onclick=async()=>{let val=$('vgSeedCode').textContent;if(!val||val.startsWith('Seed code not'))return toast('No seed code detected to copy');try{await navigator.clipboard.writeText(val);toast('Seed copied!')}catch(e){toast('Clipboard unavailable — select the code and copy it')}};
- document.addEventListener('click',e=>{let card=e.target.closest('[data-seed],.seed-card,.seed-card button,.seed-item,.seed-result,.seed-entry');if(!card||e.target.closest('#vgElitePanel,#vgSeedModal'))return;let root=card.closest('[data-seed],.seed-card,.seed-item,.seed-result,.seed-entry')||card;let txt=(root.innerText||root.textContent||'').trim();if(!txt||txt.length>900)return;let match=txt.match(/(?:seed(?:\s*(?:code|:|=))?\s*[:=]?\s*)(-?\d{3,})/i)||txt.match(/\b-?\d{8,}\b/);let code=match?(match[1]||match[0]).replace(/^seed\s*[:=]?\s*/i,'').trim():'';openSeed((txt.split('\n')[0]||'Minecraft Seed').slice(0,90),code,txt.slice(0,650))});
+document.addEventListener('click',e=>{if(e.target.closest('#vgElitePanel,#vgSeedModal,button,a,input,select,textarea,[role="button"]'))return;let card=e.target.closest('.vg-seed-card,[data-seed],.seed-card,.seed-item,.seed-result,.seed-entry');if(!card)return;let root=card.matches('.vg-seed-card,.seed-item,.seed-result,.seed-entry,.seed-card')?card:(card.closest('.vg-seed-card,.seed-card,.seed-item,.seed-result,.seed-entry')||card);let txt=(root.innerText||root.textContent||'').trim();if(!txt||txt.length>900)return;let match=txt.match(/(?:seed\s*(?:code|:|=)?\s*[:=]?\s*)(-?\d{3,})/i)||txt.match(/\b-?\d{8,}\b/);let code=match?(match[1]||match[0]).replace(/^seed\s*[:=]?\s*/i,'').trim():'';openSeed((txt.split('\n')[0]||'Minecraft Seed').slice(0,90),code,txt.slice(0,650))});
  // Sci-fi terminal animation is only a visual effect and cannot create verification.
  $('vgVerifyFx').onclick=()=>{let code='VG-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-'+Math.floor(100+Math.random()*900);$('vgBootMessage').style.display='block';$('vgBootMessage').textContent='INITIALIZING SECURE TERMINAL...\nCHECKING SESSION TOKEN...\nCLEARANCE DISPLAY CODE: '+code+'\nWELCOME, '+userTag().toUpperCase()+'. VISUAL SEQUENCE COMPLETE.';countAction();toast('Terminal sequence complete')};
  // Show verified profile effects only if the existing app has already set verified status.
