@@ -102,3 +102,43 @@ self.addEventListener("fetch", event => {
 self.addEventListener("message", event => {
   if (event.data === "SKIP_WAITING") self.skipWaiting();
 });
+
+
+/* V-GAMEING background incoming-call push notifications */
+self.addEventListener("push", event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (_) {}
+  const title = data.title || "Incoming V-GAMEING call";
+  const options = {
+    body: data.body || "A friend is calling you.",
+    icon: "./assets/vgameing-logo.svg",
+    badge: "./assets/vgameing-logo.svg",
+    tag: data.callId ? "vg-call-" + data.callId : "vg-call-incoming",
+    renotify: true,
+    requireInteraction: true,
+    vibrate: [250, 120, 250, 120, 450],
+    data: { url: data.url || "./friends.html" },
+    actions: [{ action: "accept", title: "Open & Accept" }, { action: "dismiss", title: "Dismiss" }]
+  };
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const focused = windows.some(client => client.visibilityState === "visible" && client.focused);
+    if (!focused) await self.registration.showNotification(title, options);
+  })());
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  if (event.action === "dismiss") return;
+  const target = new URL(event.notification.data?.url || "./friends.html", self.registration.scope).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.registration.scope)) {
+        await client.focus();
+        if (client.navigate) await client.navigate(target);
+        return;
+      }
+    }
+    await self.clients.openWindow(target);
+  })());
+});
