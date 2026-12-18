@@ -23,6 +23,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 22px 70px}.hero{position:relati
 .overlay{position:fixed;inset:0;z-index:20;background:#02040bdc;backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px}.overlay.show{display:flex}.dialog{width:min(680px,100%);max-height:90vh;overflow:hidden;border:1px solid #00f3ff66;border-radius:20px;background:#0c1220;box-shadow:0 20px 80px #000b;display:flex;flex-direction:column}.dialog-head{padding:15px 18px;border-bottom:1px solid #29354a;display:flex;justify-content:space-between;align-items:center}.dialog-body{padding:15px;overflow:auto}.close{background:transparent;border:0;color:#9ba9bc;font-size:25px}.messages{height:min(45vh,390px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px}.bubble{max-width:82%;padding:10px 12px;border-radius:14px;background:#1a2639;color:#e8f0fa;font-size:12px;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#6e28a8}.bubble time{display:block;text-align:right;opacity:.55;font-size:9px;margin-top:5px}.video-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.video-grid video{width:100%;aspect-ratio:4/3;object-fit:cover;background:#05080f;border:1px solid #30415a;border-radius:13px}.call-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:13px}.call-status{text-align:center;color:#9eafc3;font-size:11px;padding:10px}.danger{background:#d22e55;color:white;border-color:#ff7390}
 footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1px solid #ffffff12}
 .push-setup{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding:12px 14px;border:1px solid #00f3ff33;border-radius:13px;background:#07111c99}.push-setup span{color:#9aabc0;font-size:10px}.push-setup .btn{padding:9px 12px}
+.call-ring-indicator{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid #ff4b68;border-radius:13px;background:linear-gradient(90deg,#35101e,#170d18);box-shadow:0 0 24px #ff315522}.call-ring-indicator b{font-size:10px;letter-spacing:.1em;color:#ffd9e0}.call-ring-indicator span:not(.ring-dot){font-size:11px;color:#f4b8c5}.ring-dot{width:9px;height:9px;border-radius:50%;background:#ff365d;box-shadow:0 0 0 0 #ff365d88;animation:ringPulse 1.2s infinite}@keyframes ringPulse{70%{box-shadow:0 0 0 9px #ff365d00}100%{box-shadow:0 0 0 0 #ff365d00}}
 @media(max-width:780px){.grid{grid-template-columns:1fr}.topin{align-items:flex-start;flex-direction:column}.nav{width:100%}.nav a,.nav button{flex:1;text-align:center}.actions{justify-content:flex-start}}
 @media(max-width:460px){main{padding:18px 12px 50px}.person{align-items:flex-start;flex-wrap:wrap}.actions{width:100%;padding-left:54px}.actions button{flex:1}.row{align-items:stretch}.row .btn{padding-inline:10px}.video-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.hero,.panel{animation:rise .45s ease both}@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}}
@@ -62,7 +63,7 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
 <body>
 <header class="top"><div class="topin"><a class="brand" href="./index.html"><img src="./assets/vgameing-logo.svg" alt=""><span>V-GAMEING</span></a><nav class="nav"><a href="./index.html">← HUB HOME</a><a href="./index.html#community-panel-lfg">FIND A SQUAD</a><a href="./friends-avatars.html">AVATAR VAULT</a><button id="authBtn" type="button">SIGN IN</button></nav></div></header>
 <main>
-<section class="hero"><div class="kicker">V-GAMEING // PLAYER NETWORK</div><h1>Your squad.<br><em>Your connection.</em></h1><p>Find your existing V-GAMEING friends, accept requests, chat in real time, and start private one-to-one video calls. Your Hub Gamer Tag and friend list are shared — no second account or duplicate friend system.</p><div class="stats"><div class="stat"><b id="friendTotal">—</b><small>FRIENDS</small></div><div class="stat"><b id="requestTotal">—</b><small>REQUESTS</small></div><div class="stat"><b id="myTag">—</b><small>YOUR GAMER TAG</small></div></div><div class="push-setup"><button class="btn secondary" id="enablePush" type="button">🔔 ENABLE FRIENDS ALERTS</button><span id="pushStatus" aria-live="polite">Friend requests, messages, squad requests and calls. Browser permission is remembered.</span></div></section>
+<section class="hero"><div class="kicker">V-GAMEING // PLAYER NETWORK</div><h1>Your squad.<br><em>Your connection.</em></h1><p>Find your existing V-GAMEING friends, accept requests, chat in real time, and start private one-to-one video calls. Your Hub Gamer Tag and friend list are shared — no second account or duplicate friend system.</p><div class="stats"><div class="stat"><b id="friendTotal">—</b><small>FRIENDS</small></div><div class="stat"><b id="requestTotal">—</b><small>REQUESTS</small></div><div class="stat"><b id="myTag">—</b><small>YOUR GAMER TAG</small></div></div><div class="push-setup"><button class="btn secondary" id="enablePush" type="button">🔔 ENABLE FRIENDS ALERTS</button><span id="pushStatus" aria-live="polite">Friend requests, messages, squad requests and calls. Browser permission is remembered.</span></div><div id="callRingIndicator" class="call-ring-indicator" hidden role="status" aria-live="assertive"><i class="ring-dot" aria-hidden="true"></i><b>INCOMING CALL</b><span id="callRingCaller">A V-GAMEING friend is calling</span><button class="btn" id="callRingOpen" type="button">OPEN CALL</button></div></section>
 <section id="gate" class="gate"><div style="font-size:34px">🔐</div><h2>Sign in to your network</h2><p>Use the same Google account you use on V-GAMEING Hub. Your existing friends and messages will load automatically.</p><button class="btn" id="gateLogin">CONTINUE WITH GOOGLE</button><div class="status" id="gateStatus"></div></section>
 <section id="app" class="grid" hidden>
 <div class="panel"><h2>👥 Your Friends</h2><p class="sub">Your accepted V-GAMEING friendships, loaded directly from the Hub database.</p><div id="friends" class="list"><div class="empty">Loading your friends…</div></div><div class="notice">🎥 Calls are one-to-one and only available between accepted friends. Your camera and microphone are requested only after you press Call or Accept. You can mute, disable video, or end a call at any time. Calls are not recorded by this page.</div></div>
@@ -247,6 +248,7 @@ async function ensureProfile(){
 }
 async function boot(){
  $('gate').hidden=true;$('app').hidden=false;$('authBtn').textContent='SIGN OUT';$('myTag').textContent=profile.gamer_tag;
+ connectCallInbox();
  await loadNetwork();
  await refreshPushStatus();
  $('socialExtras').hidden=false;
@@ -292,7 +294,7 @@ $('chatOverlay').addEventListener('click',function(e){if(e.target===$('chatOverl
 
 // One-to-one WebRTC. The database enforces that callers are accepted friends and
 // that only call participants can read/write the session and signalling rows.
-var pc=null,stream=null,remoteStream=null,currentCall=null,incomingCall=null,seen=new Set(),pendingIce=[],lastIncomingCheck=0,callBusy=false;
+var pc=null,stream=null,remoteStream=null,currentCall=null,incomingCall=null,callInboxChannel=null,checkingIncoming=false,seen=new Set(),pendingIce=[],lastIncomingCheck=0,callBusy=false;
 function callStatus(s){$('callStatus').textContent=s}
 async function media(){
  if(stream)return stream;
@@ -377,24 +379,93 @@ async function signal(kind,payload){if(!currentCall)return;var r=await sb.from('
 async function addIce(c){if(!pc)return;if(pc.remoteDescription&&pc.remoteDescription.type)await pc.addIceCandidate(c);else pendingIce.push(c)}
 async function flushIce(){var items=pendingIce.splice(0);for(var c of items){try{await pc.addIceCandidate(c)}catch(e){}}}
 function showActive(title){$('callTitle').textContent=title;$('incomingCall').hidden=true;$('activeCall').hidden=false;$('callIdle').hidden=true;show('callOverlay')}
+async function sendCallPushWithRetry(callId){
+ for(var attempt=0;attempt<3;attempt++){
+  try{
+   var result=await sb.functions.invoke('vg-call-push',{body:{action:'send-call',callId:callId}});
+   if(result.error)throw result.error;
+   var data=result.data||{};
+   if(data.sent>0||data.duplicate)return data;
+   if(data.message&&data.message.indexOf('has not enabled push')>=0)return data;
+   if(attempt===2)return data;
+  }catch(error){
+   console.warn('Call alert attempt '+(attempt+1)+' failed:',error);
+   if(attempt===2)return {sent:0,error:error.message||'Push delivery failed'};
+  }
+  await new Promise(function(resolve){setTimeout(resolve,500*(attempt+1))});
+ }
+ return {sent:0};
+}
 async function startCall(id,tag){
  if(currentCall||incomingCall){alert('Finish your current call first.');return}
  if(!isFriend(id)){alert('Calls are only available with accepted V-GAMEING friends.');return}
  if(!confirm('Start a private video call with '+tag+'? Your browser will ask for camera and microphone permission.'))return;
- try{$('callTitle').textContent='Calling '+tag;$('callIdle').hidden=false;$('incomingCall').hidden=true;$('activeCall').hidden=true;show('callOverlay');callStatus('Waiting for camera and microphone permission…');await media();makePeer();var s=await sb.from('vg_call_sessions').insert({caller_id:user.id,callee_id:id,status:'ringing'}).select('id,caller_id,callee_id').single();if(s.error)throw s.error;currentCall=s.data;sb.functions.invoke('vg-call-push',{body:{action:'send-call',callId:currentCall.id}}).then(function(r){if(r.error)console.warn('Background call alert:',r.error.message);else console.info('Background call alert:',r.data)}).catch(function(e){console.warn('Background call alert unavailable:',e)});var offer=await pc.createOffer();await pc.setLocalDescription(offer);if(!hasLocalMicrophone())throw new Error('Your laptop microphone is not active. Check browser microphone permission.');await signal('offer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp});showActive('Calling '+tag);callStatus('Ringing '+tag+'…')}catch(e){console.error(e);alert('Could not start call: '+e.message);await endCall(true)}
+ try{$('callTitle').textContent='Calling '+tag;$('callIdle').hidden=false;$('incomingCall').hidden=true;$('activeCall').hidden=true;show('callOverlay');callStatus('Waiting for camera and microphone permission…');await media();makePeer();var s=await sb.from('vg_call_sessions').insert({caller_id:user.id,callee_id:id,status:'ringing'}).select('id,caller_id,callee_id').single();if(s.error)throw s.error;currentCall=s.data;sendCallPushWithRetry(currentCall.id).then(function(result){console.info('Call alert delivery:',result)});var offer=await pc.createOffer();await pc.setLocalDescription(offer);if(!hasLocalMicrophone())throw new Error('Your laptop microphone is not active. Check browser microphone permission.');await signal('offer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp});showActive('Calling '+tag);callStatus('Ringing '+tag+'…')}catch(e){console.error(e);alert('Could not start call: '+e.message);await endCall(true)}
+}
+function setCallRingIndicator(tag){
+ $('callRingCaller').textContent=(tag||'A V-GAMEING friend')+' is calling';
+ $('callRingIndicator').hidden=!tag;
 }
 async function pollIncoming(){
- if(!user||currentCall||Date.now()-lastIncomingCheck<1300)return;lastIncomingCheck=Date.now();
- if(incomingCall){var state=await sb.from('vg_call_sessions').select('status').eq('id',incomingCall.id).maybeSingle();if(state.data&&state.data.status!=='ringing'){incomingCall=null;hide('callOverlay')}return}
- var q=await sb.from('vg_call_sessions').select('id,caller_id,created_at').eq('callee_id',user.id).eq('status','ringing').order('created_at',{ascending:false}).limit(1);
- if(q.error||!q.data||!q.data.length)return;var c=q.data[0];
- if(Date.now()-new Date(c.created_at).getTime()>120000){await sb.from('vg_call_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',c.id).eq('callee_id',user.id);return}
- var friend=await sb.from('vg_profiles').select('gamer_tag').eq('user_id',c.caller_id).maybeSingle();incomingCall={id:c.id,caller_id:c.caller_id,tag:friend.data?.gamer_tag||'V-GAMEING Player'};$('incomingName').textContent=incomingCall.tag;$('callTitle').textContent='Incoming video call';$('incomingCall').hidden=false;$('activeCall').hidden=true;$('callIdle').hidden=true;show('callOverlay');
+ if(!user||currentCall||checkingIncoming||Date.now()-lastIncomingCheck<1000)return;
+ checkingIncoming=true;lastIncomingCheck=Date.now();
+ try{
+  if(incomingCall){
+   var state=await sb.from('vg_call_sessions').select('status').eq('id',incomingCall.id).maybeSingle();
+   if(state.error){console.warn('Incoming call state check failed:',state.error);return}
+   if(state.data&&state.data.status!=='ringing'){
+    incomingCall=null;setCallRingIndicator('');hide('callOverlay');
+   }
+   return;
+  }
+  var q=await sb.from('vg_call_sessions').select('id,caller_id,created_at').eq('callee_id',user.id).eq('status','ringing').order('created_at',{ascending:false}).limit(1);
+  if(q.error){console.warn('Incoming call poll failed; realtime and retry will continue:',q.error);return}
+  if(!q.data||!q.data.length)return;
+  var c=q.data[0];
+  if(Date.now()-new Date(c.created_at).getTime()>120000){
+   await sb.from('vg_call_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',c.id).eq('callee_id',user.id);
+   return;
+  }
+  var friend=await sb.from('vg_profiles').select('gamer_tag').eq('user_id',c.caller_id).maybeSingle();
+  incomingCall={id:c.id,caller_id:c.caller_id,tag:friend.data?.gamer_tag||'V-GAMEING Player'};
+  setCallRingIndicator(incomingCall.tag);
+  $('incomingName').textContent=incomingCall.tag;
+  $('callTitle').textContent='Incoming video call';
+  $('incomingCall').hidden=false;$('activeCall').hidden=true;$('callIdle').hidden=true;
+  show('callOverlay');
+ }catch(error){
+  console.warn('Incoming call check failed; polling will retry:',error);
+ }finally{
+  checkingIncoming=false;
+ }
 }
-$('acceptCall').onclick=async function(){
- if(!incomingCall||currentCall)return;try{var acceptedTag=incomingCall.tag;currentCall=incomingCall;incomingCall=null;callStatus('Waiting for camera and microphone permission…');await media();makePeer();var offerRow=null;for(var attempt=0;attempt<10&&!offerRow;attempt++){var q=await sb.from('vg_call_signals').select('id,payload,kind').eq('call_id',currentCall.id).eq('kind','offer').order('id',{ascending:true}).limit(1);if(q.error)throw q.error;offerRow=q.data&&q.data[0]||null;if(!offerRow)await new Promise(function(resolve){setTimeout(resolve,300)})}if(!offerRow)throw new Error('The call offer was not found.');await pc.setRemoteDescription(offerRow.payload);await flushIce();var u=await sb.from('vg_call_sessions').update({status:'accepted'}).eq('id',currentCall.id).eq('callee_id',user.id);if(u.error)throw u.error;var answer=await pc.createAnswer();await pc.setLocalDescription(answer);if(!hasLocalMicrophone())throw new Error('Your phone microphone is not active. Check browser microphone permission.');await signal('answer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp});showActive('Video call with '+acceptedTag);callStatus('Connecting…')}catch(e){alert('Could not accept call: '+e.message);await endCall(true)}
+function connectCallInbox(){
+ if(!user)return;
+ if(callInboxChannel)sb.removeChannel(callInboxChannel);
+ callInboxChannel=sb.channel('vg-call-inbox-'+user.id)
+  .on('postgres_changes',{
+   event:'INSERT',schema:'public',table:'vg_call_sessions',
+   filter:'callee_id=eq.'+user.id
+  },function(payload){
+   if(payload.new&&payload.new.status==='ringing'){
+    lastIncomingCheck=0;
+    pollIncoming().catch(console.warn);
+   }
+  })
+  .subscribe(function(status){
+   if(status==='SUBSCRIBED'){
+    lastIncomingCheck=0;
+    pollIncoming().catch(console.warn);
+   }
+  });
+}
+$('callRingOpen').onclick=function(){
+ if(incomingCall){$('incomingCall').hidden=false;$('activeCall').hidden=true;show('callOverlay')}
 };
-$('declineCall').onclick=async function(){if(!incomingCall)return;var id=incomingCall.id;incomingCall=null;await sb.from('vg_call_sessions').update({status:'declined',ended_at:new Date().toISOString()}).eq('id',id).eq('callee_id',user.id);hide('callOverlay')};
+$('acceptCall').onclick=async function(){
+ if(!incomingCall||currentCall)return;try{var acceptedTag=incomingCall.tag;currentCall=incomingCall;incomingCall=null;setCallRingIndicator('');callStatus('Waiting for camera and microphone permission…');await media();makePeer();var offerRow=null;for(var attempt=0;attempt<10&&!offerRow;attempt++){var q=await sb.from('vg_call_signals').select('id,payload,kind').eq('call_id',currentCall.id).eq('kind','offer').order('id',{ascending:true}).limit(1);if(q.error)throw q.error;offerRow=q.data&&q.data[0]||null;if(!offerRow)await new Promise(function(resolve){setTimeout(resolve,300)})}if(!offerRow)throw new Error('The call offer was not found.');await pc.setRemoteDescription(offerRow.payload);await flushIce();var u=await sb.from('vg_call_sessions').update({status:'accepted'}).eq('id',currentCall.id).eq('callee_id',user.id);if(u.error)throw u.error;var answer=await pc.createAnswer();await pc.setLocalDescription(answer);if(!hasLocalMicrophone())throw new Error('Your phone microphone is not active. Check browser microphone permission.');await signal('answer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp});showActive('Video call with '+acceptedTag);callStatus('Connecting…')}catch(e){alert('Could not accept call: '+e.message);await endCall(true)}
+};
+$('declineCall').onclick=async function(){if(!incomingCall)return;var id=incomingCall.id;incomingCall=null;setCallRingIndicator('');await sb.from('vg_call_sessions').update({status:'declined',ended_at:new Date().toISOString()}).eq('id',id).eq('callee_id',user.id);hide('callOverlay')};
 async function processSignals(){
  if(!currentCall)return;var q=await sb.from('vg_call_signals').select('id,sender_id,kind,payload').eq('call_id',currentCall.id).order('id',{ascending:true}).limit(100);if(q.error)return;
  for(var s of q.data||[]){if(s.sender_id===user.id||seen.has(s.id))continue;seen.add(s.id);try{if(s.kind==='answer'&&pc&&!pc.remoteDescription?.type){await pc.setRemoteDescription(s.payload);await flushIce();callStatus('Connecting…')}else if(s.kind==='ice'){await addIce(s.payload)}else if(s.kind==='hangup'){callStatus('The other player ended the call.');setTimeout(function(){endCall(false)},500)}}catch(e){console.warn('Call signal error',e)}}
@@ -403,14 +474,14 @@ async function pollCallState(){if(!currentCall)return;var q=await sb.from('vg_ca
 async function endCall(notify){
  var id=currentCall?.id;if(id&&notify){await sb.from('vg_call_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',id);try{await signal('hangup',{reason:'ended'})}catch(e){}}
  if(pc){pc.close();pc=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
- $('localVideo').srcObject=null;$('remoteVideo').srcObject=null;remoteStream=null;$('speakerBtn').textContent='🔊 ENABLE SPEAKER';currentCall=null;incomingCall=null;pendingIce=[];seen.clear();$('incomingCall').hidden=true;$('activeCall').hidden=true;$('callIdle').hidden=false;hide('callOverlay');
+ $('localVideo').srcObject=null;$('remoteVideo').srcObject=null;remoteStream=null;$('speakerBtn').textContent='🔊 ENABLE SPEAKER';currentCall=null;incomingCall=null;setCallRingIndicator('');pendingIce=[];seen.clear();$('incomingCall').hidden=true;$('activeCall').hidden=true;$('callIdle').hidden=false;hide('callOverlay');
 }
-$('hangupBtn').onclick=function(){endCall(true)};$('callClose').onclick=async function(){if(currentCall){await endCall(true)}else if(incomingCall){var id=incomingCall.id;incomingCall=null;await sb.from('vg_call_sessions').update({status:'declined',ended_at:new Date().toISOString()}).eq('id',id).eq('callee_id',user.id);hide('callOverlay')}else hide('callOverlay')};
+$('hangupBtn').onclick=function(){endCall(true)};$('callClose').onclick=async function(){if(currentCall){await endCall(true)}else if(incomingCall){var id=incomingCall.id;incomingCall=null;setCallRingIndicator('');await sb.from('vg_call_sessions').update({status:'declined',ended_at:new Date().toISOString()}).eq('id',id).eq('callee_id',user.id);hide('callOverlay')}else hide('callOverlay')};
 $('muteBtn').onclick=function(){var t=stream?.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('muteBtn').textContent=t.enabled?'🎙 MUTE':'🔇 UNMUTE'};
 $('cameraBtn').onclick=function(){var t=stream?.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$('cameraBtn').textContent=t.enabled?'📷 CAMERA OFF':'📷 CAMERA ON'};
 setInterval(async function(){if(callBusy||!user)return;callBusy=true;try{await pollIncoming();if(currentCall){await pollCallState();await processSignals()}}catch(e){console.warn(e)}finally{callBusy=false}},1200);
 window.addEventListener('beforeunload',function(){if(stream)stream.getTracks().forEach(function(t){t.stop()});if(pc)pc.close()});
-async function authChanged(u){user=u||null;profile=null;friends=[];if(!user){$('gate').hidden=false;$('app').hidden=true;$('authBtn').textContent='SIGN IN';$('gate').querySelector('h2').textContent='Sign in to your network';$('gate').querySelector('p').textContent='Use the same Google account you use on V-GAMEING Hub. Your existing friends and messages will load automatically.';$('gateLogin').textContent='CONTINUE WITH GOOGLE';$('gateLogin').onclick=login;return}try{var ok=await ensureProfile();if(ok)await boot()}catch(e){setStatus('gateStatus','Could not load profile: '+e.message)}}
+async function authChanged(u){user=u||null;profile=null;friends=[];if(!user){if(callInboxChannel){sb.removeChannel(callInboxChannel);callInboxChannel=null}incomingCall=null;setCallRingIndicator('');$('gate').hidden=false;$('app').hidden=true;$('authBtn').textContent='SIGN IN';$('gate').querySelector('h2').textContent='Sign in to your network';$('gate').querySelector('p').textContent='Use the same Google account you use on V-GAMEING Hub. Your existing friends and messages will load automatically.';$('gateLogin').textContent='CONTINUE WITH GOOGLE';$('gateLogin').onclick=login;return}try{var ok=await ensureProfile();if(ok)await boot()}catch(e){setStatus('gateStatus','Could not load profile: '+e.message)}}
 sb.auth.getSession().then(function(r){authChanged(r.data?.session?.user||null)});
 sb.auth.onAuthStateChange(function(ev,session){authChanged(session?.user||null)});
 setInterval(function(){if(user)loadNetwork()},12000);
