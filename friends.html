@@ -437,6 +437,7 @@ function startRingTone(){
   var ctx=getRingAudioContext();
   if(ctx.state==='suspended')ctx.resume().catch(function(error){
    $('ringSoundStatus').textContent='Tap ENABLE RING SOUND to allow audio on this browser.';
+   $('enableRingSound').textContent='🔊 TAP TO ENABLE SOUND';
    console.warn(error);
   });
   playRingToneOnce();
