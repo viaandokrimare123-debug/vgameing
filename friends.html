@@ -44,6 +44,7 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
 .social-list{display:grid;gap:9px}.social-item{border:1px solid #2a3549;background:#090e18;border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}.social-item b{font-size:11px}.social-item small{display:block;color:#8998ac;font-size:9px;margin-top:4px}
 @media(max-width:760px){.player-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.player-grid{grid-template-columns:1fr}.social-item{align-items:flex-start;flex-direction:column}}
+.lfg-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.lfg-card{border:1px solid #332746;background:#0b0d16;border-radius:14px;padding:13px;display:grid;gap:9px}.lfg-card b{font-size:12px}.lfg-card p{font-size:10px;color:#a9b5c6;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.lfg-card small{font-size:9px;color:#8796aa}.lfg-card-actions{display:flex;gap:7px;flex-wrap:wrap}.lfg-card-actions button{font-size:9px;padding:8px 10px}.lfg-section-label{font-size:10px;font-weight:950;letter-spacing:.1em;color:#c4a1e5;margin:12px 0 7px}@media(max-width:760px){.lfg-layout{grid-template-columns:1fr}}
 
 
 .profile-modal-backdrop{position:fixed;inset:0;z-index:120;background:#05030bd9;backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:18px}
@@ -61,7 +62,7 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
 <body>
 <header class="top"><div class="topin"><a class="brand" href="./index.html"><img src="./assets/vgameing-logo.svg" alt=""><span>V-GAMEING</span></a><nav class="nav"><a href="./index.html">← HUB HOME</a><a href="./index.html#community-panel-lfg">FIND A SQUAD</a><a href="./friends-avatars.html">AVATAR VAULT</a><button id="authBtn" type="button">SIGN IN</button></nav></div></header>
 <main>
-<section class="hero"><div class="kicker">V-GAMEING // PLAYER NETWORK</div><h1>Your squad.<br><em>Your connection.</em></h1><p>Find your existing V-GAMEING friends, accept requests, chat in real time, and start private one-to-one video calls. Your Hub Gamer Tag and friend list are shared — no second account or duplicate friend system.</p><div class="stats"><div class="stat"><b id="friendTotal">—</b><small>FRIENDS</small></div><div class="stat"><b id="requestTotal">—</b><small>REQUESTS</small></div><div class="stat"><b id="myTag">—</b><small>YOUR GAMER TAG</small></div></div><div class="push-setup"><button class="btn secondary" id="enablePush" type="button">🔔 ENABLE CALL ALERTS</button><span id="pushStatus" aria-live="polite">Get incoming call alerts when Friends is in the background.</span></div></section>
+<section class="hero"><div class="kicker">V-GAMEING // PLAYER NETWORK</div><h1>Your squad.<br><em>Your connection.</em></h1><p>Find your existing V-GAMEING friends, accept requests, chat in real time, and start private one-to-one video calls. Your Hub Gamer Tag and friend list are shared — no second account or duplicate friend system.</p><div class="stats"><div class="stat"><b id="friendTotal">—</b><small>FRIENDS</small></div><div class="stat"><b id="requestTotal">—</b><small>REQUESTS</small></div><div class="stat"><b id="myTag">—</b><small>YOUR GAMER TAG</small></div></div><div class="push-setup"><button class="btn secondary" id="enablePush" type="button">🔔 ENABLE FRIENDS ALERTS</button><span id="pushStatus" aria-live="polite">Friend requests, messages, squad requests and calls. Browser permission is remembered.</span></div></section>
 <section id="gate" class="gate"><div style="font-size:34px">🔐</div><h2>Sign in to your network</h2><p>Use the same Google account you use on V-GAMEING Hub. Your existing friends and messages will load automatically.</p><button class="btn" id="gateLogin">CONTINUE WITH GOOGLE</button><div class="status" id="gateStatus"></div></section>
 <section id="app" class="grid" hidden>
 <div class="panel"><h2>👥 Your Friends</h2><p class="sub">Your accepted V-GAMEING friendships, loaded directly from the Hub database.</p><div id="friends" class="list"><div class="empty">Loading your friends…</div></div><div class="notice">🎥 Calls are one-to-one and only available between accepted friends. Your camera and microphone are requested only after you press Call or Accept. You can mute, disable video, or end a call at any time. Calls are not recorded by this page.</div></div>
@@ -100,10 +101,27 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
   <button class="btn secondary" id="refreshSocialNotifications" type="button" style="margin-top:12px">REFRESH ACTIVITY</button>
  </section>
  <section class="panel social-pane" id="socialLfg" role="tabpanel">
-  <h2>🎮 Looking For Group</h2>
-  <div class="notice-warn"><b>LFG posting is temporarily locked in Friends Hub.</b><br>The current public LFG table allows anonymous posts and exposes user-supplied contact handles. I won't add a new join/contact flow that could expose players to unwanted contact. The next safe version needs authenticated ownership, moderated posts, report/block controls, and in-app joining without publishing personal contact details.</div>
-  <p class="sub" style="margin-top:13px">The existing public LFG entry point is intentionally not linked here until its anonymous posting and contact-sharing permissions are secured.</p>
- </section>
+ <h2>🎮 Looking For Group</h2>
+ <p class="sub">Create a squad room or request to join another player's room. Join requests stay inside V-GAMEING; no public contact handles.</p>
+ <div class="notice-soft" style="margin-bottom:14px">🛡️ Only signed-in players can browse or post. Room details reject links, outside contact handles and phone numbers. The room owner approves each join request. Never share your real name, school, phone number or private accounts.</div>
+ <form id="lfgRoomForm" class="social-form">
+  <label for="lfgGame">GAME</label><input id="lfgGame" class="field" maxlength="36" required placeholder="Minecraft, Roblox, etc.">
+  <div class="row">
+   <div style="flex:1;min-width:0"><label for="lfgMode">PLAY STYLE</label><select id="lfgMode" class="field"><option>Survival</option><option>Creative</option><option>Minigames</option><option>Build Team</option><option>Co-op</option><option>Other</option></select></div>
+   <div style="flex:1;min-width:0"><label for="lfgEdition">EDITION</label><select id="lfgEdition" class="field"><option>Not applicable</option><option>Java</option><option>Bedrock</option><option>Either</option></select></div>
+  </div>
+  <div class="row">
+   <div style="flex:1;min-width:0"><label for="lfgLimit">SQUAD SIZE</label><select id="lfgLimit" class="field"><option value="2">2 players</option><option value="3">3 players</option><option value="4" selected>4 players</option><option value="5">5 players</option><option value="6">6 players</option><option value="7">7 players</option><option value="8">8 players</option></select></div>
+   <div style="flex:1;min-width:0"><label for="lfgRegion">REGION</label><select id="lfgRegion" class="field"><option>Any</option><option>Asia</option><option>Europe</option><option>North America</option><option>South America</option><option>Oceania</option><option>Africa</option></select></div>
+  </div>
+  <label for="lfgDetails">WHAT ARE YOU LOOKING FOR?</label><textarea id="lfgDetails" class="field" maxlength="240" minlength="10" required placeholder="Describe the game mode or what teammates should expect. Do not include links or contact details."></textarea>
+  <button class="btn" type="submit">CREATE SQUAD ROOM</button><div class="status" id="lfgRoomStatus" aria-live="polite"></div>
+ </form>
+ <div class="lfg-layout" style="margin-top:18px">
+  <div><h3 style="font-size:13px;font-weight:950;margin:0 0 10px">🌐 OPEN SQUADS</h3><div id="lfgOpenRooms" class="social-list"><div class="empty">Loading open squads…</div></div></div>
+  <div><h3 style="font-size:13px;font-weight:950;margin:0 0 10px">📥 MY ROOMS & REQUESTS</h3><div id="lfgMyRooms" class="social-list"><div class="empty">Your rooms and join requests will appear here.</div></div></div>
+ </div>
+</section>
 </section>
 
 </section>
@@ -140,41 +158,85 @@ function urlBase64ToUint8Array(base64String){
  var raw=atob((base64String+padding).replace(/-/g,'+').replace(/_/g,'/'));
  var output=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);return output;
 }
+async function pushApi(payload){
+ var result=await sb.functions.invoke('vg-call-push',{body:payload});
+ if(result.error)throw result.error;
+ if(result.data&&result.data.error)throw new Error(result.data.error);
+ return result.data||{};
+}
+async function syncPushSubscription(subscription){
+ var json=subscription&&subscription.toJSON?subscription.toJSON():null;
+ if(!json||!json.endpoint||!json.keys||!json.keys.p256dh||!json.keys.auth)throw new Error('This browser returned an incomplete push subscription.');
+ await pushApi({action:'register-subscription',subscription:json});
+}
 async function enablePushNotifications(){
  var status=$('pushStatus'),button=$('enablePush');
+ if(!user){status.textContent='Sign in first to enable V-GAMEING alerts.';return}
  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
   status.textContent='This browser does not support background push alerts.';return;
  }
- if(Notification.permission==='denied'){status.textContent='Notifications are blocked in browser settings. Allow them for this site, then retry.';return}
- button.disabled=true;status.textContent='Requesting notification permission…';
+ if(Notification.permission==='denied'){
+  status.textContent='Browser alerts are blocked. Change this site to Allow in Chrome site settings, then return here.';return;
+ }
+ button.disabled=true;status.textContent='Setting up alerts on this device…';
  try{
-  var permission=await Notification.requestPermission();
-  if(permission!=='granted')throw new Error('Notification permission was not granted.');
+  var permission=Notification.permission;
+  if(permission==='default')permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Notifications were not allowed.');
   var registration=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
   await navigator.serviceWorker.ready;
-  var keyResult=await sb.functions.invoke('vg-call-push',{body:{action:'public-key'}});
-  if(keyResult.error)throw keyResult.error;
-  if(!keyResult.data||!keyResult.data.publicKey)throw new Error(keyResult.data?.error||'Push server is not configured yet.');
   var subscription=await registration.pushManager.getSubscription();
-  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(keyResult.data.publicKey)});
-  var json=subscription.toJSON();
-  var saved=await sb.from('vg_call_push_subscriptions').upsert({
-   user_id:user.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth,updated_at:new Date().toISOString()
-  },{onConflict:'endpoint'});
-  if(saved.error)throw saved.error;
-  status.textContent='✓ Background call alerts are enabled on this device.';
+  if(!subscription){
+   var keyResult=await pushApi({action:'public-key'});
+   if(!keyResult.publicKey)throw new Error('Push server did not return its public key.');
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(keyResult.publicKey)});
+  }
+  await syncPushSubscription(subscription);
+  status.textContent='✓ Friends alerts are enabled on this device: requests, messages, squads and calls.';
   button.textContent='🔔 ALERTS ENABLED';
- }catch(e){console.error(e);status.textContent='Could not enable alerts: '+(e.message||'Unknown error');button.disabled=false}
+ }catch(e){
+  console.error(e);status.textContent='Could not enable alerts: '+(e.message||'Unknown error');
+ }finally{button.disabled=false}
 }
 $('enablePush').onclick=enablePushNotifications;
 async function refreshPushStatus(){
- if(!user||!('Notification' in window)||!('serviceWorker' in navigator))return;
+ if(!user)return;
+ if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){
+  $('pushStatus').textContent='Background alerts are not supported by this browser.';return;
+ }
  try{
-  if(Notification.permission!=='granted')return;
-  var reg=await navigator.serviceWorker.getRegistration('./');
-  var sub=reg&&await reg.pushManager.getSubscription();
-  if(sub){$('pushStatus').textContent='✓ This device is ready for background call alerts.';$('enablePush').textContent='🔔 ALERTS ENABLED'}
- }catch(e){}
+  if(Notification.permission==='denied'){
+   $('pushStatus').textContent='Browser alerts are blocked for this site. Change the site permission to Allow to restore alerts.';
+   $('enablePush').textContent='🔔 FIX BROWSER PERMISSION';return;
+  }
+  if(Notification.permission!=='granted'){
+   $('pushStatus').textContent='Alerts are off. Press Enable Friends Alerts once; your browser remembers your choice.';
+   $('enablePush').textContent='🔔 ENABLE FRIENDS ALERTS';return;
+  }
+  var registration=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+  await navigator.serviceWorker.ready;
+  var subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   $('pushStatus').textContent='Browser permission is already allowed. Press Enable Friends Alerts to finish device setup.';
+   $('enablePush').textContent='🔔 FINISH ALERT SETUP';return;
+  }
+  // Re-sync existing subscription to the currently signed-in account without prompting again.
+  await syncPushSubscription(subscription);
+  $('pushStatus').textContent='✓ Alerts are enabled and synced for this account on this device.';
+  $('enablePush').textContent='🔔 ALERTS ENABLED';
+ }catch(e){
+  console.warn('Push alert sync failed:',e);
+  $('pushStatus').textContent='Your browser permission is saved, but sync needs attention: '+(e.message||'sync failed');
+  $('enablePush').textContent='🔔 RETRY ALERT SYNC';
+ }
+}
+async function sendSocialPush(eventType,eventId){
+ if(!eventType||!eventId)return;
+ try{
+  var result=await sb.functions.invoke('vg-call-push',{body:{action:'send-social',eventType:eventType,eventId:eventId}});
+  if(result.error)console.warn('Social push alert was not sent:',result.error.message);
+  else if(result.data&&result.data.error)console.warn('Social push alert was not sent:',result.data.error);
+ }catch(e){console.warn('Social push alert unavailable:',e)}
 }
 async function ensureProfile(){
  var q=await sb.from('vg_profiles').select('user_id,gamer_tag').eq('user_id',user.id).maybeSingle();
@@ -284,6 +346,7 @@ function socialTab(name){
  if(name==='discover'&&!$('playerDirectory').dataset.loaded)loadDirectory(true);
  if(name==='profile')loadProfilePrefs();
  if(name==='notifications')loadSocialNotifications();
+ if(name==='lfg')loadLfgRooms();
 }
 document.querySelectorAll('[data-social-tab]').forEach(function(b){b.addEventListener('click',function(){socialTab(b.dataset.socialTab)})});
 function safeTagSearch(v){return /^[A-Za-z0-9_]{1,20}$/.test(v)}
