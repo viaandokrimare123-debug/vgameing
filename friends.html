@@ -133,7 +133,7 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
 <div class="overlay" id="chatOverlay" role="dialog" aria-modal="true" aria-label="Friend chat"><div class="dialog"><div class="dialog-head"><div><div class="kicker">PRIVATE FRIEND CHAT</div><b id="chatName">Player</b></div><button class="close" data-close="chatOverlay" aria-label="Close">×</button></div><div class="dialog-body"><div class="messages" id="messages"></div><form id="messageForm" class="row"><input id="messageInput" class="field" maxlength="1000" autocomplete="off" placeholder="Write a message…"><button class="btn" type="submit">SEND</button></form><div id="messageStatus" class="status"></div></div></div></div>
 <div class="overlay" id="callOverlay" role="dialog" aria-modal="true" aria-label="Video call"><div class="dialog"><div class="dialog-head"><div><div class="kicker">V-GAMEING // PRIVATE CALL</div><b id="callTitle">Video call</b></div><button class="close" id="callClose" aria-label="Close">×</button></div><div class="dialog-body">
 <div id="incomingCall" hidden><div style="text-align:center;padding:20px"><div style="font-size:36px">📲</div><h2 id="incomingName">Incoming call</h2><p class="sub">A V-GAMEING friend is calling you.</p><div class="call-controls"><button class="btn" id="acceptCall">ACCEPT CALL</button><button class="btn danger" id="declineCall">DECLINE</button></div></div></div>
-<div id="activeCall" hidden><div class="video-grid"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video></div><div class="call-status" id="callStatus">Connecting…</div><div class="call-controls"><button class="btn secondary" id="muteBtn">🎙 MUTE</button><button class="btn secondary" id="cameraBtn">📷 CAMERA OFF</button><button class="btn danger" id="hangupBtn">END CALL</button></div></div>
+<div id="activeCall" hidden><div class="video-grid"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video></div><div class="call-status" id="callStatus">Connecting…</div><div class="call-controls"><button class="btn secondary" id="speakerBtn" type="button">🔊 ENABLE SPEAKER</button><button class="btn secondary" id="muteBtn">🎙 MUTE</button><button class="btn secondary" id="cameraBtn">📷 CAMERA OFF</button><button class="btn danger" id="hangupBtn">END CALL</button></div></div>
 <div id="callIdle" class="call-status">Preparing secure connection…</div>
 </div></div></div>
 
@@ -292,10 +292,87 @@ $('chatOverlay').addEventListener('click',function(e){if(e.target===$('chatOverl
 
 // One-to-one WebRTC. The database enforces that callers are accepted friends and
 // that only call participants can read/write the session and signalling rows.
-var pc=null,stream=null,currentCall=null,incomingCall=null,seen=new Set(),pendingIce=[],lastIncomingCheck=0,callBusy=false;
+var pc=null,stream=null,remoteStream=null,currentCall=null,incomingCall=null,seen=new Set(),pendingIce=[],lastIncomingCheck=0,callBusy=false;
 function callStatus(s){$('callStatus').textContent=s}
-async function media(){if(stream)return stream;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Camera and microphone require a supported browser on HTTPS.');stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});$('localVideo').srcObject=stream;return stream}
-function makePeer(){if(pc)pc.close();pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});pendingIce=[];pc.onicecandidate=function(e){if(e.candidate&&currentCall)signal('ice',e.candidate.toJSON()).catch(console.warn)};pc.ontrack=function(e){if(e.streams&&e.streams[0])$('remoteVideo').srcObject=e.streams[0]};pc.onconnectionstatechange=function(){if(!pc)return;if(pc.connectionState==='connected')callStatus('Connected · private peer-to-peer call');else if(pc.connectionState==='failed')callStatus('Connection failed. Check network and try again.');else if(pc.connectionState==='disconnected')callStatus('Connection interrupted…')};if(stream)stream.getTracks().forEach(function(t){pc.addTrack(t,stream)});return pc}
+async function media(){
+ if(stream)return stream;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Camera and microphone require a supported browser on HTTPS.');
+ stream=await navigator.mediaDevices.getUserMedia({video:true,audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ var mic=stream.getAudioTracks()[0];
+ if(!mic)throw new Error('No microphone was detected. Check the microphone selected in your browser.');
+ mic.enabled=true;
+ $('localVideo').srcObject=stream;
+ return stream;
+}
+function hasLocalMicrophone(){
+ return !!(stream&&stream.getAudioTracks().some(function(t){return t.readyState==='live'&&t.enabled}));
+}
+function playRemoteAudio(){
+ var video=$('remoteVideo');
+ if(!remoteStream||!remoteStream.getAudioTracks().some(function(t){return t.readyState==='live'})){
+  callStatus('Waiting for the other device microphone…');return;
+ }
+ video.srcObject=remoteStream;video.muted=false;video.volume=1;
+ var playback=video.play();
+ if(playback&&typeof playback.then==='function'){
+  playback.then(function(){
+   $('speakerBtn').textContent='🔊 SPEAKER ON';
+   callStatus('Audio playback is enabled.');
+  }).catch(function(error){
+   console.warn('Remote audio playback was blocked:',error);
+   $('speakerBtn').textContent='🔊 TAP TO ENABLE SPEAKER';
+   callStatus('Your phone blocked automatic sound. Tap ENABLE SPEAKER to hear the other player.');
+  });
+ }else{$('speakerBtn').textContent='🔊 SPEAKER ON'}
+}
+function makePeer(){
+ if(pc)pc.close();
+ remoteStream=new MediaStream();
+ pc=new RTCPeerConnection({iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'}
+ ]});
+ pendingIce=[];
+ pc.onicecandidate=function(e){
+  if(e.candidate&&currentCall)signal('ice',e.candidate.toJSON()).catch(console.warn);
+ };
+ pc.ontrack=function(e){
+  var incoming=e.streams&&e.streams[0];
+  if(incoming)remoteStream=incoming;
+  else if(e.track&&!remoteStream.getTracks().some(function(t){return t.id===e.track.id}))remoteStream.addTrack(e.track);
+  var video=$('remoteVideo');video.srcObject=remoteStream;video.muted=false;video.volume=1;
+  var playback=video.play();
+  if(playback&&typeof playback.catch==='function'){
+   playback.catch(function(error){
+    console.warn('Remote media autoplay blocked:',error);
+    $('speakerBtn').textContent='🔊 TAP TO ENABLE SPEAKER';
+    callStatus('Tap ENABLE SPEAKER to hear the other player on this device.');
+   });
+  }
+  if(e.track&&e.track.kind==='audio')e.track.onunmute=function(){playRemoteAudio()};
+ };
+ pc.onconnectionstatechange=function(){
+  if(!pc)return;
+  if(pc.connectionState==='connected')callStatus('Connected · checking microphone audio…');
+  else if(pc.connectionState==='failed')callStatus('Connection failed. Check network and try again.');
+  else if(pc.connectionState==='disconnected')callStatus('Connection interrupted…');
+ };
+ pc.oniceconnectionstatechange=function(){
+  if(pc&&pc.iceConnectionState==='failed')callStatus('Network path failed. Try another network and reconnect.');
+ };
+ if(stream){
+  stream.getAudioTracks().forEach(function(t){t.enabled=true});
+  stream.getTracks().forEach(function(t){pc.addTrack(t,stream)});
+ }
+ if(!pc.getSenders().some(function(sender){return sender.track&&sender.track.kind==='audio'&&sender.track.enabled})){
+  throw new Error('Your microphone track was not attached to the call. Check microphone permission and try again.');
+ }
+ return pc;
+}
+$('speakerBtn').onclick=function(){
+ var video=$('remoteVideo');video.muted=false;video.volume=1;
+ playRemoteAudio();
+};
 async function signal(kind,payload){if(!currentCall)return;var r=await sb.from('vg_call_signals').insert({call_id:currentCall.id,sender_id:user.id,kind:kind,payload:payload});if(r.error)throw r.error}
 async function addIce(c){if(!pc)return;if(pc.remoteDescription&&pc.remoteDescription.type)await pc.addIceCandidate(c);else pendingIce.push(c)}
 async function flushIce(){var items=pendingIce.splice(0);for(var c of items){try{await pc.addIceCandidate(c)}catch(e){}}}
@@ -304,7 +381,7 @@ async function startCall(id,tag){
  if(currentCall||incomingCall){alert('Finish your current call first.');return}
  if(!isFriend(id)){alert('Calls are only available with accepted V-GAMEING friends.');return}
  if(!confirm('Start a private video call with '+tag+'? Your browser will ask for camera and microphone permission.'))return;
- try{$('callTitle').textContent='Calling '+tag;$('callIdle').hidden=false;$('incomingCall').hidden=true;$('activeCall').hidden=true;show('callOverlay');callStatus('Waiting for camera and microphone permission…');await media();makePeer();var s=await sb.from('vg_call_sessions').insert({caller_id:user.id,callee_id:id,status:'ringing'}).select('id,caller_id,callee_id').single();if(s.error)throw s.error;currentCall=s.data;sb.functions.invoke('vg-call-push',{body:{action:'send-call',callId:currentCall.id}}).then(function(r){if(r.error)console.warn('Background call alert:',r.error.message);else console.info('Background call alert:',r.data)}).catch(function(e){console.warn('Background call alert unavailable:',e)});var offer=await pc.createOffer();await pc.setLocalDescription(offer);await signal('offer',{type:offer.type,sdp:offer.sdp});showActive('Calling '+tag);callStatus('Ringing '+tag+'…')}catch(e){console.error(e);alert('Could not start call: '+e.message);await endCall(true)}
+ try{$('callTitle').textContent='Calling '+tag;$('callIdle').hidden=false;$('incomingCall').hidden=true;$('activeCall').hidden=true;show('callOverlay');callStatus('Waiting for camera and microphone permission…');await media();makePeer();var s=await sb.from('vg_call_sessions').insert({caller_id:user.id,callee_id:id,status:'ringing'}).select('id,caller_id,callee_id').single();if(s.error)throw s.error;currentCall=s.data;sb.functions.invoke('vg-call-push',{body:{action:'send-call',callId:currentCall.id}}).then(function(r){if(r.error)console.warn('Background call alert:',r.error.message);else console.info('Background call alert:',r.data)}).catch(function(e){console.warn('Background call alert unavailable:',e)});var offer=await pc.createOffer();await pc.setLocalDescription(offer);if(!hasLocalMicrophone())throw new Error('Your laptop microphone is not active. Check browser microphone permission.');await signal('offer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp});showActive('Calling '+tag);callStatus('Ringing '+tag+'…')}catch(e){console.error(e);alert('Could not start call: '+e.message);await endCall(true)}
 }
 async function pollIncoming(){
  if(!user||currentCall||Date.now()-lastIncomingCheck<1300)return;lastIncomingCheck=Date.now();
@@ -315,7 +392,7 @@ async function pollIncoming(){
  var friend=await sb.from('vg_profiles').select('gamer_tag').eq('user_id',c.caller_id).maybeSingle();incomingCall={id:c.id,caller_id:c.caller_id,tag:friend.data?.gamer_tag||'V-GAMEING Player'};$('incomingName').textContent=incomingCall.tag;$('callTitle').textContent='Incoming video call';$('incomingCall').hidden=false;$('activeCall').hidden=true;$('callIdle').hidden=true;show('callOverlay');
 }
 $('acceptCall').onclick=async function(){
- if(!incomingCall||currentCall)return;try{var acceptedTag=incomingCall.tag;currentCall=incomingCall;incomingCall=null;callStatus('Waiting for camera and microphone permission…');await media();makePeer();var offerRow=null;for(var attempt=0;attempt<10&&!offerRow;attempt++){var q=await sb.from('vg_call_signals').select('id,payload,kind').eq('call_id',currentCall.id).eq('kind','offer').order('id',{ascending:true}).limit(1);if(q.error)throw q.error;offerRow=q.data&&q.data[0]||null;if(!offerRow)await new Promise(function(resolve){setTimeout(resolve,300)})}if(!offerRow)throw new Error('The call offer was not found.');await pc.setRemoteDescription(offerRow.payload);await flushIce();var u=await sb.from('vg_call_sessions').update({status:'accepted'}).eq('id',currentCall.id).eq('callee_id',user.id);if(u.error)throw u.error;var answer=await pc.createAnswer();await pc.setLocalDescription(answer);await signal('answer',{type:answer.type,sdp:answer.sdp});showActive('Video call with '+acceptedTag);callStatus('Connecting…')}catch(e){alert('Could not accept call: '+e.message);await endCall(true)}
+ if(!incomingCall||currentCall)return;try{var acceptedTag=incomingCall.tag;currentCall=incomingCall;incomingCall=null;callStatus('Waiting for camera and microphone permission…');await media();makePeer();var offerRow=null;for(var attempt=0;attempt<10&&!offerRow;attempt++){var q=await sb.from('vg_call_signals').select('id,payload,kind').eq('call_id',currentCall.id).eq('kind','offer').order('id',{ascending:true}).limit(1);if(q.error)throw q.error;offerRow=q.data&&q.data[0]||null;if(!offerRow)await new Promise(function(resolve){setTimeout(resolve,300)})}if(!offerRow)throw new Error('The call offer was not found.');await pc.setRemoteDescription(offerRow.payload);await flushIce();var u=await sb.from('vg_call_sessions').update({status:'accepted'}).eq('id',currentCall.id).eq('callee_id',user.id);if(u.error)throw u.error;var answer=await pc.createAnswer();await pc.setLocalDescription(answer);if(!hasLocalMicrophone())throw new Error('Your phone microphone is not active. Check browser microphone permission.');await signal('answer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp});showActive('Video call with '+acceptedTag);callStatus('Connecting…')}catch(e){alert('Could not accept call: '+e.message);await endCall(true)}
 };
 $('declineCall').onclick=async function(){if(!incomingCall)return;var id=incomingCall.id;incomingCall=null;await sb.from('vg_call_sessions').update({status:'declined',ended_at:new Date().toISOString()}).eq('id',id).eq('callee_id',user.id);hide('callOverlay')};
 async function processSignals(){
@@ -326,7 +403,7 @@ async function pollCallState(){if(!currentCall)return;var q=await sb.from('vg_ca
 async function endCall(notify){
  var id=currentCall?.id;if(id&&notify){await sb.from('vg_call_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',id);try{await signal('hangup',{reason:'ended'})}catch(e){}}
  if(pc){pc.close();pc=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
- $('localVideo').srcObject=null;$('remoteVideo').srcObject=null;currentCall=null;incomingCall=null;pendingIce=[];seen.clear();$('incomingCall').hidden=true;$('activeCall').hidden=true;$('callIdle').hidden=false;hide('callOverlay');
+ $('localVideo').srcObject=null;$('remoteVideo').srcObject=null;remoteStream=null;$('speakerBtn').textContent='🔊 ENABLE SPEAKER';currentCall=null;incomingCall=null;pendingIce=[];seen.clear();$('incomingCall').hidden=true;$('activeCall').hidden=true;$('callIdle').hidden=false;hide('callOverlay');
 }
 $('hangupBtn').onclick=function(){endCall(true)};$('callClose').onclick=async function(){if(currentCall){await endCall(true)}else if(incomingCall){var id=incomingCall.id;incomingCall=null;await sb.from('vg_call_sessions').update({status:'declined',ended_at:new Date().toISOString()}).eq('id',id).eq('callee_id',user.id);hide('callOverlay')}else hide('callOverlay')};
 $('muteBtn').onclick=function(){var t=stream?.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('muteBtn').textContent=t.enabled?'🎙 MUTE':'🔇 UNMUTE'};
