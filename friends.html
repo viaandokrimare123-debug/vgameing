@@ -63,7 +63,7 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
 <body>
 <header class="top"><div class="topin"><a class="brand" href="./index.html"><img src="./assets/vgameing-logo.svg" alt=""><span>V-GAMEING</span></a><nav class="nav"><a href="./index.html">← HUB HOME</a><a href="./index.html#community-panel-lfg">FIND A SQUAD</a><a href="./friends-avatars.html">AVATAR VAULT</a><button id="authBtn" type="button">SIGN IN</button></nav></div></header>
 <main>
-<section class="hero"><div class="kicker">V-GAMEING // PLAYER NETWORK</div><h1>Your squad.<br><em>Your connection.</em></h1><p>Find your existing V-GAMEING friends, accept requests, chat in real time, and start private one-to-one video calls. Your Hub Gamer Tag and friend list are shared — no second account or duplicate friend system.</p><div class="stats"><div class="stat"><b id="friendTotal">—</b><small>FRIENDS</small></div><div class="stat"><b id="requestTotal">—</b><small>REQUESTS</small></div><div class="stat"><b id="myTag">—</b><small>YOUR GAMER TAG</small></div></div><div class="push-setup"><button class="btn secondary" id="enablePush" type="button">🔔 ENABLE FRIENDS ALERTS</button><span id="pushStatus" aria-live="polite">Friend requests, messages, squad requests and calls. Browser permission is remembered.</span></div><div id="callRingIndicator" class="call-ring-indicator" hidden role="status" aria-live="assertive"><i class="ring-dot" aria-hidden="true"></i><b>INCOMING CALL</b><span id="callRingCaller">A V-GAMEING friend is calling</span><button class="btn" id="callRingOpen" type="button">OPEN CALL</button></div></section>
+<section class="hero"><div class="kicker">V-GAMEING // PLAYER NETWORK</div><h1>Your squad.<br><em>Your connection.</em></h1><p>Find your existing V-GAMEING friends, accept requests, chat in real time, and start private one-to-one video calls. Your Hub Gamer Tag and friend list are shared — no second account or duplicate friend system.</p><div class="stats"><div class="stat"><b id="friendTotal">—</b><small>FRIENDS</small></div><div class="stat"><b id="requestTotal">—</b><small>REQUESTS</small></div><div class="stat"><b id="myTag">—</b><small>YOUR GAMER TAG</small></div></div><div class="push-setup"><button class="btn secondary" id="enablePush" type="button">🔔 ENABLE FRIENDS ALERTS</button><button class="btn secondary" id="enableRingSound" type="button">🔊 ENABLE RING SOUND</button><span id="pushStatus" aria-live="polite">Friend requests, messages, squad requests and calls. Browser permission is remembered.</span><span id="ringSoundStatus" aria-live="polite">Ring sound is off until enabled on this device.</span></div><div id="callRingIndicator" class="call-ring-indicator" hidden role="status" aria-live="assertive"><i class="ring-dot" aria-hidden="true"></i><b>INCOMING CALL</b><span id="callRingCaller">A V-GAMEING friend is calling</span><button class="btn" id="callRingOpen" type="button">OPEN CALL</button></div></section>
 <section id="gate" class="gate"><div style="font-size:34px">🔐</div><h2>Sign in to your network</h2><p>Use the same Google account you use on V-GAMEING Hub. Your existing friends and messages will load automatically.</p><button class="btn" id="gateLogin">CONTINUE WITH GOOGLE</button><div class="status" id="gateStatus"></div></section>
 <section id="app" class="grid" hidden>
 <div class="panel"><h2>👥 Your Friends</h2><p class="sub">Your accepted V-GAMEING friendships, loaded directly from the Hub database.</p><div id="friends" class="list"><div class="empty">Loading your friends…</div></div><div class="notice">🎥 Calls are one-to-one and only available between accepted friends. Your camera and microphone are requested only after you press Call or Accept. You can mute, disable video, or end a call at any time. Calls are not recorded by this page.</div></div>
@@ -295,6 +295,7 @@ $('chatOverlay').addEventListener('click',function(e){if(e.target===$('chatOverl
 // One-to-one WebRTC. The database enforces that callers are accepted friends and
 // that only call participants can read/write the session and signalling rows.
 var pc=null,stream=null,remoteStream=null,currentCall=null,incomingCall=null,callInboxChannel=null,checkingIncoming=false,seen=new Set(),pendingIce=[],lastIncomingCheck=0,callBusy=false;
+var ringAudioContext=null,ringTimer=null,ringSoundEnabled=false;
 function callStatus(s){$('callStatus').textContent=s}
 async function media(){
  if(stream)return stream;
@@ -402,9 +403,77 @@ async function startCall(id,tag){
  if(!confirm('Start a private video call with '+tag+'? Your browser will ask for camera and microphone permission.'))return;
  try{$('callTitle').textContent='Calling '+tag;$('callIdle').hidden=false;$('incomingCall').hidden=true;$('activeCall').hidden=true;show('callOverlay');callStatus('Waiting for camera and microphone permission…');await media();makePeer();var s=await sb.from('vg_call_sessions').insert({caller_id:user.id,callee_id:id,status:'ringing'}).select('id,caller_id,callee_id').single();if(s.error)throw s.error;currentCall=s.data;sendCallPushWithRetry(currentCall.id).then(function(result){console.info('Call alert delivery:',result)});var offer=await pc.createOffer();await pc.setLocalDescription(offer);if(!hasLocalMicrophone())throw new Error('Your laptop microphone is not active. Check browser microphone permission.');await signal('offer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp});showActive('Calling '+tag);callStatus('Ringing '+tag+'…')}catch(e){console.error(e);alert('Could not start call: '+e.message);await endCall(true)}
 }
+function ringSoundPreference(){
+ try{return localStorage.getItem('vg-friends-ring-sound')==='on'}catch(e){return false}
+}
+ringSoundEnabled=ringSoundPreference();
+function getRingAudioContext(){
+ var AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)throw new Error('This browser does not support in-page ringtone audio.');
+ if(!ringAudioContext)ringAudioContext=new AudioContextClass();
+ return ringAudioContext;
+}
+function playRingToneOnce(){
+ if(!ringSoundEnabled)return;
+ var ctx=getRingAudioContext();
+ if(ctx.state==='suspended')ctx.resume().catch(function(error){console.warn('Ring audio needs a user tap:',error)});
+ function tone(freq,offset,duration){
+  var oscillator=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+offset,end=start+duration;
+  oscillator.type='sine';oscillator.frequency.setValueAtTime(freq,start);
+  gain.gain.setValueAtTime(0,start);
+  gain.gain.linearRampToValueAtTime(0.055,start+0.025);
+  gain.gain.setValueAtTime(0.055,end-0.045);
+  gain.gain.linearRampToValueAtTime(0,end);
+  oscillator.connect(gain);gain.connect(ctx.destination);
+  oscillator.start(start);oscillator.stop(end+0.02);
+ }
+ // Original, gentle two-note game-style ring. No downloaded music or copyrighted sound.
+ tone(880,0,0.22);tone(660,0.28,0.28);
+}
+function startRingTone(){
+ if(!ringSoundEnabled)return;
+ stopRingTone();
+ try{
+  var ctx=getRingAudioContext();
+  if(ctx.state==='suspended')ctx.resume().catch(function(error){
+   $('ringSoundStatus').textContent='Tap ENABLE RING SOUND to allow audio on this browser.';
+   console.warn(error);
+  });
+  playRingToneOnce();
+  ringTimer=window.setInterval(function(){
+   if(incomingCall)playRingToneOnce();else stopRingTone();
+  },1800);
+ }catch(error){
+  $('ringSoundStatus').textContent='Ringtone unavailable: '+(error.message||'audio is not supported');
+ }
+}
+function stopRingTone(){
+ if(ringTimer){clearInterval(ringTimer);ringTimer=null}
+}
+async function enableRingSound(){
+ try{
+  ringSoundEnabled=true;
+  var ctx=getRingAudioContext();
+  await ctx.resume();
+  try{localStorage.setItem('vg-friends-ring-sound','on')}catch(e){}
+  $('ringSoundStatus').textContent='✓ Ring sound enabled on this device.';
+  $('enableRingSound').textContent='🔊 RING SOUND ON';
+  playRingToneOnce();
+ }catch(error){
+  ringSoundEnabled=false;
+  $('ringSoundStatus').textContent='Could not enable ringtone: '+(error.message||'browser blocked audio');
+ }
+}
+$('enableRingSound').addEventListener('click',enableRingSound);
+if(ringSoundEnabled){
+ $('enableRingSound').textContent='🔊 RING SOUND ON';
+ $('ringSoundStatus').textContent='Ring sound is enabled; browser may ask for a tap after reload.';
+}
+
 function setCallRingIndicator(tag){
  $('callRingCaller').textContent=(tag||'A V-GAMEING friend')+' is calling';
  $('callRingIndicator').hidden=!tag;
+ if(tag)startRingTone();else stopRingTone();
 }
 async function pollIncoming(){
  if(!user||currentCall||checkingIncoming||Date.now()-lastIncomingCheck<1000)return;
@@ -476,11 +545,11 @@ async function endCall(notify){
  if(pc){pc.close();pc=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
  $('localVideo').srcObject=null;$('remoteVideo').srcObject=null;remoteStream=null;$('speakerBtn').textContent='🔊 ENABLE SPEAKER';currentCall=null;incomingCall=null;setCallRingIndicator('');pendingIce=[];seen.clear();$('incomingCall').hidden=true;$('activeCall').hidden=true;$('callIdle').hidden=false;hide('callOverlay');
 }
-$('hangupBtn').onclick=function(){endCall(true)};$('callClose').onclick=async function(){if(currentCall){await endCall(true)}else if(incomingCall){var id=incomingCall.id;incomingCall=null;setCallRingIndicator('');await sb.from('vg_call_sessions').update({status:'declined',ended_at:new Date().toISOString()}).eq('id',id).eq('callee_id',user.id);hide('callOverlay')}else hide('callOverlay')};
+$('hangupBtn').onclick=function(){endCall(true)};$('callClose').onclick=async function(){if(currentCall){await endCall(true)}else if(incomingCall){var id=incomingCall.id;incomingCall=null;stopRingTone();setCallRingIndicator('');await sb.from('vg_call_sessions').update({status:'declined',ended_at:new Date().toISOString()}).eq('id',id).eq('callee_id',user.id);hide('callOverlay')}else hide('callOverlay')};
 $('muteBtn').onclick=function(){var t=stream?.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('muteBtn').textContent=t.enabled?'🎙 MUTE':'🔇 UNMUTE'};
 $('cameraBtn').onclick=function(){var t=stream?.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$('cameraBtn').textContent=t.enabled?'📷 CAMERA OFF':'📷 CAMERA ON'};
 setInterval(async function(){if(callBusy||!user)return;callBusy=true;try{await pollIncoming();if(currentCall){await pollCallState();await processSignals()}}catch(e){console.warn(e)}finally{callBusy=false}},1200);
-window.addEventListener('beforeunload',function(){if(stream)stream.getTracks().forEach(function(t){t.stop()});if(pc)pc.close()});
+window.addEventListener('beforeunload',function(){stopRingTone();if(stream)stream.getTracks().forEach(function(t){t.stop()});if(pc)pc.close()});
 async function authChanged(u){user=u||null;profile=null;friends=[];if(!user){if(callInboxChannel){sb.removeChannel(callInboxChannel);callInboxChannel=null}incomingCall=null;setCallRingIndicator('');$('gate').hidden=false;$('app').hidden=true;$('authBtn').textContent='SIGN IN';$('gate').querySelector('h2').textContent='Sign in to your network';$('gate').querySelector('p').textContent='Use the same Google account you use on V-GAMEING Hub. Your existing friends and messages will load automatically.';$('gateLogin').textContent='CONTINUE WITH GOOGLE';$('gateLogin').onclick=login;return}try{var ok=await ensureProfile();if(ok)await boot()}catch(e){setStatus('gateStatus','Could not load profile: '+e.message)}}
 sb.auth.getSession().then(function(r){authChanged(r.data?.session?.user||null)});
 sb.auth.onAuthStateChange(function(ev,session){authChanged(session?.user||null)});
