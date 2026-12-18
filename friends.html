@@ -66,8 +66,6 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
 <section id="app" class="grid" hidden>
 <div class="panel"><h2>👥 Your Friends</h2><p class="sub">Your accepted V-GAMEING friendships, loaded directly from the Hub database.</p><div id="friends" class="list"><div class="empty">Loading your friends…</div></div><div class="notice">🎥 Calls are one-to-one and only available between accepted friends. Your camera and microphone are requested only after you press Call or Accept. You can mute, disable video, or end a call at any time. Calls are not recorded by this page.</div></div>
 <aside class="panel"><h2>➕ Add a player</h2><p class="sub">Search by the exact Gamer Tag they already use on V-GAMEING.</p><form id="addForm" class="row"><input class="field" id="tagInput" maxlength="20" placeholder="Enter Gamer Tag" autocomplete="off"><button class="btn" type="submit">ADD</button></form><div id="addStatus" class="status" aria-live="polite"></div><hr style="border:0;border-top:1px solid #263247;margin:18px 0"><div class="tabs"><button class="tab active" data-tab="incoming">INCOMING <span id="incomingCount"></span></button><button class="tab" data-tab="outgoing">SENT</button></div><div id="incoming" class="list"><div class="empty">Loading requests…</div></div><div id="outgoing" class="list" hidden></div></aside>
-</section>
-
 <section id="socialExtras" class="social-extras" hidden>
  <div class="panel">
   <div class="kicker">SOCIAL SYSTEMS // EXPANSION</div>
@@ -106,6 +104,8 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
   <div class="notice-warn"><b>LFG posting is temporarily locked in Friends Hub.</b><br>The current public LFG table allows anonymous posts and exposes user-supplied contact handles. I won't add a new join/contact flow that could expose players to unwanted contact. The next safe version needs authenticated ownership, moderated posts, report/block controls, and in-app joining without publishing personal contact details.</div>
   <p class="sub" style="margin-top:13px">The existing public LFG entry point is intentionally not linked here until its anonymous posting and contact-sharing permissions are secured.</p>
  </section>
+</section>
+
 </section>
 
 <div class="profile-modal-backdrop" id="playerProfileModal" role="dialog" aria-modal="true" aria-labelledby="playerProfileTitle"><div class="profile-modal"><button class="profile-modal-close" id="closePlayerProfile" type="button" aria-label="Close profile">✕</button><div class="profile-modal-avatar" id="playerProfileAvatar">P</div><h3 id="playerProfileTitle">Player</h3><p id="playerProfileMeta">V-GAMEING player</p><div style="display:flex;gap:9px;margin-top:18px"><button class="btn secondary" id="playerProfileMessage" type="button" style="flex:1" hidden>MESSAGE</button><button class="btn" id="playerProfileAdd" type="button" style="flex:1" hidden>ADD FRIEND</button></div><p style="margin-top:13px">Only public Gamer Tag information is shown here. More profile details can be enabled after privacy controls are implemented.</p></div></div>
@@ -187,6 +187,8 @@ async function boot(){
  $('gate').hidden=true;$('app').hidden=false;$('authBtn').textContent='SIGN OUT';$('myTag').textContent=profile.gamer_tag;
  await loadNetwork();
  await refreshPushStatus();
+ $('socialExtras').hidden=false;
+ socialTab('discover');
 }
 async function loadNetwork(){
  if(!user||refreshing)return;refreshing=true;
@@ -390,8 +392,7 @@ $('socialNotificationsList').addEventListener('click',function(e){
  var chat=e.target.closest('[data-social-chat]');if(chat){var f=friends.find(x=>x.id===chat.dataset.socialChat);if(f)openChat(f)}
 });
 $('refreshSocialNotifications').addEventListener('click',loadSocialNotifications);
-var originalBoot=boot;
-boot=async function(){await originalBoot();$('socialExtras').hidden=false;socialTab('discover')};
+
 
 })();
 </script>
