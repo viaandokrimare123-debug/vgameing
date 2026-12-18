@@ -218,21 +218,59 @@ Deno.serve(async (req: Request) => {
     url: targetUrl
   });
   let sent = 0;
+  let failed = 0;
   const stale: string[] = [];
+  const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
   await Promise.all(subscriptions.map(async (sub: any) => {
-    try {
-      await webpush.sendNotification(
-        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-        payload,
-        { TTL: ttl, urgency: body.action === "send-call" ? "high" : "normal" }
-      );
-      sent++;
-    } catch (error) {
-      const status = (error as any)?.statusCode;
-      if (status === 404 || status === 410) stale.push(sub.id);
-      else console.error("Push delivery failed", status, String(error));
+    let delivered = false;
+    for (let attempt = 0; attempt < 3 && !delivered; attempt++) {
+      try {
+        await webpush.sendNotification(
+          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+          payload,
+          { TTL: ttl, urgency: body.action === "send-call" ? "high" : "normal" }
+        );
+        sent++;
+        delivered = true;
+      } catch (error) {
+        const status = (error as any)?.statusCode;
+        if (status === 404 || status === 410) {
+          stale.push(sub.id);
+          break;
+        }
+        if (attempt < 2) {
+          await pause(350 * (attempt + 1));
+        } else {
+          failed++;
+          console.error("Push delivery failed after retries", status, String(error));
+        }
+      }
     }
   }));
-  if (stale.length) await admin.from("vg_call_push_subscriptions").delete().in("id", stale);
-  return reply({ sent, message: sent ? "V-GAMEING alert sent." : "No active device received the alert." });
+  if (stale.length) {
+    await admin.from("vg_call_push_subscriptions").delete().in("id", [...new Set(stale)]);
+  }
+
+  // Do not permanently deduplicate a notification that never reached any device.
+  // A later retry with the same call/event ID must be allowed to try again.
+  if (sent === 0) {
+    const { error: releaseError } = await admin.from("vg_push_delivery_log").delete()
+      .eq("event_type", eventType)
+      .eq("event_id", eventId)
+      .eq("recipient_id", recipientId);
+    if (releaseError) console.error("Could not release failed push deduplication row", releaseError.message);
+  }
+
+  console.info("V-GAMEING push delivery summary", {
+    eventType,
+    subscriptionCount: subscriptions.length,
+    sent,
+    failed,
+    stale: stale.length
+  });
+  return reply({
+    sent,
+    failed,
+    message: sent ? "V-GAMEING alert sent." : "No active device received the alert; retry is allowed."
+  });
 });
