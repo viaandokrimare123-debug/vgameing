@@ -1,10 +1,12 @@
-const VERSION = "vgameing-pwa-v8-friends-alerts";
+const VERSION = "vgameing-pwa-v9-call-ring-reliability";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
 const APP_FILES = [
   "./",
   "./index.html",
+  "./friends.html",
+  "./friends-avatars.html",
   "./offline.html",
   "./manifest.webmanifest",
   "./python-lab.html",
@@ -128,7 +130,9 @@ self.addEventListener("push", event => {
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const focused = windows.some(client => client.visibilityState === "visible" && client.focused);
-    if (!focused) await self.registration.showNotification(title, options);
+    // Calls must ring even while a Friends tab is focused. The page also
+    // shows its in-app ring indicator; the OS notification is the safety net.
+    if (isCall || !focused) await self.registration.showNotification(title, options);
   })());
 });
 self.addEventListener("notificationclick", event => {
