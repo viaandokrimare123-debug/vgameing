@@ -728,22 +728,14 @@
             <p class="text-xs text-gray-500">Base drops shown without Looting or other modifiers; some drops depend on mob state and edition.</p>
           </div>
 
-          <div id="community-panel-lfg" class="community-panel hidden grid grid-cols-1 lg:grid-cols-[.85fr_1.15fr] gap-5">
-            <form id="lfgForm" class="rounded-2xl border border-neon-purple/30 bg-neon-card p-5 sm:p-6 space-y-3 h-fit">
-              <div><span class="text-[10px] font-black tracking-widest text-neon-purple">PARTY FINDER</span><h3 class="text-xl font-black mt-1">🤝 Post an LFG Request</h3><p class="text-xs text-gray-400 mt-1">Share a public gaming handle only. Never post your real name, phone number, school, password or private details.</p></div>
-              <input name="username" required minlength="2" maxlength="32" placeholder="Minecraft / V-Gaming name" class="w-full rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm">
-              <div class="grid grid-cols-2 gap-2"><select name="mode" class="rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"><option>Survival</option><option>Minigames</option><option>Build Team</option><option>Server Collab</option><option>Other</option></select><select name="edition" class="rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"><option>Either</option><option>Java</option><option>Bedrock</option></select></div>
-              <div class="grid grid-cols-2 gap-2"><input name="version" maxlength="40" value="Any" placeholder="Version" class="min-w-0 rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"><input name="region" maxlength="60" value="Any" placeholder="Region / timezone" class="min-w-0 rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"></div>
-              <textarea name="description" required minlength="10" maxlength="500" rows="3" placeholder="What are you looking for? (10–500 chars)" class="w-full rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"></textarea>
-              <div class="grid grid-cols-2 gap-2"><select name="contactMethod" class="rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"><option>Discord</option><option>Minecraft Server</option><option>Other</option></select><input name="contactHandle" required minlength="2" maxlength="100" placeholder="Discord tag / server address" class="min-w-0 rounded-lg bg-[#090912] border border-gray-800 p-3 text-sm"></div>
-              <button class="w-full rounded-xl bg-gradient-to-r from-neon-cyan to-neon-purple py-3 text-sm font-black text-black hover:brightness-110">POST FIND-A-TEAM →</button><p id="lfgStatus" aria-live="polite" class="text-xs text-gray-400"></p>
-            </form>
-            <div class="space-y-4"><div class="flex flex-wrap items-end justify-between gap-3"><div><h3 class="text-2xl font-black text-neon-purple">🎮 Players Looking for Group</h3><p class="text-xs text-gray-400 mt-1">New posts sync live when available; listings expire after seven days.</p></div><button onclick="loadLfgPosts()" class="px-3 py-2 rounded-lg border border-neon-purple/30 text-neon-purple text-xs font-bold">↻ Refresh</button></div><div class="flex flex-wrap gap-2">
-                <select id="lfgEditionFilter" aria-label="Filter party finder by Minecraft edition" class="rounded-lg border border-gray-700 bg-[#090912] px-3 py-2 text-xs text-white" onchange="renderLfgPosts()"><option value="all">All editions</option><option value="Java">Java only</option><option value="Bedrock">Bedrock only</option><option value="Either">Either edition</option></select>
-                <input id="lfgSearchFilter" type="search" oninput="renderLfgPosts()" placeholder="Search mode, version or region…" class="min-w-0 flex-1 rounded-lg border border-gray-700 bg-[#090912] px-3 py-2 text-xs text-white">
-              </div>
-              <div id="lfgPostsGrid" class="space-y-3"><div class="rounded-xl border border-gray-800 bg-neon-card p-5 text-sm text-gray-400">Loading player posts…</div></div></div>
-          </div>
+          <div id="community-panel-lfg" class="community-panel hidden">
+ <div class="rounded-2xl border border-neon-purple/30 bg-neon-card p-6 sm:p-8">
+  <span class="text-[10px] font-black tracking-widest text-neon-purple">V-GAMEING PARTY FINDER</span>
+  <h3 class="text-2xl font-black mt-2">🎮 Find your next squad</h3>
+  <p class="text-sm text-gray-400 mt-2 max-w-2xl">Create a private-in-app squad room, choose your game and player limit, and review join requests inside Friends Hub. Contact handles are not published.</p>
+  <a href="./friends.html?social=lfg" class="inline-flex mt-5 rounded-xl bg-gradient-to-r from-neon-cyan to-neon-purple px-5 py-3 text-sm font-black text-black hover:brightness-110">OPEN SAFE SQUAD FINDER →</a>
+ </div>
+</div>
         </section>
 
         <!-- 6. LEADERBOARD TAB -->
@@ -3229,71 +3221,11 @@
           finally { if(btn) btn.disabled = false; }
         });
         async function loadLfgPosts() {
-          const grid = document.getElementById("lfgPostsGrid");
-          if (!grid) return;
-          grid.innerHTML = '<div class="rounded-xl border border-gray-800 bg-neon-card p-5 text-sm text-gray-400">Finding active players…</div>';
-          try {
-            const response = await fetch(VG_DB_URL + "/rest/v1/lfg_posts?select=id,username,game_mode,edition,mc_version,region,description,contact_method,contact_handle,created_at,expires_at&is_open=eq.true&expires_at=gt." + encodeURIComponent(new Date().toISOString()) + "&order=created_at.desc&limit=60", {headers:communityApiHeaders()});
-            if (!response.ok) throw new Error("Database request failed (" + response.status + ")");
-            lfgRows = await response.json();
-            renderLfgPosts();
-          } catch (error) {
-            grid.innerHTML = '<div class="rounded-xl border border-neon-pink/30 bg-neon-card p-5 text-sm text-gray-300">Could not load LFG posts. Refresh in a moment. <span class="text-gray-500">' + safeText(error.message) + '</span></div>';
-          }
-        }
-        function renderLfgPosts() {
-          const grid = document.getElementById("lfgPostsGrid");
-          if (!grid) return;
-          if (!lfgRows.length) { grid.innerHTML = '<div class="rounded-xl border border-gray-800 bg-neon-card p-6 text-sm text-gray-400">No active posts yet. Create the first squad request! 🎮</div>'; return; }
-          const edition = document.getElementById("lfgEditionFilter")?.value || "all";
-          const query = (document.getElementById("lfgSearchFilter")?.value || "").trim().toLowerCase();
-          const rows = lfgRows.filter(function(p) {
-            const editionMatch = edition === "all" || (edition === "Either" ? p.edition === "Either" : (p.edition === edition || p.edition === "Either"));
-            const searchMatch = !query || [p.username,p.game_mode,p.edition,p.mc_version,p.region,p.description].join(" ").toLowerCase().includes(query);
-            return editionMatch && searchMatch;
-          });
-          if (!rows.length) { grid.innerHTML = '<div class="rounded-xl border border-gray-800 bg-neon-card p-6 text-sm text-gray-400">No players match this filter. Try another edition or search.</div>'; return; }
-          grid.innerHTML = rows.map(function(p) {
-            const discord = String(p.contact_method || "").toLowerCase() === "discord";
-            const contactButton = discord
-              ? '<button data-handle="' + safeText(p.contact_handle) + '" class="lfg-copy-discord rounded-lg bg-neon-purple/15 border border-neon-purple/30 px-3 py-2 text-xs font-bold text-neon-cyan">COPY DISCORD TAG</button>'
-              : '<button data-contact-method="' + safeText(p.contact_method) + '" data-contact-handle="' + safeText(p.contact_handle) + '" class="lfg-contact-btn rounded-lg bg-neon-purple/15 border border-neon-purple/30 px-3 py-2 text-xs font-bold text-neon-cyan">VIEW CONTACT</button>';
-            return '<article data-edition="' + safeText(p.edition) + '" class="rounded-2xl border border-neon-purple/25 bg-neon-card p-4"><div class="flex flex-wrap items-start justify-between gap-2"><div><h4 class="font-black text-white">' + safeText(p.username) + '</h4><p class="mt-1 text-[10px] text-neon-purple">' + safeText(p.game_mode) + ' • ' + safeText(p.edition) + ' • ' + safeText(p.mc_version) + '</p></div><span class="rounded-full border border-neon-green/30 px-2 py-1 text-[9px] text-neon-green">OPEN TO TEAMMATES</span></div><p class="mt-3 text-sm text-gray-300 whitespace-pre-wrap">' + safeText(p.description) + '</p><div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-800 pt-3"><span class="text-[10px] text-gray-500">🌐 ' + safeText(p.region) + ' • ' + safeText(p.contact_method) + '</span>' + contactButton + '</div><p class="mt-2 text-[10px] text-gray-600">Expires ' + safeText(new Date(p.expires_at).toLocaleDateString()) + '</p></article>';
-          }).join("");
-          grid.querySelectorAll(".lfg-contact-btn").forEach(function(btn) {
-            btn.addEventListener("click", function(){ revealLfgContact(btn.getAttribute("data-contact-method") || "Contact", btn.getAttribute("data-contact-handle") || ""); });
-          });
-          grid.querySelectorAll(".lfg-copy-discord").forEach(function(btn) {
-            btn.addEventListener("click", async function() {
-              const handle = btn.getAttribute("data-handle") || "";
-              try { await navigator.clipboard.writeText(handle); btn.textContent = "COPIED ✓"; }
-              catch (_) { window.prompt("Copy this Discord tag:", handle); }
-            });
-          });
-        }
-        function revealLfgContact(method, handle) {
-          alert(method + " contact:\n" + handle + "\n\nOnly contact players you trust. Never share passwords or personal information.");
-        }
-        document.getElementById("lfgForm")?.addEventListener("submit", async function(event) {
-          event.preventDefault();
-          const form = event.currentTarget; const f = new FormData(form); const status = document.getElementById("lfgStatus");
-          const payload = {
-            username:String(f.get("username") || "").trim(), game_mode:String(f.get("mode") || "Survival"),
-            edition:String(f.get("edition") || "Either"), mc_version:String(f.get("version") || "Any").trim() || "Any",
-            region:String(f.get("region") || "Any").trim() || "Any", description:String(f.get("description") || "").trim(),
-            contact_method:String(f.get("contactMethod") || "Other"), contact_handle:String(f.get("contactHandle") || "").trim(),
-            is_open:true, expires_at:new Date(Date.now() + 7*24*60*60*1000).toISOString()
-          };
-          status.textContent = "Posting your team request…";
-          const btn = form.querySelector("button[type=submit],button:not([type])"); if(btn) btn.disabled = true;
-          try {
-            const response = await fetch(VG_DB_URL + "/rest/v1/lfg_posts", {method:"POST",headers:communityApiHeaders({Prefer:"return=minimal"}),body:JSON.stringify(payload)});
-            if (!response.ok) { const e = await response.json().catch(function(){return {};}); throw new Error(e.message || e.hint || "Post failed (" + response.status + ")"); }
-            form.reset(); status.textContent = "✅ Your LFG post is live for up to 7 days!"; await loadLfgPosts();
-          } catch (error) { status.textContent = "⚠️ " + error.message; }
-          finally { if(btn) btn.disabled = false; }
-        });
-        function calculateRedstone() {
+ const grid = document.getElementById("community-panel-lfg");
+ if (!grid) return;
+ // Squad creation and membership now live in the authenticated Friends Hub.
+}
+function calculateRedstone() {
           const countEl = document.getElementById("rsCount"), delayEl = document.getElementById("rsDelay");
           if (!countEl || !delayEl) return;
           const count = Math.max(1, Math.min(100, Number(countEl.value) || 1));
@@ -4652,31 +4584,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#vgElitePanel,#vgSeed
 })();
 </script>
 
-<script>
-(function(){
- let connected=false;
- function isLfgVisible(){
-  const panel=document.getElementById("community-panel-lfg");
-  return !!panel && !panel.classList.contains("hidden");
- }
- function connect(){
-  const sb=window.vgSupabase;
-  if(!sb||connected)return;
-  connected=true;
-  try{
-   sb.channel("vg-lfg-live-updates")
-    .on("postgres_changes",{event:"*",schema:"public",table:"lfg_posts"},()=>{
-      if(isLfgVisible()&&typeof window.loadLfgPosts==="function")window.loadLfgPosts();
-    })
-    .subscribe();
-  }catch(error){console.warn("[V-Gaming] LFG live channel unavailable; automatic refresh remains enabled.",error);}
- }
- window.addEventListener("vg-auth-ready",connect);
- let attempts=0;
- const wait=setInterval(()=>{connect();attempts++;if(connected||attempts>=24)clearInterval(wait);},500);
- setInterval(()=>{if(isLfgVisible()&&typeof window.loadLfgPosts==="function")window.loadLfgPosts();},45000);
-})();
-</script>
+<script>/* Legacy public LFG realtime is retired; Friends Hub owns secure squad rooms. */</script>
 
 <script>
 (function(){
