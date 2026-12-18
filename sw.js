@@ -1,4 +1,4 @@
-const VERSION = "vgameing-pwa-v7-owner-unlimited-credits";
+const VERSION = "vgameing-pwa-v8-friends-alerts";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
@@ -104,21 +104,26 @@ self.addEventListener("message", event => {
 });
 
 
-/* V-GAMEING background incoming-call push notifications */
+/* V-GAMEING social + call push notifications */
 self.addEventListener("push", event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (_) {}
-  const title = data.title || "Incoming V-GAMEING call";
+  const isCall = data.kind === "call" || !!data.callId;
+  const title = data.title || (isCall ? "Incoming V-GAMEING call" : "V-GAMEING alert");
+  const tag = data.callId
+    ? "vg-call-" + data.callId
+    : (data.kind && data.eventId ? "vg-" + data.kind + "-" + data.eventId : "vg-social-alert");
   const options = {
-    body: data.body || "A friend is calling you.",
+    body: data.body || (isCall ? "A friend is calling you." : "You have new Friends Hub activity."),
     icon: "./assets/vgameing-logo.svg",
     badge: "./assets/vgameing-logo.svg",
-    tag: data.callId ? "vg-call-" + data.callId : "vg-call-incoming",
+    tag,
     renotify: true,
-    requireInteraction: true,
-    vibrate: [250, 120, 250, 120, 450],
-    data: { url: data.url || "./friends.html" },
-    actions: [{ action: "accept", title: "Open & Accept" }, { action: "dismiss", title: "Dismiss" }]
+    requireInteraction: isCall,
+    data: { url: data.url || "./friends.html?social=notifications" },
+    actions: isCall
+      ? [{ action: "open", title: "Open Friends" }, { action: "dismiss", title: "Dismiss" }]
+      : [{ action: "open", title: "Open Friends" }]
   };
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
@@ -129,7 +134,7 @@ self.addEventListener("push", event => {
 self.addEventListener("notificationclick", event => {
   event.notification.close();
   if (event.action === "dismiss") return;
-  const target = new URL(event.notification.data?.url || "./friends.html", self.registration.scope).href;
+  const target = new URL(event.notification.data?.url || "./friends.html?social=notifications", self.registration.scope).href;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const client of windows) {
