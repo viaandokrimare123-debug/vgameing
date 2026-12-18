@@ -251,6 +251,7 @@ async function boot(){
  await refreshPushStatus();
  $('socialExtras').hidden=false;
  socialTab('discover');
+ var deepSection=new URLSearchParams(location.search).get('social');if(deepSection==='lfg'||deepSection==='notifications')socialTab(deepSection);
 }
 async function loadNetwork(){
  if(!user||refreshing)return;refreshing=true;
@@ -272,9 +273,9 @@ $('app').addEventListener('click',async function(e){
  var b=e.target.closest('button');if(!b)return;
  if(b.dataset.chat){var f=friends.find(function(x){return x.id===b.dataset.chat});if(f)openChat(f)}
  if(b.dataset.call){var f=friends.find(function(x){return x.id===b.dataset.call});if(f)startCall(f.id,f.tag)}
- if(b.dataset.respond){var r=await sb.from('vg_friend_requests').update({status:b.dataset.choice,updated_at:new Date().toISOString()}).eq('id',b.dataset.respond).eq('addressee_id',user.id);if(r.error)alert(r.error.message);else loadNetwork()}
+ if(b.dataset.respond){var r=await sb.from('vg_friend_requests').update({status:b.dataset.choice,updated_at:new Date().toISOString()}).eq('id',b.dataset.respond).eq('addressee_id',user.id).select('id').single();if(r.error)alert(r.error.message);else{if(b.dataset.choice==='accepted')sendSocialPush('friend-accepted',r.data.id);loadNetwork();loadSocialNotifications()}}
 });
-$('addForm').addEventListener('submit',async function(e){e.preventDefault();var tag=$('tagInput').value.trim();if(!cleanTag(tag)){setStatus('addStatus','Use a valid 3–20 character Gamer Tag.');return}if(tag.toLowerCase()===profile.gamer_tag.toLowerCase()){setStatus('addStatus','You cannot add yourself.');return}setStatus('addStatus','Searching V-GAMEING players…');var p=await sb.from('vg_profiles').select('user_id,gamer_tag').ilike('gamer_tag',tag).maybeSingle();if(p.error){setStatus('addStatus',p.error.message);return}if(!p.data){setStatus('addStatus','No existing player found with that exact Gamer Tag.');return}var prior=await sb.from('vg_friend_requests').select('id,status,requester_id,addressee_id').or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+p.data.user_id+'),and(requester_id.eq.'+p.data.user_id+',addressee_id.eq.'+user.id+')').in('status',['pending','accepted']).maybeSingle();if(prior.error){setStatus('addStatus',prior.error.message);return}if(prior.data){setStatus('addStatus',prior.data.status==='accepted'?'You are already friends.':'A request already exists.');return}var ins=await sb.from('vg_friend_requests').insert({requester_id:user.id,addressee_id:p.data.user_id,status:'pending'});if(ins.error){setStatus('addStatus',ins.error.message);return}$('tagInput').value='';setStatus('addStatus','✓ Friend request sent to '+p.data.gamer_tag+'.');loadNetwork()});
+$('addForm').addEventListener('submit',async function(e){e.preventDefault();var tag=$('tagInput').value.trim();if(!cleanTag(tag)){setStatus('addStatus','Use a valid 3–20 character Gamer Tag.');return}if(tag.toLowerCase()===profile.gamer_tag.toLowerCase()){setStatus('addStatus','You cannot add yourself.');return}setStatus('addStatus','Searching V-GAMEING players…');var p=await sb.from('vg_profiles').select('user_id,gamer_tag').ilike('gamer_tag',tag).maybeSingle();if(p.error){setStatus('addStatus',p.error.message);return}if(!p.data){setStatus('addStatus','No existing player found with that exact Gamer Tag.');return}var prior=await sb.from('vg_friend_requests').select('id,status,requester_id,addressee_id').or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+p.data.user_id+'),and(requester_id.eq.'+p.data.user_id+',addressee_id.eq.'+user.id+')').in('status',['pending','accepted']).maybeSingle();if(prior.error){setStatus('addStatus',prior.error.message);return}if(prior.data){setStatus('addStatus',prior.data.status==='accepted'?'You are already friends.':'A request already exists.');return}var ins=await sb.from('vg_friend_requests').insert({requester_id:user.id,addressee_id:p.data.user_id,status:'pending'}).select('id').single();if(ins.error){setStatus('addStatus',ins.error.message);return}sendSocialPush('friend-request',ins.data.id);$('tagInput').value='';setStatus('addStatus','✓ Friend request sent to '+p.data.gamer_tag+'.');loadNetwork()});
 document.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('active',x===b)});$('incoming').hidden=b.dataset.tab!=='incoming';$('outgoing').hidden=b.dataset.tab!=='outgoing'})});
 async function openChat(f){
  activeFriend=f;$('chatName').textContent=f.tag;show('chatOverlay');$('messages').innerHTML='<div class="empty">Loading messages…</div>';
@@ -285,7 +286,7 @@ async function openChat(f){
 }
 async function reloadChat(){if(!activeFriend)return;var f=activeFriend;var q=await sb.from('vg_friend_messages').select('id,sender_id,receiver_id,message,created_at').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+f.id+'),and(sender_id.eq.'+f.id+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(200);if(!q.error)renderMessages(q.data||[])}
 function renderMessages(rows){$('messages').innerHTML=rows.length?rows.map(function(m){return '<div class="bubble '+(m.sender_id===user.id?'mine':'')+'">'+esc(m.message)+'<time>'+new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</time></div>'}).join(''):'<div class="empty">No messages yet. Say hello 👋</div>';$('messages').scrollTop=$('messages').scrollHeight}
-$('messageForm').addEventListener('submit',async function(e){e.preventDefault();var msg=$('messageInput').value.trim();if(!msg||!activeFriend)return;setStatus('messageStatus','Sending…');var r=await sb.from('vg_friend_messages').insert({sender_id:user.id,receiver_id:activeFriend.id,message:msg});if(r.error){setStatus('messageStatus',r.error.message);return}$('messageInput').value='';setStatus('messageStatus','');reloadChat()});
+$('messageForm').addEventListener('submit',async function(e){e.preventDefault();var msg=$('messageInput').value.trim();if(!msg||!activeFriend)return;setStatus('messageStatus','Sending…');var r=await sb.from('vg_friend_messages').insert({sender_id:user.id,receiver_id:activeFriend.id,message:msg}).select('id').single();if(r.error){setStatus('messageStatus',r.error.message);return}sendSocialPush('friend-message',r.data.id);$('messageInput').value='';setStatus('messageStatus','');reloadChat()});
 document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){hide(b.dataset.close);if(chatChannel){sb.removeChannel(chatChannel);chatChannel=null}activeFriend=null}});
 $('chatOverlay').addEventListener('click',function(e){if(e.target===$('chatOverlay')){$('chatOverlay').classList.remove('show');if(chatChannel)sb.removeChannel(chatChannel);chatChannel=null;activeFriend=null}});
 
@@ -385,8 +386,8 @@ $('playerDirectory').addEventListener('click',async function(e){
   var prior=await sb.from('vg_friend_requests').select('id,status,requester_id,addressee_id').or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+id+'),and(requester_id.eq.'+id+',addressee_id.eq.'+user.id+')').in('status',['pending','accepted']).maybeSingle();
   if(prior.error)throw prior.error;
   if(prior.data){b.textContent=prior.data.status==='accepted'?'FRIENDS':'REQUEST EXISTS';return}
-  var sent=await sb.from('vg_friend_requests').insert({requester_id:user.id,addressee_id:id,status:'pending'});
-  if(sent.error)throw sent.error;
+  var sent=await sb.from('vg_friend_requests').insert({requester_id:user.id,addressee_id:id,status:'pending'}).select('id').single();
+  if(sent.error)throw sent.error;sendSocialPush('friend-request',sent.data.id);
   b.textContent='REQUEST SENT';setStatus('directoryStatus','Friend request sent to '+tag+'.');loadNetwork();
  }catch(err){b.disabled=false;b.textContent='ADD';setStatus('directoryStatus','Could not send request: '+err.message)}
 });
@@ -426,7 +427,7 @@ $('playerProfileMessage').addEventListener('click',function(){if(!selectedDirect
 $('playerProfileAdd').addEventListener('click',async function(){
  if(!selectedDirectoryPlayer)return;var id=selectedDirectoryPlayer.id,tag=selectedDirectoryPlayer.tag,b=$('playerProfileAdd');b.disabled=true;b.textContent='SENDING…';
  try{var prior=await sb.from('vg_friend_requests').select('id,status').or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+id+'),and(requester_id.eq.'+id+',addressee_id.eq.'+user.id+')').in('status',['pending','accepted']).maybeSingle();if(prior.error)throw prior.error;if(prior.data){b.textContent=prior.data.status==='accepted'?'ALREADY FRIENDS':'REQUEST EXISTS';return}
- var sent=await sb.from('vg_friend_requests').insert({requester_id:user.id,addressee_id:id,status:'pending'});if(sent.error)throw sent.error;b.textContent='REQUEST SENT';setTimeout(closePlayerProfile,700);loadNetwork();
+ var sent=await sb.from('vg_friend_requests').insert({requester_id:user.id,addressee_id:id,status:'pending'}).select('id').single();if(sent.error)throw sent.error;sendSocialPush('friend-request',sent.data.id);b.textContent='REQUEST SENT';setTimeout(closePlayerProfile,700);loadNetwork();
  }catch(e){b.disabled=false;b.textContent='ADD FRIEND';alert('Could not send request: '+e.message)}
 });
 
@@ -434,28 +435,117 @@ async function loadSocialNotifications(){
  if(!user)return;
  var list=$('socialNotificationsList');list.innerHTML='<div class="empty">Checking recent activity…</div>';
  try{
-  var [rq,mq]=await Promise.all([
+  var [rq,mq,roomQ,myJoinQ]=await Promise.all([
    sb.from('vg_friend_requests').select('id,requester_id,addressee_id,status,created_at').eq('addressee_id',user.id).eq('status','pending').order('created_at',{ascending:false}).limit(10),
-   sb.from('vg_friend_messages').select('id,sender_id,message,created_at').eq('receiver_id',user.id).order('created_at',{ascending:false}).limit(60)
+   sb.from('vg_friend_messages').select('id,sender_id,message,created_at').eq('receiver_id',user.id).order('created_at',{ascending:false}).limit(60),
+   sb.from('vg_lfg_rooms').select('id,game_name').eq('owner_id',user.id),
+   sb.from('vg_lfg_join_requests').select('id,room_id,status,created_at').eq('requester_id',user.id).in('status',['accepted','declined']).order('created_at',{ascending:false}).limit(20)
   ]);
-  if(rq.error)throw rq.error;if(mq.error)throw mq.error;
-  var requests=rq.data||[],messages=mq.data||[],ids=[...new Set(requests.map(x=>x.requester_id).concat(messages.map(x=>x.sender_id)))],names={};
+  if(rq.error)throw rq.error;if(mq.error)throw mq.error;if(roomQ.error)throw roomQ.error;if(myJoinQ.error)throw myJoinQ.error;
+  var requests=rq.data||[],messages=mq.data||[],ownedRooms=roomQ.data||[],myJoinRequests=myJoinQ.data||[],incoming=[];
+  var roomIds=ownedRooms.map(function(r){return r.id});
+  if(roomIds.length){
+   var incomingQuery=await sb.from('vg_lfg_join_requests').select('id,room_id,requester_id,status,created_at').in('room_id',roomIds).eq('status','pending').order('created_at',{ascending:false}).limit(30);
+   if(incomingQuery.error)throw incomingQuery.error;incoming=incomingQuery.data||[];
+  }
+  var ids=[...new Set(requests.map(x=>x.requester_id).concat(messages.map(x=>x.sender_id),incoming.map(x=>x.requester_id)))],names={};
   if(ids.length){var p=await sb.from('vg_profiles').select('user_id,gamer_tag').in('user_id',ids);if(p.error)throw p.error;(p.data||[]).forEach(x=>names[x.user_id]=x.gamer_tag)}
-  var unread={};messages.forEach(function(m){var last='';try{last=localStorage.getItem('vg-friends-read-'+m.sender_id)||''}catch(e){}if(!last||new Date(m.created_at)>new Date(last))unread[m.sender_id]=(unread[m.sender_id]||0)+1});
+  var unread={};
+  messages.forEach(function(m){var last='';try{last=localStorage.getItem('vg-friends-read-'+m.sender_id)||''}catch(e){}if(!last||new Date(m.created_at)>new Date(last))unread[m.sender_id]=(unread[m.sender_id]||0)+1});
+  var roomMap={};ownedRooms.forEach(function(r){roomMap[r.id]=r.game_name});
   var items=[];
   requests.forEach(function(r){items.push({sort:r.created_at,html:'<div class="social-item"><div><b>Friend request · '+esc(names[r.requester_id]||'Player')+'</b><small>Wants to connect with you</small></div><button class="btn secondary" type="button" data-social-open-requests>VIEW REQUEST</button></div>'})});
   Object.keys(unread).forEach(function(id){var f=friends.find(x=>x.id===id);if(!f)return;items.push({sort:messages.find(m=>m.sender_id===id)?.created_at||'',html:'<div class="social-item"><div><b>'+esc(f.tag)+' · '+unread[id]+' unread message(s)</b><small>New private chat activity</small></div><button class="btn secondary" type="button" data-social-chat="'+esc(id)+'">OPEN CHAT</button></div>'})});
+  incoming.forEach(function(r){items.push({sort:r.created_at,html:'<div class="social-item"><div><b>Squad join request · '+esc(names[r.requester_id]||'Player')+'</b><small>Wants to join your '+esc(roomMap[r.room_id]||'gaming')+' room</small></div><button class="btn secondary" type="button" data-social-open-lfg>REVIEW</button></div>'})});
+  myJoinRequests.forEach(function(r){items.push({sort:r.created_at,html:'<div class="social-item"><div><b>Squad request '+esc(r.status)+'</b><small>Your join request was '+esc(r.status)+'.</small></div><button class="btn secondary" type="button" data-social-open-lfg>OPEN LFG</button></div>'})});
   items.sort(function(a,b){return new Date(b.sort)-new Date(a.sort)});
   $('socialNotifCount').textContent=items.length?'('+items.length+')':'';
-  list.innerHTML=items.length?items.map(x=>x.html).join(''):'<div class="empty">You are all caught up. No new friend activity.</div>';
+  list.innerHTML=items.length?items.map(x=>x.html).join(''):'<div class="empty">You are all caught up. No new friend or squad activity.</div>';
  }catch(e){list.innerHTML='<div class="empty">Could not load activity: '+esc(e.message)+'</div>'}
 }
+async function loadLfgRooms(){
+ if(!user)return;
+ var openEl=$('lfgOpenRooms'),mineEl=$('lfgMyRooms');
+ if(!openEl||!mineEl)return;
+ openEl.innerHTML='<div class="empty">Loading open squads…</div>';
+ mineEl.innerHTML='<div class="empty">Loading your rooms and requests…</div>';
+ try{
+  var now=new Date().toISOString();
+  var results=await Promise.all([
+   sb.from('vg_lfg_rooms').select('id,owner_id,game_name,game_mode,edition,region,player_limit,details,status,created_at,expires_at').eq('status','open').gt('expires_at',now).order('created_at',{ascending:false}).limit(30),
+   sb.from('vg_lfg_rooms').select('id,owner_id,game_name,game_mode,edition,region,player_limit,details,status,created_at,expires_at').eq('owner_id',user.id).order('created_at',{ascending:false}).limit(20),
+   sb.from('vg_lfg_join_requests').select('id,room_id,status,created_at').eq('requester_id',user.id).in('status',['pending','accepted','declined','cancelled']).order('created_at',{ascending:false}).limit(50)
+  ]);
+  results.forEach(function(r){if(r.error)throw r.error});
+  var openRows=results[0].data||[],owned=results[1].data||[],mine=results[2].data||[];
+  var ownedIds=owned.map(function(r){return r.id}),incoming=[];
+  if(ownedIds.length){
+   var q=await sb.from('vg_lfg_join_requests').select('id,room_id,requester_id,status,created_at').in('room_id',ownedIds).eq('status','pending').order('created_at',{ascending:false}).limit(40);
+   if(q.error)throw q.error;incoming=q.data||[];
+  }
+  var ids=[...new Set(openRows.map(r=>r.owner_id).concat(incoming.map(r=>r.requester_id)))],tags={};
+  if(ids.length){var p=await sb.from('vg_profiles').select('user_id,gamer_tag').in('user_id',ids);if(p.error)throw p.error;(p.data||[]).forEach(function(x){tags[x.user_id]=x.gamer_tag})}
+  var mineByRoom={};mine.forEach(function(r){mineByRoom[r.room_id]=r});
+  openEl.innerHTML=openRows.length?openRows.map(function(r){
+   var own=r.owner_id===user.id,req=mineByRoom[r.id],state=req?req.status:'';
+   var action=own?'<span class="person-meta">YOUR ROOM</span>':state==='pending'?'<button class="btn secondary" data-lfg-cancel="'+esc(req.id)+'">CANCEL REQUEST</button>':state==='accepted'?'<span class="person-meta">✓ JOINED</span>':state==='declined'?'<span class="person-meta">REQUEST DECLINED</span>':state==='cancelled'?'<span class="person-meta">REQUEST CANCELLED</span>':'<button class="btn" data-lfg-join="'+esc(r.id)+'">REQUEST TO JOIN</button>';
+   var report=own?'':'<button class="btn secondary" data-lfg-report="'+esc(r.id)+'">REPORT</button>';
+   return '<article class="lfg-card"><div><b>'+esc(r.game_name)+' · '+esc(r.game_mode)+'</b><small>Hosted by '+esc(tags[r.owner_id]||'V-GAMEING player')+' · '+esc(r.edition)+' · '+esc(r.region)+'</small></div><p>'+esc(r.details)+'</p><small>Squad limit: '+esc(r.player_limit)+' players · Expires '+esc(new Date(r.expires_at).toLocaleString())+'</small><div class="lfg-card-actions">'+action+report+'</div></article>';
+  }).join(''):'<div class="empty">No open squad rooms yet. Create one above!</div>';
+  var ownMarkup=owned.map(function(r){
+   var pending=incoming.filter(function(x){return x.room_id===r.id});
+   var controls=r.status==='open'?'<button class="btn secondary" data-lfg-close="'+esc(r.id)+'">CLOSE ROOM</button>':'<span class="person-meta">CLOSED</span>';
+   var pendingMarkup=pending.length?pending.map(function(x){return '<div class="social-item"><div><b>'+esc(tags[x.requester_id]||'Player')+'</b><small>Wants to join your '+esc(r.game_name)+' squad</small></div><div class="lfg-card-actions"><button class="btn" data-lfg-accept="'+esc(x.id)+'">ACCEPT</button><button class="btn secondary" data-lfg-decline="'+esc(x.id)+'">DECLINE</button></div></div>'}).join(''):'<div class="empty">No pending join requests.</div>';
+   return '<article class="lfg-card"><div><b>'+esc(r.game_name)+' · '+esc(r.game_mode)+'</b><small>'+esc(r.status.toUpperCase())+' · '+esc(r.player_limit)+' players max</small></div><div class="lfg-card-actions">'+controls+'</div><div class="lfg-section-label">JOIN REQUESTS</div>'+pendingMarkup+'</article>';
+  }).join('');
+  var roomTitles={};openRows.concat(owned).forEach(function(r){roomTitles[r.id]=r.game_name});
+  var history=mine.map(function(x){return '<div class="social-item"><div><b>Join request · '+esc(roomTitles[x.room_id]||'Squad room')+'</b><small>Status: '+esc(x.status)+'</small></div>'+(x.status==='pending'?'<button class="btn secondary" data-lfg-cancel="'+esc(x.id)+'">CANCEL</button>':'')+'</div>'}).join('');
+  mineEl.innerHTML=(ownMarkup||'')+(history?'<div class="lfg-section-label">MY JOIN REQUESTS</div>'+history:'');
+  if(!ownMarkup&&!history)mineEl.innerHTML='<div class="empty">Create a room or request to join an open squad. Your activity will appear here.</div>';
+ }catch(e){openEl.innerHTML='<div class="empty">Could not load squads: '+esc(e.message)+'</div>';mineEl.innerHTML='<div class="empty">Your squad activity is temporarily unavailable.</div>'}
+}
+$('lfgRoomForm').addEventListener('submit',async function(e){
+ e.preventDefault();if(!user)return;
+ var game=$('lfgGame').value.trim(),details=$('lfgDetails').value.trim();
+ var unsafe=/(https?:\/\/|www[.]|discord|whatsapp|telegram|instagram|snapchat|@[A-Za-z0-9_.-]{3,}|[0-9]{7,}|fuck|shit|bitch|asshole|porn|nazi)/i;
+ if(unsafe.test(game+' '+details)){$('lfgRoomStatus').textContent='Remove links, contact handles, phone numbers and inappropriate text. Keep room details about the game only.';return}
+ var button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;$('lfgRoomStatus').textContent='Creating your squad room…';
+ var payload={owner_id:user.id,game_name:game,game_mode:$('lfgMode').value,edition:$('lfgEdition').value,region:$('lfgRegion').value,player_limit:Number($('lfgLimit').value),details:details,status:'open',expires_at:new Date(Date.now()+12*60*60*1000).toISOString()};
+ try{var r=await sb.from('vg_lfg_rooms').insert(payload).select('id').single();if(r.error)throw r.error;e.currentTarget.reset();$('lfgRoomStatus').textContent='✓ Squad room created. Join requests will appear below.';await loadLfgRooms()}
+ catch(err){$('lfgRoomStatus').textContent='Could not create room: '+err.message}
+ finally{button.disabled=false}
+});
+document.addEventListener('click',async function(e){
+ var b=e.target.closest('[data-lfg-join],[data-lfg-cancel],[data-lfg-close],[data-lfg-accept],[data-lfg-decline],[data-lfg-report]');
+ if(!b||!user)return;
+ if(b.dataset.lfgJoin){
+  b.disabled=true;
+  try{var r=await sb.from('vg_lfg_join_requests').insert({room_id:b.dataset.lfgJoin,requester_id:user.id,status:'pending'}).select('id').single();if(r.error)throw r.error;sendSocialPush('lfg-join',r.data.id);await loadLfgRooms()}
+  catch(err){alert(err.message||'Could not request to join this squad.');b.disabled=false}
+ }else if(b.dataset.lfgCancel){
+  b.disabled=true;var c=await sb.from('vg_lfg_join_requests').update({status:'cancelled',updated_at:new Date().toISOString()}).eq('id',b.dataset.lfgCancel).eq('requester_id',user.id);
+  if(c.error){alert(c.error.message);b.disabled=false}else loadLfgRooms()
+ }else if(b.dataset.lfgClose){
+  if(!confirm('Close this squad room? Existing join requests and records will be preserved.'))return;
+  var x=await sb.from('vg_lfg_rooms').update({status:'closed'}).eq('id',b.dataset.lfgClose).eq('owner_id',user.id);
+  if(x.error)alert(x.error.message);else loadLfgRooms()
+ }else if(b.dataset.lfgAccept||b.dataset.lfgDecline){
+  var status=b.dataset.lfgAccept?'accepted':'declined',id=b.dataset.lfgAccept||b.dataset.lfgDecline;b.disabled=true;
+  var a=await sb.from('vg_lfg_join_requests').update({status:status,updated_at:new Date().toISOString()}).eq('id',id).select('id').single();
+  if(a.error){alert(a.error.message);b.disabled=false}else{if(status==='accepted')sendSocialPush('lfg-accepted',a.data.id);loadLfgRooms();loadSocialNotifications()}
+ }else if(b.dataset.lfgReport){
+  if(!confirm('Report this squad room for unsafe or inappropriate content?'))return;
+  b.disabled=true;var report=await sb.from('vg_lfg_reports').insert({room_id:b.dataset.lfgReport,reporter_id:user.id,reason:'inappropriate_content'});
+  if(report.error&&report.error.code!=='23505'){alert(report.error.message);b.disabled=false}else b.textContent='REPORTED'
+ }
+});
+
 $('socialNotificationsList').addEventListener('click',function(e){
  var req=e.target.closest('[data-social-open-requests]');if(req){document.querySelector('[data-tab="incoming"]').click();return}
- var chat=e.target.closest('[data-social-chat]');if(chat){var f=friends.find(x=>x.id===chat.dataset.socialChat);if(f)openChat(f)}
+ var chat=e.target.closest('[data-social-chat]');if(chat){var f=friends.find(x=>x.id===chat.dataset.socialChat);if(f)openChat(f);return}var lfg=e.target.closest('[data-social-open-lfg]');if(lfg)socialTab('lfg')
 });
 $('refreshSocialNotifications').addEventListener('click',loadSocialNotifications);
-
+ window.setInterval(function(){if(user&&!document.hidden){loadSocialNotifications();if($('socialLfg')&&$('socialLfg').classList.contains('active'))loadLfgRooms()}},45000);
 
 })();
 </script>
