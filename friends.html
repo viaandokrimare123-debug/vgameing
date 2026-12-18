@@ -45,6 +45,17 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
 @media(max-width:760px){.player-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.player-grid{grid-template-columns:1fr}.social-item{align-items:flex-start;flex-direction:column}}
 
+
+.profile-modal-backdrop{position:fixed;inset:0;z-index:120;background:#05030bd9;backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:18px}
+.profile-modal-backdrop.show{display:flex}
+.profile-modal{width:min(100%,430px);border:1px solid #70469a;border-radius:22px;background:linear-gradient(145deg,#21122f,#100c18);padding:22px;box-shadow:0 30px 100px #000b;position:relative}
+.profile-modal-close{position:absolute;right:14px;top:14px;border:1px solid #4a365d;background:#171020;color:#fff;border-radius:9px;padding:7px 10px}
+.profile-modal-avatar{width:112px;height:112px;margin:8px auto 15px;border-radius:26px;display:grid;place-items:center;font-size:42px;font-weight:1000;background:radial-gradient(circle at 30% 20%,#d8b4fe,#7e22ce 48%,#160d22);border:1px solid #d8b4fe66;box-shadow:0 0 35px #a855f744}
+.profile-modal h3{text-align:center;font-size:23px;margin:0}.profile-modal p{text-align:center;color:#ad9cbe;font-size:11px;line-height:1.7}
+.directory-filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.directory-filter{border:1px solid #3b2b4d;background:#100c18;color:#bcaacb;border-radius:999px;padding:8px 11px;font-size:9px;font-weight:900}
+.directory-filter.active{background:#492069;border-color:#c084fc;color:#fff}
+
 </style>
 </head>
 <body>
@@ -71,7 +82,7 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
  <section class="panel social-pane active" id="socialDiscover" role="tabpanel">
   <h2>🔎 Player Discovery</h2><p class="sub">Find V-GAMEING players by Gamer Tag. Search is paginated and only uses public Gamer Tags.</p>
   <form id="directoryForm" class="row"><input class="field" id="directorySearch" maxlength="20" placeholder="Search Gamer Tags…" autocomplete="off"><button class="btn" type="submit">SEARCH</button></form>
-  <div class="status" id="directoryStatus" aria-live="polite"></div>
+  <div class="directory-filters" aria-label="Filter player results"><button type="button" class="directory-filter active" data-directory-filter="all">ALL PLAYERS</button><button type="button" class="directory-filter" data-directory-filter="friends">MY FRIENDS</button><button type="button" class="directory-filter" data-directory-filter="new">NOT FRIENDS</button></div><div class="status" id="directoryStatus" aria-live="polite"></div>
   <div class="player-grid" id="playerDirectory"><div class="empty">Search for players to get started.</div></div>
   <div style="display:flex;justify-content:center;margin-top:13px"><button class="btn secondary" id="directoryMore" type="button" hidden>LOAD MORE PLAYERS</button></div>
  </section>
@@ -97,6 +108,7 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
  </section>
 </section>
 
+<div class="profile-modal-backdrop" id="playerProfileModal" role="dialog" aria-modal="true" aria-labelledby="playerProfileTitle"><div class="profile-modal"><button class="profile-modal-close" id="closePlayerProfile" type="button" aria-label="Close profile">✕</button><div class="profile-modal-avatar" id="playerProfileAvatar">P</div><h3 id="playerProfileTitle">Player</h3><p id="playerProfileMeta">V-GAMEING player</p><div style="display:flex;gap:9px;margin-top:18px"><button class="btn secondary" id="playerProfileMessage" type="button" style="flex:1" hidden>MESSAGE</button><button class="btn" id="playerProfileAdd" type="button" style="flex:1" hidden>ADD FRIEND</button></div><p style="margin-top:13px">Only public Gamer Tag information is shown here. More profile details can be enabled after privacy controls are implemented.</p></div></div>
 </main>
 <footer>V-GAMEING Friends Network · Shared Hub identity · Secure participant-only call signalling</footer>
 
@@ -263,6 +275,7 @@ setInterval(function(){if(user)loadNetwork()},12000);
 
 /* Safe Friends Hub expansion: directory, private settings, and activity feed */
 var directoryOffset=0,directoryTerm='',directoryBusy=false;
+var directoryFilter="all",selectedDirectoryPlayer=null;
 function socialTab(name){
  document.querySelectorAll('[data-social-tab]').forEach(function(b){var on=b.dataset.socialTab===name;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false')});
  document.querySelectorAll('.social-pane').forEach(function(p){p.classList.toggle('active',p.id==='social'+name.charAt(0).toUpperCase()+name.slice(1))});
@@ -274,7 +287,9 @@ document.querySelectorAll('[data-social-tab]').forEach(function(b){b.addEventLis
 function safeTagSearch(v){return /^[A-Za-z0-9_]{1,20}$/.test(v)}
 function playerCard(p){
  var tag=esc(p.gamer_tag||'Player'),id=esc(p.user_id),friend=isFriend(p.user_id),self=p.user_id===user.id;
- return '<article class="player-card"><div class="avatar">'+esc((p.gamer_tag||'P').slice(0,1).toUpperCase())+'</div><div class="player-card-main"><div class="player-card-name">'+tag+'</div><div class="player-card-meta">'+(self?'YOUR PROFILE':friend?'✓ FRIEND':'V-GAMEING PLAYER')+'</div></div>'+(self?'<span class="person-meta">YOU</span>':friend?'<span class="person-meta">CONNECTED</span>':'<button class="btn" type="button" data-directory-add="'+id+'" data-directory-tag="'+tag+'">ADD</button>')+'</article>';
+ if(directoryFilter==="friends"&&!friend&&!self)return "";
+ if(directoryFilter==="new"&&(friend||self))return "";
+ return '<article class="player-card"><div class="avatar">'+esc((p.gamer_tag||'P').slice(0,1).toUpperCase())+'</div><div class="player-card-main"><div class="player-card-name">'+tag+'</div><div class="player-card-meta">'+(self?'YOUR PROFILE':friend?'✓ FRIEND':'V-GAMEING PLAYER')+'</div></div><button class="btn secondary" type="button" data-directory-profile="'+id+'" data-directory-tag="'+tag+'">VIEW</button></article>';
 }
 async function loadDirectory(reset){
  if(!user||directoryBusy)return;
@@ -327,6 +342,29 @@ $('profilePrefsForm').addEventListener('submit',async function(e){
  var r=await sb.from('vg_user_settings').upsert({user_id:user.id,bio:bio,favorite_genres:genres,updated_at:new Date().toISOString()},{onConflict:'user_id'});
  $('profilePrefsStatus').textContent=r.error?'Could not save: '+r.error.message:'✓ Private preferences saved to your account.';
 });
+
+document.querySelectorAll('[data-directory-filter]').forEach(function(b){b.addEventListener('click',function(){directoryFilter=b.dataset.directoryFilter;document.querySelectorAll('[data-directory-filter]').forEach(function(x){x.classList.toggle('active',x===b)});loadDirectory(true)})});
+function closePlayerProfile(){$('playerProfileModal').classList.remove('show');selectedDirectoryPlayer=null}
+$('closePlayerProfile').addEventListener('click',closePlayerProfile);
+$('playerProfileModal').addEventListener('click',function(e){if(e.target===$('playerProfileModal'))closePlayerProfile()});
+$('playerDirectory').addEventListener('click',async function(e){
+ var b=e.target.closest('[data-directory-profile]');if(!b)return;
+ var id=b.dataset.directoryProfile,tag=b.dataset.directoryTag,friend=friends.find(function(x){return x.id===id}),self=id===user.id;
+ selectedDirectoryPlayer={id:id,tag:tag};
+ $('playerProfileAvatar').textContent=(tag||'P').slice(0,1).toUpperCase();
+ $('playerProfileTitle').textContent=tag||'V-GAMEING Player';
+ $('playerProfileMeta').textContent=self?'YOUR PROFILE':friend?'✓ ACCEPTED FRIEND':'V-GAMEING PLAYER';
+ $('playerProfileMessage').hidden=!friend;$('playerProfileAdd').hidden=self||!!friend;
+ $('playerProfileModal').classList.add('show');
+});
+$('playerProfileMessage').addEventListener('click',function(){if(!selectedDirectoryPlayer)return;var f=friends.find(function(x){return x.id===selectedDirectoryPlayer.id});if(f){closePlayerProfile();openChat(f)}});
+$('playerProfileAdd').addEventListener('click',async function(){
+ if(!selectedDirectoryPlayer)return;var id=selectedDirectoryPlayer.id,tag=selectedDirectoryPlayer.tag,b=$('playerProfileAdd');b.disabled=true;b.textContent='SENDING…';
+ try{var prior=await sb.from('vg_friend_requests').select('id,status').or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+id+'),and(requester_id.eq.'+id+',addressee_id.eq.'+user.id+')').in('status',['pending','accepted']).maybeSingle();if(prior.error)throw prior.error;if(prior.data){b.textContent=prior.data.status==='accepted'?'ALREADY FRIENDS':'REQUEST EXISTS';return}
+ var sent=await sb.from('vg_friend_requests').insert({requester_id:user.id,addressee_id:id,status:'pending'});if(sent.error)throw sent.error;b.textContent='REQUEST SENT';setTimeout(closePlayerProfile,700);loadNetwork();
+ }catch(e){b.disabled=false;b.textContent='ADD FRIEND';alert('Could not send request: '+e.message)}
+});
+
 async function loadSocialNotifications(){
  if(!user)return;
  var list=$('socialNotificationsList');list.innerHTML='<div class="empty">Checking recent activity…</div>';
