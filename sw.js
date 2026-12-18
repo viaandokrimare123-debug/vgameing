@@ -1,4 +1,4 @@
-const VERSION = "vgameing-pwa-v9-call-ring-reliability";
+const VERSION = "vgameing-pwa-v10-call-ringtone";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
@@ -121,6 +121,8 @@ self.addEventListener("push", event => {
     badge: "./assets/vgameing-logo.svg",
     tag,
     renotify: true,
+    silent: false,
+    vibrate: isCall ? [350, 120, 350, 120, 550] : [160, 80, 160],
     requireInteraction: isCall,
     data: { url: data.url || "./friends.html?social=notifications" },
     actions: isCall
