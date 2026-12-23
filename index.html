@@ -580,9 +580,16 @@ function toggleHomeSidebar(){
                     <details class="vg-quest-card group">
                         <summary><span class="vg-quest-number">01</span><span class="vg-quest-icon">🛰️</span><span class="vg-quest-title-wrap"><b>Rescue Route Simulator</b><small>Virtual mission • Logic</small></span><span class="vg-quest-level">MEDIUM</span><span class="vg-quest-chevron">＋</span></summary>
                         <div class="vg-quest-body">
-                            <p><b>Mission:</b> Plan a route for a virtual helper drone to reach a stranded explorer on a 5×5 grid—without crossing the two blocked cells.</p>
-                            <p><b>Your task:</b> Write a command sequence using only FORWARD, TURN LEFT and TURN RIGHT. Reach the target in 8 commands or fewer.</p>
-                            <p><b>Success check:</b> Your route must avoid both blocked cells and finish exactly on the target square. This is a screen-based logic puzzle; no real drone is needed.</p>
+                            <p><b>Mission:</b> Guide a virtual helper drone across this 5×5 grid. It starts at column 1, row 1, facing EAST. Reach the explorer at column 4, row 3.</p>
+                            <pre class="rounded-lg border border-white/10 bg-black/30 p-3 text-center font-mono text-xs leading-6 text-cyan-100">     C1 C2 C3 C4 C5
+R1   S  ·  ■  ·  ·
+R2   ·  ·  ■  ·  ·
+R3   ·  ·  ·  T  ·
+R4   ·  ·  ·  ·  ·
+R5   ·  ·  ·  ·  ·
+■ = blocked   S = start   T = target</pre>
+                            <p><b>Your task:</b> Use only FORWARD, TURN LEFT and TURN RIGHT. Reach T in 7 commands or fewer.</p>
+                            <p><b>Success check:</b> Avoid both blocked cells and finish at T. This is a screen-based logic puzzle; no real drone is needed.</p>
                         </div>
                     </details>
                     <details class="vg-quest-card group">
