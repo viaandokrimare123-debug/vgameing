@@ -145,7 +145,48 @@
         #vgOwnerAdminSection{scroll-margin-top:24px}
         @media(max-width:640px){#vgOwnerQuickAccess{left:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:11px 13px;font-size:10px}}
         @media(prefers-reduced-motion:reduce){#vgOwnerQuickAccess,#vgOwnerQuickAccess.vg-owner-ready{animation:none;transition:none}#vgOwnerQuickAccess:hover{transform:none}}
-</style>
+ 
+        /* Premium player account profile */
+        .vg-account-card{position:relative;overflow:hidden;border:1px solid rgba(139,92,246,.34);background:radial-gradient(ellipse at 88% 0%,rgba(99,102,241,.17),transparent 42%),linear-gradient(145deg,#11152a 0%,#0b1020 56%,#0a0e19 100%);box-shadow:0 18px 55px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.045)}
+        .vg-account-card:after{content:"";position:absolute;right:-72px;top:88px;width:190px;height:190px;border:1px solid rgba(34,211,238,.11);border-radius:50%;box-shadow:0 0 0 24px rgba(34,211,238,.025),0 0 0 50px rgba(139,92,246,.025);pointer-events:none}
+        .vg-account-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:17px;border-bottom:1px solid rgba(148,163,184,.13)}
+        .vg-account-eyebrow{font-size:10px;font-weight:950;letter-spacing:.2em;color:#a5b4fc}
+        .vg-account-live{display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid rgba(34,211,238,.2);border-radius:99px;background:rgba(8,145,178,.08);font-size:8px;font-weight:900;letter-spacing:.12em;color:#67e8f9}
+        .vg-account-live i,.vg-account-status i{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 9px #34d399;display:inline-block}
+        .vg-account-profile{display:flex;align-items:center;gap:17px;padding:22px 0 20px;position:relative;z-index:1}
+        .vg-account-avatar-wrap{position:relative;flex:0 0 76px;width:76px;height:76px;display:grid;place-items:center}
+        .vg-account-avatar{width:68px;height:68px;border-radius:21px;font-size:32px;background:linear-gradient(145deg,#20294a,#11182c);border:1px solid rgba(103,232,249,.42);box-shadow:0 0 28px rgba(34,211,238,.13)}
+        .vg-account-avatar-ring{position:absolute;inset:0;border:1px solid rgba(167,139,250,.4);border-radius:25px;transform:rotate(8deg);pointer-events:none}
+        .vg-account-identity{min-width:0;flex:1}
+        .vg-account-label{font-size:8px;font-weight:900;letter-spacing:.2em;color:#818cf8}
+        .vg-account-name{font-size:clamp(21px,3vw,27px);font-weight:1000;letter-spacing:-.04em;color:#f8fafc;overflow-wrap:anywhere;line-height:1.2;margin-top:3px}
+        .vg-account-email{font-size:10px;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:5px;max-width:100%}
+        .vg-account-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:11px}
+        .vg-account-edit{font-size:9px;font-weight:950;letter-spacing:.07em;color:#67e8f9}
+        .vg-account-edit:hover{color:#fff}
+        .vg-account-status{display:flex;align-items:center;gap:6px;font-size:8px;font-weight:850;letter-spacing:.08em;color:#a7f3d0}
+        .vg-account-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:1}
+        .vg-account-stat{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:13px;border:1px solid rgba(148,163,184,.15);border-radius:14px;background:rgba(7,12,25,.62);text-align:left}
+        .vg-account-stat-icon{font-size:17px}
+        .vg-account-stat-label{font-size:8px;font-weight:950;letter-spacing:.13em;color:#94a3b8}
+        .vg-account-stat b{font-size:17px;font-weight:1000;color:#facc15;overflow-wrap:anywhere}
+        .vg-account-achievement{cursor:pointer;transition:border-color .18s,transform .18s}
+        .vg-account-achievement:hover{border-color:rgba(167,139,250,.6);transform:translateY(-2px)}
+        .vg-account-achievement b{font-size:10px;color:#c4b5fd}
+        .vg-account-achievement b span{color:#67e8f9}
+        .vg-account-preferences{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px;border-bottom:1px solid rgba(148,163,184,.12);position:relative;z-index:1}
+        .vg-account-preferences label{font-size:9px;font-weight:950;letter-spacing:.12em;color:#94a3b8}
+        .vg-account-avatar-select{background:#11182c;border:1px solid #35415e;border-radius:10px;padding:7px 12px;color:#f8fafc;font-size:17px;min-width:76px}
+        .vg-account-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px;position:relative;z-index:1}
+        .vg-account-footer>span{font-size:9px;color:#94a3b8}
+        .vg-account-footer-actions{display:flex;gap:8px;flex-wrap:wrap}
+        .vg-account-logout,.vg-account-delete{border-radius:9px;padding:8px 11px;font-size:8px;font-weight:950;letter-spacing:.08em}
+        .vg-account-logout{border:1px solid rgba(103,232,249,.28);color:#67e8f9;background:rgba(8,145,178,.07)}
+        .vg-account-delete{border:1px solid rgba(248,113,113,.25);color:#fca5a5;background:rgba(127,29,29,.08)}
+        .vg-account-logout:hover{background:rgba(8,145,178,.18)}.vg-account-delete:hover{background:rgba(127,29,29,.2)}
+        @media(max-width:480px){.vg-account-profile{align-items:flex-start;gap:12px}.vg-account-avatar-wrap{flex-basis:62px;width:62px;height:62px}.vg-account-avatar{width:56px;height:56px;border-radius:17px;font-size:27px}.vg-account-stats{gap:7px}.vg-account-stat{padding:10px}.vg-account-footer{align-items:flex-start}.vg-account-footer-actions{width:100%}.vg-account-footer-actions button{flex:1}}
+
+    </style>
 <style>
 .vg-shake{animation:vgShake .16s linear 2!important}@keyframes vgShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .vg-flame-text{color:#ffb347!important;text-shadow:0 0 5px #ff5e00,0 0 14px #ff2600;animation:vgFlame .28s infinite alternate}@keyframes vgFlame{to{filter:brightness(1.5);text-shadow:0 0 9px #ff5e00,0 0 22px #ff2600}}
@@ -436,16 +477,26 @@ function toggleHomeSidebar(){
               </div>
             </div>
 
-            <div class="vg-setting-card rounded-2xl border border-neon-purple/25 bg-neon-card p-5">
-              <div class="flex items-center justify-between mb-4"><div><h3 class="text-lg font-black text-white">👤 Account</h3><p class="text-[10px] text-gray-500">Profile, rewards and access.</p></div><span id="settingsAvatar" class="vg-avatar">🎮</span></div>
-              <div id="settingsAccount" class="space-y-3">
-                <div class="vg-setting-row"><span>Username</span><div class="flex items-center gap-2"><b id="settingsCurrentTag" class="text-neon-cyan">Guest</b><button type="button" onclick="openGamerTagChange()" class="text-[10px] text-neon-purple hover:text-white">✏️ CHANGE</button></div></div>
-                <div class="vg-setting-row"><span>Profile picture / avatar</span><select id="setAvatar" onchange="setVgAvatar(this.value)" class="bg-[#090912] border border-gray-700 rounded-lg px-2 py-1 text-lg"><option>🎮</option><option>⛏️</option><option>⚡</option><option>🔥</option><option>👑</option><option>🐲</option><option>💎</option><option>🧊</option></select></div>
-                <div class="vg-setting-row"><span>V-Coins balance</span><b id="settingsCoins" class="text-neon-yellow">0 🪙</b></div>
-                <div class="vg-setting-row"><span>Achievements</span><button type="button" onclick="showVgAchievements()" class="text-[10px] font-black text-neon-yellow">🏆 VIEW</button></div>
-                <div class="vg-setting-row"><span>Google account</span><span id="settingsEmail" class="text-xs text-gray-400 max-w-[55%] truncate">Not logged in</span></div>
-                <div class="flex gap-2 pt-2"><button type="button" onclick="signOut()" class="flex-1 rounded-lg border border-neon-pink/50 px-3 py-2 text-xs font-black text-neon-pink">↪ LOG OUT</button><button type="button" onclick="requestVgDeleteAccount()" class="flex-1 rounded-lg border border-red-500/40 px-3 py-2 text-xs font-black text-red-400">🗑️ DELETE ACCOUNT</button></div>
+            <div id="settingsAccount" class="vg-account-card rounded-2xl p-5 sm:p-6">
+              <div class="vg-account-topline"><span class="vg-account-eyebrow">V-GAMEING IDENTITY</span><span class="vg-account-live"><i></i> ACCOUNT PROFILE</span></div>
+              <div class="vg-account-profile">
+                <div class="vg-account-avatar-wrap"><span id="settingsAvatar" class="vg-avatar vg-account-avatar">🎮</span><span class="vg-account-avatar-ring"></span></div>
+                <div class="vg-account-identity">
+                  <div class="vg-account-label">PLAYER ACCOUNT</div>
+                  <div class="vg-account-name" id="settingsCurrentTag">Guest</div>
+                  <div class="vg-account-email" id="settingsEmail">Not logged in</div>
+                  <div class="vg-account-actions"><button type="button" onclick="openGamerTagChange()" class="vg-account-edit">✎ EDIT GAMER TAG</button><span class="vg-account-status"><i></i> PROFILE READY</span></div>
+                </div>
               </div>
+              <div class="vg-account-stats">
+                <div class="vg-account-stat"><span class="vg-account-stat-icon">🪙</span><span class="vg-account-stat-label">V-COIN BALANCE</span><b id="settingsCoins">0 🪙</b></div>
+                <button type="button" onclick="showVgAchievements()" class="vg-account-stat vg-account-achievement"><span class="vg-account-stat-icon">🏆</span><span class="vg-account-stat-label">ACHIEVEMENTS</span><b>VIEW COLLECTION <span>↗</span></b></button>
+              </div>
+              <div class="vg-account-preferences">
+                <label for="setAvatar">PROFILE AVATAR</label>
+                <select id="setAvatar" onchange="setVgAvatar(this.value)" class="vg-account-avatar-select"><option>🎮</option><option>⛏️</option><option>⚡</option><option>🔥</option><option>👑</option><option>🐲</option><option>💎</option><option>🧊</option></select>
+              </div>
+              <div class="vg-account-footer"><span>🔐 Your account is protected by Google sign-in.</span><div class="vg-account-footer-actions"><button type="button" onclick="signOut()" class="vg-account-logout">↪ LOG OUT</button><button type="button" onclick="requestVgDeleteAccount()" class="vg-account-delete">DELETE ACCOUNT</button></div></div>
             </div>
 
             <div class="vg-setting-card rounded-2xl border border-neon-yellow/25 bg-neon-card p-5">
