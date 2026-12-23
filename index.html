@@ -250,6 +250,40 @@
 
 @media(prefers-reduced-motion:reduce){body,#navLinks{transition:none!important}}
 
+
+/* V-GAMEING season launch panel */
+.vg-season-launch{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:clamp(18px,4vw,52px);align-items:center;min-height:330px;overflow:hidden;padding:clamp(24px,4vw,48px);border:1px solid rgba(0,243,255,.28);border-radius:28px;background:radial-gradient(ellipse at 82% 48%,rgba(0,243,255,.14),transparent 38%),radial-gradient(ellipse at 10% 0%,rgba(168,85,247,.2),transparent 45%),linear-gradient(125deg,#101b31 0%,#0b1020 58%,#17102b 100%);box-shadow:0 22px 65px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)}
+.vg-season-noise{position:absolute;inset:0;z-index:-1;opacity:.16;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,#000,transparent 85%)}
+.vg-season-content{position:relative;z-index:2;max-width:650px}
+.vg-season-topline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vg-season-live{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(52,211,153,.3);border-radius:999px;background:rgba(16,185,129,.1);color:#6ee7b7;font-size:9px;font-weight:900;letter-spacing:.16em}
+.vg-season-live i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399}
+.vg-season-label,.vg-season-eyebrow{color:#8fa8c4;font-size:9px;font-weight:900;letter-spacing:.2em}
+.vg-season-eyebrow{margin:25px 0 8px;color:#67e8f9}
+.vg-season-content h2{margin:0;color:#f8fafc;font-size:clamp(36px,5.4vw,66px);font-weight:1000;line-height:.98;letter-spacing:-.055em}
+.vg-season-content h2 span{color:transparent;background:linear-gradient(90deg,#67e8f9 0%,#a78bfa 55%,#f0abfc 100%);background-clip:text;-webkit-background-clip:text}
+.vg-season-description{max-width:540px;margin:17px 0 0;color:#a9b8cc;font-size:13px;line-height:1.8}
+.vg-season-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.vg-season-primary,.vg-season-secondary{min-height:44px;padding:0 17px;border-radius:12px;font-size:10px;font-weight:950;letter-spacing:.08em;transition:transform .2s,border-color .2s,box-shadow .2s}
+.vg-season-primary{color:#07111c;background:linear-gradient(100deg,#67e8f9,#a5f3fc);box-shadow:0 8px 24px rgba(34,211,238,.2)}
+.vg-season-secondary{color:#dbeafe;border:1px solid rgba(148,163,184,.3);background:rgba(15,23,42,.55)}
+.vg-season-primary:hover,.vg-season-secondary:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,243,255,.14)}
+.vg-season-foot{display:flex;align-items:center;gap:10px;margin-top:27px;color:#71849e;font-size:8px;font-weight:900;letter-spacing:.16em}
+.vg-season-foot b{width:28px;height:1px;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
+.vg-season-art{position:relative;display:grid;place-items:center;min-height:260px}
+.vg-season-ring{position:absolute;width:min(26vw,270px);aspect-ratio:1;border:1px solid rgba(103,232,249,.2);border-radius:50%;transform:rotate(-24deg) scaleY(.72)}
+.vg-season-ring-a{box-shadow:0 0 45px rgba(34,211,238,.08),inset 0 0 45px rgba(34,211,238,.05)}
+.vg-season-ring-b{width:min(20vw,210px);border-color:rgba(192,132,252,.25);transform:rotate(48deg) scaleY(.72)}
+.vg-season-emblem{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:154px;height:174px;clip-path:polygon(50% 0,91% 18%,100% 75%,50% 100%,0 75%,9% 18%);background:linear-gradient(145deg,rgba(34,211,238,.22),rgba(15,23,42,.96) 48%,rgba(168,85,247,.28));filter:drop-shadow(0 0 28px rgba(34,211,238,.25));border:1px solid rgba(103,232,249,.5)}
+.vg-season-emblem span{font-size:55px;line-height:1.1;filter:drop-shadow(0 0 15px rgba(250,204,21,.6))}
+.vg-season-emblem small{margin-top:8px;color:#67e8f9;font-size:8px;font-weight:1000;letter-spacing:.22em}
+.vg-season-emblem strong{margin-top:4px;color:#e2e8f0;font-size:12px;letter-spacing:.2em}
+.vg-season-float{position:absolute;display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(148,163,184,.2);border-radius:12px;background:rgba(8,15,30,.84);box-shadow:0 10px 28px rgba(0,0,0,.25);color:#e2e8f0;font-size:16px}
+.vg-season-float span{font-size:8px;font-weight:900;letter-spacing:.12em}
+.vg-season-float-a{top:12%;right:0}.vg-season-float-b{bottom:13%;right:2%}.vg-season-float-c{bottom:4%;left:0}
+@media(max-width:760px){.vg-season-launch{grid-template-columns:1fr;min-height:0}.vg-season-art{min-height:205px;grid-row:1}.vg-season-content h2{font-size:clamp(38px,10vw,58px)}.vg-season-ring{width:190px}.vg-season-ring-b{width:150px}.vg-season-emblem{width:120px;height:138px}.vg-season-emblem span{font-size:42px}.vg-season-float-a{top:4%;right:2%}.vg-season-float-b{bottom:5%;right:0}.vg-season-float-c{bottom:0;left:0}}
+@media(prefers-reduced-motion:reduce){.vg-season-primary,.vg-season-secondary{transition:none}}
+
 /* TEMPORARY: hide all public channel/video/Shorts promotion without deleting its content. */
 @media (min-width:0px){
   #navLinks [data-tab="youtube"],
@@ -472,42 +506,34 @@ function toggleHomeSidebar(){
                 </div>
             </section>
 
-            <div id="vgTemporaryChannelPromo" class="mb-2 flex flex-col sm:flex-row items-center justify-center gap-4 rounded-2xl border border-red-500/30 bg-red-500/5 p-4">
-                    <div class="text-center sm:text-left">
-                        <div class="text-lg font-black text-white">⚡ V-GAMING YOUTUBE</div>
-                        <div class="text-xs text-gray-400">New Minecraft videos & Shorts 🔥</div>
+            
+            <!-- V-GAMEING NEW SEASON FEATURE -->
+            <section class="vg-season-launch" aria-labelledby="vgSeasonTitle">
+                <div class="vg-season-noise" aria-hidden="true"></div>
+                <div class="vg-season-content">
+                    <div class="vg-season-topline">
+                        <span class="vg-season-live"><i></i> NOW LIVE</span>
+                        <span class="vg-season-label">V-GAMEING • NEW SEASON</span>
                     </div>
-                    <a href="https://www.youtube.com/@travelwithme123m" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-xs font-black text-white hover:bg-red-500 transition shadow-lg" title="Subscribe to the V-Gaming YouTube channel">▶ SUBSCRIBE TO CHANNEL</a>
+                    <p class="vg-season-eyebrow">A NEW CHAPTER BEGINS</p>
+                    <h2 id="vgSeasonTitle">NEW SEASON<br><span>HAS ARRIVED.</span></h2>
+                    <p class="vg-season-description">Your next level starts now. Jump back into the V-GAMEING universe, take on challenges, set new records and explore what the hub has to offer.</p>
+                    <div class="vg-season-actions">
+                        <button type="button" onclick="switchTab('arcade')" class="vg-season-primary">ENTER THE ARCADE <span>↗</span></button>
+                        <button type="button" onclick="switchTab('challenges')" class="vg-season-secondary">VIEW CHALLENGES</button>
+                    </div>
+                    <div class="vg-season-foot"><span>PLAY YOUR WAY</span><b></b><span>MAKE THIS SEASON YOURS</span></div>
                 </div>
-
-            <section id="vgYoutubeMilestoneCard" class="rounded-2xl border border-yellow-300/30 bg-gradient-to-br from-[#18152b] via-[#101322] to-[#0b0f19] p-5 sm:p-6 shadow-lg" aria-labelledby="vgYoutubeMilestoneHeading">
-                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-                    <div class="max-w-xl">
-                        <div class="text-[10px] font-black tracking-[.22em] text-yellow-200">COMMUNITY SUBSCRIBER MILESTONES</div>
-                        <h2 id="vgYoutubeMilestoneHeading" class="mt-2 text-xl sm:text-2xl font-black text-white">🌟 Unlock a V-Gaming Supporter Badge Together</h2>
-                        <p class="mt-2 text-xs sm:text-sm leading-6 text-gray-400">When the channel reaches each subscriber milestone, every registered agent receives a free supporter badge in their V-Coins inventory.</p>
-                    </div>
-                    <div class="w-full lg:max-w-md rounded-xl border border-yellow-300/20 bg-black/25 p-4">
-                        <div class="flex items-center justify-between gap-3 text-xs">
-                            <strong id="vgYoutubeSubscriberCount" class="text-lg font-black text-yellow-100">Checking YouTube…</strong>
-                            <span id="vgYoutubeNextMilestone" class="shrink-0 text-[10px] font-bold text-gray-400">Next goal: 100</span>
-                        </div>
-                        <div id="vgYoutubeProgressTrack" class="mt-3 h-3 overflow-hidden rounded-full bg-gray-800" role="progressbar" aria-label="Progress to the next YouTube subscriber milestone" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                            <div id="vgYoutubeProgressFill" class="h-full rounded-full bg-gradient-to-r from-yellow-500 to-neon-cyan transition-all duration-700" style="width:0%"></div>
-                        </div>
-                        <p id="vgYoutubeMilestoneStatus" class="mt-2 text-[10px] leading-5 text-gray-400" aria-live="polite">Connecting to the channel's public subscriber stats…</p>
-                        <p id="vgYoutubeUnlockedBadges" class="mt-1 text-[10px] text-yellow-200/80">Unlocked badges: none yet</p>
-                    </div>
+                <div class="vg-season-art" aria-hidden="true">
+                    <div class="vg-season-ring vg-season-ring-a"></div>
+                    <div class="vg-season-ring vg-season-ring-b"></div>
+                    <div class="vg-season-emblem"><span>⚡</span><small>V-GAMEING</small><strong>SEASON</strong></div>
+                    <div class="vg-season-float vg-season-float-a">🎮 <span>PLAY</span></div>
+                    <div class="vg-season-float vg-season-float-b">🏆 <span>COMPETE</span></div>
+                    <div class="vg-season-float vg-season-float-c">🌍 <span>EXPLORE</span></div>
                 </div>
             </section>
 
-            <div id="vgTemporaryChannelUploads" class="space-y-4">
-                <div class="flex justify-between items-center">
-                    <h2 class="text-xl font-bold text-white flex items-center gap-2">🔥 Popular Uploads & Shorts</h2>
-                    <a href="https://www.youtube.com/@travelwithme123m" target="_blank" class="text-xs text-neon-pink hover:underline">Visit YouTube Channel &rarr;</a>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6" id="homeThumbnailsGrid"></div>
-            </div>
         </section>
 
         <!-- 2. CHALLENGES TAB -->
