@@ -540,7 +540,7 @@ function toggleHomeSidebar(){
                     </div>
                     <p class="vg-season-eyebrow">SPECIAL STEM + GAMING SEASON</p>
                     <h2 id="vgSeasonTitle">THE CREATOR'S<br><span>QUEST BEGINS.</span></h2>
-                    <p class="vg-season-description">Think like an inventor. Solve virtual drone missions, debug block-code logic, design a game mechanic and pitch an idea that solves a real problem.</p>
+                    <p class="vg-season-description">Pilot a virtual rescue drone, solve circuit puzzles and turn STEM logic into playable missions.</p>
                     <div class="vg-season-actions">
                         <button type="button" onclick="switchTab('challenges')" class="vg-season-primary">EXPLORE CREATOR QUESTS <span>↗</span></button>
                         <button type="button" onclick="switchTab('arcade')" class="vg-season-secondary">PLAY THE ARCADE</button>
@@ -570,54 +570,13 @@ function toggleHomeSidebar(){
             <section class="vg-creator-quests space-y-5 text-left" aria-labelledby="vgCreatorQuestHeading">
                 <div class="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <div class="text-[10px] font-black tracking-[.2em] text-purple-300">V-GAMEING × GDIOT • SEASON MISSIONS</div>
-                        <h3 id="vgCreatorQuestHeading" class="mt-2 text-2xl sm:text-3xl font-black text-white">🧪 THE CREATOR'S QUEST</h3>
-                        <p class="mt-2 max-w-2xl text-xs sm:text-sm leading-6 text-gray-400">Four original missions. Each one tests a different creator skill—simulation, logic, game design and innovation. These are separate from the regular random gameplay challenge.</p>
+                        <div class="text-[10px] font-black tracking-[.2em] text-purple-300">V-GAMEING × GDIOT • SEASON GAMES</div>
+                        <h3 id="vgCreatorQuestHeading" class="mt-2 text-2xl sm:text-3xl font-black text-white">⚡ THE CREATOR'S QUEST</h3>
+                        <p class="mt-2 max-w-2xl text-xs sm:text-sm leading-6 text-gray-400">Two playable STEM games: pilot a rescue drone and restore power through a circuit network.</p>
                     </div>
                     <a href="https://www.gdiot.in/" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-neon-cyan hover:underline">Explore GDIOT ↗</a>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <details class="vg-quest-card group">
-                        <summary><span class="vg-quest-number">01</span><span class="vg-quest-icon">🛰️</span><span class="vg-quest-title-wrap"><b>Rescue Route Simulator</b><small>Virtual mission • Logic</small></span><span class="vg-quest-level">MEDIUM</span><span class="vg-quest-chevron">＋</span></summary>
-                        <div class="vg-quest-body">
-                            <p><b>Mission:</b> Guide a virtual helper drone across this 5×5 grid. It starts at column 1, row 1, facing EAST. Reach the explorer at column 4, row 3.</p>
-                            <pre class="rounded-lg border border-white/10 bg-black/30 p-3 text-center font-mono text-xs leading-6 text-cyan-100">     C1 C2 C3 C4 C5
-R1   S  ·  ■  ·  ·
-R2   ·  ·  ■  ·  ·
-R3   ·  ·  ·  T  ·
-R4   ·  ·  ·  ·  ·
-R5   ·  ·  ·  ·  ·
-■ = blocked   S = start   T = target</pre>
-                            <p><b>Your task:</b> Use only FORWARD, TURN LEFT and TURN RIGHT. Reach T in 7 commands or fewer.</p>
-                            <p><b>Success check:</b> Avoid both blocked cells and finish at T. This is a screen-based logic puzzle; no real drone is needed.</p>
-                        </div>
-                    </details>
-                    <details class="vg-quest-card group">
-                        <summary><span class="vg-quest-number">02</span><span class="vg-quest-icon">🧩</span><span class="vg-quest-title-wrap"><b>Block-Code Debugger</b><small>Programming • Debugging</small></span><span class="vg-quest-level">EASY</span><span class="vg-quest-chevron">＋</span></summary>
-                        <div class="vg-quest-body">
-                            <p><b>Mission:</b> A virtual rover should move forward 3 tiles, turn right, then move forward 2 tiles.</p>
-                            <p><b>Your task:</b> Write the exact ordered block sequence. Then add a repeat block wherever it makes the program shorter without changing the result.</p>
-                            <p><b>Success check:</b> The final sequence must contain the correct turn in the correct place and finish after exactly 5 forward moves.</p>
-                        </div>
-                    </details>
-                    <details class="vg-quest-card group">
-                        <summary><span class="vg-quest-number">03</span><span class="vg-quest-icon">🎮</span><span class="vg-quest-title-wrap"><b>Invent a Game Mechanic</b><small>Game development • Design</small></span><span class="vg-quest-level">MEDIUM</span><span class="vg-quest-chevron">＋</span></summary>
-                        <div class="vg-quest-body">
-                            <p><b>Mission:</b> Create one original mechanic for a tiny arcade game. It must change how the player makes decisions—not just add points.</p>
-                            <p><b>Your task:</b> Describe the player action, the game rule, the feedback shown on screen and one way to keep the mechanic fair.</p>
-                            <p><b>Success check:</b> Another person should be able to understand the rule and play one round using only your explanation.</p>
-                        </div>
-                    </details>
-                    <details class="vg-quest-card group">
-                        <summary><span class="vg-quest-number">04</span><span class="vg-quest-icon">💡</span><span class="vg-quest-title-wrap"><b>One-Minute Innovation Pitch</b><small>Entrepreneurship • Problem solving</small></span><span class="vg-quest-level">HARD</span><span class="vg-quest-chevron">＋</span></summary>
-                        <div class="vg-quest-body">
-                            <p><b>Mission:</b> Find one everyday problem at school or home that could be improved with a simple digital idea.</p>
-                            <p><b>Your task:</b> Write a 3-part pitch: the problem, your proposed solution and who would benefit. Add one quick test that could prove whether the idea helps.</p>
-                            <p><b>Success check:</b> Keep the pitch under 100 words, name a real user and include a testable result.</p>
-                        </div>
-                    </details>
-                </div>
-                <p class="text-[10px] leading-5 text-gray-500">Season missions are original V-GAMEING activities inspired by GDIOT's public STEM, virtual mission, game-development and entrepreneurship themes. They do not award V-Coins or XP automatically.</p>
+                <div class="rounded-xl border border-cyan-900/60 bg-slate-950/50 p-4 text-xs text-gray-400">Loading the interactive season games…</div>
             </section>
 
             <div class="bg-neon-card border border-neon-cyan/40 rounded-2xl p-8 space-y-6 neon-glow-cyan">
