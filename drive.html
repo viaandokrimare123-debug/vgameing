@@ -97,7 +97,7 @@ const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.033);if(started){
 const forward=keys.has('w')||keys.has('ArrowUp'),back=keys.has('s')||keys.has('ArrowDown'),left=keys.has('a')||keys.has('ArrowLeft'),right=keys.has('d')||keys.has('ArrowRight'),hand=keys.has(' ');
 const max=maxSpeed(),absSpeed=Math.abs(speed),speedRatio=Math.min(absSpeed/max,1);
-const steerInput=(left?1:0)-(right?1:0);
+const steerInput=(right?1:0)-(left?1:0);
 steer=smooth(steer,steerInput,dt*(steerInput?7.5:5.5));
 const desiredSteer=steer*(.52-.34*speedRatio);
 steerAngle=smooth(steerAngle,desiredSteer,dt*6.5);
@@ -107,17 +107,16 @@ else if(back){if(speed>0)speed=Math.max(0,speed-25*dt);else speed=Math.max(-MAX_
 else speed*=Math.max(0,1-(.10+absSpeed*.0025)*dt);
 if(hand){speed*=Math.max(0,1-1.9*dt)}
 if(absSpeed<.12&&!forward&&!back)speed=0;
-const grip=hand?.48:1;
-const targetYaw=(speed/WHEELBASE)*Math.tan(steerAngle);
+const yawLimit=(hand?0.9:1.35)*9.81/Math.max(absSpeed,5);
+const targetYaw=THREE.MathUtils.clamp((speed/WHEELBASE)*Math.tan(steerAngle),-yawLimit,yawLimit);
 yawRate=smooth(yawRate,targetYaw,dt*(hand?2.8:5.8));
-const desiredLateral=-yawRate*speed*(hand?.42:.035);
+const desiredLateral=-yawRate*speed*(hand ? .42 : .035);
 lateralSpeed=smooth(lateralSpeed,desiredLateral,dt*(hand?1.8:7.2));
 heading+=yawRate*dt;
 const fx=Math.sin(heading),fz=-Math.cos(heading),rx=Math.cos(heading),rz=Math.sin(heading);
 const vx=fx*speed+rx*lateralSpeed,vz=fz*speed+rz*lateralSpeed;
 const nx=car.position.x+vx*dt,nz=car.position.z+vz*dt;
-let moved=false;
-if(!collides(nx,nz)&&Math.abs(nx)<15.3){car.position.x=nx;car.position.z=nz;moved=true}
+if(!collides(nx,nz)&&Math.abs(nx)<15.3){car.position.x=nx;car.position.z=nz}
 else{
  if(!collides(nx,car.position.z)&&Math.abs(nx)<15.3)car.position.x=nx;
  if(!collides(car.position.x,nz))car.position.z=nz;
