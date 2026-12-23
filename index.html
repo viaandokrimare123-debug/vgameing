@@ -155,6 +155,39 @@
 .vg-confetti{position:fixed;width:7px;height:10px;background:hsl(var(--hue) 95% 60%);z-index:2147483600;pointer-events:none;animation:vgConfettiFly .9s ease-out forwards}@keyframes vgConfettiFly{to{transform:translate(var(--dx),var(--dy)) rotate(500deg);opacity:0}}
 .vg-click-spark{position:fixed;width:5px;height:5px;background:#00f3ff;border-radius:1px;box-shadow:0 0 10px #00f3ff;z-index:2147483600;pointer-events:none;animation:vgSparkFly .5s ease-out forwards}@keyframes vgSparkFly{to{transform:translate(24px,-24px) scale(.1);opacity:0}}
 </style>  <link rel="stylesheet" href="./ui-polish.css?v=20261217-home-v4">
+<style id="vg-home-sidebar-styles">
+/* V-GAMEING home navigation: Creator Studio-inspired collapsible sidebar */
+@media (min-width: 768px){
+  body{padding-left:252px!important;transition:padding-left .22s ease}
+  body>header{position:sticky;top:0;z-index:40}
+  #navLinks{position:fixed!important;inset:0 auto 0 0!important;width:252px!important;height:100vh;overflow-y:auto;overflow-x:hidden;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start!important;gap:6px!important;padding:18px 14px 24px!important;background:linear-gradient(180deg,#080e18 0%,#0b1020 100%)!important;border-right:1px solid rgba(0,243,255,.22);box-shadow:12px 0 35px rgba(0,0,0,.28);z-index:1000;transition:width .22s ease}
+  #navLinks .vg-home-side-brand{display:grid;grid-template-columns:42px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:10px;padding:5px 7px 18px;margin-bottom:10px;border-bottom:1px solid rgba(0,243,255,.16);font-weight:950;font-size:18px;letter-spacing:.04em;color:#e8fbff}
+  #navLinks .vg-home-side-brand img{grid-row:1/3;width:40px;height:40px;object-fit:contain}
+  #navLinks .vg-home-side-brand small{font-size:9px;letter-spacing:.2em;color:#00f3ff}
+  #navLinks .nav-btn{display:flex!important;align-items:center;justify-content:flex-start;text-align:left;width:100%;min-height:42px;padding:10px 12px!important;border:1px solid transparent!important;border-radius:11px!important;color:#a9b8cd!important;background:transparent!important;white-space:normal;line-height:1.25;transition:background .18s,border-color .18s,color .18s}
+  #navLinks .nav-btn:hover{background:#102338!important;border-color:#23445a!important;color:#eafaff!important}
+  #navLinks .nav-btn[data-tab="home"]{background:#102d3b!important;border-color:#176477!important;color:#66f4ff!important;box-shadow:inset 3px 0 #00f3ff}
+  #navLinks .vg-home-side-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:36px;margin:0 0 10px;padding:7px;border:1px solid #24445b;border-radius:10px;background:#101a29;color:#8eefff;font-weight:800;cursor:pointer}
+  #navLinks .vg-home-side-toggle:hover{background:#143047}
+  body.vg-home-sidebar-collapsed{padding-left:78px!important}
+  body.vg-home-sidebar-collapsed #navLinks{width:78px!important;padding:14px 8px!important}
+  body.vg-home-sidebar-collapsed #navLinks .vg-home-side-brand{display:flex;justify-content:center;padding:4px 0 14px}
+  body.vg-home-sidebar-collapsed #navLinks .vg-home-side-brand img{width:42px;height:42px}
+  body.vg-home-sidebar-collapsed #navLinks .vg-home-side-brand span,
+  body.vg-home-sidebar-collapsed #navLinks .vg-home-side-brand small,
+  body.vg-home-sidebar-collapsed #navLinks .nav-btn{font-size:0!important}
+  body.vg-home-sidebar-collapsed #navLinks .nav-btn{justify-content:center;min-height:42px;padding:8px 3px!important;overflow:hidden}
+  body.vg-home-sidebar-collapsed #navLinks .nav-btn::first-letter{font-size:17px}
+  #navLinks .vg-side-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;margin-right:10px;font-size:16px}
+  #navLinks .vg-side-label{font-size:inherit}
+  body.vg-home-sidebar-collapsed #navLinks .vg-side-icon{margin:0;font-size:19px}
+  body.vg-home-sidebar-collapsed #navLinks .vg-side-label{display:none}
+  body.vg-home-sidebar-collapsed #navLinks .vg-home-side-toggle span{display:none}
+  body.vg-home-sidebar-collapsed #navLinks .vg-home-side-toggle{font-size:20px}
+}
+@media(max-width:767px){#navLinks .vg-home-side-brand,#navLinks .vg-home-side-toggle{display:none!important}}
+@media(prefers-reduced-motion:reduce){body,#navLinks{transition:none!important}}
+</style>
 </head>
 <body class="bg-neon-dark text-gray-100 font-sans min-h-screen flex flex-col justify-between selection:bg-neon-cyan selection:text-black">
     <!-- Google OAuth is the single sign-in method; the modal opens only on user action. -->
@@ -170,7 +203,9 @@
                 <button onclick="toggleMobileMenu()" class="md:hidden text-neon-cyan focus:outline-none text-xl">☰</button>
             </div>
             
-            <nav id="navLinks" class="hidden md:flex flex-wrap items-center justify-center gap-1 sm:gap-2 text-xs font-bold uppercase tracking-wider">
+            <nav id="navLinks" aria-label="Main navigation" class="hidden md:flex flex-wrap items-center justify-center gap-1 sm:gap-2 text-xs font-bold uppercase tracking-wider">
+                <div class="vg-home-side-brand"><img src="assets/vgameing-logo.svg" alt="" /> <span>V-GAMEING</span><small>GAMING HUB</small></div>
+                <button type="button" class="vg-home-side-toggle" onclick="toggleHomeSidebar()" aria-label="Collapse navigation" aria-expanded="true" title="Collapse sidebar">‹ <span>Collapse</span></button>
                 <button onclick="switchTab('home')" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan bg-neon-cyan/10 border border-neon-cyan/30" data-tab="home">Home</button>
                 <button onclick="switchTab('challenges')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="challenges">Challenges</button>
                 <button onclick="switchTab('quiz')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="quiz">Daily Quiz</button>
@@ -198,6 +233,27 @@
             </div>
         </div>
     </header>
+<script>
+(function(){
+  const icons=[['Home','⌂'],['Challenges','⚔'],['Daily Quiz','▣'],['Arcade','🎮'],['Boss Fight','🐉'],['Seeds','🌱'],['Community','♧'],['Creator Studio','✦'],['Friends Hub','♙'],['Friends','♙'],['Python Lab','⌘'],['Skin Maker','◈'],['Tools','⚙'],['Leaderboard','🏆'],['Videos','▶'],['Shorts','▸'],['Settings','⚙'],['Admin','♜']];
+  function prepareHomeSidebar(){
+    document.querySelectorAll('#navLinks .nav-btn').forEach(el=>{
+      if(el.querySelector('.vg-side-icon'))return;
+      const label=el.textContent.trim();
+      const match=icons.find(([name])=>label.toLowerCase().includes(name.toLowerCase()));
+      const icon=document.createElement('span');icon.className='vg-side-icon';icon.setAttribute('aria-hidden','true');icon.textContent=match?match[1]:'•';
+      const text=document.createElement('span');text.className='vg-side-label';text.textContent=label;
+      el.textContent='';el.append(icon,text);el.title=label;
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',prepareHomeSidebar,{once:true});else prepareHomeSidebar();
+})();
+function toggleHomeSidebar(){
+  const collapsed=document.body.classList.toggle('vg-home-sidebar-collapsed');
+  const button=document.querySelector('#navLinks .vg-home-side-toggle');
+  if(button){button.setAttribute('aria-expanded',String(!collapsed));button.setAttribute('aria-label',collapsed?'Expand navigation':'Collapse navigation');button.title=collapsed?'Expand sidebar':'Collapse sidebar';button.innerHTML=collapsed?'› <span>Expand</span>':'‹ <span>Collapse</span>';}
+}
+</script>
 
     <!-- OAUTH LOGIN MODAL -->
     <div id="loginModal" class="hidden fixed inset-0 z-[60] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
