@@ -91,7 +91,7 @@ function down(k){keys.add(k)}function up(k){keys.delete(k)}
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();down(e.key.toLowerCase()===' '? ' ':e.key);if(e.key.toLowerCase()==='c')changeCamera();if(e.key.toLowerCase()==='r')$('reset').click()});
 addEventListener('keyup',e=>up(e.key.toLowerCase()===' '?' ':e.key));
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();down(k)});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>up(k)))});
-function collides(x,z){for(const o of obstacles){if(Math.abs(x-o.x)<o.w/2+1.25&&Math.abs(z-o.z)<o.d/2+2.2)return true}return false}
+function collides(x,z){for(const o of obstacles){if(Math.abs(x-o.x)<o.w/2+1.25&&Math.abs(z-o.z)<o.d/2+2.2)return true}for(const v of traffic){if(Math.abs(x-v.position.x)<2.25&&Math.abs(z-v.position.z)<4.4)return true}return false}
 function smooth(a,b,t){return a+(b-a)*Math.min(1,t)}
 const clock=new THREE.Clock();let last=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){const forward=keys.has('w')||keys.has('ArrowUp'),back=keys.has('s')||keys.has('ArrowDown'),left=keys.has('a')||keys.has('ArrowLeft'),right=keys.has('d')||keys.has('ArrowRight'),hand=keys.has(' ');
