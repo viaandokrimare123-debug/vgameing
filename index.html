@@ -249,6 +249,17 @@
 }
 
 @media(prefers-reduced-motion:reduce){body,#navLinks{transition:none!important}}
+
+/* TEMPORARY: hide all public channel/video/Shorts promotion without deleting its content. */
+@media (min-width:0px){
+  #navLinks [data-tab="youtube"],
+  #navLinks [data-tab="shorts"],
+  #tab-youtube,
+  #tab-shorts,
+  #vgTemporaryChannelPromo,
+  #vgYoutubeMilestoneCard,
+  #vgTemporaryChannelUploads{display:none!important}
+}
 </style>
 </head>
 <body class="bg-neon-dark text-gray-100 font-sans min-h-screen flex flex-col justify-between selection:bg-neon-cyan selection:text-black">
@@ -461,7 +472,7 @@ function toggleHomeSidebar(){
                 </div>
             </section>
 
-            <div class="mb-2 flex flex-col sm:flex-row items-center justify-center gap-4 rounded-2xl border border-red-500/30 bg-red-500/5 p-4">
+            <div id="vgTemporaryChannelPromo" class="mb-2 flex flex-col sm:flex-row items-center justify-center gap-4 rounded-2xl border border-red-500/30 bg-red-500/5 p-4">
                     <div class="text-center sm:text-left">
                         <div class="text-lg font-black text-white">⚡ V-GAMING YOUTUBE</div>
                         <div class="text-xs text-gray-400">New Minecraft videos & Shorts 🔥</div>
@@ -490,7 +501,7 @@ function toggleHomeSidebar(){
                 </div>
             </section>
 
-            <div class="space-y-4">
+            <div id="vgTemporaryChannelUploads" class="space-y-4">
                 <div class="flex justify-between items-center">
                     <h2 class="text-xl font-bold text-white flex items-center gap-2">🔥 Popular Uploads & Shorts</h2>
                     <a href="https://www.youtube.com/@travelwithme123m" target="_blank" class="text-xs text-neon-pink hover:underline">Visit YouTube Channel &rarr;</a>
@@ -904,7 +915,7 @@ function toggleHomeSidebar(){
 
     <!-- Footer -->
     <footer class="border-t border-gray-800/80 py-6 text-center text-xs text-gray-500 mt-12 bg-neon-card/30">
-        <p>V-Gaming Hub &bull; Official Channel: <a href="https://www.youtube.com/@travelwithme123m" target="_blank" class="text-neon-pink hover:underline">@travelwithme123m</a> &bull; Verified Server Sign-In</p>
+        <p>V-Gaming Hub &bull; Verified Server Sign-In</p>
         <p id="vgVisitorCounter" class="mt-2 text-[11px] text-gray-400" aria-live="polite">👁️ Visitors: counting…</p>
     </footer>
 
