@@ -165,7 +165,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
         </div></section>
 
         <section class="ready-skins" id="vgPremiumSkinStore">
-          <div class="ready-head"><strong>💎 THE 350-SKIN PREMIUM VAULT</strong><span>Every skin costs exactly 5 V-Cores</span></div>
+          <div class="ready-head"><strong>💎 PREMIUM SKINS</strong><span>Browse skins and editor packs</span></div>
           <p id="vgPremiumSkinStoreStatus" class="sub" style="margin:8px 0;color:#a8c9db">350 original skins · sign in to sync your unlocks.</p>
           <div class="vg-premium-toolbar" style="display:grid;grid-template-columns:minmax(160px,1fr) minmax(140px,200px) auto;gap:8px;margin:12px 0">
             <input id="vgPremiumSearch" type="search" placeholder="Search all 350 premium skins…" aria-label="Search premium skins" style="min-width:0;background:#081421;color:#eafaff;border:1px solid #00cfe855;border-radius:9px;padding:10px">
@@ -451,7 +451,7 @@ main{max-width:1240px;margin:auto;padding:28px 18px 64px}.hero{text-align:center
       const voidPalette=document.querySelector('[data-vg-palette="void"]');
       if(nether)nether.hidden=!paletteUnlocks.has("editor_pack_nether");
       if(voidPalette)voidPalette.hidden=!paletteUnlocks.has("editor_pack_void");
-      vgPremiumStoreStatus.textContent=vgPremiumOwnerOverride?"Owner access verified by the server. All 350 skins and editor packs are available free.":("Account inventory synced · "+vgPremiumItems.filter(item=>vgPremiumOwned.has(item.id)).length+" / 350 premium skins owned.");
+      vgPremiumStoreStatus.textContent=vgPremiumOwnerOverride?"Owner tools enabled.":("Account inventory synced · "+vgPremiumItems.filter(item=>vgPremiumOwned.has(item.id)).length+" / 350 premium skins owned.");
       vgRenderPremiumCards();vgRenderPremiumPackCards();vgRefreshPremiumPublishLock();
     }catch(error){
       vgPremiumOwnerOverride=false;
