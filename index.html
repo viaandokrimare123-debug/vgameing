@@ -185,6 +185,36 @@
   body.vg-home-sidebar-collapsed #navLinks .vg-home-side-toggle span{display:none}
   body.vg-home-sidebar-collapsed #navLinks .vg-home-side-toggle{font-size:20px}
 }
+
+/* Sidebar scroll fix: keep every destination reachable above the fixed gaming taskbar. */
+@media (min-width: 768px){
+  #navLinks{
+    height:100vh!important;
+    height:100dvh!important;
+    box-sizing:border-box!important;
+    padding-bottom:calc(124px + env(safe-area-inset-bottom))!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    overscroll-behavior-y:contain;
+    scrollbar-gutter:stable;
+    scrollbar-width:thin;
+    scrollbar-color:#64748b #0a1220;
+  }
+  #navLinks::-webkit-scrollbar{width:8px}
+  #navLinks::-webkit-scrollbar-track{background:#0a1220;border-radius:8px}
+  #navLinks::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#00d9e8,#53627a);border:2px solid #0a1220;border-radius:8px}
+  #navLinks::-webkit-scrollbar-thumb:hover{background:#00f3ff}
+  #navLinks .nav-btn{flex:0 0 auto}
+  #navLinks .vg-home-side-brand,
+  #navLinks .vg-home-side-toggle{flex:0 0 auto}
+  #vgTaskbar{z-index:2147483000}
+}
+@media (min-width: 768px) and (max-height: 620px){
+  #navLinks{gap:3px!important;padding-top:10px!important}
+  #navLinks .nav-btn{min-height:36px!important;padding-top:7px!important;padding-bottom:7px!important}
+  #navLinks .vg-home-side-brand{padding-bottom:10px!important;margin-bottom:5px!important}
+}
+
 @media(max-width:767px){#navLinks .vg-home-side-brand,#navLinks .vg-home-side-toggle{display:none!important}}
 @media(prefers-reduced-motion:reduce){body,#navLinks{transition:none!important}}
 </style>
