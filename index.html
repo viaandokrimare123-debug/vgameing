@@ -216,6 +216,38 @@
 }
 
 @media(max-width:767px){#navLinks .vg-home-side-brand,#navLinks .vg-home-side-toggle{display:none!important}}
+
+/* Desktop sidebar viewport anchoring + usable content width */
+@media (min-width:768px){
+  /* backdrop-filter on the sticky header creates a containing block for fixed descendants */
+  body>header{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  body>header .max-w-7xl{
+    max-width:none!important;
+    width:100%!important;
+  }
+  #navLinks{
+    position:fixed!important;
+    top:0!important;
+    left:0!important;
+    right:auto!important;
+    bottom:0!important;
+    margin:0!important;
+    transform:none!important;
+  }
+  body>main{
+    width:calc(100% - 0px)!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin-left:0!important;
+    margin-right:0!important;
+    box-sizing:border-box!important;
+  }
+  body.vg-home-sidebar-collapsed>main{width:100%!important}
+}
+
 @media(prefers-reduced-motion:reduce){body,#navLinks{transition:none!important}}
 </style>
 </head>
