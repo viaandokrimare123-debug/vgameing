@@ -71,7 +71,7 @@ const rear=new THREE.Mesh(new THREE.BoxGeometry(2.03,.3,1.05),paint);rear.positi
 const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.63,.83,1.95),glass);cabin.position.set(0,1.34,.05);cabin.castShadow=true;root.add(cabin);
 const roof=new THREE.Mesh(new THREE.BoxGeometry(1.58,.12,1.45),paint);roof.position.set(0,1.78,.12);root.add(roof);
 for(let side of [-1,1]){const sill=box(root,.1,.22,2.9,black,side*1.06,.49,0);const mirror=box(root,.23,.13,.25,paint,side*1.08,1.28,-.65);mirror.rotation.z=side*-.15;for(let z of [-1.42,1.42]){const arch=new THREE.Mesh(new THREE.TorusGeometry(.48,.075,8,24),black);arch.rotation.y=Math.PI/2;arch.position.set(side*1.02,.52,z);root.add(arch)}}
-const wheelMeshes=[];for(let x of [-1.08,1.08])for(let z of [-1.42,1.42]){const wheel=new THREE.Group();wheel.position.set(x,.51,z);wheel.rotation.z=Math.PI/2;const tire=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,24),rubber);tire.castShadow=true;wheel.add(tire);const rim=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.3,16),chrome);wheel.add(rim);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.32,12),black);wheel.add(hub);for(let a=0;a<10;a++){const spoke=box(wheel,.045,.43,.045,chrome,0,0,0,false);spoke.rotation.z=a*Math.PI/5;spoke.position.y=0;spoke.position.z=.0;}root.add(wheel);wheelMeshes.push(wheel)}
+const wheelMeshes=[];for(let x of [-1.08,1.08])for(let z of [-1.42,1.42]){const wheel=new THREE.Group();wheel.position.set(x,.51,z);wheel.rotation.z=Math.PI/2;wheel.userData.front=z<0;const tire=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,24),rubber);tire.castShadow=true;wheel.add(tire);const rim=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.3,16),chrome);wheel.add(rim);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.32,12),black);wheel.add(hub);for(let a=0;a<10;a++){const spoke=box(wheel,.045,.43,.045,chrome,0,0,0,false);spoke.rotation.z=a*Math.PI/5;spoke.position.y=0;spoke.position.z=.0;}root.add(wheel);wheelMeshes.push(wheel)}
 const head=new THREE.MeshStandardMaterial({color:0xf8f1d7,emissive:0xffe7b0,emissiveIntensity:1.5});const tail=new THREE.MeshStandardMaterial({color:0xe6323b,emissive:0xb40012,emissiveIntensity:1.3});
 for(let x of [-.68,.68]){box(root,.48,.16,.055,head,x,.89,-2.19,false);box(root,.48,.15,.055,tail,x,.86,2.19,false)}
 box(root,1.55,.12,.22,black,0,.49,2.08);box(root,1.35,.08,.16,black,0,.52,-2.12);
@@ -79,33 +79,60 @@ const grill=box(root,.9,.22,.04,black,0,.63,-2.2,false);for(let i=0;i<5;i++)box(
 root.userData={wheels:wheelMeshes,spec};return root}
 let car=createCar(cars[selected]);scene.add(car);car.position.set(0,0,8);
 const traffic=[];for(let i=0;i<5;i++){const spec={color:[0xdaa94d,0x3f6d9c,0x6b7682,0x8d5147,0xddd5c5][i],top:180,accel:15};const v=createCar(spec);v.scale.setScalar(.92);v.position.set(i%2?5:-5,0,-35-i*47);v.rotation.y=Math.PI;scene.add(v);traffic.push(v)}
-let speed=0,heading=0,camMode=0,started=false;const keys=new Set();let steer=0;const maxSpeed=()=>cars[selected].top/3.6;
+let speed=0,heading=0,camMode=0,started=false;const keys=new Set();let steer=0,steerAngle=0,yawRate=0,lateralSpeed=0,throttle=0;const WHEELBASE=2.84,MAX_REVERSE=11.5;const maxSpeed=()=>cars[selected].top/3.6;
 function chooseCar(i){selected=i;document.querySelectorAll('.carpick').forEach((el,j)=>el.classList.toggle('selected',j===i));$('vehicleName').textContent=cars[i].name}
 cars.forEach((c,i)=>{const el=document.createElement('button');el.className='carpick'+(i===0?' selected':'');el.innerHTML='<div class="swatch" style="background:#'+c.color.toString(16).padStart(6,'0')+'"></div><b>'+c.name+'</b><span>'+c.top+' KM/H · '+(i===0?'BALANCED GT':i===1?'TRACK FOCUSED':'GRAND TOURER')+'</span>';el.onclick=()=>chooseCar(i);$('cars').appendChild(el)});
-function rebuildCar(){scene.remove(car);car=createCar(cars[selected]);scene.add(car);car.position.set(0,0,8);heading=0;speed=0}
+function resetDrivingState(){heading=0;speed=0;steer=0;steerAngle=0;yawRate=0;lateralSpeed=0;throttle=0}function rebuildCar(){scene.remove(car);car=createCar(cars[selected]);scene.add(car);car.position.set(0,0,8);resetDrivingState()}
 $('start').onclick=()=>{$('garage').classList.add('off');started=true;rebuildCar()};
-$('garageBtn').onclick=()=>{$('garage').classList.remove('off');started=false;speed=0};
+$('garageBtn').onclick=()=>{$('garage').classList.remove('off');started=false;resetDrivingState()};
 function changeCamera(){camMode=(camMode+1)%3;$('camera').classList.toggle('active',camMode!==0)}
-$('camera').onclick=changeCamera;$('reset').onclick=()=>{car.position.set(0,0,8);heading=0;speed=0};
+$('camera').onclick=changeCamera;$('reset').onclick=()=>{car.position.set(0,0,8);resetDrivingState()};
 function down(k){keys.add(k)}function up(k){keys.delete(k)}
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();down(e.key.toLowerCase()===' '? ' ':e.key);if(e.key.toLowerCase()==='c')changeCamera();if(e.key.toLowerCase()==='r')$('reset').click()});
 addEventListener('keyup',e=>up(e.key.toLowerCase()===' '?' ':e.key));
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();down(k)});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>up(k)))});
 function collides(x,z){for(const o of obstacles){if(Math.abs(x-o.x)<o.w/2+1.25&&Math.abs(z-o.z)<o.d/2+2.2)return true}for(const v of traffic){if(Math.abs(x-v.position.x)<2.25&&Math.abs(z-v.position.z)<4.4)return true}return false}
 function smooth(a,b,t){return a+(b-a)*Math.min(1,t)}
-const clock=new THREE.Clock();let last=0;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){const forward=keys.has('w')||keys.has('ArrowUp'),back=keys.has('s')||keys.has('ArrowDown'),left=keys.has('a')||keys.has('ArrowLeft'),right=keys.has('d')||keys.has('ArrowRight'),hand=keys.has(' ');
-const max=maxSpeed();if(forward)speed=Math.min(max,speed+cars[selected].accel*dt);else if(back)speed=Math.max(-8,speed-48*dt);else speed=smooth(speed,0,dt*(hand?2.2:.34));
-const target=(left?1:0)-(right?1:0);steer=smooth(steer,target,dt*5);heading+=steer*dt*(.9+Math.min(Math.abs(speed)/max,1)*1.15)*(speed<0?-1:1)*(hand?1.45:1);
-const nx=car.position.x+Math.sin(heading)*speed*dt,nz=car.position.z-Math.cos(heading)*speed*dt;
-if(!collides(nx,nz)&&Math.abs(nx)<15.3){car.position.x=nx;car.position.z=nz}else{speed*=-.18}
-car.rotation.y=heading;car.userData.wheels.forEach(w=>{w.rotation.x-=speed*dt*1.9});
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.033);if(started){
+const forward=keys.has('w')||keys.has('ArrowUp'),back=keys.has('s')||keys.has('ArrowDown'),left=keys.has('a')||keys.has('ArrowLeft'),right=keys.has('d')||keys.has('ArrowRight'),hand=keys.has(' ');
+const max=maxSpeed(),absSpeed=Math.abs(speed),speedRatio=Math.min(absSpeed/max,1);
+const steerInput=(left?1:0)-(right?1:0);
+steer=smooth(steer,steerInput,dt*(steerInput?7.5:5.5));
+const desiredSteer=steer*(.52-.34*speedRatio);
+steerAngle=smooth(steerAngle,desiredSteer,dt*6.5);
+const driveForce=cars[selected].accel*.32;
+if(forward){if(speed<0)speed=Math.min(0,speed+24*dt);else speed=Math.min(max,speed+driveForce*dt)}
+else if(back){if(speed>0)speed=Math.max(0,speed-25*dt);else speed=Math.max(-MAX_REVERSE,speed-driveForce*.58*dt)}
+else speed*=Math.max(0,1-(.10+absSpeed*.0025)*dt);
+if(hand){speed*=Math.max(0,1-1.9*dt)}
+if(absSpeed<.12&&!forward&&!back)speed=0;
+const grip=hand?.48:1;
+const targetYaw=(speed/WHEELBASE)*Math.tan(steerAngle);
+yawRate=smooth(yawRate,targetYaw,dt*(hand?2.8:5.8));
+const desiredLateral=-yawRate*speed*(hand?.42:.035);
+lateralSpeed=smooth(lateralSpeed,desiredLateral,dt*(hand?1.8:7.2));
+heading+=yawRate*dt;
+const fx=Math.sin(heading),fz=-Math.cos(heading),rx=Math.cos(heading),rz=Math.sin(heading);
+const vx=fx*speed+rx*lateralSpeed,vz=fz*speed+rz*lateralSpeed;
+const nx=car.position.x+vx*dt,nz=car.position.z+vz*dt;
+let moved=false;
+if(!collides(nx,nz)&&Math.abs(nx)<15.3){car.position.x=nx;car.position.z=nz;moved=true}
+else{
+ if(!collides(nx,car.position.z)&&Math.abs(nx)<15.3)car.position.x=nx;
+ if(!collides(car.position.x,nz))car.position.z=nz;
+ speed*=.42;lateralSpeed*=.18;yawRate*=.35;
+}
+car.rotation.y=heading;
+car.rotation.z=smooth(car.rotation.z,-steerAngle*speedRatio*.075,dt*4);
+car.rotation.x=smooth(car.rotation.x,(forward?-.018:back?.025:0)+Math.abs(lateralSpeed)*.002,dt*3);
+car.userData.wheels.forEach(w=>{w.rotation.y=w.userData.front?steerAngle:0;w.rotation.x-=speed*dt/.43});
 traffic.forEach((v,i)=>{v.position.z+=dt*(7+i%3);if(v.position.z>22)v.position.z=-220-i*34});
 }
 const target=new THREE.Vector3(car.position.x,car.position.y+1.05,car.position.z);
 let desired;if(camMode===0)desired=new THREE.Vector3(car.position.x+Math.sin(heading)*10,car.position.y+5.2,car.position.z-Math.cos(heading)*10);else if(camMode===1)desired=new THREE.Vector3(car.position.x-Math.sin(heading)*5,car.position.y+2.4,car.position.z+Math.cos(heading)*5);else desired=new THREE.Vector3(car.position.x,car.position.y+2.0,car.position.z);
 camera.position.lerp(desired,1-Math.pow(.001,dt));const look=camMode===2?new THREE.Vector3(car.position.x+Math.sin(heading)*18,car.position.y+1.6,car.position.z-Math.cos(heading)*18):target;camera.lookAt(look);
-const km=Math.round(Math.abs(speed)*3.6);$('speed').textContent=String(km).padStart(3,'0');$('rpm').textContent=Math.round(900+Math.abs(speed)*260+Math.abs(speed)*Math.abs(speed)*3)+' RPM';$('gear').textContent='GEAR '+(km<1? 'N':Math.min(6,Math.max(1,Math.ceil(km/48))));renderer.render(scene,camera)}
+const km=Math.round(Math.abs(speed)*3.6);$('speed').textContent=String(km).padStart(3,'0');const gear=km<2?0:Math.min(6,Math.max(1,Math.ceil(km/43)));$('rpm').textContent=Math.round(850+Math.abs(speed)*145+(gear?((km%43)/43)*1100:0))+' RPM';$('gear').textContent='GEAR '+(speed<-.3?'R':gear===0?'N':gear);renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8))});
 })();
 </script></body></html>
