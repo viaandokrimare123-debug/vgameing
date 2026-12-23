@@ -178,6 +178,10 @@
   body.vg-home-sidebar-collapsed #navLinks .nav-btn{font-size:0!important}
   body.vg-home-sidebar-collapsed #navLinks .nav-btn{justify-content:center;min-height:42px;padding:8px 3px!important;overflow:hidden}
   body.vg-home-sidebar-collapsed #navLinks .nav-btn::first-letter{font-size:17px}
+  #navLinks .vg-side-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;margin-right:10px;font-size:16px}
+  #navLinks .vg-side-label{font-size:inherit}
+  body.vg-home-sidebar-collapsed #navLinks .vg-side-icon{margin:0;font-size:19px}
+  body.vg-home-sidebar-collapsed #navLinks .vg-side-label{display:none}
   body.vg-home-sidebar-collapsed #navLinks .vg-home-side-toggle span{display:none}
   body.vg-home-sidebar-collapsed #navLinks .vg-home-side-toggle{font-size:20px}
 }
@@ -230,6 +234,20 @@
         </div>
     </header>
 <script>
+(function(){
+  const icons=[['Home','⌂'],['Challenges','⚔'],['Daily Quiz','▣'],['Arcade','🎮'],['Boss Fight','🐉'],['Seeds','🌱'],['Community','♧'],['Creator Studio','✦'],['Friends Hub','♙'],['Friends','♙'],['Python Lab','⌘'],['Skin Maker','◈'],['Tools','⚙'],['Leaderboard','🏆'],['Videos','▶'],['Shorts','▸'],['Settings','⚙'],['Admin','♜']];
+  function prepareHomeSidebar(){
+    document.querySelectorAll('#navLinks .nav-btn').forEach(el=>{
+      if(el.querySelector('.vg-side-icon'))return;
+      const label=el.textContent.trim();
+      const match=icons.find(([name])=>label.toLowerCase().includes(name.toLowerCase()));
+      const icon=document.createElement('span');icon.className='vg-side-icon';icon.setAttribute('aria-hidden','true');icon.textContent=match?match[1]:'•';
+      const text=document.createElement('span');text.className='vg-side-label';text.textContent=label;
+      el.textContent='';el.append(icon,text);el.title=label;
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',prepareHomeSidebar,{once:true});else prepareHomeSidebar();
+})();
 function toggleHomeSidebar(){
   const collapsed=document.body.classList.toggle('vg-home-sidebar-collapsed');
   const button=document.querySelector('#navLinks .vg-home-side-toggle');
