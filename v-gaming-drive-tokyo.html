@@ -77,7 +77,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 .touch{display:none;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);gap:8px;z-index:6}
 .touch button{width:55px;height:55px;border:1px solid #ffffff45;border-radius:50%;background:#081523bb;color:#fff;font-size:18px;touch-action:none}
 @media(max-width:860px){.cars{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:700px){#miniWrap{top:65px!important;right:12px!important;transform:scale(.78);transform-origin:top right}.top{top:12px;left:13px;right:13px}.brand b{font-size:19px}.help{display:none}.hud{left:12px;bottom:12px;gap:7px}.speed{width:105px;height:105px}.speed strong{font-size:38px}.readout{min-width:82px;padding:7px 9px}.controls{right:12px;bottom:130px;flex-direction:column}.control{padding:9px 11px;font-size:9px}.cars{grid-template-columns:1fr}.panel{max-height:92vh;overflow:auto}.touch{display:flex}.pill{font-size:8px}#renderDrawer{right:12px;bottom:240px;width:265px}}
+@media(max-width:700px){#miniWrap{top:64px!important;right:10px!important;transform:scale(.78);transform-origin:top right}.top{top:12px;left:13px;right:13px}.brand b{font-size:19px}.help{display:none}.hud{left:12px;bottom:12px;gap:7px}.speed{width:105px;height:105px}.speed strong{font-size:38px}.readout{min-width:82px;padding:7px 9px}.controls{right:12px;bottom:130px;flex-direction:column}.control{padding:9px 11px;font-size:9px}.cars{grid-template-columns:1fr}.panel{max-height:92vh;overflow:auto}.touch{display:flex}.pill{font-size:8px}#renderDrawer{right:12px;bottom:240px;width:265px}}
 </style>
 </head>
 <body>
@@ -91,9 +91,9 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <div class="pill" id="timePill">TOKYO METROPOLIS &nbsp;·&nbsp; GOLDEN DAY</div>
   </div>
 </div>
-<div id="miniWrap" style="position:fixed;right:26px;top:78px;width:174px;height:174px;border:1px solid #65f4ed88;border-radius:16px;overflow:hidden;background:rgba(5,12,20,.86);box-shadow:0 12px 35px #0008;z-index:6;pointer-events:none">
-<canvas id="miniMap" width="174" height="174" style="width:174px;height:174px"></canvas>
-<div style="position:absolute;left:9px;top:7px;font-size:8px;letter-spacing:.18em;color:#bffcf3;font-weight:900">TOKYO / LIVE MAP</div></div>
+<div id="miniWrap" style="position:fixed;right:18px;top:72px;width:214px;height:214px;border:2px solid rgba(216,222,216,.78);border-radius:8px;overflow:hidden;background:#202a2e;box-shadow:0 8px 28px #0009;z-index:20;pointer-events:none">
+<canvas id="miniMap" width="214" height="214" style="width:214px;height:214px;display:block"></canvas>
+<div style="position:absolute;left:9px;top:7px;padding:4px 6px;background:#172126dd;font-size:9px;letter-spacing:.14em;color:#eee9dc;font-weight:800">TOKYO · LIVE MAP</div></div>
 
 <div id="driftBanner">DRIFTING +0 PTS</div>
 
@@ -453,43 +453,65 @@ function roadTexture() {
 asphalt.map = roadTexture();
 asphalt.needsUpdate = true;
 
-function createSkyscraperTexture(baseHex, litHex) {
+function createSkyscraperTexture(baseHex) {
+  // Neutral, non-emissive Japanese urban facade: concrete, dark window glass,
+  // floor bands, subtle frames and a restrained ground-floor shopfront.
   const c = document.createElement('canvas');
-  c.width = 128; c.height = 256;
+  c.width = 256; c.height = 512;
   const ctx = c.getContext('2d');
   ctx.fillStyle = baseHex;
-  ctx.fillRect(0, 0, 128, 256);
-
-  const cols = 6, rows = 16, padX = 5, padY = 4;
-  const w = (128 - padX * (cols + 1)) / cols;
-  const h = (256 - padY * (rows + 1)) / rows;
-
-  for (let r = 0; r < rows; r++) {
+  ctx.fillRect(0, 0, 256, 512);
+  for (let i = 0; i < 2200; i++) {
+    const v = Math.random() > 0.5 ? 'rgba(255,255,255,.025)' : 'rgba(0,0,0,.035)';
+    ctx.fillStyle = v;
+    ctx.fillRect(Math.random() * 256, Math.random() * 512, 1.2, 1.2);
+  }
+  const floors = 10, cols = 4, floorH = 43;
+  for (let row = 0; row < floors; row++) {
+    const y = 12 + row * floorH;
+    ctx.fillStyle = 'rgba(35,39,42,.28)';
+    ctx.fillRect(0, y + 36, 256, 5);
     for (let col = 0; col < cols; col++) {
-      const lit = ((r * 7 + col * 13) % 5) === 0;
-      ctx.fillStyle = lit ? litHex : '#233744';
-      ctx.fillRect(padX + col * (w + padX), padY + r * (h + padY), w, h);
+      const x = 12 + col * 61;
+      const warm = ((row * 5 + col * 7) % 11) === 0;
+      ctx.fillStyle = '#39464e';
+      ctx.fillRect(x, y, 48, 28);
+      const glassGrad = ctx.createLinearGradient(x, y, x + 48, y + 28);
+      glassGrad.addColorStop(0, warm ? '#8a806b' : '#60717a');
+      glassGrad.addColorStop(0.48, warm ? '#625d50' : '#35464f');
+      glassGrad.addColorStop(1, '#26343b');
+      ctx.fillStyle = glassGrad;
+      ctx.fillRect(x + 3, y + 3, 42, 22);
+      ctx.fillStyle = 'rgba(220,226,222,.35)';
+      ctx.fillRect(x + 5, y + 4, 2, 20);
+      ctx.fillStyle = '#8b8e89';
+      ctx.fillRect(x + 23, y, 2, 28);
     }
+  }
+  // Ground floor: shop glazing, dark signboard and understated Japanese label.
+  ctx.fillStyle = '#3b4141'; ctx.fillRect(0, 445, 256, 67);
+  ctx.fillStyle = '#202a2e'; ctx.fillRect(8, 452, 240, 15);
+  ctx.fillStyle = '#d8d2c4'; ctx.font = 'bold 10px sans-serif';
+  ctx.fillText('商店  ·  TOKYO', 16, 463);
+  for (let col = 0; col < 4; col++) {
+    const x = 12 + col * 61;
+    ctx.fillStyle = '#34464d'; ctx.fillRect(x, 475, 48, 31);
+    ctx.fillStyle = '#82939a'; ctx.fillRect(x + 3, 478, 42, 25);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   return tex;
 }
 
-const buildingHexes = ['#777e87', '#b4a99b', '#566a78', '#c0b8a8', '#657d7c', '#8b7770'];
+const buildingHexes = ['#aaa69d', '#b7b2a7', '#858b8d', '#c1b9aa', '#777f80', '#9b9186'];
 const dayBuildingMats = buildingHexes.map(hex => new THREE.MeshStandardMaterial({
-  map: createSkyscraperTexture(hex, '#a9d6df'),
-  roughness: 0.78,
-  metalness: 0.1
+  map: createSkyscraperTexture(hex),
+  roughness: 0.88,
+  metalness: 0.04
 }));
-const sunsetBuildingMats = buildingHexes.map(hex => new THREE.MeshStandardMaterial({
-  map: createSkyscraperTexture(hex, '#ffd166'),
-  emissive: 0xffb703,
-  emissiveMap: createSkyscraperTexture('#000000', '#ffd166'),
-  emissiveIntensity: 0.65,
-  roughness: 0.78
-}));
+const sunsetBuildingMats = dayBuildingMats;
 
 // =========================================================================
 // TOKYO-INSPIRED OPEN CITY WORLD — PHASE 1
@@ -554,40 +576,68 @@ for (let gx = -4; gx <= 4; gx++) for (let gz = -4; gz <= 4; gz++) {
 }
 scene.add(crossInst);
 
+const buildingRecords = [];
 function createBuilding(x, z, w, h, d, seed) {
   const idx = seed % dayBuildingMats.length;
-  const body = new THREE.Mesh(unitBoxGeo, dayBuildingMats[idx]);
-  body.scale.set(w, h, d);
-  body.position.set(x, h / 2, z);
-  body.castShadow = true;
-  body.receiveShadow = true;
-  body.userData.matIdx = idx;
-  scene.add(body);
-  buildingMeshes.push(body);
-  // Flat roof cap and a subtle street-level plinth.
-  box(scene, w + 0.5, 0.34, d + 0.5, concrete, x, h + 0.16, z, false);
-  box(scene, w + 0.8, 0.55, d + 0.8, roadEdgeMat, x, 0.28, z, false);
+  buildingRecords.push({ x, z, w, h, d, idx, seed });
   addObstacle(x, z, w + 2.2, d + 2.2);
 }
 
-// Seven-by-seven neighbourhood blocks, with a varied skyline around the
-// central business district and smaller buildings toward the outer districts.
+// Denser blocks: four buildings around each junction, with varied heights,
+// mixed-use shopfronts and residential / office towers.
 let buildingSeed = 0;
 for (let gx = -3; gx <= 3; gx++) {
   for (let gz = -3; gz <= 3; gz++) {
     const bx = gx * ROAD_STEP, bz = gz * ROAD_STEP;
     const districtCore = Math.abs(gx) <= 1 && Math.abs(gz) <= 1;
-    const count = 2; // keep every intersection and the central spawn lane clear
-    for (let j = 0; j < count; j++) {
-      const offsetX = (j === 0 ? -62 : j === 1 ? 62 : 0) + ((gx * 17 + gz * 11 + j * 7) % 13);
-      const offsetZ = (j === 0 ? -60 : j === 1 ? 60 : 0) + ((gz * 13 + gx * 5 + j * 9) % 15);
-      const w = districtCore ? 34 + ((buildingSeed * 7) % 24) : 28 + ((buildingSeed * 5) % 22);
-      const d = districtCore ? 34 + ((buildingSeed * 11) % 22) : 30 + ((buildingSeed * 3) % 18);
-      const h = districtCore ? 42 + ((buildingSeed * 19) % 112) : 12 + ((buildingSeed * 17) % 48);
-      createBuilding(bx + offsetX, bz + offsetZ, w, h, d, buildingSeed++);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const jitterX = ((buildingSeed * 17) % 11) - 5;
+      const jitterZ = ((buildingSeed * 13) % 13) - 6;
+      const w = 34 + ((buildingSeed * 7) % 13);
+      const d = 32 + ((buildingSeed * 11) % 13);
+      const h = districtCore
+        ? 54 + ((buildingSeed * 29) % 116)
+        : 14 + ((buildingSeed * 23) % 54);
+      createBuilding(bx + sx * 66 + jitterX, bz + sz * 66 + jitterZ, w, h, d, buildingSeed++);
     }
   }
 }
+
+// Batch the architecture into instanced meshes: hundreds of buildings,
+// but only a handful of draw calls. Rooftop service units add silhouette detail.
+const buildDummy = new THREE.Object3D();
+for (let mi = 0; mi < dayBuildingMats.length; mi++) {
+  const records = buildingRecords.filter(b => b.idx === mi);
+  if (!records.length) continue;
+  const bodyInst = new THREE.InstancedMesh(unitBoxGeo, dayBuildingMats[mi], records.length);
+  records.forEach((b, i) => {
+    buildDummy.position.set(b.x, b.h / 2, b.z);
+    buildDummy.scale.set(b.w, b.h, b.d);
+    buildDummy.updateMatrix();
+    bodyInst.setMatrixAt(i, buildDummy.matrix);
+  });
+  bodyInst.instanceMatrix.needsUpdate = true;
+  bodyInst.castShadow = true;
+  bodyInst.receiveShadow = true;
+  scene.add(bodyInst);
+  buildingMeshes.push(bodyInst);
+}
+const roofInst = new THREE.InstancedMesh(unitBoxGeo, concrete, buildingRecords.length);
+const plinthInst = new THREE.InstancedMesh(unitBoxGeo, roadEdgeMat, buildingRecords.length);
+const hvacMat = mat(0x737a7b, 0.72, 0.22);
+const hvacInst = new THREE.InstancedMesh(unitBoxGeo, hvacMat, buildingRecords.length);
+buildingRecords.forEach((b, i) => {
+  buildDummy.position.set(b.x, b.h + 0.18, b.z);
+  buildDummy.scale.set(b.w + 0.6, 0.36, b.d + 0.6);
+  buildDummy.updateMatrix(); roofInst.setMatrixAt(i, buildDummy.matrix);
+  buildDummy.position.set(b.x, 0.25, b.z);
+  buildDummy.scale.set(b.w + 0.8, 0.5, b.d + 0.8);
+  buildDummy.updateMatrix(); plinthInst.setMatrixAt(i, buildDummy.matrix);
+  buildDummy.position.set(b.x + (b.seed % 2 ? 5 : -5), b.h + 1.5, b.z);
+  buildDummy.scale.set(5.5, 2.4, 4.0);
+  buildDummy.updateMatrix(); hvacInst.setMatrixAt(i, buildDummy.matrix);
+});
+scene.add(roofInst); scene.add(plinthInst); scene.add(hvacInst);
 
 // Small urban details: trees, utility poles, lamps and vending-machine-like kiosks.
 const treeCount = 112;
@@ -915,18 +965,18 @@ function drawMiniMap() {
   const ctx = canvas.getContext('2d');
   const w = canvas.width, h = canvas.height;
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#101a22'; ctx.fillRect(0, 0, w, h);
-  const scale = 0.078;
+  ctx.fillStyle = '#d9d6cb'; ctx.fillRect(0, 0, w, h);
+  const scale = 0.092;
   const cx = w / 2, cy = h / 2;
   ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
-  ctx.strokeStyle = '#687780'; ctx.lineWidth = 25; ctx.lineCap = 'butt';
+  ctx.strokeStyle = '#42494b'; ctx.lineWidth = 25; ctx.lineCap = 'butt';
   for (let p = -4; p <= 4; p++) {
     ctx.beginPath(); ctx.moveTo(p * ROAD_STEP - car.position.x, -CITY_HALF - car.position.z); ctx.lineTo(p * ROAD_STEP - car.position.x, CITY_HALF - car.position.z); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-CITY_HALF - car.position.x, p * ROAD_STEP - car.position.z); ctx.lineTo(CITY_HALF - car.position.x, p * ROAD_STEP - car.position.z); ctx.stroke();
   }
-  ctx.fillStyle = '#d9e4e5';
+  ctx.fillStyle = '#b5b0a3';
   for (const o of obstacles) {
-    if (Math.abs(o.x - car.position.x) < 850 && Math.abs(o.z - car.position.z) < 850) {
+    if (Math.abs(o.x - car.position.x) < 1050 && Math.abs(o.z - car.position.z) < 1050) {
       ctx.fillRect((o.x - car.position.x) - o.w/2, (o.z - car.position.z) - o.d/2, o.w, o.d);
     }
   }
@@ -935,7 +985,7 @@ function drawMiniMap() {
   ctx.fillStyle = '#d8ff69'; ctx.strokeStyle = '#081018'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(0,-9); ctx.lineTo(6,7); ctx.lineTo(0,4); ctx.lineTo(-6,7); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
-  ctx.fillStyle = '#9eb5c3'; ctx.font = '8px system-ui'; ctx.fillText('N', 8, 15);
+  ctx.fillStyle = '#f4f0e5'; ctx.font = 'bold 10px system-ui'; ctx.fillText('N', 9, 18);
 }
 const clock = new THREE.Clock();
 function animate() {
