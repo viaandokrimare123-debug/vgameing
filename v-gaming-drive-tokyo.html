@@ -526,11 +526,9 @@ for (let g = -4; g <= 4; g++) {
     box(scene, 0.22, 0.025, CITY_HALF * 2, laneWhite, p + side * (width * 0.5 - 1.1), 0.015, 0, false);
     box(scene, CITY_HALF * 2, 0.025, 0.22, laneWhite, 0, 0.015, p + side * (width * 0.5 - 1.1), false);
   }
-  // Dashed lane dividers on the wider central avenues.
-  for (let q = -CITY_HALF + 18; q < CITY_HALF; q += 24) {
-    box(scene, 0.18, 0.025, 9, laneYellow, p, 0.02, q, false);
-    box(scene, 9, 0.025, 0.18, laneYellow, q, 0.02, p, false);
-  }
+  // Continuous centre guides keep draw calls low on integrated graphics.
+  box(scene, 0.16, 0.022, CITY_HALF * 2, laneYellow, p, 0.02, 0, false);
+  box(scene, CITY_HALF * 2, 0.022, 0.16, laneYellow, 0, 0.02, p, false);
   // Sidewalk strips bordering each street.
   for (const side of [-1, 1]) {
     box(scene, 5.5, 0.18, CITY_HALF * 2, sidewalkMat, p + side * (width * 0.5 + 3.1), -0.01, 0, false);
@@ -538,14 +536,23 @@ for (let g = -4; g <= 4; g++) {
   }
 }
 
-// Marked crossings at every major intersection.
+// Marked crossings use one InstancedMesh instead of thousands of draw calls.
+const crossCount = 9 * 9 * 22;
+const crossInst = new THREE.InstancedMesh(unitBoxGeo, crosswalkMat, crossCount);
+const crossDummy = new THREE.Object3D();
+let crossIndex = 0;
 for (let gx = -4; gx <= 4; gx++) for (let gz = -4; gz <= 4; gz++) {
   const x = gx * ROAD_STEP, z = gz * ROAD_STEP;
   for (let k = -5; k <= 5; k++) {
-    box(scene, 2.1, 0.035, 8, crosswalkMat, x + k * 2.8, 0.04, z - 20, false);
-    box(scene, 8, 0.035, 2.1, crosswalkMat, x - 20, 0.04, z + k * 2.8, false);
+    crossDummy.position.set(x + k * 2.8, 0.04, z - 20);
+    crossDummy.scale.set(2.1, 0.035, 8); crossDummy.updateMatrix();
+    crossInst.setMatrixAt(crossIndex++, crossDummy.matrix);
+    crossDummy.position.set(x - 20, 0.04, z + k * 2.8);
+    crossDummy.scale.set(8, 0.035, 2.1); crossDummy.updateMatrix();
+    crossInst.setMatrixAt(crossIndex++, crossDummy.matrix);
   }
 }
+scene.add(crossInst);
 
 function createBuilding(x, z, w, h, d, seed) {
   const idx = seed % dayBuildingMats.length;
@@ -608,9 +615,9 @@ scene.add(trunkInst); scene.add(crownInst);
 
 const lampMat = mat(0x59636b, 0.5, 0.55);
 const lampGlow = new THREE.MeshStandardMaterial({ color: 0xffedc4, emissive: 0xffd88b, emissiveIntensity: 0.55 });
-for (let p = -3; p <= 3; p++) for (const side of [-1, 1]) {
+for (let p = -2; p <= 2; p++) for (const side of [-1, 1]) {
   const x = p * ROAD_STEP + side * 18;
-  for (let z = -840; z <= 840; z += 120) {
+  for (let z = -840; z <= 840; z += 240) {
     cylinder(scene, 0.07, 0.11, 6.2, lampMat, x, 3.1, z, 6, false);
     box(scene, 1.8, 0.1, 0.12, lampMat, x + side * 0.75, 6.05, z, false);
     box(scene, 0.45, 0.12, 0.3, lampGlow, x + side * 1.45, 5.98, z, false);
