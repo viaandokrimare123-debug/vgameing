@@ -131,8 +131,8 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <button class="presetBtn" data-preset="ultra">ULTRA</button>
   </div>
   <div class="sliderRow">
-    <div class="sliderLabel"><span>RENDER DISTANCE</span><b id="valDist">260 M</b></div>
-    <input type="range" id="rngDist" min="120" max="800" step="20" value="260">
+    <div class="sliderLabel"><span>RENDER DISTANCE</span><b id="valDist">520 M</b></div>
+    <input type="range" id="rngDist" min="120" max="800" step="20" value="520">
   </div>
   <div class="sliderRow">
     <div class="sliderLabel"><span>RESOLUTION SCALE</span><b id="valRes">1.00x</b></div>
@@ -265,7 +265,7 @@ $('soundBtn').onclick = toggleSound;
 // THREE.JS RENDERER & REAL-TIME RENDERING SETTINGS CONTROLLER
 // =========================================================================
 const renderCfg = {
-  dist: 260,
+  dist: 520,
   res: 1.0,
   shadowLevel: 1, // 0: OFF, 1: FAST (1024), 2: HIGH (1024 Soft), 3: ULTRA (2048 Soft)
   baseFov: 58
@@ -382,11 +382,11 @@ document.querySelectorAll('.presetBtn').forEach(btn => {
     btn.classList.add('active');
     const p = btn.dataset.preset;
     if (p === 'potato') {
-      renderCfg.dist = 150; renderCfg.res = 0.75; renderCfg.shadowLevel = 0; renderCfg.baseFov = 58;
+      renderCfg.dist = 260; renderCfg.res = 0.75; renderCfg.shadowLevel = 0; renderCfg.baseFov = 58;
     } else if (p === 'smooth') {
-      renderCfg.dist = 260; renderCfg.res = 1.0; renderCfg.shadowLevel = 1; renderCfg.baseFov = 58;
+      renderCfg.dist = 520; renderCfg.res = 1.0; renderCfg.shadowLevel = 1; renderCfg.baseFov = 58;
     } else if (p === 'ultra') {
-      renderCfg.dist = 520; renderCfg.res = 1.5; renderCfg.shadowLevel = 3; renderCfg.baseFov = 60;
+      renderCfg.dist = 800; renderCfg.res = 1.25; renderCfg.shadowLevel = 2; renderCfg.baseFov = 60;
     }
     $('rngDist').value = renderCfg.dist;
     $('rngRes').value = renderCfg.res;
@@ -622,11 +622,12 @@ paverTexture.repeat.set(3, 3);
 paverTexture.colorSpace = THREE.SRGBColorSpace;
 const paverMat = new THREE.MeshStandardMaterial({ map: paverTexture, roughness: 0.94 });
 const lotInst = new THREE.InstancedMesh(unitBoxGeo, paverMat, buildingRecords.length);
+const lotDummy = new THREE.Object3D();
 buildingRecords.forEach((b, i) => {
-  buildDummy.position.set(b.x, -0.12, b.z);
-  buildDummy.scale.set(102, 0.08, 102);
-  buildDummy.updateMatrix();
-  lotInst.setMatrixAt(i, buildDummy.matrix);
+  lotDummy.position.set(b.x, -0.12, b.z);
+  lotDummy.scale.set(102, 0.08, 102);
+  lotDummy.updateMatrix();
+  lotInst.setMatrixAt(i, lotDummy.matrix);
 });
 lotInst.instanceMatrix.needsUpdate = true;
 scene.add(lotInst);
