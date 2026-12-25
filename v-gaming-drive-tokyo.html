@@ -749,6 +749,21 @@ for (let i = 0; i < 10; i++) {
   traffic.push(v);
 }
 
+// Cross-street traffic: cars travel on the east/west avenues as well.
+for (let i = 0; i < 10; i++) {
+  const eastbound = i % 2 === 0;
+  const v = createCar({ type: i % 3 === 0 ? 'suv' : 'coupe', color: trafficColors[(i + 3) % trafficColors.length], top: 180, accel: 15 }, false);
+  v.scale.setScalar(0.92);
+  const street = [-720, -480, -240, 240, 480, 720][i % 6];
+  v.position.set(-820 + (i % 5) * 34, 0, street + (eastbound ? -2.2 : 2.2));
+  v.rotation.y = eastbound ? -Math.PI / 2 : Math.PI / 2;
+  v.userData.oncoming = eastbound;
+  v.userData.axis = 'x';
+  v.userData.cruise = 9 + (i % 4) * 2;
+  scene.add(v);
+  traffic.push(v);
+}
+
 // Tire Smoke Particles
 const smokeParticles = [];
 const smokeGeo = new THREE.SphereGeometry(0.32, 6, 6);
@@ -1000,12 +1015,20 @@ function animate() {
     car.userData.wheels.forEach(w => { w.rotation.x -= speed * dt * 2.1; });
 
     traffic.forEach((v, i) => {
-      if (v.userData.oncoming) {
+      if (v.userData.axis === 'x') {
+        if (v.userData.oncoming) {
+          v.position.x += dt * v.userData.cruise;
+          if (v.position.x > 900) v.position.x = -900 - (i % 4) * 34;
+        } else {
+          v.position.x -= dt * v.userData.cruise;
+          if (v.position.x < -900) v.position.x = 900 + (i % 4) * 34;
+        }
+      } else if (v.userData.oncoming) {
         v.position.z += dt * v.userData.cruise;
-        if (v.position.z > 65) v.position.z = -920 - i * 25;
+        if (v.position.z > 900) v.position.z = -900 - (i % 4) * 34;
       } else {
         v.position.z -= dt * v.userData.cruise;
-        if (v.position.z < -960) v.position.z = 55 + i * 20;
+        if (v.position.z < -900) v.position.z = 900 + (i % 4) * 34;
       }
       v.userData.wheels.forEach(w => { w.rotation.x -= v.userData.cruise * dt * 2.0; });
     });
