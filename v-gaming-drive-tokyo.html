@@ -577,7 +577,7 @@ for (let gx = -3; gx <= 3; gx++) {
   for (let gz = -3; gz <= 3; gz++) {
     const bx = gx * ROAD_STEP, bz = gz * ROAD_STEP;
     const districtCore = Math.abs(gx) <= 1 && Math.abs(gz) <= 1;
-    const count = districtCore ? 3 : 2;
+    const count = 2; // keep every intersection and the central spawn lane clear
     for (let j = 0; j < count; j++) {
       const offsetX = (j === 0 ? -62 : j === 1 ? 62 : 0) + ((gx * 17 + gz * 11 + j * 7) % 13);
       const offsetZ = (j === 0 ? -60 : j === 1 ? 60 : 0) + ((gz * 13 + gx * 5 + j * 9) % 15);
