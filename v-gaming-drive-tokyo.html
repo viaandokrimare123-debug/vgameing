@@ -997,8 +997,8 @@ function drawMiniMap() {
   ctx.fillStyle = '#d9d6cb'; ctx.fillRect(0, 0, w, h);
   const scale = 0.0125; // overview of the complete 16 km × 16 km map
   const cx = w / 2, cy = h / 2;
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
-  ctx.strokeStyle = '#42494b'; ctx.lineWidth = 25; ctx.lineCap = 'butt';
+  ctx.save(); ctx.translate(cx, cy);
+  ctx.strokeStyle = '#42494b'; ctx.lineWidth = 2.5; ctx.lineCap = 'butt';
   for (let p = -GRID_COUNT; p <= GRID_COUNT; p++) {
     ctx.beginPath(); ctx.moveTo(p * ROAD_STEP * scale, -CITY_HALF * scale); ctx.lineTo(p * ROAD_STEP * scale, CITY_HALF * scale); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-CITY_HALF * scale, p * ROAD_STEP * scale); ctx.lineTo(CITY_HALF * scale, p * ROAD_STEP * scale); ctx.stroke();
