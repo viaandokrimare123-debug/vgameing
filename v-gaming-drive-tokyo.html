@@ -93,7 +93,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 </div>
 <div id="miniWrap" style="position:fixed;right:18px;top:72px;width:214px;height:214px;border:2px solid rgba(216,222,216,.78);border-radius:8px;overflow:hidden;background:#202a2e;box-shadow:0 8px 28px #0009;z-index:20;pointer-events:none">
 <canvas id="miniMap" width="214" height="214" style="width:214px;height:214px;display:block"></canvas>
-<div style="position:absolute;left:9px;top:7px;padding:4px 6px;background:#172126dd;font-size:9px;letter-spacing:.14em;color:#eee9dc;font-weight:800">TOKYO · LIVE MAP</div></div>
+<div style="position:absolute;left:9px;top:7px;padding:4px 6px;background:#172126dd;font-size:9px;letter-spacing:.14em;color:#eee9dc;font-weight:800">TOKYO · FULL 16 KM MAP</div></div>
 
 <div id="driftBanner">DRIFTING +0 PTS</div>
 
@@ -514,11 +514,12 @@ const dayBuildingMats = buildingHexes.map(hex => new THREE.MeshStandardMaterial(
 const sunsetBuildingMats = dayBuildingMats;
 
 // =========================================================================
-// TOKYO-INSPIRED OPEN CITY WORLD — PHASE 1
-// The original vehicle model, handling, camera and audio remain untouched.
+// TOKYO-INSPIRED 16 KM × 16 KM OPEN WORLD
+// A full 256 km² connected road grid; original vehicle model, handling, camera and audio remain untouched.
 // =========================================================================
-const CITY_HALF = 960;
-const ROAD_STEP = 240;
+const CITY_HALF = 8000; // 16 km × 16 km explorable world
+const ROAD_STEP = 500;
+const GRID_COUNT = Math.floor(CITY_HALF / ROAD_STEP); // 16 roads each side of city centre
 const ROAD_WIDTH = 26;
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(CITY_HALF * 2 + 120, CITY_HALF * 2 + 120), mat(0x68796b, 0.98));
 ground.rotation.x = -Math.PI / 2;
@@ -538,7 +539,7 @@ const crosswalkMat = mat(0xe8e5db, 0.8);
 const plazaMat = mat(0x85877f, 0.95);
 
 // Connected city street grid. Roads run both north/south and east/west.
-for (let g = -4; g <= 4; g++) {
+for (let g = -GRID_COUNT; g <= GRID_COUNT; g++) {
   const p = g * ROAD_STEP;
   const main = g === 0;
   const width = main ? 34 : ROAD_WIDTH;
@@ -559,11 +560,11 @@ for (let g = -4; g <= 4; g++) {
 }
 
 // Marked crossings use one InstancedMesh instead of thousands of draw calls.
-const crossCount = 9 * 9 * 22;
+const crossCount = (GRID_COUNT * 2 + 1) * (GRID_COUNT * 2 + 1) * 22;
 const crossInst = new THREE.InstancedMesh(unitBoxGeo, crosswalkMat, crossCount);
 const crossDummy = new THREE.Object3D();
 let crossIndex = 0;
-for (let gx = -4; gx <= 4; gx++) for (let gz = -4; gz <= 4; gz++) {
+for (let gx = -GRID_COUNT; gx <= GRID_COUNT; gx++) for (let gz = -GRID_COUNT; gz <= GRID_COUNT; gz++) {
   const x = gx * ROAD_STEP, z = gz * ROAD_STEP;
   for (let k = -5; k <= 5; k++) {
     crossDummy.position.set(x + k * 2.8, 0.04, z - 20);
@@ -586,10 +587,10 @@ function createBuilding(x, z, w, h, d, seed) {
 // Denser blocks: four buildings around each junction, with varied heights,
 // mixed-use shopfronts and residential / office towers.
 let buildingSeed = 0;
-for (let gx = -3; gx <= 3; gx++) {
-  for (let gz = -3; gz <= 3; gz++) {
+for (let gx = -GRID_COUNT + 1; gx <= GRID_COUNT - 1; gx++) {
+  for (let gz = -GRID_COUNT + 1; gz <= GRID_COUNT - 1; gz++) {
     const bx = gx * ROAD_STEP, bz = gz * ROAD_STEP;
-    const districtCore = Math.abs(gx) <= 1 && Math.abs(gz) <= 1;
+    const districtCore = Math.abs(gx) <= 3 && Math.abs(gz) <= 3;
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const jitterX = ((buildingSeed * 17) % 11) - 5;
       const jitterZ = ((buildingSeed * 13) % 13) - 6;
@@ -603,8 +604,7 @@ for (let gx = -3; gx <= 3; gx++) {
   }
 }
 
-// Each street block gets a textured paved lot, so the city no longer sits on
-// large blank grass squares. All 196 pads are batched into one draw call.
+// Every block across the 16 km city receives a textured paved lot, batched into one draw call.
 const paverCanvas = document.createElement('canvas');
 paverCanvas.width = paverCanvas.height = 256;
 const pctx = paverCanvas.getContext('2d');
@@ -669,14 +669,14 @@ buildingRecords.forEach((b, i) => {
 scene.add(roofInst); scene.add(plinthInst); scene.add(hvacInst);
 
 // Small urban details: trees, utility poles, lamps and vending-machine-like kiosks.
-const treeCount = 112;
+const treeCount = 520;
 const trunkGeo = new THREE.CylinderGeometry(0.2, 0.3, 2.5, 7);
 const crownGeo = new THREE.IcosahedronGeometry(1.35, 1);
 const trunkInst = new THREE.InstancedMesh(trunkGeo, trunk, treeCount);
 const crownInst = new THREE.InstancedMesh(crownGeo, leaf, treeCount);
 const dummy = new THREE.Object3D();
 let treeIndex = 0;
-for (let gx = -3; gx <= 3; gx++) for (let gz = -4; gz <= 4; gz++) {
+for (let gx = -GRID_COUNT + 1; gx <= GRID_COUNT - 1; gx++) for (let gz = -GRID_COUNT; gz <= GRID_COUNT; gz++) {
   for (const side of [-1, 1]) {
     if (treeIndex >= treeCount) break;
     const x = gx * ROAD_STEP + side * 19;
@@ -694,9 +694,9 @@ scene.add(trunkInst); scene.add(crownInst);
 
 const lampMat = mat(0x59636b, 0.5, 0.55);
 const lampGlow = new THREE.MeshStandardMaterial({ color: 0xffedc4, emissive: 0xffd88b, emissiveIntensity: 0.55 });
-for (let p = -2; p <= 2; p++) for (const side of [-1, 1]) {
+for (let p = -4; p <= 4; p++) for (const side of [-1, 1]) {
   const x = p * ROAD_STEP + side * 18;
-  for (let z = -840; z <= 840; z += 240) {
+  for (let z = -2000; z <= 2000; z += 500) {
     cylinder(scene, 0.07, 0.11, 6.2, lampMat, x, 3.1, z, 6, false);
     box(scene, 1.8, 0.1, 0.12, lampMat, x + side * 0.75, 6.05, z, false);
     box(scene, 0.45, 0.12, 0.3, lampGlow, x + side * 1.45, 5.98, z, false);
@@ -975,7 +975,7 @@ document.querySelectorAll('[data-key]').forEach(b => {
 
 function collides(x, z) {
   for (const o of obstacles) {
-    if (Math.abs(x - o.x) < o.w / 2 + 1.15 && Math.abs(z - o.z) < o.d / 2 + 2.15) return true;
+    if (Math.abs(x - o.x) < 65 && Math.abs(z - o.z) < 65 && Math.abs(x - o.x) < o.w / 2 + 1.15 && Math.abs(z - o.z) < o.d / 2 + 2.15) return true;
   }
   for (const v of traffic) {
     if (Math.abs(x - v.position.x) < 2.15 && Math.abs(z - v.position.z) < 4.25) return true;
@@ -995,22 +995,22 @@ function drawMiniMap() {
   const w = canvas.width, h = canvas.height;
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = '#d9d6cb'; ctx.fillRect(0, 0, w, h);
-  const scale = 0.092;
+  const scale = 0.0125; // overview of the complete 16 km × 16 km map
   const cx = w / 2, cy = h / 2;
   ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
   ctx.strokeStyle = '#42494b'; ctx.lineWidth = 25; ctx.lineCap = 'butt';
-  for (let p = -4; p <= 4; p++) {
-    ctx.beginPath(); ctx.moveTo(p * ROAD_STEP - car.position.x, -CITY_HALF - car.position.z); ctx.lineTo(p * ROAD_STEP - car.position.x, CITY_HALF - car.position.z); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-CITY_HALF - car.position.x, p * ROAD_STEP - car.position.z); ctx.lineTo(CITY_HALF - car.position.x, p * ROAD_STEP - car.position.z); ctx.stroke();
+  for (let p = -GRID_COUNT; p <= GRID_COUNT; p++) {
+    ctx.beginPath(); ctx.moveTo(p * ROAD_STEP * scale, -CITY_HALF * scale); ctx.lineTo(p * ROAD_STEP * scale, CITY_HALF * scale); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-CITY_HALF * scale, p * ROAD_STEP * scale); ctx.lineTo(CITY_HALF * scale, p * ROAD_STEP * scale); ctx.stroke();
   }
   ctx.fillStyle = '#b5b0a3';
   for (const o of obstacles) {
-    if (Math.abs(o.x - car.position.x) < 1050 && Math.abs(o.z - car.position.z) < 1050) {
-      ctx.fillRect((o.x - car.position.x) - o.w/2, (o.z - car.position.z) - o.d/2, o.w, o.d);
+    if (Math.abs(o.x) <= CITY_HALF && Math.abs(o.z) <= CITY_HALF) {
+      ctx.fillRect(o.x * scale - o.w * scale / 2, o.z * scale - o.d * scale / 2, o.w * scale, o.d * scale);
     }
   }
   ctx.restore();
-  ctx.save(); ctx.translate(cx, cy); ctx.rotate(-heading);
+  ctx.save(); ctx.translate(cx + car.position.x * scale, cy + car.position.z * scale); ctx.rotate(-heading);
   ctx.fillStyle = '#d8ff69'; ctx.strokeStyle = '#081018'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(0,-9); ctx.lineTo(6,7); ctx.lineTo(0,4); ctx.lineTo(-6,7); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
@@ -1097,17 +1097,17 @@ function animate() {
       if (v.userData.axis === 'x') {
         if (v.userData.oncoming) {
           v.position.x += dt * v.userData.cruise;
-          if (v.position.x > 900) v.position.x = -900 - (i % 4) * 34;
+          if (v.position.x > 7800) v.position.x = -7800 - (i % 4) * 34;
         } else {
           v.position.x -= dt * v.userData.cruise;
-          if (v.position.x < -900) v.position.x = 900 + (i % 4) * 34;
+          if (v.position.x < -7800) v.position.x = 7800 + (i % 4) * 34;
         }
       } else if (v.userData.oncoming) {
         v.position.z += dt * v.userData.cruise;
-        if (v.position.z > 900) v.position.z = -900 - (i % 4) * 34;
+        if (v.position.z > 7800) v.position.z = -7800 - (i % 4) * 34;
       } else {
         v.position.z -= dt * v.userData.cruise;
-        if (v.position.z < -900) v.position.z = 900 + (i % 4) * 34;
+        if (v.position.z < -7800) v.position.z = 7800 + (i % 4) * 34;
       }
       v.userData.wheels.forEach(w => { w.rotation.x -= v.userData.cruise * dt * 2.0; });
     });
