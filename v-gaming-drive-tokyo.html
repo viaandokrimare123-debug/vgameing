@@ -603,6 +603,34 @@ for (let gx = -3; gx <= 3; gx++) {
   }
 }
 
+// Each street block gets a textured paved lot, so the city no longer sits on
+// large blank grass squares. All 196 pads are batched into one draw call.
+const paverCanvas = document.createElement('canvas');
+paverCanvas.width = paverCanvas.height = 256;
+const pctx = paverCanvas.getContext('2d');
+pctx.fillStyle = '#777a76'; pctx.fillRect(0, 0, 256, 256);
+for (let py = 0; py < 8; py++) for (let px = 0; px < 8; px++) {
+  const ox = (py % 2) * 16;
+  pctx.fillStyle = ((px + py) % 3) ? '#898b85' : '#777c79';
+  pctx.fillRect(px * 32 - ox, py * 32, 30, 30);
+  pctx.strokeStyle = 'rgba(38,43,42,.35)'; pctx.lineWidth = 1;
+  pctx.strokeRect(px * 32 - ox, py * 32, 30, 30);
+}
+const paverTexture = new THREE.CanvasTexture(paverCanvas);
+paverTexture.wrapS = paverTexture.wrapT = THREE.RepeatWrapping;
+paverTexture.repeat.set(3, 3);
+paverTexture.colorSpace = THREE.SRGBColorSpace;
+const paverMat = new THREE.MeshStandardMaterial({ map: paverTexture, roughness: 0.94 });
+const lotInst = new THREE.InstancedMesh(unitBoxGeo, paverMat, buildingRecords.length);
+buildingRecords.forEach((b, i) => {
+  buildDummy.position.set(b.x, -0.12, b.z);
+  buildDummy.scale.set(102, 0.08, 102);
+  buildDummy.updateMatrix();
+  lotInst.setMatrixAt(i, buildDummy.matrix);
+});
+lotInst.instanceMatrix.needsUpdate = true;
+scene.add(lotInst);
+
 // Batch the architecture into instanced meshes: hundreds of buildings,
 // but only a handful of draw calls. Rooftop service units add silhouette detail.
 const buildDummy = new THREE.Object3D();
