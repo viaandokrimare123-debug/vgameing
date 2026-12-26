@@ -653,7 +653,7 @@ function buildScenicRoad(controlPoints,width,railMaterial){
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();
   const roadMat=asphalt.clone();roadMat.map=asphalt.map.clone();roadMat.map.repeat.set(1,3);roadMat.map.needsUpdate=true;roadMat.side=THREE.DoubleSide;
   const roadMesh=new THREE.Mesh(geo,roadMat);roadMesh.receiveShadow=true;scene.add(roadMesh);
-  const rails=new THREE.InstancedMesh(unitBoxGeo,railMaterial,240),marks=new THREE.InstancedMesh(unitBoxGeo,white,80),posts=new THREE.InstancedMesh(unitBoxGeo,signWhite,48);
+  const rails=new THREE.InstancedMesh(unitBoxGeo,railMaterial,242),marks=new THREE.InstancedMesh(unitBoxGeo,white,41),posts=new THREE.InstancedMesh(unitBoxGeo,signWhite,50);
   const d=new THREE.Object3D();let ri=0,mi=0,pi=0;
   for(let i=0;i<samples.length;i+=3){
     const p=samples[i],t=curve.getTangentAt(i/(samples.length-1)).normalize(),side=new THREE.Vector3(-t.z,0,t.x).normalize(),yaw=Math.atan2(t.x,t.z);
@@ -724,7 +724,7 @@ const pineInst = new THREE.InstancedMesh(pineGeo, pineMat, 360);
 for (let i = 0; i < 360; i++) {
   const sample = mountainRouteSamples[(i * 17) % mountainRouteSamples.length], side = i % 2 ? 1 : -1;
   const x = sample.x + side * (18 + (i % 9) * 4.2) + Math.sin(i * 1.7) * 8;
-  const z = sample.z + Math.cos(i * 0.73) * 28, y = routeHeightAt(x, z) - 1.2;
+  const z = sample.z + Math.cos(i * 0.73) * 28, y = Math.max(0, sample.y - 5 - (i % 6) * 2);
   dummy.position.set(x, y + 2.6, z);
   const sc = 0.7 + (i % 6) * 0.11; dummy.scale.set(sc, sc, sc); dummy.rotation.set(0, i * 0.31, 0);
   dummy.updateMatrix(); pineInst.setMatrixAt(i, dummy.matrix);
@@ -893,9 +893,12 @@ function createTrafficCar(spec){
   const root=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color:spec.color,metalness:0.56,roughness:0.34});
   const body=new THREE.Mesh(new THREE.BoxGeometry(2,0.62,4.15),paint);body.position.y=0.66;root.add(body);
   const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.62,0.72,1.95),glass);cabin.position.set(0,1.28,0.15);root.add(cabin);
-  const wheelGeo=new THREE.CylinderGeometry(0.42,0.42,0.27,10),wheelBatch=new THREE.InstancedMesh(wheelGeo,rubber,4),d=new THREE.Object3D();
-  let wi=0;for(const sx of [-1,1])for(const sz of [-1,1]){d.position.set(sx*1.03,0.43,sz*1.35);d.rotation.z=Math.PI/2;d.updateMatrix();wheelBatch.setMatrixAt(wi++,d.matrix);}
-  root.add(wheelBatch);root.userData={wheels:[wheelBatch],spec};return root;
+  const wheelGeo=new THREE.CylinderGeometry(0.42,0.42,0.27,10),wheels=[];
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+    const wheel=new THREE.Mesh(wheelGeo,rubber);wheel.rotation.z=Math.PI/2;
+    wheel.position.set(sx*1.03,0.43,sz*1.35);root.add(wheel);wheels.push(wheel);
+  }
+  root.userData={wheels,spec};return root;
 }
 
 let car = createCar(cars[selected], true);
@@ -999,7 +1002,7 @@ function rebuildCar() {
   scene.remove(car);
   car = createCar(cars[selected], true);
   scene.add(car);
-  car.position.set(2.1, 0, 12);
+  car.position.set(2.1, 0.04, 12);
   heading = 0;
   speed = 0;
   lateralVelocity = 0;
@@ -1288,8 +1291,8 @@ function animate() {
       v.position.z += direction * dt * v.userData.cruise;
       v.rotation.y = v.userData.oncoming ? Math.PI : 0;
       v.userData.wheels.forEach(w => { w.rotation.x -= direction * v.userData.cruise * dt * 2.0; });
-      if (v.userData.oncoming && v.position.z > 75) v.position.z = -4440 - i * 12;
-      if (!v.userData.oncoming && v.position.z < -4470) v.position.z = 65 + i * 16;
+      if (v.userData.oncoming && v.position.z > 75) v.position.z = -8000 - i * 12;
+      if (!v.userData.oncoming && v.position.z < -8100) v.position.z = 65 + i * 16;
     });
   }
 
