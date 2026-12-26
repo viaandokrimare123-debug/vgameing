@@ -126,9 +126,9 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <span style="cursor:pointer;color:#fff" id="closeRender">✕</span>
   </div>
   <div class="presets">
-    <button class="presetBtn" data-preset="potato">POTATO</button>
-    <button class="presetBtn active" data-preset="smooth">SMOOTH</button>
-    <button class="presetBtn" data-preset="ultra">ULTRA</button>
+    <button class="presetBtn" data-preset="performance">PERFORMANCE</button>
+    <button class="presetBtn active" data-preset="balanced">BALANCED</button>
+    <button class="presetBtn" data-preset="high">HIGH DETAIL</button>
   </div>
   <div class="sliderRow">
     <div class="sliderLabel"><span>RENDER DISTANCE</span><b id="valDist">450 M</b></div>
@@ -268,10 +268,10 @@ $('soundBtn').onclick = toggleSound;
 // THREE.JS RENDERER & REAL-TIME RENDERING SETTINGS CONTROLLER
 // =========================================================================
 const renderCfg = {
-  dist: 450,
-  res: 0.75,
+  dist: 620,
+  res: 0.85,
   shadowLevel: 0, // 0: OFF, 1: FAST (1024), 2: HIGH (1024 Soft), 3: ULTRA (2048 Soft)
-  baseFov: 58
+  baseFov: 62
 };
 
 const scene = new THREE.Scene();
@@ -287,7 +287,8 @@ renderer.shadowMap.enabled = false;
 renderer.shadowMap.type = THREE.BasicShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.22;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 mount.appendChild(renderer.domElement);
 
 const hemiLight = new THREE.HemisphereLight(0xd9efff, 0x47515b, 2.0);
@@ -384,12 +385,12 @@ document.querySelectorAll('.presetBtn').forEach(btn => {
     clearPresetHighlight();
     btn.classList.add('active');
     const p = btn.dataset.preset;
-    if (p === 'potato') {
-      renderCfg.dist = 220; renderCfg.res = 0.75; renderCfg.shadowLevel = 0; renderCfg.baseFov = 58;
-    } else if (p === 'smooth') {
-      renderCfg.dist = 450; renderCfg.res = 0.75; renderCfg.shadowLevel = 0; renderCfg.baseFov = 58;
-    } else if (p === 'ultra') {
-      renderCfg.dist = 1100; renderCfg.res = 1.0; renderCfg.shadowLevel = 1; renderCfg.baseFov = 60;
+    if(p==='performance'){
+      renderCfg.dist=360;renderCfg.res=0.65;renderCfg.shadowLevel=0;renderCfg.baseFov=58;
+    }else if(p==='balanced'){
+      renderCfg.dist=620;renderCfg.res=0.85;renderCfg.shadowLevel=0;renderCfg.baseFov=62;
+    }else if(p==='high'){
+      renderCfg.dist=1050;renderCfg.res=1.0;renderCfg.shadowLevel=1;renderCfg.baseFov=64;
     }
     $('rngDist').value = renderCfg.dist;
     $('rngRes').value = renderCfg.res;
@@ -439,20 +440,37 @@ function cylinder(parent, r1, r2, h, material, x, y, z, segments = 10, cast = fa
 }
 
 function roadTexture() {
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 256;
-  const x = c.getContext('2d');
-  x.fillStyle = '#323941';
-  x.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 4500; i++) {
-    const a = Math.random() * 256, b = Math.random() * 256;
-    x.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,.045)' : 'rgba(0,0,0,.08)';
-    x.fillRect(a, b, 1.5, 1.5);
+  const c=document.createElement('canvas');c.width=512;c.height=512;
+  const x=c.getContext('2d');
+  const base=x.createLinearGradient(0,0,512,0);base.addColorStop(0,'#30383e');base.addColorStop(.5,'#3a4248');base.addColorStop(1,'#30383e');
+  x.fillStyle=base;x.fillRect(0,0,512,512);
+  for(let i=0;i<14500;i++){
+    const a=Math.random()*512,b=Math.random()*512,alpha=.025+Math.random()*.07;
+    x.fillStyle=Math.random()>.48?'rgba(220,226,226,'+alpha+')':'rgba(5,10,15,'+(alpha*1.4)+')';
+    const s=.4+Math.random()*1.7;x.fillRect(a,b,s,s);
+  }
+  // Repeated, very subtle tire-wear bands and repaired asphalt patches.
+  for(const px of [112,398]){
+    const wear=x.createLinearGradient(px-18,0,px+18,0);
+    wear.addColorStop(0,'rgba(0,0,0,0)');wear.addColorStop(.5,'rgba(5,9,12,.13)');wear.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=wear;x.fillRect(px-18,0,36,512);
+  }
+  for(let i=0;i<34;i++){
+    const px=24+Math.random()*464,py=Math.random()*512,w=18+Math.random()*66,h=5+Math.random()*15;
+    x.fillStyle=Math.random()>.5?'rgba(18,25,30,.12)':'rgba(145,151,151,.045)';
+    x.fillRect(px,py,w,h);
+  }
+  x.lineWidth=1;
+  for(let i=0;i<70;i++){
+    const px=Math.random()*512,py=Math.random()*512;
+    x.strokeStyle='rgba(8,14,18,'+(.10+Math.random()*.12)+')';
+    x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.random()*22-11,py+4+Math.random()*24);x.stroke();
   }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(3, 30);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   return t;
 }
 asphalt.map = roadTexture();
@@ -480,6 +498,7 @@ function createSkyscraperTexture(baseHex, litHex) {
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   return tex;
 }
 
@@ -1320,18 +1339,18 @@ function animate() {
     const fps = Math.round((fpsFrames * 1000) / (now - fpsLastTime));
     $('fpsPill').textContent = fps + ' FPS';
     $('fpsPill').style.color = fps >= 50 ? '#65f4ed' : fps >= 30 ? '#ffd166' : '#ff4d6d';
-    if (fps < 18 && !autoQualityApplied) {
+    if(fps<14&&!autoQualityApplied){
       lowFpsReadings++;
-      if (lowFpsReadings >= 2) {
-        autoQualityApplied = true;
-        renderCfg.shadowLevel = 0;
-        renderCfg.res = 0.5;
-        renderCfg.dist = Math.min(renderCfg.dist, 320);
-        $('rngShadow').value = 0; $('rngRes').value = 0.5; $('rngDist').value = renderCfg.dist;
+      if(lowFpsReadings>=4){
+        autoQualityApplied=true;
+        renderCfg.shadowLevel=0;
+        renderCfg.res=Math.max(0.65,renderCfg.res-0.1);
+        renderCfg.dist=Math.max(420,renderCfg.dist-120);
+        $('rngShadow').value=0;$('rngRes').value=renderCfg.res;$('rngDist').value=renderCfg.dist;
         applyRenderSettings();
-        $('fpsPill').textContent = fps + ' FPS · AUTO';
+        $('fpsPill').textContent=fps+' FPS · AUTO';
       }
-    } else if (fps >= 18) lowFpsReadings = 0;
+    }else if(fps>30){lowFpsReadings=0;autoQualityApplied=false;}
     fpsFrames = 0;
     fpsLastTime = now;
   }
