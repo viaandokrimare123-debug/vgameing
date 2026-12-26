@@ -761,10 +761,10 @@ function toggleAtmosphere() {
 $('skyBtn').onclick = toggleAtmosphere;
 
 // Vehicle Selection & UI
-let speed = 0, heading = 0, camMode = 0, started = false, distanceMeters = 0;
+let speed = 0, lateralVelocity = 0, heading = 0, camMode = 0, started = false, distanceMeters = 0;
 let totalDriftScore = 0, currentDriftCombo = 0;
 const keys = new Set();
-let steer = 0;
+let steer = 0, yawRate = 0;
 const maxSpeed = () => cars[selected].top / 3.6;
 
 function chooseCar(i) {
@@ -788,6 +788,8 @@ function rebuildCar() {
   car.position.set(2.1, 0, 12);
   heading = 0;
   speed = 0;
+  lateralVelocity = 0;
+  yawRate = 0;
   distanceMeters = 0;
   totalDriftScore = 0;
   currentDriftCombo = 0;
@@ -811,7 +813,7 @@ function changeCamera() {
   $('camera').classList.toggle('active', camMode !== 0);
 }
 $('camera').onclick = changeCamera;
-$('reset').onclick = () => { car.position.set(2.1, 0, 12); heading = 0; speed = 0; currentDriftCombo = 0; };
+$('reset').onclick = () => { car.position.set(2.1, 0, 12); heading = 0; speed = 0; lateralVelocity = 0; yawRate = 0; currentDriftCombo = 0; };
 
 function down(k) { keys.add(k); }
 function up(k) { keys.delete(k); }
@@ -877,28 +879,65 @@ function animate() {
     const hand = keys.has(' ');
 
     const max = maxSpeed();
-    if (forward) speed = Math.min(max, speed + cars[selected].accel * dt);
-    else if (back) speed = Math.max(-10, speed - 52 * dt);
-    else speed = smooth(speed, 0, dt * (hand ? 2.1 : 0.36));
+    const spec = cars[selected];
+    const throttle = forward ? 1 : 0;
+    const braking = back ? 1 : 0;
 
-    car.userData.tailMat.emissiveIntensity = (back || hand) ? 3.5 : 1.3;
+    // Longitudinal dynamics: engine force, service braking, rolling resistance and aero drag.
+    if (throttle) speed = Math.min(max, speed + spec.accel * dt);
+    if (braking) {
+      if (speed > 0.8) speed = Math.max(0, speed - 34 * dt);
+      else speed = Math.max(-9, speed - 13 * dt);
+    }
+    if (!throttle && !braking) {
+      const resistance = 0.85 + speed * speed * 0.010;
+      speed -= Math.sign(speed) * Math.min(Math.abs(speed), resistance * dt);
+    }
 
+    car.userData.tailMat.emissiveIntensity = braking ? 3.5 : 1.3;
+
+    // Progressive steering and a bicycle-model yaw response.
     const targetSteer = (left ? 1 : 0) - (right ? 1 : 0);
-    steer = smooth(steer, targetSteer, dt * 6);
-    car.userData.frontPivots.forEach(p => { p.rotation.y = steer * 0.42; });
+    steer = smooth(steer, targetSteer, dt * (Math.abs(speed) > 30 ? 3.8 : 6.5));
+    const speedFactor = Math.min(Math.abs(speed) / 8, 1);
+    const steerAngle = steer * 0.48 * (1 - 0.34 * speedFactor);
+    car.userData.frontPivots.forEach(p => { p.rotation.y = steerAngle; });
 
-    isDrifting = hand && Math.abs(speed) > 13 && Math.abs(steer) > 0.25;
+    const wheelBase = 2.85;
+    const rearGrip = hand ? 1.15 : 6.2 * spec.grip;
+    yawRate = (speed / wheelBase) * Math.tan(steerAngle) * (hand ? 0.92 : 0.82);
+    lateralVelocity += (yawRate * speed - lateralVelocity * rearGrip) * dt;
+    lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -Math.max(4, Math.abs(speed) * 0.48), Math.max(4, Math.abs(speed) * 0.48));
+    heading += yawRate * dt;
+
+    const slipAngle = Math.atan2(lateralVelocity, Math.max(2, Math.abs(speed)));
+    isDrifting = Math.abs(slipAngle) > 0.105 && Math.abs(speed) > 8;
+    const forwardX = -Math.sin(heading), forwardZ = -Math.cos(heading);
+    const rightX = Math.cos(heading), rightZ = -Math.sin(heading);
+    const worldVX = forwardX * speed + rightX * lateralVelocity;
+    const worldVZ = forwardZ * speed + rightZ * lateralVelocity;
+    const nx = car.position.x + worldVX * dt;
+    const nz = car.position.z + worldVZ * dt;
+
+    if (!collides(nx, nz) && Math.abs(nx) < 12.1) {
+      car.position.x = nx;
+      car.position.z = nz;
+      distanceMeters += Math.hypot(worldVX, worldVZ) * dt;
+    } else {
+      speed *= -0.16;
+      lateralVelocity *= 0.18;
+      currentDriftCombo = 0;
+    }
+
     if (isDrifting) {
-      currentDriftCombo += Math.round(Math.abs(speed) * Math.abs(steer) * dt * 18);
+      currentDriftCombo += Math.round(Math.abs(speed) * Math.abs(slipAngle) * dt * 85);
       $('driftBanner').textContent = `DRIFTING +${currentDriftCombo} PTS`;
       $('driftBanner').classList.add('show');
-
-      if (Math.random() > 0.35) {
-        const sin = Math.sin(heading), cos = Math.cos(heading);
+      if (Math.random() > 0.42) {
         for (const side of [-0.95, 0.95]) {
           spawnTireSmoke(
-            car.position.x + side * cos + sin * 1.45,
-            car.position.z - side * sin + cos * 1.45
+            car.position.x + side * rightX - forwardX * 1.45,
+            car.position.z + side * rightZ - forwardZ * 1.45
           );
         }
       }
@@ -911,22 +950,13 @@ function animate() {
       $('driftBanner').classList.remove('show');
     }
 
-    heading += steer * dt * (0.95 + Math.min(Math.abs(speed) / max, 1) * 1.15) * (speed < 0 ? -1 : 1) * (hand ? 1.5 : 1) * cars[selected].grip;
-
-    const nx = car.position.x - Math.sin(heading) * speed * dt;
-    const nz = car.position.z - Math.cos(heading) * speed * dt;
-
-    if (!collides(nx, nz) && Math.abs(nx) < 12.1) {
-      car.position.x = nx;
-      car.position.z = nz;
-      distanceMeters += Math.abs(speed) * dt;
-    } else {
-      speed *= -0.22;
-      currentDriftCombo = 0;
-    }
-
+    // Visible chassis response: body roll, acceleration pitch and subtle suspension travel.
+    const targetRoll = THREE.MathUtils.clamp(-yawRate * 0.075 - slipAngle * 0.22, -0.13, 0.13);
+    const targetPitch = THREE.MathUtils.clamp((throttle ? -0.025 : 0) + (braking ? 0.055 : 0), -0.06, 0.08);
     car.rotation.y = heading;
-    car.rotation.z = smooth(car.rotation.z, -steer * Math.min(Math.abs(speed) / 35, 1) * (isDrifting ? 0.075 : 0.045), dt * 8);
+    car.rotation.z = smooth(car.rotation.z, targetRoll, dt * 5.5);
+    car.rotation.x = smooth(car.rotation.x, targetPitch, dt * 4.0);
+    car.position.y = 0.018 + Math.sin(performance.now() * 0.012) * Math.min(Math.abs(speed) / 1000, 0.018);
     car.userData.wheels.forEach(w => { w.rotation.x -= speed * dt * 2.1; });
 
     traffic.forEach((v, i) => {
@@ -1002,8 +1032,10 @@ function animate() {
 
   const km = Math.round(Math.abs(speed) * 3.6);
   $('speed').textContent = String(km).padStart(3, '0');
-  $('rpm').textContent = Math.round(900 + Math.abs(speed) * 260 + Math.abs(speed) * Math.abs(speed) * 2.8) + ' RPM';
-  $('gear').textContent = 'GEAR ' + (km < 1 ? 'N' : Math.min(6, Math.max(1, Math.ceil(km / 50))));
+  const gearNow = km < 1 ? 0 : Math.min(6, Math.max(1, Math.ceil(km / 48)));
+  const rpmNow = gearNow === 0 ? 900 : Math.round(1050 + (km % 48) / 48 * 5900);
+  $('rpm').textContent = rpmNow + ' RPM';
+  $('gear').textContent = 'GEAR ' + (gearNow === 0 ? 'N' : gearNow);
   $('distText').textContent = (distanceMeters / 1000).toFixed(1) + ' KM';
 
   renderer.render(scene, camera);
