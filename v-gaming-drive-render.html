@@ -565,6 +565,7 @@ function createBuilding(x,z,w,h,d,seed){
 
 // Guardrails leave junction openings for both scenic routes.
 const railMat = mat(0x89969b, 0.38, 0.58);
+const signWhite = mat(0xf0eee2, 0.75);
 const highwayRails=new THREE.InstancedMesh(unitBoxGeo,railMat,430), railDummy=new THREE.Object3D();let railI=0;
 for(const side of [-1,1])for(let z=-24;z>-8100;z-=38){const kyotoGap=side<0&&z<-330&&z>-610,hakoneGap=side>0&&z<-720&&z>-960;if(kyotoGap||hakoneGap)continue;railDummy.position.set(side*20.7,0.55,z);railDummy.scale.set(0.34,0.72,36);railDummy.updateMatrix();highwayRails.setMatrixAt(railI++,railDummy.matrix);}
 highwayRails.count=railI;scene.add(highwayRails);
@@ -724,7 +725,6 @@ trunkInst.count=tIdx;crownInst.count=tIdx;scene.add(trunkInst,crownInst);
 // Vending machines, street lamps, lanterns and signboards add Japanese roadside character.
 const vendingRed = mat(0xb83545, 0.38, 0.2), vendingBlue = mat(0x286b9c, 0.38, 0.2);
 const vendingGlass = new THREE.MeshStandardMaterial({ color: 0xb9e7ed, emissive: 0x5aaec2, emissiveIntensity: 0.38, roughness: 0.25 });
-const signWhite = mat(0xf0eee2, 0.75);
 const vendingLocations={red:[],blue:[]};
 function addVendingMachine(x,z,colorMat){vendingLocations[colorMat===vendingRed?'red':'blue'].push({x,z});}
 for(let i=0;i<55;i++){
