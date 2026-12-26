@@ -174,6 +174,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <p>Explore a connected Japan-inspired driving world: Tokyo streets, Yokohama waterfront, Kyoto shrine roads and the elevated Hakone mountain pass. Choose from ten detailed vehicles and tune graphics for your PC.</p>
     <div class="cars" id="cars"></div>
     <button class="start" id="start">START YOUR DRIVE &nbsp;→</button>
+    <p id="startupStatus" class="footnote">ENGINE CHECK · READY</p>
     <p class="footnote">V-GAMING RENDER EDITION · JAPAN OPEN WORLD · 10 VEHICLES · LIVE GRAPHICS</p>
   </div>
 </div>
@@ -182,7 +183,19 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 <script>
 (()=>{
 'use strict';
-const mount = document.getElementById('game'), $ = id => document.getElementById(id);
+const mount=document.getElementById('game'),$=id=>document.getElementById(id);
+window.__VDRIVE_ERRORS=[];
+window.__VDRIVE_READY=false;
+window.addEventListener('error',ev=>{
+  const msg=(ev.message||'Unknown runtime error')+' @ '+(ev.lineno||'?');
+  window.__VDRIVE_ERRORS.push(msg);
+  const status=$('startupStatus');if(status)status.textContent='ENGINE ERROR · '+msg;
+});
+window.addEventListener('unhandledrejection',ev=>{
+  const msg=String(ev.reason&&ev.reason.message||ev.reason||'Unhandled promise error');
+  window.__VDRIVE_ERRORS.push(msg);
+  const status=$('startupStatus');if(status)status.textContent='ENGINE ERROR · '+msg;
+});
 
 // =========================================================================
 // SYNTHESIZED WEB AUDIO ENGINE & TIRE SCREECH
@@ -788,17 +801,18 @@ placeMountainAwayFromRoads(330,-3880,170,300,4,0,1);
 // Instanced conifers across the mountain slopes.
 const pineGeo = new THREE.ConeGeometry(1.45, 5.2, 7), pineMat = mat(0x214d3c, 0.95);
 const pineInst = new THREE.InstancedMesh(pineGeo, pineMat, 360);
-for (let i = 0; i < 360; i++) {
-  const sample = mountainRouteSamples[(i * 17) % mountainRouteSamples.length], side = i % 2 ? 1 : -1;
+let pineI=0;
+for(let i=0;i<360;i++){
+  const sample=mountainRouteSamples[(i*17)%mountainRouteSamples.length],side=i%2?1:-1;
   const rawX=sample.x+side*(30+(i%9)*5.5)+Math.sin(i*1.7)*8;
   const z=sample.z+Math.cos(i*0.73)*28,x=placeClearOfRoads(rawX,z,2.6,side,10,18);
   if(x===null){continue;}
   const y=Math.max(0,sample.y-7-(i%6)*2);
   dummy.position.set(x, y + 2.6, z);
   const sc = 0.7 + (i % 6) * 0.11; dummy.scale.set(sc, sc, sc); dummy.rotation.set(0, i * 0.31, 0);
-  dummy.updateMatrix(); pineInst.setMatrixAt(i, dummy.matrix);
+  dummy.updateMatrix();pineInst.setMatrixAt(pineI++,dummy.matrix);
 }
-pineInst.castShadow = true; scene.add(pineInst);
+pineInst.count=pineI;pineInst.castShadow=true;scene.add(pineInst);
 
 // Vermilion shrine gates, viewpoints and mountain-road lookouts.
 const vermilion = mat(0xb63e32, 0.58);
@@ -1033,6 +1047,7 @@ function createTrafficCar(spec){
   putTrim(0,.35,2.23,1.15,.12,.18);
   putTrim(0,1.32,1.72,1.15,.06,.34);
   for(const s of [-1,1])putTrim(s*.48,1.22,1.63,.07,.22,.08);
+  trimBatch.count=ti;
   root.add(trimBatch);
   // Lenses and rear light bars are separate instanced batches, not painted squares.
   const headLights=new THREE.InstancedMesh(unitBoxGeo,frontLampMat,2),tailLights=new THREE.InstancedMesh(unitBoxGeo,rearLampMat,2);
@@ -1199,11 +1214,22 @@ function rebuildCar() {
   $('driftScore').textContent = '0 PTS';
 }
 
-$('start').onclick = () => {
-  initAudio();
-  $('garage').classList.add('off');
-  started = true;
-  rebuildCar();
+$('start').onclick=()=>{
+  try{
+    $('startupStatus').textContent='STARTING ENGINE…';
+    initAudio();
+    rebuildCar();
+    started=true;
+    $('garage').classList.add('off');
+    window.__VDRIVE_STATUS='DRIVING';
+  }catch(err){
+    started=false;
+    $('garage').classList.remove('off');
+    const message=String(err&&err.message||err);
+    $('startupStatus').textContent='START FAILED · '+message;
+    window.__VDRIVE_ERRORS.push('START: '+message);
+    console.error('V-GAMEING DRIVE start failed',err);
+  }
 };
 $('garageBtn').onclick = () => {
   $('garage').classList.remove('off');
@@ -1555,6 +1581,9 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+window.__VDRIVE_READY=true;
+window.__VDRIVE_STATUS='READY';
+$('startupStatus').textContent='ENGINE READY · 10 VEHICLES · JAPAN OPEN WORLD';
 animate();
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
