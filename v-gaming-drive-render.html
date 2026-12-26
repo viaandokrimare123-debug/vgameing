@@ -575,29 +575,40 @@ scene.add(trunkInst); scene.add(crownInst);
 const vendingRed = mat(0xb83545, 0.38, 0.2), vendingBlue = mat(0x286b9c, 0.38, 0.2);
 const vendingGlass = new THREE.MeshStandardMaterial({ color: 0xb9e7ed, emissive: 0x5aaec2, emissiveIntensity: 0.38, roughness: 0.25 });
 const signWhite = mat(0xf0eee2, 0.75);
-function addVendingMachine(x, z, colorMat) {
-  box(scene, 1, 1.9, 0.62, colorMat, x, 0.95, z, false);
-  box(scene, 0.68, 1.18, 0.035, vendingGlass, x, 1.15, z - 0.325, false);
-  box(scene, 0.7, 0.16, 0.04, signWhite, x, 1.7, z - 0.35, false);
-  box(scene, 0.18, 0.16, 0.04, mat(0x54d58a), x + 0.3, 0.35, z - 0.36, false);
+const vendingRed=mat(0xb83545,0.38,0.2),vendingBlue=mat(0x286b9c,0.38,0.2);
+const vendingGlass=new THREE.MeshStandardMaterial({color:0xb9e7ed,emissive:0x5aaec2,emissiveIntensity:0.38,roughness:0.25});
+const signWhite=mat(0xf0eee2,0.75);
+const vendingLocations={red:[],blue:[]};
+function addVendingMachine(x,z,colorMat){vendingLocations[colorMat===vendingRed?'red':'blue'].push({x,z});}
+for(let i=0;i<55;i++){const z=-i*145-90;addVendingMachine(-17.4,z,i%2?vendingBlue:vendingRed);if(i%2===0)addVendingMachine(17.4,z-45,vendingBlue);}
+function renderVendingBatch(items,material){
+  if(!items.length)return;
+  const shell=new THREE.InstancedMesh(unitBoxGeo,material,items.length),windows=new THREE.InstancedMesh(unitBoxGeo,vendingGlass,items.length);
+  const headers=new THREE.InstancedMesh(unitBoxGeo,signWhite,items.length),buttons=new THREE.InstancedMesh(unitBoxGeo,mat(0x54d58a,0.5),items.length);
+  const d=new THREE.Object3D();
+  items.forEach((p,i)=>{
+    d.position.set(p.x,0.95,p.z);d.scale.set(1,1.9,0.62);d.updateMatrix();shell.setMatrixAt(i,d.matrix);
+    d.position.set(p.x,1.15,p.z-0.325);d.scale.set(0.68,1.18,0.035);d.updateMatrix();windows.setMatrixAt(i,d.matrix);
+    d.position.set(p.x,1.7,p.z-0.35);d.scale.set(0.7,0.16,0.04);d.updateMatrix();headers.setMatrixAt(i,d.matrix);
+    d.position.set(p.x+0.3,0.35,p.z-0.36);d.scale.set(0.18,0.16,0.04);d.updateMatrix();buttons.setMatrixAt(i,d.matrix);
+  });
+  scene.add(shell,windows,headers,buttons);
 }
-for (let i = 0; i < 55; i++) {
-  const z = -i * 150 - 90;
-  addVendingMachine(-17.4, z, i % 2 ? vendingBlue : vendingRed);
-  if (i % 2 === 0) addVendingMachine(17.4, z - 45, vendingBlue);
+renderVendingBatch(vendingLocations.red,vendingRed);renderVendingBatch(vendingLocations.blue,vendingBlue);
+const bulbMat=new THREE.MeshStandardMaterial({color:0xfff1c7,emissive:0xffd88b,emissiveIntensity:0.7});
+const lanternMat=new THREE.MeshStandardMaterial({color:0xe8b35d,emissive:0xff9f43,emissiveIntensity:0.32});
+const lampPosts=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09,0.12,7.2,6),chrome,276);
+const lampArms=new THREE.InstancedMesh(unitBoxGeo,chrome,276),lampBulbs=new THREE.InstancedMesh(unitBoxGeo,bulbMat,276);
+const lanterns=new THREE.InstancedMesh(unitBoxGeo,lanternMat,70),lanternCaps=new THREE.InstancedMesh(unitBoxGeo,railMat,70);
+const lampDmy=new THREE.Object3D();let lampI=0,lanternI=0;
+for(let i=0;i<138;i++)for(const side of [-1,1]){
+  const x=side*15,z=-i*58-18;
+  lampDmy.position.set(x,3.6,z);lampDmy.scale.set(1,1,1);lampDmy.updateMatrix();lampPosts.setMatrixAt(lampI,lampDmy.matrix);
+  lampDmy.position.set(x+(side<0?0.9:-0.9),7.1,z);lampDmy.scale.set(2,0.12,0.12);lampDmy.updateMatrix();lampArms.setMatrixAt(lampI,lampDmy.matrix);
+  lampDmy.position.set(x+(side<0?1.7:-1.7),7,z);lampDmy.scale.set(0.68,0.16,0.4);lampDmy.updateMatrix();lampBulbs.setMatrixAt(lampI,lampDmy.matrix);lampI++;
+  if(i%4===0){lampDmy.position.set(side*22.2,0.55,z-12);lampDmy.scale.set(0.45,1.05,0.45);lampDmy.updateMatrix();lanterns.setMatrixAt(lanternI,lampDmy.matrix);lampDmy.position.set(side*22.2,1.12,z-12);lampDmy.scale.set(0.6,0.12,0.6);lampDmy.updateMatrix();lanternCaps.setMatrixAt(lanternI,lampDmy.matrix);lanternI++;}
 }
-const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff1c7, emissive: 0xffd88b, emissiveIntensity: 0.7 });
-const lanternMat = new THREE.MeshStandardMaterial({ color: 0xe8b35d, emissive: 0xff9f43, emissiveIntensity: 0.32 });
-for (let i = 0; i < 138; i++) for (const side of [-1, 1]) {
-  const x = side * 15, z = -i * 58 - 18;
-  cylinder(scene, 0.09, 0.12, 7.2, chrome, x, 3.6, z, 6, false);
-  box(scene, 2, 0.12, 0.12, chrome, x + (side < 0 ? 0.9 : -0.9), 7.1, z, false);
-  box(scene, 0.68, 0.16, 0.4, bulbMat, x + (side < 0 ? 1.7 : -1.7), 7, z, false);
-  if (i % 4 === 0) {
-    box(scene, 0.45, 1.05, 0.45, lanternMat, side * 22.2, 0.55, z - 12, false);
-    box(scene, 0.6, 0.12, 0.6, railMat, side * 22.2, 1.12, z - 12, false);
-  }
-}
+scene.add(lampPosts,lampArms,lampBulbs,lanterns,lanternCaps);
 function addRegionSign(x, z, english, japanese) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 160;
   const ctx = c.getContext('2d'); ctx.fillStyle = '#102336'; ctx.fillRect(0, 0, 512, 160);
@@ -633,38 +644,27 @@ for (let i = 0; i < 3; i++) {
 }
 
 // Build smooth driveable ribbon roads with center markings, edge rails and reflectors.
-function buildScenicRoad(controlPoints, width, railMaterial) {
-  const curve = new THREE.CatmullRomCurve3(controlPoints.map(p => new THREE.Vector3(p[0], p[1], p[2])));
-  const samples = curve.getSpacedPoints(360), positions = [], uvs = [], indices = [];
-  for (let i = 0; i < samples.length; i++) {
-    const tangent = curve.getTangentAt(i / (samples.length - 1)).normalize();
-    const side = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
-    const left = samples[i].clone().addScaledVector(side, width * 0.5);
-    const right = samples[i].clone().addScaledVector(side, -width * 0.5);
-    positions.push(left.x, left.y, left.z, right.x, right.y, right.z);
-    uvs.push(0, i / 16, 1, i / 16);
-    if (i < samples.length - 1) { const n = i * 2; indices.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); }
+function buildScenicRoad(controlPoints,width,railMaterial){
+  const curve=new THREE.CatmullRomCurve3(controlPoints.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+  const samples=curve.getSpacedPoints(360),positions=[],uvs=[],indices=[];
+  for(let i=0;i<samples.length;i++){
+    const tangent=curve.getTangentAt(i/(samples.length-1)).normalize(),side=new THREE.Vector3(-tangent.z,0,tangent.x).normalize();
+    const left=samples[i].clone().addScaledVector(side,width*0.5),right=samples[i].clone().addScaledVector(side,-width*0.5);
+    positions.push(left.x,left.y,left.z,right.x,right.y,right.z);uvs.push(0,i/16,1,i/16);
+    if(i<samples.length-1){const n=i*2;indices.push(n,n+1,n+2,n+1,n+3,n+2);}
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); geo.setIndex(indices); geo.computeVertexNormals();
-  const roadMat = asphalt.clone();
-  roadMat.map = asphalt.map.clone(); roadMat.map.repeat.set(1, 3); roadMat.map.needsUpdate = true;
-  roadMat.side = THREE.DoubleSide;
-  const roadMesh = new THREE.Mesh(geo, roadMat); roadMesh.receiveShadow = true; scene.add(roadMesh);
-  for (let i = 0; i < samples.length; i += 3) {
-    const p = samples[i], tangent = curve.getTangentAt(i / (samples.length - 1)).normalize();
-    const side = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize(), yaw = Math.atan2(tangent.x, tangent.z);
-    for (const edge of [-1, 1]) {
-      const rx = p.x + side.x * edge * (width * 0.5 + 0.7), rz = p.z + side.z * edge * (width * 0.5 + 0.7);
-      box(scene, 0.26, 0.68, 5.8, railMaterial, rx, p.y + 0.55, rz, false).rotation.y = yaw;
-    }
-    if (i % 9 === 0) box(scene, 0.16, 0.025, 5.5, white, p.x, p.y + 0.03, p.z, false).rotation.y = yaw;
-    if (i % 15 === 0) for (const edge of [-1, 1]) {
-      const post = box(scene, 0.16, 0.9, 0.16, mat(0xe8e2d0, 0.55), p.x + side.x * edge * (width * 0.5 + 1.5), p.y + 0.45, p.z + side.z * edge * (width * 0.5 + 1.5), false);
-      post.rotation.y = yaw;
-    }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();
+  const roadMat=asphalt.clone();roadMat.map=asphalt.map.clone();roadMat.map.repeat.set(1,3);roadMat.map.needsUpdate=true;roadMat.side=THREE.DoubleSide;
+  const roadMesh=new THREE.Mesh(geo,roadMat);roadMesh.receiveShadow=true;scene.add(roadMesh);
+  const rails=new THREE.InstancedMesh(unitBoxGeo,railMaterial,240),marks=new THREE.InstancedMesh(unitBoxGeo,white,80),posts=new THREE.InstancedMesh(unitBoxGeo,signWhite,48);
+  const d=new THREE.Object3D();let ri=0,mi=0,pi=0;
+  for(let i=0;i<samples.length;i+=3){
+    const p=samples[i],t=curve.getTangentAt(i/(samples.length-1)).normalize(),side=new THREE.Vector3(-t.z,0,t.x).normalize(),yaw=Math.atan2(t.x,t.z);
+    for(const edge of [-1,1]){d.position.set(p.x+side.x*edge*(width*0.5+0.7),p.y+0.55,p.z+side.z*edge*(width*0.5+0.7));d.rotation.set(0,yaw,0);d.scale.set(0.26,0.68,5.8);d.updateMatrix();rails.setMatrixAt(ri++,d.matrix);}
+    if(i%9===0){d.position.set(p.x,p.y+0.03,p.z);d.rotation.set(0,yaw,0);d.scale.set(0.16,0.025,5.5);d.updateMatrix();marks.setMatrixAt(mi++,d.matrix);}
+    if(i%15===0)for(const edge of [-1,1]){d.position.set(p.x+side.x*edge*(width*0.5+1.5),p.y+0.45,p.z+side.z*edge*(width*0.5+1.5));d.rotation.set(0,yaw,0);d.scale.set(0.16,0.9,0.16);d.updateMatrix();posts.setMatrixAt(pi++,d.matrix);}
   }
+  rails.count=ri;marks.count=mi;posts.count=pi;scene.add(rails,marks,posts);
   return samples;
 }
 const kyotoRouteSamples = buildScenicRoad([
