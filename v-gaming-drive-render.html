@@ -78,7 +78,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 .touch button{width:55px;height:55px;border:1px solid #ffffff45;border-radius:50%;background:#081523bb;color:#fff;font-size:18px;touch-action:none}
 @media(max-width:860px){.cars{grid-template-columns:repeat(3,1fr)}}
 .mapOverlay{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,7,13,.88);backdrop-filter:blur(14px)}
-.mapOverlay.open{display:flex}.mapPanel{width:min(1120px,96vw);max-height:92vh;padding:18px;border:1px solid #8ce9dc66;border-radius:20px;background:linear-gradient(145deg,#132333f5,#07111df7);box-shadow:0 28px 100px #000c}.mapHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.mapHead strong{font-size:15px;letter-spacing:.16em;color:#8cf3e8}.mapHead small{display:block;color:#a7b9c9;font-size:10px;margin-top:5px}.mapHead button{border:1px solid #ffffff33;background:#ffffff10;color:#fff;border-radius:9px;padding:9px 14px;cursor:pointer}.mapCanvasWrap{overflow:hidden;border-radius:13px;border:1px solid #ffffff24;background:#122a31}.mapCanvasWrap canvas{width:100%;height:auto;max-height:68vh;object-fit:contain}.mapLegend{display:flex;gap:18px;flex-wrap:wrap;color:#b7c8d4;font-size:10px;padding-top:11px}.mapLegend span:before{content:"";display:inline-block;width:16px;height:4px;border-radius:4px;background:#fff;margin:0 7px 2px 0}.mapLegend .mountain:before{background:#e6b76e}.mapLegend .kyoto:before{background:#dc7c6e}.mapLegend .player:before{width:9px;height:9px;border-radius:50%;background:#d8ff69}
+.mapOverlay.open{display:flex}.mapPanel{width:min(1120px,96vw);max-height:92vh;padding:18px;border:1px solid #8ce9dc66;border-radius:20px;background:linear-gradient(145deg,#132333f5,#07111df7);box-shadow:0 28px 100px #000c}.mapHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.mapHead strong{font-size:15px;letter-spacing:.16em;color:#8cf3e8}.mapHead small{display:block;color:#a7b9c9;font-size:10px;margin-top:5px}.mapHead button{border:1px solid #ffffff33;background:#ffffff10;color:#fff;border-radius:9px;padding:9px 14px;cursor:pointer}.mapCanvasWrap{overflow:hidden;border-radius:13px;border:1px solid #ffffff24;background:#122a31}.mapCanvasWrap canvas{width:100%;height:auto;max-height:76vh;object-fit:contain}.mapLegend{display:flex;gap:18px;flex-wrap:wrap;color:#b7c8d4;font-size:10px;padding-top:11px}.mapLegend span:before{content:"";display:inline-block;width:16px;height:4px;border-radius:4px;background:#fff;margin:0 7px 2px 0}.mapLegend .mountain:before{background:#e6b76e}.mapLegend .kyoto:before{background:#dc7c6e}.mapLegend .player:before{width:9px;height:9px;border-radius:50%;background:#d8ff69}
 @media(max-width:700px){.top{top:12px;left:13px;right:13px}.brand b{font-size:19px}.help{display:none}.hud{left:12px;bottom:12px;gap:7px}.speed{width:105px;height:105px}.speed strong{font-size:38px}.readout{min-width:82px;padding:7px 9px}.controls{right:12px;bottom:130px;flex-direction:column}.control{padding:9px 11px;font-size:9px}.cars{grid-template-columns:1fr}.panel{max-height:92vh;overflow:auto}.touch{display:flex}.pill{font-size:8px}#renderDrawer{right:12px;bottom:240px;width:265px}}
 </style>
 </head>
@@ -165,7 +165,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
   <button data-key="ArrowRight">▶</button>
 </div>
 
-<div class="mapOverlay" id="mapOverlay"><section class="mapPanel"><div class="mapHead"><div><strong>JAPAN OPEN WORLD MAP</strong><small id="mapLocation">TOKYO BAY · COASTAL RING</small></div><button id="mapClose">CLOSE · TAB</button></div><div class="mapCanvasWrap"><canvas id="worldMap" width="1100" height="700"></canvas></div><div class="mapLegend"><span>Main highway</span><span class="mountain">Hakone mountain pass</span><span class="kyoto">Kyoto scenic route</span><span class="player">Your car</span></div></section></div>
+<div class="mapOverlay" id="mapOverlay"><section class="mapPanel"><div class="mapHead"><div><strong>JAPAN OPEN WORLD MAP</strong><small id="mapLocation">TOKYO BAY · COASTAL RING</small></div><button id="mapClose">CLOSE · TAB</button></div><div class="mapCanvasWrap"><canvas id="worldMap" width="1500" height="960"></canvas></div><div class="mapLegend"><span>Main highway</span><span class="mountain">Hakone mountain pass</span><span class="kyoto">Kyoto scenic route</span><span class="player">Your car</span></div></section></div>
 
 <div class="garage" id="garage">
   <div class="panel">
@@ -880,7 +880,7 @@ function createCar(spec, isPlayer = false) {
 
 let car = createCar(cars[selected], true);
 scene.add(car);
-car.position.set(2.1, 0, 12);
+car.position.set(2.1, 0.04, 12);
 
 // Two-Way Highway Traffic
 const traffic = [];
@@ -1011,7 +1011,9 @@ function regionName(x, z) {
   if (z > -820) return 'TOKYO · CITY RING';
   if (z > -1500) return 'YOKOHAMA · WATERFRONT';
   if (x > 15 && z > -3400) return 'HAKONE · MOUNTAIN PASS';
-  if (z <= -3400) return 'MT. FUJI · SKYLINE ROUTE';
+  if(z<=-7200)return 'NORTHERN FOREST · CIRCUIT';
+  if(z<=-4700)return 'OSAKA · COASTAL LOOP';
+  if(z<=-3400)return 'MT. FUJI · SKYLINE ROUTE';
   return 'JAPAN · OPEN HIGHWAY';
 }
 let mapOpen = false;
@@ -1031,22 +1033,26 @@ function drawWorldMap() {
   for (let i = 0; i < 12; i++) {
     ctx.beginPath(); ctx.ellipse(760 + (i % 3) * 68, 80 + i * 48, 155, 72, -0.3, 0, Math.PI * 2); ctx.fill();
   }
-  const project = p => ({ x: 520 + p.x * 2.65, y: 42 + (-p.z / 4600) * 620 });
+  const project=p=>({x:750+p.x*3.25,y:42+(-p.z/8200)*860});
   const strokeRoute = (pts, color, width) => {
     ctx.beginPath();
     pts.forEach((p, i) => { const q = project(p); if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y); });
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
   };
-  strokeRoute([{x:0,z:35},{x:0,z:-4540}], '#d7d1b9', 17);
-  strokeRoute([{x:0,z:35},{x:0,z:-4540}], '#6c7371', 12);
-  strokeRoute(mountainRouteSamples, '#efbd70', 12);
-  strokeRoute(kyotoRouteSamples, '#dc8577', 11);
+  strokeRoute([{x:0,z:35},{x:0,z:-8100}],'#d7d1b9',17);
+  strokeRoute([{x:0,z:35},{x:0,z:-8100}],'#6c7371',12);
+  strokeRoute(mountainRouteSamples,'#efbd70',12);
+  strokeRoute(kyotoRouteSamples,'#dc8577',11);
+  strokeRoute(osakaRouteSamples,'#6dd6c5',11);
+  strokeRoute(forestRouteSamples,'#c2a7ee',11);
   const places = [
     {x:0,z:-170,n:'TOKYO',c:'#f3e6bd'},
     {x:0,z:-690,n:'YOKOHAMA',c:'#f3e6bd'},
     {x:-55,z:-920,n:'KYOTO',c:'#ffc3ad'},
     {x:72,z:-1750,n:'HAKONE',c:'#ffe0a1'},
-    {x:35,z:-3780,n:'MT. FUJI',c:'#f5f0df'}
+    {x:35,z:-3780,n:'MT. FUJI',c:'#f5f0df'},
+    {x:-58,z:-5250,n:'OSAKA COAST',c:'#93e8db'},
+    {x:62,z:-6900,n:'FOREST CIRCUIT',c:'#d2c1f5'}
   ];
   ctx.font = 'bold 19px system-ui'; ctx.textAlign = 'left';
   places.forEach(p => { const q = project(p); ctx.fillStyle = p.c; ctx.fillText(p.n, q.x + 18, q.y - 12); ctx.beginPath(); ctx.arc(q.x,q.y,5,0,Math.PI*2); ctx.fill(); });
@@ -1167,16 +1173,16 @@ function animate() {
 
     // Progressive steering and a bicycle-model yaw response.
     const targetSteer = (left ? 1 : 0) - (right ? 1 : 0);
-    steer = smooth(steer, targetSteer, dt * (Math.abs(speed) > 30 ? 9.5 : 14));
-    const speedFactor = Math.min(Math.abs(speed) / 62, 1);
-    const steerAngle = steer * 0.58 * (1 - 0.36 * speedFactor);
+    steer=smooth(steer,targetSteer,dt*18);
+    const speedFactor=Math.min(Math.abs(speed)/52,1);
+    const steerAngle=steer*0.49*(1-0.38*speedFactor);
     car.userData.frontPivots.forEach(p => { p.rotation.y = steerAngle; });
 
-    const wheelBase = 2.58;
-    const rearGrip = hand ? 1.05 : 5.2 * spec.grip;
-    yawRate = THREE.MathUtils.clamp((speed / wheelBase) * Math.tan(steerAngle) * (hand ? 1.12 : 0.98), -1.75, 1.75);
-    lateralVelocity += (yawRate * speed - lateralVelocity * rearGrip) * dt;
-    lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -Math.max(4, Math.abs(speed) * 0.48), Math.max(4, Math.abs(speed) * 0.48));
+    const wheelBase=2.72;
+    yawRate=THREE.MathUtils.clamp((speed/wheelBase)*Math.tan(steerAngle)*(hand?1.05:0.92),-1.35,1.35);
+    const lateralTarget=-targetSteer*Math.abs(speed)*(hand&&Math.abs(speed)>8?0.11:0.018);
+    lateralVelocity=smooth(lateralVelocity,lateralTarget,dt*(hand?2.8:8.5*spec.grip));
+    lateralVelocity=THREE.MathUtils.clamp(lateralVelocity,-Math.max(2,Math.abs(speed)*0.2),Math.max(2,Math.abs(speed)*0.2));
     heading += yawRate * dt;
 
     const slipAngle = Math.atan2(lateralVelocity, Math.max(2, Math.abs(speed)));
@@ -1188,15 +1194,9 @@ function animate() {
     const nx = car.position.x + worldVX * dt;
     const nz = car.position.z + worldVZ * dt;
 
-    if (!collides(nx, nz) && Math.abs(nx) < 142 && nz < 75 && nz > -4520) {
-      car.position.x = nx;
-      car.position.z = nz;
-      distanceMeters += Math.hypot(worldVX, worldVZ) * dt;
-    } else {
-      speed *= -0.16;
-      lateralVelocity *= 0.18;
-      currentDriftCombo = 0;
-    }
+    const nextRoad=getRoadSurface(nx,nz);
+    if(!collides(nx,nz)&&nextRoad&&Math.abs(nx)<165&&nz<75&&nz>WORLD_END_Z-20){car.position.x=nx;car.position.z=nz;distanceMeters+=Math.hypot(worldVX,worldVZ)*dt;}
+    else{speed*=nextRoad?-0.08:0.86;lateralVelocity*=0.3;currentDriftCombo=0;}
 
     if (isDrifting) {
       currentDriftCombo += Math.round(Math.abs(speed) * Math.abs(slipAngle) * dt * 85);
@@ -1225,7 +1225,8 @@ function animate() {
     car.rotation.y = heading;
     car.rotation.z = smooth(car.rotation.z, targetRoll, dt * 5.5);
     car.rotation.x = smooth(car.rotation.x, targetPitch, dt * 4.0);
-    car.position.y = smooth(car.position.y, routeHeightAt(car.position.x, car.position.z) + 0.04, dt * 8) + Math.sin(performance.now() * 0.012) * Math.min(Math.abs(speed) / 1400, 0.015);
+    const surfaceNow=getRoadSurface(car.position.x,car.position.z),roadY=surfaceNow?surfaceNow.height:0;
+    car.position.y=smooth(car.position.y,roadY+0.04,dt*12)+Math.sin(performance.now()*0.012)*Math.min(Math.abs(speed)/1800,0.012);
     car.userData.wheels.forEach(w => { w.rotation.x -= speed * dt * 2.1; });
 
     // Traffic AI: detect slower vehicles and the player, change lane when safe, otherwise brake.
