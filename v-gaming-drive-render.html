@@ -335,7 +335,13 @@ function createSkyTexture(sunset=false){
  x.fillStyle=radial;x.fillRect(sx-200,sy-200,400,400);
  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;return t;
 }
-const skyDay=createSkyTexture(false),skySunset=createSkyTexture(true);scene.background=skyDay;
+const skyDay=createSkyTexture(false),skySunset=createSkyTexture(true);scene.background=skyDay;skyDome.material.map=skyDomeDayMap;
+const skyDomeDayMap=skyDay.clone(),skyDomeSunsetMap=skySunset.clone();
+skyDomeDayMap.mapping=THREE.UVMapping;skyDomeSunsetMap.mapping=THREE.UVMapping;
+skyDomeDayMap.needsUpdate=true;skyDomeSunsetMap.needsUpdate=true;
+const skyDomeMaterial=new THREE.MeshBasicMaterial({map:skyDomeDayMap,side:THREE.BackSide,depthWrite:false,fog:false});
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(1,40,24),skyDomeMaterial);
+skyDome.frustumCulled=false;skyDome.renderOrder=-1000;scene.add(skyDome);
 
 const hemiLight = new THREE.HemisphereLight(0xd9efff, 0x47515b, 2.0);
 scene.add(hemiLight);
@@ -609,7 +615,7 @@ function createBuilding(x,z,w,h,d,seed){
 const railMat=mat(0x89969b,0.34,0.68),signWhite=mat(0xf0eee2,0.75);
 function mainBarrierOpen(side,z){return (side<0&&z<-330&&z>-610)||(side>0&&z<-720&&z>-960);}
 const highwayRails=new THREE.InstancedMesh(unitBoxGeo,railMat,460),highwayRailLower=new THREE.InstancedMesh(unitBoxGeo,mat(0x46535d,.55,.18),460);
-const highwayRailPosts=new THREE.InstancedMesh(unitBoxGeo,concrete,3300),highwayRailReflectors=new THREE.InstancedMesh(unitBoxGeo,new THREE.MeshStandardMaterial({color:0xffd166,emissive:0xd99b30,emissiveIntensity:.55,roughness:.25}),1500);
+const highwayRailPosts=new THREE.InstancedMesh(unitBoxGeo,concrete,3300),highwayRailReflectors=new THREE.InstancedMesh(unitBoxGeo,new THREE.MeshStandardMaterial({color:0xffbd3f,emissive:0xff7b12,emissiveIntensity:2.4,roughness:.22,toneMapped:false}),1500);
 const railDummy=new THREE.Object3D();let railI=0,railLowerI=0,railPostI=0,railReflectorI=0;
 for(const side of [-1,1]){
  for(let z=-24;z>-8100;z-=38){
@@ -620,7 +626,7 @@ for(const side of [-1,1]){
  for(let z=-24;z>-8100;z-=5.4){
   if(mainBarrierOpen(side,z))continue;
   railDummy.position.set(side*20.7,.49,z);railDummy.scale.set(.24,.98,.34);railDummy.updateMatrix();highwayRailPosts.setMatrixAt(railPostI++,railDummy.matrix);
-  if(Math.floor(Math.abs(z)/21)%2===0){railDummy.position.set(side*20.80,.82,z);railDummy.scale.set(.18,.27,.10);railDummy.updateMatrix();highwayRailReflectors.setMatrixAt(railReflectorI++,railDummy.matrix);}
+  if(Math.floor(Math.abs(z)/16.2)%2===0){railDummy.position.set(side*20.53,.82,z);railDummy.scale.set(.09,.30,.22);railDummy.updateMatrix();highwayRailReflectors.setMatrixAt(railReflectorI++,railDummy.matrix);}
  }
 }
 highwayRails.count=railI;highwayRailLower.count=railLowerI;highwayRailPosts.count=railPostI;highwayRailReflectors.count=railReflectorI;
@@ -880,6 +886,9 @@ for(let i=0;i<12;i++){
  for(const side of [-1,1])placeMountainAwayFromRoads(p.x+n.x*120*side,p.z+n.z*120*side,r,82+(i%4)*24,i+13,n.x*side,n.z*side);
 }
 placeMountainAwayFromRoads(330,-3880,170,300,4,0,1);
+// Near-start skyline ridge: visible from the Tokyo ring but well beyond the Kyoto junction safety envelope.
+placeMountainAwayFromRoads(-112,-360,48,118,63,-1,0);
+placeMountainAwayFromRoads(112,-360,48,118,64,1,0);
 // Gentle foothills frame the Tokyo/Yokohama skyline, kept well outside every driveable corridor.
 for(let i=0;i<9;i++){
  const z=-180-i*420;
@@ -1240,7 +1249,7 @@ let isSunset = false;
 function toggleAtmosphere() {
   isSunset = !isSunset;
   if (isSunset) {
-    scene.background=skySunset;
+    scene.background=skySunset;skyDome.material.map=skyDomeSunsetMap;
     scene.fog.color.setHex(0x2a1b3d);
     hemiLight.color.setHex(0xff8fa3);
     hemiLight.groundColor.setHex(0x1f1633);
@@ -1629,6 +1638,7 @@ function animate() {
   camera.fov = smooth(camera.fov, targetFov, dt * 5);
   camera.updateProjectionMatrix();
 
+  skyDome.position.copy(camera.position);skyDome.scale.setScalar(Math.max(100,Math.min(600,camera.far-12)));
   if(mapOpen&&now-mapLastDraw>160){drawWorldMap('worldMap');mapLastDraw=now;}
   if(now-miniMapLastDraw>320){drawWorldMap('miniMap');miniMapLastDraw=now;}
   $('regionPill').textContent = regionName(car.position.x, car.position.z);
