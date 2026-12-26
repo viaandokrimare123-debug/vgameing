@@ -1,4 +1,4 @@
-const VERSION = "vgameing-pwa-v12-reports";
+const VERSION = "vgameing-pwa-v13-friend-controls";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
@@ -17,7 +17,8 @@ const APP_FILES = [
   "./assets/pwa-icon.svg",
   "./assets/vgameing-logo.svg",
   "./boss-fight.js",
-  "./avatars.js"
+  "./avatars.js",
+  "./presence.js"
 ].map(path => new URL(path, SCOPE_URL).href);
 
 self.addEventListener("install", event => {
