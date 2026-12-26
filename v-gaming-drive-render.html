@@ -531,81 +531,12 @@ function createBuilding(x,z,w,h,d,seed){
   worldLODs.push(lod);buildingMeshes.push(lod);
 }
 
-for (const side of [-1, 1]) for (let i = 0; i < 42; i++) {
-  const z = -i * 43 - 24;
-  const w = 10 + ((i * 7 + (side > 0 ? 5 : 0)) % 15);
-  const h = i < 22 ? 24 + ((i * 17) % 76) : i < 42 ? 16 + ((i * 11) % 38) : 10 + ((i * 13) % 30);
-  const d = 14 + ((i * 5) % 13), x = side * (37 + w / 2);
-  createBuilding(x, z, w, h, d, i + (side > 0 ? 3 : 0)); addObstacle(x, z, w + 1, d + 1);
-}
-
 // Guardrails leave junction openings for both scenic routes.
 const railMat = mat(0x89969b, 0.38, 0.58);
 const highwayRails=new THREE.InstancedMesh(unitBoxGeo,railMat,430), railDummy=new THREE.Object3D();let railI=0;
 for(const side of [-1,1])for(let z=-24;z>-8100;z-=38){const kyotoGap=side<0&&z<-330&&z>-610,hakoneGap=side>0&&z<-720&&z>-960;if(kyotoGap||hakoneGap)continue;railDummy.position.set(side*20.7,0.55,z);railDummy.scale.set(0.34,0.72,36);railDummy.updateMatrix();highwayRails.setMatrixAt(railI++,railDummy.matrix);}
 highwayRails.count=railI;scene.add(highwayRails);
 
-// Instanced roadside trees keep the expanded world efficient.
-const treeCount = 760;
-const trunkGeo = new THREE.CylinderGeometry(0.22, 0.34, 2.9, 7);
-const crownGeo = new THREE.IcosahedronGeometry(1.6, 1);
-const trunkInst = new THREE.InstancedMesh(trunkGeo, trunk, treeCount);
-const crownInst = new THREE.InstancedMesh(crownGeo, leaf, treeCount);
-trunkInst.castShadow = true; crownInst.castShadow = true;
-const dummy = new THREE.Object3D();
-let tIdx = 0;
-function addDetailedTreeLOD(x,z,s){
-  const lod=new THREE.LOD(),high=new THREE.Group(),low=new THREE.Group();
-  cylinder(high,0.22,0.34,2.9*s,trunk,0,1.45*s,0,7,false);
-  for(let k=0;k<3;k++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3*s,1),leaf);crown.position.set((k-1)*0.5*s,(2.5+k*0.48)*s,(k%2)*0.28*s);high.add(crown);}
-  const simple=new THREE.Mesh(crownGeo,leaf);simple.position.y=2.5*s;simple.scale.setScalar(1.7*s);low.add(simple);
-  lod.addLevel(high,0);lod.addLevel(low,95);lod.position.set(x,0,z);scene.add(lod);worldLODs.push(lod);
-}
-for(let i=0;i<380;i++)for(const side of [-1,1]){
-  const x=side*(25+(i%4)*1.35),z=-i*21-(side<0?6:15),s=0.75+((i+(side>0?1:0))%4)*0.13;
-  if(i<24&&i%3===0){addDetailedTreeLOD(x,z,s);continue;}
-  dummy.position.set(x,1.45*s,z);dummy.scale.set(s,s,s);dummy.updateMatrix();trunkInst.setMatrixAt(tIdx,dummy.matrix);
-  dummy.position.set(x,3.15*s,z);dummy.scale.set(s,s*1.2,s);dummy.updateMatrix();crownInst.setMatrixAt(tIdx,dummy.matrix);
-  if(i%7===0)crownInst.setColorAt(tIdx,new THREE.Color(0xe8a6bf));tIdx++;
-}
-trunkInst.count=tIdx;crownInst.count=tIdx;
-scene.add(trunkInst); scene.add(crownInst);
-
-// Vending machines, street lamps, lanterns and signboards add Japanese roadside character.
-const vendingRed = mat(0xb83545, 0.38, 0.2), vendingBlue = mat(0x286b9c, 0.38, 0.2);
-const vendingGlass = new THREE.MeshStandardMaterial({ color: 0xb9e7ed, emissive: 0x5aaec2, emissiveIntensity: 0.38, roughness: 0.25 });
-const signWhite = mat(0xf0eee2, 0.75);
-const vendingLocations={red:[],blue:[]};
-function addVendingMachine(x,z,colorMat){vendingLocations[colorMat===vendingRed?'red':'blue'].push({x,z});}
-for(let i=0;i<55;i++){const z=-i*145-90;addVendingMachine(-17.4,z,i%2?vendingBlue:vendingRed);if(i%2===0)addVendingMachine(17.4,z-45,vendingBlue);}
-function renderVendingBatch(items,material){
-  if(!items.length)return;
-  const shell=new THREE.InstancedMesh(unitBoxGeo,material,items.length),windows=new THREE.InstancedMesh(unitBoxGeo,vendingGlass,items.length);
-  const headers=new THREE.InstancedMesh(unitBoxGeo,signWhite,items.length),buttons=new THREE.InstancedMesh(unitBoxGeo,mat(0x54d58a,0.5),items.length);
-  const d=new THREE.Object3D();
-  items.forEach((p,i)=>{
-    d.position.set(p.x,0.95,p.z);d.scale.set(1,1.9,0.62);d.updateMatrix();shell.setMatrixAt(i,d.matrix);
-    d.position.set(p.x,1.15,p.z-0.325);d.scale.set(0.68,1.18,0.035);d.updateMatrix();windows.setMatrixAt(i,d.matrix);
-    d.position.set(p.x,1.7,p.z-0.35);d.scale.set(0.7,0.16,0.04);d.updateMatrix();headers.setMatrixAt(i,d.matrix);
-    d.position.set(p.x+0.3,0.35,p.z-0.36);d.scale.set(0.18,0.16,0.04);d.updateMatrix();buttons.setMatrixAt(i,d.matrix);
-  });
-  scene.add(shell,windows,headers,buttons);
-}
-renderVendingBatch(vendingLocations.red,vendingRed);renderVendingBatch(vendingLocations.blue,vendingBlue);
-const bulbMat=new THREE.MeshStandardMaterial({color:0xfff1c7,emissive:0xffd88b,emissiveIntensity:0.7});
-const lanternMat=new THREE.MeshStandardMaterial({color:0xe8b35d,emissive:0xff9f43,emissiveIntensity:0.32});
-const lampPosts=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09,0.12,7.2,6),chrome,276);
-const lampArms=new THREE.InstancedMesh(unitBoxGeo,chrome,276),lampBulbs=new THREE.InstancedMesh(unitBoxGeo,bulbMat,276);
-const lanterns=new THREE.InstancedMesh(unitBoxGeo,lanternMat,70),lanternCaps=new THREE.InstancedMesh(unitBoxGeo,railMat,70);
-const lampDmy=new THREE.Object3D();let lampI=0,lanternI=0;
-for(let i=0;i<138;i++)for(const side of [-1,1]){
-  const x=side*15,z=-i*58-18;
-  lampDmy.position.set(x,3.6,z);lampDmy.scale.set(1,1,1);lampDmy.updateMatrix();lampPosts.setMatrixAt(lampI,lampDmy.matrix);
-  lampDmy.position.set(x+(side<0?0.9:-0.9),7.1,z);lampDmy.scale.set(2,0.12,0.12);lampDmy.updateMatrix();lampArms.setMatrixAt(lampI,lampDmy.matrix);
-  lampDmy.position.set(x+(side<0?1.7:-1.7),7,z);lampDmy.scale.set(0.68,0.16,0.4);lampDmy.updateMatrix();lampBulbs.setMatrixAt(lampI,lampDmy.matrix);lampI++;
-  if(i%4===0){lampDmy.position.set(side*22.2,0.55,z-12);lampDmy.scale.set(0.45,1.05,0.45);lampDmy.updateMatrix();lanterns.setMatrixAt(lanternI,lampDmy.matrix);lampDmy.position.set(side*22.2,1.12,z-12);lampDmy.scale.set(0.6,0.12,0.6);lampDmy.updateMatrix();lanternCaps.setMatrixAt(lanternI,lampDmy.matrix);lanternI++;}
-}
-scene.add(lampPosts,lampArms,lampBulbs,lanterns,lanternCaps);
 function addRegionSign(x, z, english, japanese) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 160;
   const ctx = c.getContext('2d'); ctx.fillStyle = '#102336'; ctx.fillRect(0, 0, 512, 160);
@@ -695,6 +626,114 @@ function getRoadSurface(x,z){
 }
 function routeHeightAt(x,z){const s=getRoadSurface(x,z);return s?s.height:0;}
 
+function nearestRoadDistance(x,z){
+  let best=Math.abs(x);
+  if(z<=40&&z>=WORLD_END_Z) best=Math.max(0,Math.abs(x)-13);
+  for(const road of driveRoads){
+    const pts=road.samples;
+    for(let i=0;i<pts.length-1;i++){
+      const a=pts[i],b=pts[i+1],dx=b.x-a.x,dz=b.z-a.z,len2=dx*dx+dz*dz;
+      const t=len2?THREE.MathUtils.clamp(((x-a.x)*dx+(z-a.z)*dz)/len2,0,1):0;
+      const px=a.x+dx*t,pz=a.z+dz*t;
+      best=Math.min(best,Math.hypot(x-px,z-pz)-road.width*0.5);
+    }
+  }
+  return best;
+}
+function isRoadClearOf(x,z,radius=1,margin=2.5){
+  if(z<=40&&z>=WORLD_END_Z&&Math.abs(x)<13+radius+margin)return false;
+  return nearestRoadDistance(x,z)>radius+margin;
+}
+function placeClearOfRoads(x,z,radius,side=1,step=8,maxSteps=14){
+  let px=x;
+  for(let n=0;n<=maxSteps;n++){
+    if(isRoadClearOf(px,z,radius,3))return px;
+    px+=side*step;
+  }
+  return null;
+}
+
+// City blocks are placed only after every driveable road is known.
+// Candidate buildings that intrude into any route's safety envelope are moved outward or omitted.
+for(const side of [-1,1])for(let i=0;i<42;i++){
+ const z=-i*43-24,w=10+((i*7+(side>0?5:0))%15);
+ const bh=i<22?24+((i*17)%76):i<42?16+((i*11)%38):10+((i*13)%30);
+ const d=14+((i*5)%13),baseX=side*(37+w/2),radius=Math.hypot(w/2,d/2)+1.5;
+ const x=placeClearOfRoads(baseX,z,radius,side,12,16);
+ if(x===null)continue;
+ createBuilding(x,z,w,bh,d,i+(side>0?3:0));
+ addObstacle(x,z,w+1,d+1);
+}
+// Rebuild the roadside tree rows after road layout is complete so no trunk or crown enters tarmac.
+const treeCount=760;
+const trunkGeo=new THREE.CylinderGeometry(0.22,0.34,2.9,7),crownGeo=new THREE.IcosahedronGeometry(1.6,1);
+const trunkInst=new THREE.InstancedMesh(trunkGeo,trunk,treeCount),crownInst=new THREE.InstancedMesh(crownGeo,leaf,treeCount);
+trunkInst.castShadow=true;crownInst.castShadow=true;
+const dummy=new THREE.Object3D();let tIdx=0;
+function addDetailedTreeLOD(x,z,s){
+ const lod=new THREE.LOD(),high=new THREE.Group(),low=new THREE.Group();
+ cylinder(high,0.22,0.34,2.9*s,trunk,0,1.45*s,0,7,false);
+ for(let k=0;k<3;k++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3*s,1),leaf);crown.position.set((k-1)*0.5*s,(2.5+k*0.48)*s,(k%2)*0.28*s);high.add(crown);}
+ const simple=new THREE.Mesh(crownGeo,leaf);simple.position.y=2.5*s;simple.scale.setScalar(1.7*s);low.add(simple);
+ lod.addLevel(high,0);lod.addLevel(low,95);lod.position.set(x,0,z);scene.add(lod);worldLODs.push(lod);
+}
+for(let i=0;i<380;i++)for(const side of [-1,1]){
+ const z=-i*21-(side<0?6:15),s=0.75+((i+(side>0?1:0))%4)*0.13;
+ const startX=side*(25+(i%4)*1.35),x=placeClearOfRoads(startX,z,2.6,side,9,16);
+ if(x===null)continue;
+ if(i<24&&i%3===0){addDetailedTreeLOD(x,z,s);continue;}
+ dummy.position.set(x,1.45*s,z);dummy.scale.set(s,s,s);dummy.updateMatrix();trunkInst.setMatrixAt(tIdx,dummy.matrix);
+ dummy.position.set(x,3.15*s,z);dummy.scale.set(s,s*1.2,s);dummy.updateMatrix();crownInst.setMatrixAt(tIdx,dummy.matrix);
+ if(i%7===0)crownInst.setColorAt(tIdx,new THREE.Color(0xe8a6bf));tIdx++;
+}
+trunkInst.count=tIdx;crownInst.count=tIdx;scene.add(trunkInst,crownInst);
+
+// Japanese roadside machines and lamps use the same road-clearance test as buildings and trees.
+// Vending machines, street lamps, lanterns and signboards add Japanese roadside character.
+const vendingRed = mat(0xb83545, 0.38, 0.2), vendingBlue = mat(0x286b9c, 0.38, 0.2);
+const vendingGlass = new THREE.MeshStandardMaterial({ color: 0xb9e7ed, emissive: 0x5aaec2, emissiveIntensity: 0.38, roughness: 0.25 });
+const signWhite = mat(0xf0eee2, 0.75);
+const vendingLocations={red:[],blue:[]};
+function addVendingMachine(x,z,colorMat){vendingLocations[colorMat===vendingRed?'red':'blue'].push({x,z});}
+for(let i=0;i<55;i++){
+ const z=-i*145-90;
+ if(isRoadClearOf(-27,z,1.1,3))addVendingMachine(-27,z,i%2?vendingBlue:vendingRed);
+ if(i%2===0&&isRoadClearOf(27,z-45,1.1,3))addVendingMachine(27,z-45,vendingBlue);
+}
+function renderVendingBatch(items,material){
+  if(!items.length)return;
+  const shell=new THREE.InstancedMesh(unitBoxGeo,material,items.length),windows=new THREE.InstancedMesh(unitBoxGeo,vendingGlass,items.length);
+  const headers=new THREE.InstancedMesh(unitBoxGeo,signWhite,items.length),buttons=new THREE.InstancedMesh(unitBoxGeo,mat(0x54d58a,0.5),items.length);
+  const d=new THREE.Object3D();
+  items.forEach((p,i)=>{
+    d.position.set(p.x,0.95,p.z);d.scale.set(1,1.9,0.62);d.updateMatrix();shell.setMatrixAt(i,d.matrix);
+    d.position.set(p.x,1.15,p.z-0.325);d.scale.set(0.68,1.18,0.035);d.updateMatrix();windows.setMatrixAt(i,d.matrix);
+    d.position.set(p.x,1.7,p.z-0.35);d.scale.set(0.7,0.16,0.04);d.updateMatrix();headers.setMatrixAt(i,d.matrix);
+    d.position.set(p.x+0.3,0.35,p.z-0.36);d.scale.set(0.18,0.16,0.04);d.updateMatrix();buttons.setMatrixAt(i,d.matrix);
+  });
+  scene.add(shell,windows,headers,buttons);
+}
+renderVendingBatch(vendingLocations.red,vendingRed);renderVendingBatch(vendingLocations.blue,vendingBlue);
+const bulbMat=new THREE.MeshStandardMaterial({color:0xfff1c7,emissive:0xffd88b,emissiveIntensity:0.7});
+const lanternMat=new THREE.MeshStandardMaterial({color:0xe8b35d,emissive:0xff9f43,emissiveIntensity:0.32});
+const lampPosts=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09,0.12,7.2,6),chrome,276);
+const lampArms=new THREE.InstancedMesh(unitBoxGeo,chrome,276),lampBulbs=new THREE.InstancedMesh(unitBoxGeo,bulbMat,276);
+const lanterns=new THREE.InstancedMesh(unitBoxGeo,lanternMat,70),lanternCaps=new THREE.InstancedMesh(unitBoxGeo,railMat,70);
+const lampDmy=new THREE.Object3D();let lampI=0,lanternI=0;
+for(let i=0;i<138;i++)for(const side of [-1,1]){
+  const x=side*25,z=-i*58-18;
+  if(!isRoadClearOf(x,z,1.2,2.2))continue;
+  lampDmy.position.set(x,3.6,z);lampDmy.scale.set(1,1,1);lampDmy.updateMatrix();lampPosts.setMatrixAt(lampI,lampDmy.matrix);
+  lampDmy.position.set(x+(side<0?0.9:-0.9),7.1,z);lampDmy.scale.set(2,0.12,0.12);lampDmy.updateMatrix();lampArms.setMatrixAt(lampI,lampDmy.matrix);
+  lampDmy.position.set(x+(side<0?1.7:-1.7),7,z);lampDmy.scale.set(0.68,0.16,0.4);lampDmy.updateMatrix();lampBulbs.setMatrixAt(lampI,lampDmy.matrix);lampI++;
+  if(i%4===0&&isRoadClearOf(side*30,z-12,0.8,2)){lampDmy.position.set(side*30,0.55,z-12);lampDmy.scale.set(0.45,1.05,0.45);lampDmy.updateMatrix();lanterns.setMatrixAt(lanternI,lampDmy.matrix);lampDmy.position.set(side*30,1.12,z-12);lampDmy.scale.set(0.6,0.12,0.6);lampDmy.updateMatrix();lanternCaps.setMatrixAt(lanternI,lampDmy.matrix);lanternI++;}
+}
+lampPosts.count=lampI;lampArms.count=lampI;lampBulbs.count=lampI;lanterns.count=lanternI;lanternCaps.count=lanternI;
+scene.add(lampPosts,lampArms,lampBulbs,lanterns,lanternCaps);
+
+// Move lamp poles away from shoulders and omit any prop that conflicts with a scenic route.
+
+
 // Layered mountain cones and snowy caps frame the elevated Hakone switchbacks.
 const rockMats = [mat(0x4f6258, 0.98), mat(0x68745f, 0.98), mat(0x7b7b70, 0.96), mat(0xa4a69c, 0.95)];
 function createMountain(x, z, radius, height, seed) {
@@ -706,25 +745,36 @@ function createMountain(x, z, radius, height, seed) {
     snow.position.set(x, height * 0.82, z); snow.scale.x = 1.12; snow.rotation.y = m.rotation.y; scene.add(snow);
   }
 }
+function placeMountainAwayFromRoads(x,z,radius,height,seed,dirX=0,dirZ=0){
+ const push=Math.max(16,radius*1.85+16);
+ for(let n=0;n<12;n++){
+   const px=x+dirX*push*n,pz=z+dirZ*push*n;
+   if(isRoadClearOf(px,pz,radius*1.55,8)){createMountain(px,pz,radius,height,seed);return true;}
+ }
+ return false;
+}
 for(let i=0;i<28;i++){
  const p=mountainRouteSamples[18+i*12];if(!p)continue;
  const q=mountainRouteSamples[Math.min(mountainRouteSamples.length-1,19+i*12)],t=q.clone().sub(p).normalize(),n=new THREE.Vector3(-t.z,0,t.x);
- for(const side of [-1,1])createMountain(p.x+n.x*(86+(i%4)*10)*side,p.z+n.z*(86+(i%4)*10)*side,34+(i%3)*7,92+(i%5)*25,i+(side>0?3:0));
+ const r=34+(i%3)*7;
+ for(const side of [-1,1])placeMountainAwayFromRoads(p.x+n.x*(112+r*0.55)*side,p.z+n.z*(112+r*0.55)*side,r,92+(i%5)*25,i+(side>0?3:0),n.x*side,n.z*side);
 }
 for(let i=0;i<12;i++){
  const p=forestRouteSamples[20+i*22];if(!p)continue;
- const q=forestRouteSamples[Math.min(forestRouteSamples.length-1,21+i*22)],t=q.clone().sub(p).normalize(),n=new THREE.Vector3(-t.z,0,t.x);
- for(const side of [-1,1])createMountain(p.x+n.x*82*side,p.z+n.z*82*side,33+(i%3)*6,82+(i%4)*24,i+13);
+ const q=forestRouteSamples[Math.min(forestRouteSamples.length-1,21+i*22)],t=q.clone().sub(p).normalize(),n=new THREE.Vector3(-t.z,0,t.x),r=33+(i%3)*6;
+ for(const side of [-1,1])placeMountainAwayFromRoads(p.x+n.x*120*side,p.z+n.z*120*side,r,82+(i%4)*24,i+13,n.x*side,n.z*side);
 }
-createMountain(330,-3880,170,300,4);
+placeMountainAwayFromRoads(330,-3880,170,300,4,0,1);
 
 // Instanced conifers across the mountain slopes.
 const pineGeo = new THREE.ConeGeometry(1.45, 5.2, 7), pineMat = mat(0x214d3c, 0.95);
 const pineInst = new THREE.InstancedMesh(pineGeo, pineMat, 360);
 for (let i = 0; i < 360; i++) {
   const sample = mountainRouteSamples[(i * 17) % mountainRouteSamples.length], side = i % 2 ? 1 : -1;
-  const x = sample.x + side * (18 + (i % 9) * 4.2) + Math.sin(i * 1.7) * 8;
-  const z = sample.z + Math.cos(i * 0.73) * 28, y = Math.max(0, sample.y - 5 - (i % 6) * 2);
+  const rawX=sample.x+side*(30+(i%9)*5.5)+Math.sin(i*1.7)*8;
+  const z=sample.z+Math.cos(i*0.73)*28,x=placeClearOfRoads(rawX,z,2.6,side,10,18);
+  if(x===null){continue;}
+  const y=Math.max(0,sample.y-7-(i%6)*2);
   dummy.position.set(x, y + 2.6, z);
   const sc = 0.7 + (i % 6) * 0.11; dummy.scale.set(sc, sc, sc); dummy.rotation.set(0, i * 0.31, 0);
   dummy.updateMatrix(); pineInst.setMatrixAt(i, dummy.matrix);
