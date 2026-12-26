@@ -325,9 +325,9 @@ function createSkyTexture(sunset=false){
  if(sunset){g.addColorStop(0,'#251d43');g.addColorStop(.38,'#80536b');g.addColorStop(.73,'#e79b70');g.addColorStop(1,'#f4c99b');}
  else{g.addColorStop(0,'#47799b');g.addColorStop(.42,'#8fb8ca');g.addColorStop(.76,'#d7d9d0');g.addColorStop(1,'#f1dfc0');}
  x.fillStyle=g;x.fillRect(0,0,2048,1024);
- for(let i=0;i<150;i++){
+ for(let i=0;i<210;i++){
   const px=(i*137.5)%2048,py=150+((i*71)%530),w=55+(i%8)*22,hh=8+(i%5)*5,cloud=x.createRadialGradient(px,py,2,px,py,w);
-  cloud.addColorStop(0,sunset?'rgba(255,220,205,.20)':'rgba(255,255,255,.24)');cloud.addColorStop(1,'rgba(255,255,255,0)');
+  cloud.addColorStop(0,sunset?'rgba(255,226,212,.38)':'rgba(255,255,255,.46)');cloud.addColorStop(1,'rgba(255,255,255,0)');
   x.fillStyle=cloud;x.beginPath();x.ellipse(px,py,w,hh,(i%7)*.08,0,Math.PI*2);x.fill();
  }
  const sx=sunset?1500:1480,sy=360,radial=x.createRadialGradient(sx,sy,8,sx,sy,190);
@@ -608,19 +608,19 @@ function createBuilding(x,z,w,h,d,seed){
 // Continuous steel guardrails: beams, support posts and reflective markers.
 const railMat=mat(0x89969b,0.34,0.68),signWhite=mat(0xf0eee2,0.75);
 function mainBarrierOpen(side,z){return (side<0&&z<-330&&z>-610)||(side>0&&z<-720&&z>-960);}
-const highwayRails=new THREE.InstancedMesh(unitBoxGeo,railMat,460),highwayRailLower=new THREE.InstancedMesh(unitBoxGeo,railMat,460);
-const highwayRailPosts=new THREE.InstancedMesh(unitBoxGeo,concrete,3300),highwayRailReflectors=new THREE.InstancedMesh(unitBoxGeo,signWhite,1500);
+const highwayRails=new THREE.InstancedMesh(unitBoxGeo,railMat,460),highwayRailLower=new THREE.InstancedMesh(unitBoxGeo,mat(0x46535d,.55,.18),460);
+const highwayRailPosts=new THREE.InstancedMesh(unitBoxGeo,concrete,3300),highwayRailReflectors=new THREE.InstancedMesh(unitBoxGeo,new THREE.MeshStandardMaterial({color:0xffd166,emissive:0xd99b30,emissiveIntensity:.55,roughness:.25}),1500);
 const railDummy=new THREE.Object3D();let railI=0,railLowerI=0,railPostI=0,railReflectorI=0;
 for(const side of [-1,1]){
  for(let z=-24;z>-8100;z-=38){
   if(mainBarrierOpen(side,z))continue;
-  railDummy.position.set(side*20.7,.78,z);railDummy.scale.set(.26,.22,38.25);railDummy.rotation.set(0,0,0);railDummy.updateMatrix();highwayRails.setMatrixAt(railI++,railDummy.matrix);
-  railDummy.position.set(side*20.7,.42,z);railDummy.scale.set(.22,.12,38.25);railDummy.updateMatrix();highwayRailLower.setMatrixAt(railLowerI++,railDummy.matrix);
+  railDummy.position.set(side*20.7,.82,z);railDummy.scale.set(.28,.28,38.25);railDummy.rotation.set(0,0,0);railDummy.updateMatrix();highwayRails.setMatrixAt(railI++,railDummy.matrix);
+  railDummy.position.set(side*20.7,.34,z);railDummy.scale.set(.28,.20,38.25);railDummy.updateMatrix();highwayRailLower.setMatrixAt(railLowerI++,railDummy.matrix);
  }
  for(let z=-24;z>-8100;z-=5.4){
   if(mainBarrierOpen(side,z))continue;
   railDummy.position.set(side*20.7,.49,z);railDummy.scale.set(.24,.98,.34);railDummy.updateMatrix();highwayRailPosts.setMatrixAt(railPostI++,railDummy.matrix);
-  if(Math.floor(Math.abs(z)/21)%2===0){railDummy.position.set(side*20.7,.80,z);railDummy.scale.set(.31,.22,.07);railDummy.updateMatrix();highwayRailReflectors.setMatrixAt(railReflectorI++,railDummy.matrix);}
+  if(Math.floor(Math.abs(z)/21)%2===0){railDummy.position.set(side*20.80,.82,z);railDummy.scale.set(.18,.27,.10);railDummy.updateMatrix();highwayRailReflectors.setMatrixAt(railReflectorI++,railDummy.matrix);}
  }
 }
 highwayRails.count=railI;highwayRailLower.count=railLowerI;highwayRailPosts.count=railPostI;highwayRailReflectors.count=railReflectorI;
@@ -844,15 +844,21 @@ scene.add(lampPosts,lampArms,lampBulbs,lanterns,lanternCaps);
 
 
 // Layered mountain cones and snowy caps frame the elevated Hakone switchbacks.
-const rockMats = [mat(0x4f6258, 0.98), mat(0x68745f, 0.98), mat(0x7b7b70, 0.96), mat(0xa4a69c, 0.95)];
-function createMountain(x, z, radius, height, seed) {
-  const m = new THREE.Mesh(new THREE.ConeGeometry(radius, height, 20, 9), rockMats[seed % rockMats.length]);
-  m.position.set(x, height * 0.47 - 4, z); m.scale.set(1.15 + (seed % 3) * 0.18, 1, 1.25); m.rotation.y = seed * 0.37;
-  m.castShadow = true; m.receiveShadow = true; scene.add(m);
-  if (height > 115) {
-    const snow = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.38, height * 0.26, 18, 3), mat(0xe5e8e5, 0.92));
-    snow.position.set(x, height * 0.82, z); snow.scale.x = 1.12; snow.rotation.y = m.rotation.y; scene.add(snow);
-  }
+const rockMats=[mat(0x4f6258,.98),mat(0x68745f,.98),mat(0x7b7b70,.96),mat(0xa4a69c,.95)];
+const mountainGeo=new THREE.ConeGeometry(1,2,20,9),snowCapGeo=new THREE.ConeGeometry(1,2,18,3);
+const mountainBatches=rockMats.map(material=>new THREE.InstancedMesh(mountainGeo,material,120));
+const snowMaterial=mat(0xe5e8e5,.92),snowBatch=new THREE.InstancedMesh(snowCapGeo,snowMaterial,120);
+const mountainCounts=[0,0,0,0];let snowCount=0;const mountainDummy=new THREE.Object3D();
+function createMountain(x,z,radius,height,seed){
+ const index=seed%rockMats.length,scaleX=1.15+(seed%3)*.18;
+ mountainDummy.position.set(x,height*.47-4,z);mountainDummy.rotation.set(0,seed*.37,0);
+ mountainDummy.scale.set(radius*scaleX,height*.5,radius*1.25);mountainDummy.updateMatrix();
+ mountainBatches[index].setMatrixAt(mountainCounts[index]++,mountainDummy.matrix);
+ if(height>115){
+  mountainDummy.position.set(x,height*.82,z);mountainDummy.rotation.set(0,seed*.37,0);
+  mountainDummy.scale.set(radius*.38*1.12,height*.26/2,radius*.38);mountainDummy.updateMatrix();
+  snowBatch.setMatrixAt(snowCount++,mountainDummy.matrix);
+ }
 }
 function placeMountainAwayFromRoads(x,z,radius,height,seed,dirX=0,dirZ=0){
  const push=Math.max(16,radius*1.85+16);
@@ -874,6 +880,13 @@ for(let i=0;i<12;i++){
  for(const side of [-1,1])placeMountainAwayFromRoads(p.x+n.x*120*side,p.z+n.z*120*side,r,82+(i%4)*24,i+13,n.x*side,n.z*side);
 }
 placeMountainAwayFromRoads(330,-3880,170,300,4,0,1);
+// Gentle foothills frame the Tokyo/Yokohama skyline, kept well outside every driveable corridor.
+for(let i=0;i<9;i++){
+ const z=-180-i*420;
+ for(const side of [-1,1])placeMountainAwayFromRoads(side*(188+(i%3)*22),z,52+(i%4)*9,45+(i%5)*12,i+51,side,0);
+}
+mountainBatches.forEach((batch,i)=>{batch.count=mountainCounts[i];batch.castShadow=true;batch.receiveShadow=true;});
+snowBatch.count=snowCount;scene.add(...mountainBatches,snowBatch);
 
 // Instanced conifers across the mountain slopes.
 const pineGeo = new THREE.ConeGeometry(1.45, 5.2, 7), pineMat = mat(0x214d3c, 0.95);
@@ -1155,18 +1168,19 @@ function createTrafficCar(spec){
     }
   }
   root.add(tireBatch,rimBatch,hubBatch,spokeBatch);
-  root.userData={wheelPositions,tireBatch,rimBatch,hubBatch,spokeBatch,wheelSpin:0,spec};
+  root.userData={wheelPositions,tireBatch,rimBatch,hubBatch,spokeBatch,wheelSpin:0,wheelFrame:0,spec};
   return root;
 }
 function updateTrafficWheelSpin(v,delta){
   v.userData.wheelSpin+=delta;
+  const animateSpokes=(++v.userData.wheelFrame%3===0);
   const qAlign=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-Math.PI/2);
   const qSpin=new THREE.Quaternion(),d=new THREE.Object3D();
   v.userData.wheelPositions.forEach((p,i)=>{
     qSpin.setFromAxisAngle(new THREE.Vector3(1,0,0),v.userData.wheelSpin);
     d.position.set(p.x,p.y,p.z);d.quaternion.copy(qSpin).multiply(qAlign);d.updateMatrix();
     v.userData.tireBatch.setMatrixAt(i,d.matrix);v.userData.rimBatch.setMatrixAt(i,d.matrix);v.userData.hubBatch.setMatrixAt(i,d.matrix);
-    for(let spoke=0;spoke<5;spoke++){
+    if(animateSpokes)for(let spoke=0;spoke<5;spoke++){
       const a=spoke*Math.PI*2/5+v.userData.wheelSpin;
       d.position.set(p.x,p.y+Math.cos(a)*.15,p.z+Math.sin(a)*.15);
       d.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),a);d.updateMatrix();
@@ -1176,7 +1190,7 @@ function updateTrafficWheelSpin(v,delta){
   v.userData.tireBatch.instanceMatrix.needsUpdate=true;
   v.userData.rimBatch.instanceMatrix.needsUpdate=true;
   v.userData.hubBatch.instanceMatrix.needsUpdate=true;
-  v.userData.spokeBatch.instanceMatrix.needsUpdate=true;
+  if(animateSpokes)v.userData.spokeBatch.instanceMatrix.needsUpdate=true;
 }
 
 let car = createCar(cars[selected], true);
@@ -1185,7 +1199,7 @@ car.position.set(2.1, 0.04, 12);
 
 // Two-Way Highway Traffic
 const traffic = [];
-for (let i = 0; i < 16; i++) {
+for (let i = 0; i < 8; i++) {
   const oncoming = i % 2 === 0;
   const laneOptions = oncoming ? [-6.4, -2.2] : [2.2, 6.4];
   const laneIndex = Math.floor(i / 2) % 2;
@@ -1193,7 +1207,7 @@ for (let i = 0; i < 16; i++) {
   v.scale.setScalar(0.78 + (i % 4) * 0.035);
   const laneX = laneOptions[laneIndex];
   const cruise = 13 + (i % 5) * 2.1;
-  v.position.set(laneX, 0, -55 - i * 78);
+  v.position.set(laneX, 0, -55 - i * 88);
   v.rotation.y = oncoming ? Math.PI : 0;
   v.userData.oncoming = oncoming;
   v.userData.cruise = cruise;
@@ -1411,13 +1425,13 @@ document.querySelectorAll('[data-key]').forEach(b => {
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, () => up(k)));
 });
 
-function collides(x,z){
+function collides(x,z,knownSurface=null){
  for(const o of obstacles)if(Math.abs(x-o.x)<o.w/2+1.15&&Math.abs(z-o.z)<o.d/2+2.15)return true;
  for(const v of traffic)if(Math.abs(x-v.position.x)<2.15&&Math.abs(z-v.position.z)<4.25)return true;
  // Actual collision envelope on the visible main-road rails, except the two branch entrances.
  if(z<=40&&z>=WORLD_END_Z)for(const side of [-1,1])if(!mainBarrierOpen(side,z)&&Math.abs(x-side*20.7)<1.42)return true;
  // Continuous scenic rail collision envelope.
- const surface=getRoadSurface(x,z);
+ const surface=knownSurface||getRoadSurface(x,z);
  if(surface&&surface.name!=='JAPAN EXPRESSWAY'&&surface.distance>surface.halfWidth-.48)return true;
  return false;
 }
@@ -1425,7 +1439,7 @@ function collides(x,z){
 function smooth(a, b, t) { return a + (b - a) * Math.min(1, t); }
 
 // Live FPS Counter
-let fpsFrames = 0, fpsLastTime = performance.now();
+let fpsFrames=0,fpsLastTime=performance.now(),lastWorldLodUpdate=0;
 
 let lowFpsReadings = 0, autoQualityApplied = false;
 const clock = new THREE.Clock();
@@ -1506,7 +1520,7 @@ function animate() {
     const nz = car.position.z + worldVZ * dt;
 
     const nextRoad=getRoadSurface(nx,nz);
-    if(!collides(nx,nz)&&nextRoad&&Math.abs(nx)<165&&nz<75&&nz>WORLD_END_Z-20){car.position.x=nx;car.position.z=nz;distanceMeters+=Math.hypot(worldVX,worldVZ)*dt;}
+    if(!collides(nx,nz,nextRoad)&&nextRoad&&Math.abs(nx)<165&&nz<75&&nz>WORLD_END_Z-20){car.position.x=nx;car.position.z=nz;distanceMeters+=Math.hypot(worldVX,worldVZ)*dt;}
     else{speed*=nextRoad?-0.08:0.86;lateralVelocity*=0.3;currentDriftCombo=0;}
 
     if (isDrifting) {
@@ -1654,7 +1668,7 @@ function animate() {
   $('gear').textContent = 'GEAR ' + (gearNow === 0 ? 'N' : gearNow);
   $('distText').textContent = (distanceMeters / 1000).toFixed(1) + ' KM';
 
-  worldLODs.forEach(lod=>lod.update(camera));
+  if(now-lastWorldLodUpdate>180){worldLODs.forEach(lod=>lod.update(camera));lastWorldLodUpdate=now;}
   renderer.render(scene, camera);
 }
 
