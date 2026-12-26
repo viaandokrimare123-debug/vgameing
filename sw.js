@@ -1,4 +1,4 @@
-const VERSION = "vgameing-pwa-v11-avatars";
+const VERSION = "vgameing-pwa-v12-reports";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;

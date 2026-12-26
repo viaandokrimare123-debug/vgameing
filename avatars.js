@@ -97,6 +97,41 @@ function checkFile(f){
  if(f.size>5*1024*1024)return 'The image must be 5 MB or smaller.';
  return '';
 }
+function isUpload(v){return !!v&&v.indexOf('/storage/v1/object/public/'+BUCKET+'/')>0}
+function openViewer(id){
+ if(!client||!me||id===me||!isUpload(cache.get(id))||document.getElementById('vgAvViewer'))return;
+ var url=cache.get(id),d=document.createElement('div');d.id='vgAvViewer';
+ d.style.cssText='position:fixed;inset:0;z-index:2100;background:#02040be6;display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui,sans-serif';
+ var btn='border:1px solid #ff7390;background:#182236;color:#fff;border-radius:10px;padding:10px 13px;font-weight:800;font-size:12px;cursor:pointer;margin:6px';
+ d.innerHTML='<div role="dialog" aria-modal="true" aria-label="Profile picture" style="background:#0c1220;color:#edf5ff;border:1px solid #00f3ff66;border-radius:20px;padding:18px;text-align:center;max-width:320px"><img alt="" src="'+esc(url)+'" style="width:100%;border-radius:18px;display:block"><button type="button" data-a="report" style="'+btn+'">🚩 REPORT PICTURE</button><button type="button" data-a="close" style="'+btn+';border-color:#35445b">CLOSE</button><div data-a="status" role="status" aria-live="polite" style="font-size:12px"></div></div>';
+ document.body.appendChild(d);
+ d.addEventListener('click',async function(e){
+  var b=e.target.closest('button');
+  if(e.target===d||(b&&b.dataset.a==='close')){d.remove();return}
+  if(!b||b.dataset.a!=='report')return;
+  if(!confirm('Report this picture as unsafe or inappropriate?'))return;
+  b.disabled=true;
+  var r=await client.from('vg_avatar_reports').insert({reported_user_id:id,reporter_id:me,avatar_url:url});
+  var ok=!r.error||r.error.code==='23505';b.disabled=ok;
+  d.querySelector('[data-a=status]').textContent=ok?'✓ Reported. An admin will review it.':'Could not report: '+r.error.message;
+ });
+}
+async function adminReports(box){
+ var a=await client.rpc('vg_is_daily_mission_admin');if(a.error||a.data!==true)return;
+ var r=await client.from('vg_avatar_reports').select('id,reported_user_id,avatar_url').eq('status','open').order('created_at').limit(50);
+ if(r.error){box.textContent='Could not load reports: '+r.error.message;return}
+ var seen={},rows=(r.data||[]).filter(function(x){if(seen[x.avatar_url])return false;return seen[x.avatar_url]=true});
+ box.innerHTML='<div style="margin:16px 0 8px;font-size:11px;letter-spacing:.12em;color:#ff9db1">ADMIN: PICTURE REPORTS ('+rows.length+')</div>'+(rows.length?rows.map(function(x){return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><img alt="Reported picture" src="'+esc(x.avatar_url)+'" style="width:64px;height:64px;border-radius:10px"><button type="button" data-report="'+x.id+'" data-remove="1" data-url="'+esc(x.avatar_url)+'">REMOVE</button><button type="button" data-report="'+x.id+'">KEEP</button></div>'}).join(''):'<div style="font-size:12px">No open reports.</div>');
+}
+async function resolveReport(b,box){
+ var remove=b.dataset.remove==='1';
+ if(remove&&!confirm('Remove this picture for everyone?'))return;
+ b.disabled=true;
+ var r=await client.rpc('vg_admin_resolve_avatar_report',{report_id:b.dataset.report,remove_picture:remove});
+ if(r.error){alert(r.error.message);b.disabled=false;return}
+ if(remove){var path=b.dataset.url.split('/public/'+BUCKET+'/')[1];var del=await client.storage.from(BUCKET).remove([path]);if(del.error)alert('Picture hidden, but the file was not deleted: '+del.error.message);load(Array.from(cache.keys()))}
+ adminReports(box);
+}
 function openEditor(){
  if(!client||!me){alert('Sign in first to change your profile picture.');return}
  if(document.getElementById('vgAvEditor'))return;
@@ -109,7 +144,7 @@ function openEditor(){
  '<label style="'+btn+';display:inline-block">📁 UPLOAD IMAGE<input type="file" accept="image/jpeg,image/png,image/webp" hidden></label>'+
  '<div data-a="crop" hidden><canvas width="256" height="256" style="margin:12px auto;display:block;width:256px;height:256px;border-radius:18px;background:#05080f;touch-action:none;cursor:grab"></canvas><label style="font-size:11px">ZOOM <input type="range" min="1" max="4" step="0.01" value="1" style="vertical-align:middle"></label><div style="font-size:11px;color:#8b9ab0;margin:6px">Drag the picture to reposition it.</div><button type="button" data-a="save" style="'+btn+';background:#00a9c2">SAVE PICTURE</button></div>'+
  '<div style="margin:16px 0 8px;font-size:11px;letter-spacing:.12em;color:#8b9ab0">AVATAR GALLERY</div><div data-a="gallery" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">'+avatars.map(function(a,i){return '<button type="button" data-preset="'+i+'" aria-label="'+esc(a.name+' '+a.palette.name)+'" style="padding:0;border:1px solid #2c3b50;border-radius:10px;overflow:hidden;background:none;cursor:pointer;aspect-ratio:1"><img loading="lazy" alt="" src="'+presetSrc(i)+'" style="width:100%;display:block"></button>'}).join('')+'</div>'+
- '<button type="button" data-a="remove" style="'+btn+';margin-top:14px;border-color:#ff7390">REMOVE PICTURE</button><div data-a="status" role="status" aria-live="polite" style="font-size:12px;margin-top:10px;min-height:16px"></div></div>';
+ '<button type="button" data-a="remove" style="'+btn+';margin-top:14px;border-color:#ff7390">REMOVE PICTURE</button><div data-a="status" role="status" aria-live="polite" style="font-size:12px;margin-top:10px;min-height:16px"></div><div data-a="admin"></div></div>';
  document.body.appendChild(d);
  var q=function(s){return d.querySelector(s)},canvas=q('canvas'),ctx=canvas.getContext('2d'),range=q('input[type=range]'),image=null,x=0,y=0,drag=null,busy=false;
  function status(m){q('[data-a=status]').textContent=m}
@@ -135,15 +170,17 @@ function openEditor(){
  d.addEventListener('click',function(e){
   if(e.target===d){d.remove();return}
   var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.report){resolveReport(b,q('[data-a=admin]'));return}
   if(b.dataset.a==='close')d.remove();
   else if(b.dataset.preset)run(async function(){await save('preset:'+b.dataset.preset);await removeOldFiles()},'✓ Avatar updated.');
   else if(b.dataset.a==='remove')run(async function(){await save(null);await removeOldFiles();try{localStorage.removeItem('vg-friends-avatar-v1')}catch(e){}},'✓ Picture removed.');
   else if(b.dataset.a==='save')run(function(){return new Promise(function(ok,fail){canvas.toBlob(function(blob){if(!blob){fail(new Error('Could not process the image.'));return}upload(blob).then(ok,fail)},'image/webp',0.85)})},'✓ Profile picture saved.');
  });
  scan();
+ adminReports(q('[data-a=admin]')).catch(console.warn);
 }
 new MutationObserver(function(m){if(m.some(function(r){return r.addedNodes.length}))  document.querySelectorAll('[data-vg-avatar]:empty').forEach(function(el){want(el.getAttribute('data-vg-avatar'));paint(el)})}).observe(document.documentElement,{childList:true,subtree:true});
-document.addEventListener('click',function(e){if(e.target.closest('[data-vg-avatar-edit]'))openEditor()});
-window.VGAvatar={init:init,html:html,set:set,open:openEditor,save:save,checkFile:checkFile};
+document.addEventListener('click',function(e){if(e.target.closest('[data-vg-avatar-edit]'))openEditor();var av=e.target.closest('[data-vg-avatar]');if(av&&!av.closest('#vgAvEditor,button'))openViewer(av.getAttribute('data-vg-avatar'))});
+window.VGAvatar={init:init,html:html,set:set,open:openEditor,view:openViewer,save:save,checkFile:checkFile};
 var tries=0,wait=setInterval(function(){if(window.vgSupabase)init(window.vgSupabase);if(client||++tries>100)clearInterval(wait)},200);
 })();
