@@ -494,112 +494,228 @@ const sunsetBuildingMats = buildingHexes.map(hex => new THREE.MeshStandardMateri
   roughness: 0.78
 }));
 
-const ROAD_LEN = 1100;
-const ROAD_CENTER_Z = -460;
+const ROAD_LEN = 4600;
+const ROAD_CENTER_Z = -2260;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(760, 5200), mat(0x526b5b, 0.98));
+ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.2, -2260); ground.receiveShadow = true; scene.add(ground);
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(1100, 1400), mat(0x5f796e, 0.95));
-ground.rotation.x = -Math.PI / 2;
-ground.position.set(0, -0.18, -460);
-ground.receiveShadow = true;
-scene.add(ground);
-
-box(scene, 26, 0.16, ROAD_LEN, asphalt, 0, -0.08, ROAD_CENTER_Z, false);
-
-for (const x of [-12.6, 12.6]) box(scene, 0.28, 0.04, ROAD_LEN, yellow, x, 0.015, ROAD_CENTER_Z, false);
-for (const x of [-4.2, 4.2]) {
-  for (let z = -980; z < 80; z += 16) box(scene, 0.18, 0.025, 7.5, white, x, 0.02, z, false);
-}
-for (const x of [-0.22, 0.22]) box(scene, 0.16, 0.025, ROAD_LEN, yellow, x, 0.02, ROAD_CENTER_Z, false);
-
-for (const x of [-17, 17]) {
-  box(scene, 7.5, 0.24, ROAD_LEN, concrete, x, -0.02, ROAD_CENTER_Z, false);
-}
-
-const obstacles = [];
-const buildingMeshes = [];
+const obstacles = [], buildingMeshes = [];
 function addObstacle(x, z, w, d) { obstacles.push({ x, z, w, d }); }
+box(scene, 26, 0.16, ROAD_LEN, asphalt, 0, -0.08, ROAD_CENTER_Z, false);
+for (const x of [-12.6, 12.6]) box(scene, 0.28, 0.04, ROAD_LEN, yellow, x, 0.015, ROAD_CENTER_Z, false);
+for (const x of [-4.2, 4.2]) for (let z = -4580; z < 70; z += 16) box(scene, 0.18, 0.025, 7.5, white, x, 0.02, z, false);
+for (const x of [-0.22, 0.22]) box(scene, 0.16, 0.025, ROAD_LEN, yellow, x, 0.02, ROAD_CENTER_Z, false);
+for (const x of [-17, 17]) box(scene, 7.5, 0.24, ROAD_LEN, concrete, x, -0.02, ROAD_CENTER_Z, false);
 
 function createBuilding(x, z, w, h, d, seed) {
   const idx = seed % dayBuildingMats.length;
   const body = new THREE.Mesh(unitBoxGeo, dayBuildingMats[idx]);
-  body.scale.set(w, h, d);
-  body.position.set(x, h / 2, z);
-  body.castShadow = true;
-  body.receiveShadow = true;
-  body.userData.matIdx = idx;
-  scene.add(body);
+  body.scale.set(w, h, d); body.position.set(x, h / 2, z);
+  body.castShadow = true; body.receiveShadow = true; body.userData.matIdx = idx; scene.add(body);
   buildingMeshes.push(body);
-
   box(scene, w + 0.25, 0.42, d + 0.25, concrete, x, h + 0.18, z, false);
+  box(scene, w * 0.42, 0.8, d * 0.34, mat(0x58636a, 0.82), x - w * 0.12, h + 0.58, z, false);
+  box(scene, w * 0.78, 0.28, 1, mat(0x313e49, 0.55, 0.2), x, 3.2, z + d * 0.52, false);
+}
+for (const side of [-1, 1]) for (let i = 0; i < 92; i++) {
+  const z = -i * 43 - 24;
+  const w = 10 + ((i * 7 + (side > 0 ? 5 : 0)) % 15);
+  const h = i < 22 ? 24 + ((i * 17) % 76) : i < 42 ? 16 + ((i * 11) % 38) : 10 + ((i * 13) % 30);
+  const d = 14 + ((i * 5) % 13), x = side * (37 + w / 2);
+  createBuilding(x, z, w, h, d, i + (side > 0 ? 3 : 0)); addObstacle(x, z, w + 1, d + 1);
 }
 
-for (const side of [-1, 1]) {
-  for (let i = 0; i < 36; i++) {
-    const z = -i * 27 - 12;
-    const w = 12 + (i * 7 % 9);
-    const h = 14 + (i * 13 % 48);
-    const d = 14 + (i * 5 % 10);
-    const x = side * (29.5 + w / 2);
-    createBuilding(x, z, w, h, d, i + (side > 0 ? 3 : 0));
-    addObstacle(x, z, w + 1, d + 1);
-  }
+// Guardrails leave junction openings for both scenic routes.
+const railMat = mat(0x89969b, 0.38, 0.58);
+for (const side of [-1, 1]) for (let z = -24; z > -4540; z -= 38) {
+  const kyotoGap = side < 0 && z < -330 && z > -610;
+  const hakoneGap = side > 0 && z < -720 && z > -960;
+  if (kyotoGap || hakoneGap) continue;
+  box(scene, 0.34, 0.72, 36, railMat, side * 20.7, 0.55, z, false);
+  addObstacle(side * 20.7, z, 0.5, 36);
 }
 
-// Instanced Trees
-const treeCount = 104;
-const trunkGeo = new THREE.CylinderGeometry(0.24, 0.36, 2.8, 7);
-const crownGeo = new THREE.IcosahedronGeometry(1.55, 1);
+// Instanced roadside trees keep the expanded world efficient.
+const treeCount = 420;
+const trunkGeo = new THREE.CylinderGeometry(0.22, 0.34, 2.9, 7);
+const crownGeo = new THREE.IcosahedronGeometry(1.6, 1);
 const trunkInst = new THREE.InstancedMesh(trunkGeo, trunk, treeCount);
 const crownInst = new THREE.InstancedMesh(crownGeo, leaf, treeCount);
-trunkInst.castShadow = true;
-crownInst.castShadow = true;
-
+trunkInst.castShadow = true; crownInst.castShadow = true;
 const dummy = new THREE.Object3D();
 let tIdx = 0;
-for (let i = 0; i < 52; i++) {
-  for (const side of [-1, 1]) {
-    const x = side * 22.2;
-    const z = -i * 18 - (side < 0 ? 5 : 12);
-    const s = 0.85 + ((i + (side > 0 ? 1 : 0)) % 3) * 0.14;
+for (let i = 0; i < 210; i++) for (const side of [-1, 1]) {
+  const x = side * (25 + (i % 4) * 1.35), z = -i * 21 - (side < 0 ? 6 : 15);
+  const s = 0.75 + ((i + (side > 0 ? 1 : 0)) % 4) * 0.13;
+  dummy.position.set(x, 1.45 * s, z); dummy.scale.set(s, s, s); dummy.updateMatrix(); trunkInst.setMatrixAt(tIdx, dummy.matrix);
+  dummy.position.set(x, 3.15 * s, z); dummy.scale.set(s, s * 1.2, s); dummy.updateMatrix(); crownInst.setMatrixAt(tIdx, dummy.matrix);
+  if (i % 7 === 0) crownInst.setColorAt(tIdx, new THREE.Color(0xe8a6bf));
+  tIdx++;
+}
+scene.add(trunkInst); scene.add(crownInst);
 
-    dummy.position.set(x, 1.4 * s, z);
-    dummy.scale.set(s, s, s);
-    dummy.updateMatrix();
-    trunkInst.setMatrixAt(tIdx, dummy.matrix);
-
-    dummy.position.set(x, 3.2 * s, z);
-    dummy.scale.set(s, s * 1.15, s);
-    dummy.updateMatrix();
-    crownInst.setMatrixAt(tIdx, dummy.matrix);
-    tIdx++;
+// Vending machines, street lamps, lanterns and signboards add Japanese roadside character.
+const vendingRed = mat(0xb83545, 0.38, 0.2), vendingBlue = mat(0x286b9c, 0.38, 0.2);
+const vendingGlass = new THREE.MeshStandardMaterial({ color: 0xb9e7ed, emissive: 0x5aaec2, emissiveIntensity: 0.38, roughness: 0.25 });
+const signWhite = mat(0xf0eee2, 0.75);
+function addVendingMachine(x, z, colorMat) {
+  box(scene, 1, 1.9, 0.62, colorMat, x, 0.95, z, false);
+  box(scene, 0.68, 1.18, 0.035, vendingGlass, x, 1.15, z - 0.325, false);
+  box(scene, 0.7, 0.16, 0.04, signWhite, x, 1.7, z - 0.35, false);
+  box(scene, 0.18, 0.16, 0.04, mat(0x54d58a), x + 0.3, 0.35, z - 0.36, false);
+}
+for (let i = 0; i < 26; i++) {
+  const z = -i * 150 - 90;
+  addVendingMachine(-17.4, z, i % 2 ? vendingBlue : vendingRed);
+  if (i % 2 === 0) addVendingMachine(17.4, z - 45, vendingBlue);
+}
+const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff1c7, emissive: 0xffd88b, emissiveIntensity: 0.7 });
+const lanternMat = new THREE.MeshStandardMaterial({ color: 0xe8b35d, emissive: 0xff9f43, emissiveIntensity: 0.32 });
+for (let i = 0; i < 78; i++) for (const side of [-1, 1]) {
+  const x = side * 15, z = -i * 58 - 18;
+  cylinder(scene, 0.09, 0.12, 7.2, chrome, x, 3.6, z, 6, false);
+  box(scene, 2, 0.12, 0.12, chrome, x + (side < 0 ? 0.9 : -0.9), 7.1, z, false);
+  box(scene, 0.68, 0.16, 0.4, bulbMat, x + (side < 0 ? 1.7 : -1.7), 7, z, false);
+  if (i % 4 === 0) {
+    box(scene, 0.45, 1.05, 0.45, lanternMat, side * 22.2, 0.55, z - 12, false);
+    box(scene, 0.6, 0.12, 0.6, railMat, side * 22.2, 1.12, z - 12, false);
   }
 }
-scene.add(trunkInst);
-scene.add(crownInst);
+function addRegionSign(x, z, english, japanese) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 160;
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#102336'; ctx.fillRect(0, 0, 512, 160);
+  ctx.strokeStyle = '#e7cf9b'; ctx.lineWidth = 8; ctx.strokeRect(5, 5, 502, 150);
+  ctx.fillStyle = '#f7f1dc'; ctx.font = 'bold 47px sans-serif'; ctx.fillText(english, 24, 68);
+  ctx.fillStyle = '#ffcf78'; ctx.font = 'bold 40px sans-serif'; ctx.fillText(japanese, 24, 125);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(8, 2.5), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+  board.position.set(x, 6.6, z); scene.add(board);
+  box(scene, 0.22, 5.8, 0.22, railMat, x - 3.3, 2.8, z, false);
+  box(scene, 0.22, 5.8, 0.22, railMat, x + 3.3, 2.8, z, false);
+}
+addRegionSign(-27, -130, 'TOKYO BAY', '東京湾');
+addRegionSign(27, -690, 'YOKOHAMA', '横浜');
+addRegionSign(-78, -840, 'KYOTO ROUTE', '京都');
+addRegionSign(105, -1040, 'HAKONE PASS', '箱根');
+addRegionSign(115, -2840, 'MT. FUJI VIEW', '富士山');
 
-// Streetlamps
-const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff1c7, emissive: 0xffd88b, emissiveIntensity: 0.6 });
-for (let i = 0; i < 36; i++) {
-  for (const side of [-1, 1]) {
-    const x = side * 14.6;
-    const z = -i * 28 - (side > 0 ? 14 : 0);
-    cylinder(scene, 0.09, 0.12, 7.2, chrome, x, 3.6, z, 6, false);
-    box(scene, 2.1, 0.12, 0.12, chrome, x + (side < 0 ? 0.95 : -0.95), 7.1, z, false);
-    box(scene, 0.72, 0.16, 0.4, bulbMat, x + (side < 0 ? 1.8 : -1.8), 7.0, z, false);
+// Waterfront port with water, stacked containers and crane silhouettes.
+const water = new THREE.Mesh(new THREE.PlaneGeometry(210, 1050), new THREE.MeshStandardMaterial({ color: 0x245b70, roughness: 0.28, metalness: 0.28 }));
+water.rotation.x = -Math.PI / 2; water.position.set(-150, -0.12, -1220); scene.add(water);
+const containerMats = [mat(0x9d493c, 0.76), mat(0x345c70, 0.76), mat(0x9a7843, 0.76), mat(0x526d54, 0.76)];
+for (let i = 0; i < 26; i++) {
+  const x = -92 - (i % 4) * 10, z = -760 - Math.floor(i / 4) * 58;
+  box(scene, 8.5, 2.7, 18, containerMats[i % 4], x, 1.35, z, false);
+  box(scene, 0.12, 2.7, 18.1, chrome, x - 3.8, 1.35, z, false);
+}
+for (let i = 0; i < 3; i++) {
+  const x = -112 - i * 24, z = -900 - i * 170;
+  box(scene, 1.1, 28, 1.1, mat(0xd4a34c, 0.5, 0.3), x, 14, z, false);
+  box(scene, 22, 0.9, 1, mat(0xd4a34c, 0.5, 0.3), x + 10, 27, z, false);
+  box(scene, 0.7, 15, 0.7, chrome, x + 19, 19, z, false);
+}
+
+// Build smooth driveable ribbon roads with center markings, edge rails and reflectors.
+function buildScenicRoad(controlPoints, width, railMaterial) {
+  const curve = new THREE.CatmullRomCurve3(controlPoints.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+  const samples = curve.getSpacedPoints(360), positions = [], uvs = [], indices = [];
+  for (let i = 0; i < samples.length; i++) {
+    const tangent = curve.getTangentAt(i / (samples.length - 1)).normalize();
+    const side = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+    const left = samples[i].clone().addScaledVector(side, width * 0.5);
+    const right = samples[i].clone().addScaledVector(side, -width * 0.5);
+    positions.push(left.x, left.y, left.z, right.x, right.y, right.z);
+    uvs.push(0, i / 16, 1, i / 16);
+    if (i < samples.length - 1) { const n = i * 2; indices.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); geo.setIndex(indices); geo.computeVertexNormals();
+  const roadMat = asphalt.clone(); roadMat.side = THREE.DoubleSide;
+  const roadMesh = new THREE.Mesh(geo, roadMat); roadMesh.receiveShadow = true; scene.add(roadMesh);
+  for (let i = 0; i < samples.length; i += 3) {
+    const p = samples[i], tangent = curve.getTangentAt(i / (samples.length - 1)).normalize();
+    const side = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize(), yaw = Math.atan2(tangent.x, tangent.z);
+    for (const edge of [-1, 1]) {
+      const rx = p.x + side.x * edge * (width * 0.5 + 0.7), rz = p.z + side.z * edge * (width * 0.5 + 0.7);
+      box(scene, 0.26, 0.68, 5.8, railMaterial, rx, p.y + 0.55, rz, false).rotation.y = yaw;
+    }
+    if (i % 9 === 0) box(scene, 0.16, 0.025, 5.5, white, p.x, p.y + 0.03, p.z, false).rotation.y = yaw;
+    if (i % 15 === 0) for (const edge of [-1, 1]) {
+      const post = box(scene, 0.16, 0.9, 0.16, mat(0xe8e2d0, 0.55), p.x + side.x * edge * (width * 0.5 + 1.5), p.y + 0.45, p.z + side.z * edge * (width * 0.5 + 1.5), false);
+      post.rotation.y = yaw;
+    }
+  }
+  return samples;
+}
+const kyotoRouteSamples = buildScenicRoad([
+  [-12, 0.1, -455], [-26, 0.5, -555], [-48, 1.2, -690], [-68, 2, -850],
+  [-62, 2.2, -1010], [-42, 1.5, -1150], [-22, 0.8, -1280], [-16, 0.5, -1420]
+], 12, railMat);
+const mountainRouteSamples = buildScenicRoad([
+  [12, 0.1, -830], [25, 1.5, -950], [48, 6, -1060], [72, 12, -1200], [62, 18, -1360],
+  [34, 23, -1510], [26, 30, -1670], [56, 38, -1810], [88, 46, -1970], [98, 54, -2140],
+  [73, 62, -2310], [42, 70, -2480], [36, 77, -2660], [68, 85, -2830], [112, 94, -3020],
+  [125, 104, -3220], [92, 113, -3420], [62, 121, -3600]
+], 13, railMat);
+function routeHeightAt(x, z) {
+  let best = null, bestD = Infinity;
+  for (const route of [mountainRouteSamples, kyotoRouteSamples]) for (let i = 0; i < route.length; i++) {
+    const dx = route[i].x - x, dz = route[i].z - z, d = dx * dx + dz * dz;
+    if (d < bestD) { bestD = d; best = route[i]; }
+  }
+  return bestD < 145 ? best.y : 0;
+}
+
+// Layered mountain cones and snowy caps frame the elevated Hakone switchbacks.
+const rockMats = [mat(0x4f6258, 0.98), mat(0x68745f, 0.98), mat(0x7b7b70, 0.96), mat(0xa4a69c, 0.95)];
+function createMountain(x, z, radius, height, seed) {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(radius, height, 8, 3), rockMats[seed % rockMats.length]);
+  m.position.set(x, height * 0.47 - 4, z); m.scale.set(1.15 + (seed % 3) * 0.18, 1, 1.25); m.rotation.y = seed * 0.37;
+  m.castShadow = true; m.receiveShadow = true; scene.add(m);
+  if (height > 115) {
+    const snow = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.34, height * 0.24, 8, 1), mat(0xe5e8e5, 0.92));
+    snow.position.set(x, height * 0.82, z); snow.scale.x = 1.12; snow.rotation.y = m.rotation.y; scene.add(snow);
   }
 }
-
-for (const x of [-13.6, 13.6]) {
-  box(scene, 0.45, 0.85, ROAD_LEN, mat(0x737c83, 0.5, 0.4), x, 0.42, ROAD_CENTER_Z, false);
-  addObstacle(x, ROAD_CENTER_Z, 0.7, ROAD_LEN);
+for (let i = 0; i < 21; i++) {
+  const z = -990 - i * 112;
+  createMountain(152 + Math.sin(i * 0.8) * 28, z, 58 + (i % 4) * 15, 112 + (i % 5) * 34, i);
+  createMountain(-112 - Math.cos(i * 0.63) * 22, z - 45, 62 + (i % 3) * 17, 105 + (i % 4) * 38, i + 2);
 }
-box(scene, 32, 1.4, 1.5, concrete, 0, 0.7, -1005, false);
-addObstacle(0, -1005, 32, 2);
-box(scene, 32, 1.4, 1.5, concrete, 0, 0.7, 85, false);
-addObstacle(0, 85, 32, 2);
+createMountain(35, -3780, 190, 320, 4);
+
+// Instanced conifers across the mountain slopes.
+const pineGeo = new THREE.ConeGeometry(1.45, 5.2, 7), pineMat = mat(0x214d3c, 0.95);
+const pineInst = new THREE.InstancedMesh(pineGeo, pineMat, 360);
+for (let i = 0; i < 360; i++) {
+  const sample = mountainRouteSamples[(i * 17) % mountainRouteSamples.length], side = i % 2 ? 1 : -1;
+  const x = sample.x + side * (18 + (i % 9) * 4.2) + Math.sin(i * 1.7) * 8;
+  const z = sample.z + Math.cos(i * 0.73) * 28, y = routeHeightAt(x, z) - 1.2;
+  dummy.position.set(x, y + 2.6, z);
+  const sc = 0.7 + (i % 6) * 0.11; dummy.scale.set(sc, sc, sc); dummy.rotation.set(0, i * 0.31, 0);
+  dummy.updateMatrix(); pineInst.setMatrixAt(i, dummy.matrix);
+}
+pineInst.castShadow = true; scene.add(pineInst);
+
+// Vermilion shrine gates, viewpoints and mountain-road lookouts.
+const vermilion = mat(0xb63e32, 0.58);
+function addTorii(x, z, y) {
+  box(scene, 0.72, 7.5, 0.72, vermilion, x - 3.2, y + 3.75, z, false);
+  box(scene, 0.72, 7.5, 0.72, vermilion, x + 3.2, y + 3.75, z, false);
+  box(scene, 9.2, 0.65, 0.9, vermilion, x, y + 7.3, z, false);
+  box(scene, 7.6, 0.42, 0.75, vermilion, x, y + 6.55, z, false);
+}
+addTorii(-77, -930, 0); addTorii(113, -2820, routeHeightAt(113, -2820));
+for (let i = 0; i < 12; i++) {
+  const x = 120 + (i % 3) * 13, z = -1120 - i * 190, y = routeHeightAt(x, z);
+  box(scene, 20, 0.34, 11, concrete, x, y, z, false);
+  for (let p = 0; p < 6; p++) box(scene, 0.18, 1, 0.18, railMat, x - 9 + p * 3.6, y + 0.65, z - 4.8, false);
+}
 
 // =========================================================================
 // 5 SELECTABLE VEHICLES
+
 // =========================================================================
 const cars = [
   { name: 'NOVA GT', type: 'coupe', color: 0x20b9c3, top: 268, accel: 32, grip: 1.0, pitch: 1.0, desc: '268 KM/H · BALANCED GT' },
