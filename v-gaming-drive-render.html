@@ -77,8 +77,22 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 .touch{display:none;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);gap:8px;z-index:6}
 .touch button{width:55px;height:55px;border:1px solid #ffffff45;border-radius:50%;background:#081523bb;color:#fff;font-size:18px;touch-action:none}
 @media(max-width:860px){.cars{grid-template-columns:repeat(3,1fr)}}
-.mapOverlay{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,7,13,.88);backdrop-filter:blur(14px)}
-.mapOverlay.open{display:flex}.mapPanel{width:min(1120px,96vw);max-height:92vh;padding:18px;border:1px solid #8ce9dc66;border-radius:20px;background:linear-gradient(145deg,#132333f5,#07111df7);box-shadow:0 28px 100px #000c}.mapHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.mapHead strong{font-size:15px;letter-spacing:.16em;color:#8cf3e8}.mapHead small{display:block;color:#a7b9c9;font-size:10px;margin-top:5px}.mapHead button{border:1px solid #ffffff33;background:#ffffff10;color:#fff;border-radius:9px;padding:9px 14px;cursor:pointer}.mapCanvasWrap{overflow:hidden;border-radius:13px;border:1px solid #ffffff24;background:#122a31}.mapCanvasWrap canvas{width:100%;height:auto;max-height:76vh;object-fit:contain}.mapLegend{display:flex;gap:18px;flex-wrap:wrap;color:#b7c8d4;font-size:10px;padding-top:11px}.mapLegend span:before{content:"";display:inline-block;width:16px;height:4px;border-radius:4px;background:#fff;margin:0 7px 2px 0}.mapLegend .mountain:before{background:#e6b76e}.mapLegend .kyoto:before{background:#dc7c6e}.mapLegend .player:before{width:9px;height:9px;border-radius:50%;background:#d8ff69}
+.mapOverlay{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:8px;background:rgba(2,7,13,.92);backdrop-filter:blur(16px)}
+.mapOverlay.open{display:flex}
+.mapPanel{width:min(1900px,99vw);height:98vh;max-height:98vh;padding:14px 18px;border:1px solid #8ce9dc66;border-radius:20px;background:linear-gradient(145deg,#132333f5,#07111df7);box-shadow:0 28px 100px #000c;display:flex;flex-direction:column}
+.mapHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-shrink:0}
+.mapHead strong{font-size:16px;letter-spacing:.16em;color:#8cf3e8}
+.mapHead small{display:block;color:#a7b9c9;font-size:10px;margin-top:5px}
+.mapTools{display:flex;gap:7px;align-items:center}
+.mapHead button{border:1px solid #ffffff33;background:#ffffff10;color:#fff;border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:800}
+.mapCanvasWrap{overflow:hidden;flex:1;min-height:0;border-radius:13px;border:1px solid #ffffff24;background:#122a31}
+.mapCanvasWrap canvas{width:100%;height:100%;max-height:none;object-fit:contain}
+.mapLegend{display:flex;gap:18px;flex-wrap:wrap;color:#b7c8d4;font-size:10px;padding-top:9px;flex-shrink:0}
+.minimapWrap{position:fixed;right:25px;bottom:86px;z-index:7;width:250px;height:164px;padding:7px;border:1px solid #8ce9dc88;border-radius:13px;background:rgba(5,13,23,.88);backdrop-filter:blur(13px);box-shadow:0 12px 32px #0008;cursor:pointer}
+.minimapWrap .miniTitle{font-size:8px;font-weight:900;letter-spacing:.16em;color:#8cf3e8;padding:0 3px 5px}
+.minimapWrap canvas{width:100%;height:calc(100% - 18px);border-radius:7px;background:#142a31;pointer-events:none}
+.mapTools button:hover,.minimapWrap:hover{border-color:#d8ff69}
+@media(max-width:700px){.minimapWrap{right:12px;bottom:82px;width:168px;height:118px}.mapPanel{padding:8px}.mapHead strong{font-size:11px}.mapHead button{padding:7px 9px;font-size:9px}}.mapLegend span:before{content:"";display:inline-block;width:16px;height:4px;border-radius:4px;background:#fff;margin:0 7px 2px 0}.mapLegend .mountain:before{background:#e6b76e}.mapLegend .kyoto:before{background:#dc7c6e}.mapLegend .player:before{width:9px;height:9px;border-radius:50%;background:#d8ff69}
 @media(max-width:700px){.top{top:12px;left:13px;right:13px}.brand b{font-size:19px}.help{display:none}.hud{left:12px;bottom:12px;gap:7px}.speed{width:105px;height:105px}.speed strong{font-size:38px}.readout{min-width:82px;padding:7px 9px}.controls{right:12px;bottom:130px;flex-direction:column}.control{padding:9px 11px;font-size:9px}.cars{grid-template-columns:1fr}.panel{max-height:92vh;overflow:auto}.touch{display:flex}.pill{font-size:8px}#renderDrawer{right:12px;bottom:240px;width:265px}}
 </style>
 </head>
@@ -165,7 +179,8 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
   <button data-key="ArrowRight">▶</button>
 </div>
 
-<div class="mapOverlay" id="mapOverlay"><section class="mapPanel"><div class="mapHead"><div><strong>JAPAN OPEN WORLD MAP</strong><small id="mapLocation">TOKYO BAY · COASTAL RING</small></div><button id="mapClose">CLOSE · TAB</button></div><div class="mapCanvasWrap"><canvas id="worldMap" width="1500" height="960"></canvas></div><div class="mapLegend"><span>Main highway</span><span class="mountain">Hakone mountain pass</span><span class="kyoto">Kyoto scenic route</span><span class="player">Your car</span></div></section></div>
+<div class="mapOverlay" id="mapOverlay"><section class="mapPanel"><div class="mapHead"><div><strong>JAPAN OPEN WORLD · LIVE MAP</strong><small id="mapLocation">TOKYO BAY · COASTAL RING</small></div><div class="mapTools"><button id="mapZoomOut" aria-label="Zoom out">−</button><button id="mapZoomReset">FIT WORLD</button><button id="mapZoomIn" aria-label="Zoom in">+</button><button id="mapClose">CLOSE · TAB</button></div></div><div class="mapCanvasWrap"><canvas id="worldMap" width="2000" height="1200"></canvas></div><div class="mapLegend"><span>Main highway</span><span class="mountain">Hakone mountain pass</span><span class="kyoto">Kyoto shrine road</span><span style="color:#6dd6c5">Osaka coastal loop</span><span style="color:#c2a7ee">Northern forest road</span><span class="player">Your car</span></div></section></div>
+<button class="minimapWrap" id="miniMapButton" type="button" aria-label="Open full world map"><div class="miniTitle">LIVE WORLD MAP · CLICK TO EXPAND</div><canvas id="miniMap" width="500" height="300"></canvas></button>
 
 <div class="garage" id="garage">
   <div class="panel">
@@ -303,6 +318,24 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.22;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 mount.appendChild(renderer.domElement);
+
+function createSkyTexture(sunset=false){
+ const c=document.createElement('canvas');c.width=2048;c.height=1024;
+ const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,1024);
+ if(sunset){g.addColorStop(0,'#251d43');g.addColorStop(.38,'#80536b');g.addColorStop(.73,'#e79b70');g.addColorStop(1,'#f4c99b');}
+ else{g.addColorStop(0,'#47799b');g.addColorStop(.42,'#8fb8ca');g.addColorStop(.76,'#d7d9d0');g.addColorStop(1,'#f1dfc0');}
+ x.fillStyle=g;x.fillRect(0,0,2048,1024);
+ for(let i=0;i<150;i++){
+  const px=(i*137.5)%2048,py=150+((i*71)%530),w=55+(i%8)*22,hh=8+(i%5)*5,cloud=x.createRadialGradient(px,py,2,px,py,w);
+  cloud.addColorStop(0,sunset?'rgba(255,220,205,.20)':'rgba(255,255,255,.24)');cloud.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=cloud;x.beginPath();x.ellipse(px,py,w,hh,(i%7)*.08,0,Math.PI*2);x.fill();
+ }
+ const sx=sunset?1500:1480,sy=360,radial=x.createRadialGradient(sx,sy,8,sx,sy,190);
+ radial.addColorStop(0,sunset?'rgba(255,243,211,.95)':'rgba(255,250,223,.92)');radial.addColorStop(.12,sunset?'rgba(255,209,160,.5)':'rgba(255,245,210,.36)');radial.addColorStop(1,'rgba(255,245,210,0)');
+ x.fillStyle=radial;x.fillRect(sx-200,sy-200,400,400);
+ const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const skyDay=createSkyTexture(false),skySunset=createSkyTexture(true);scene.background=skyDay;
 
 const hemiLight = new THREE.HemisphereLight(0xd9efff, 0x47515b, 2.0);
 scene.add(hemiLight);
@@ -492,12 +525,12 @@ asphalt.needsUpdate = true;
 
 function createSkyscraperTexture(baseHex, litHex) {
   const c = document.createElement('canvas');
-  c.width = 128; c.height = 256;
+  c.width = 256; c.height = 512;
   const ctx = c.getContext('2d');
   ctx.fillStyle = baseHex;
   ctx.fillRect(0, 0, 128, 256);
 
-  const cols = 6, rows = 16, padX = 5, padY = 4;
+  const cols = 8, rows = 24, padX = 7, padY = 5;
   const w = (128 - padX * (cols + 1)) / cols;
   const h = (256 - padY * (rows + 1)) / rows;
 
@@ -532,7 +565,16 @@ const sunsetBuildingMats = buildingHexes.map(hex => new THREE.MeshStandardMateri
 const ROAD_LEN = 8200;
 const ROAD_CENTER_Z = -4060;
 const WORLD_END_Z = -8120;
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 8800), mat(0x526b5b, 0.98));
+function createGroundMaterial(){
+ const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');
+ x.fillStyle='#586951';x.fillRect(0,0,512,512);
+ for(let i=0;i<18000;i++){const px=Math.random()*512,py=Math.random()*512,a=.025+Math.random()*.12;x.fillStyle=Math.random()>.48?'rgba(181,178,128,'+a+')':'rgba(20,38,30,'+(a*1.35)+')';const s=.5+Math.random()*2.8;x.fillRect(px,py,s,s);}
+ for(let i=0;i<90;i++){const px=Math.random()*512,py=Math.random()*512,w=10+Math.random()*60,patch=x.createRadialGradient(px,py,1,px,py,w);patch.addColorStop(0,'rgba(37,63,39,.16)');patch.addColorStop(1,'rgba(37,63,39,0)');x.fillStyle=patch;x.fillRect(px-w,py-w,w*2,w*2);}
+ const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(54,520);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+ return new THREE.MeshStandardMaterial({map:tex,color:0xffffff,roughness:1});
+}
+const groundMaterial=createGroundMaterial();
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 8800), groundMaterial);
 ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.2, -4060); ground.receiveShadow = true; scene.add(ground);
 
 const obstacles = [], buildingMeshes = [], worldLODs = [];
@@ -563,12 +605,26 @@ function createBuilding(x,z,w,h,d,seed){
   worldLODs.push(lod);buildingMeshes.push(lod);
 }
 
-// Guardrails leave junction openings for both scenic routes.
-const railMat = mat(0x89969b, 0.38, 0.58);
-const signWhite = mat(0xf0eee2, 0.75);
-const highwayRails=new THREE.InstancedMesh(unitBoxGeo,railMat,430), railDummy=new THREE.Object3D();let railI=0;
-for(const side of [-1,1])for(let z=-24;z>-8100;z-=38){const kyotoGap=side<0&&z<-330&&z>-610,hakoneGap=side>0&&z<-720&&z>-960;if(kyotoGap||hakoneGap)continue;railDummy.position.set(side*20.7,0.55,z);railDummy.scale.set(0.34,0.72,36);railDummy.updateMatrix();highwayRails.setMatrixAt(railI++,railDummy.matrix);}
-highwayRails.count=railI;scene.add(highwayRails);
+// Continuous steel guardrails: beams, support posts and reflective markers.
+const railMat=mat(0x89969b,0.34,0.68),signWhite=mat(0xf0eee2,0.75);
+function mainBarrierOpen(side,z){return (side<0&&z<-330&&z>-610)||(side>0&&z<-720&&z>-960);}
+const highwayRails=new THREE.InstancedMesh(unitBoxGeo,railMat,460),highwayRailLower=new THREE.InstancedMesh(unitBoxGeo,railMat,460);
+const highwayRailPosts=new THREE.InstancedMesh(unitBoxGeo,concrete,3300),highwayRailReflectors=new THREE.InstancedMesh(unitBoxGeo,signWhite,1500);
+const railDummy=new THREE.Object3D();let railI=0,railLowerI=0,railPostI=0,railReflectorI=0;
+for(const side of [-1,1]){
+ for(let z=-24;z>-8100;z-=38){
+  if(mainBarrierOpen(side,z))continue;
+  railDummy.position.set(side*20.7,.78,z);railDummy.scale.set(.26,.22,38.25);railDummy.rotation.set(0,0,0);railDummy.updateMatrix();highwayRails.setMatrixAt(railI++,railDummy.matrix);
+  railDummy.position.set(side*20.7,.42,z);railDummy.scale.set(.22,.12,38.25);railDummy.updateMatrix();highwayRailLower.setMatrixAt(railLowerI++,railDummy.matrix);
+ }
+ for(let z=-24;z>-8100;z-=5.4){
+  if(mainBarrierOpen(side,z))continue;
+  railDummy.position.set(side*20.7,.49,z);railDummy.scale.set(.24,.98,.34);railDummy.updateMatrix();highwayRailPosts.setMatrixAt(railPostI++,railDummy.matrix);
+  if(Math.floor(Math.abs(z)/21)%2===0){railDummy.position.set(side*20.7,.80,z);railDummy.scale.set(.31,.22,.07);railDummy.updateMatrix();highwayRailReflectors.setMatrixAt(railReflectorI++,railDummy.matrix);}
+ }
+}
+highwayRails.count=railI;highwayRailLower.count=railLowerI;highwayRailPosts.count=railPostI;highwayRailReflectors.count=railReflectorI;
+scene.add(highwayRails,highwayRailLower,highwayRailPosts,highwayRailReflectors);
 
 function addRegionSign(x, z, english, japanese) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 160;
@@ -606,27 +662,34 @@ for (let i = 0; i < 3; i++) {
 
 // Build smooth driveable ribbon roads with center markings, edge rails and reflectors.
 function buildScenicRoad(controlPoints,width,railMaterial){
-  const curve=new THREE.CatmullRomCurve3(controlPoints.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
-  const samples=curve.getSpacedPoints(360),positions=[],uvs=[],indices=[];
-  for(let i=0;i<samples.length;i++){
-    const tangent=curve.getTangentAt(i/(samples.length-1)).normalize(),side=new THREE.Vector3(-tangent.z,0,tangent.x).normalize();
-    const left=samples[i].clone().addScaledVector(side,width*0.5),right=samples[i].clone().addScaledVector(side,-width*0.5);
-    positions.push(left.x,left.y,left.z,right.x,right.y,right.z);uvs.push(0,i/16,1,i/16);
-    if(i<samples.length-1){const n=i*2;indices.push(n,n+1,n+2,n+1,n+3,n+2);}
-  }
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();
-  const roadMat=asphalt.clone();roadMat.map=asphalt.map.clone();roadMat.map.repeat.set(1,3);roadMat.map.needsUpdate=true;roadMat.side=THREE.DoubleSide;
-  const roadMesh=new THREE.Mesh(geo,roadMat);roadMesh.receiveShadow=true;scene.add(roadMesh);
-  const rails=new THREE.InstancedMesh(unitBoxGeo,railMaterial,242),marks=new THREE.InstancedMesh(unitBoxGeo,white,41),posts=new THREE.InstancedMesh(unitBoxGeo,signWhite,50);
-  const d=new THREE.Object3D();let ri=0,mi=0,pi=0;
-  for(let i=0;i<samples.length;i+=3){
-    const p=samples[i],t=curve.getTangentAt(i/(samples.length-1)).normalize(),side=new THREE.Vector3(-t.z,0,t.x).normalize(),yaw=Math.atan2(t.x,t.z);
-    for(const edge of [-1,1]){d.position.set(p.x+side.x*edge*(width*0.5+0.7),p.y+0.55,p.z+side.z*edge*(width*0.5+0.7));d.rotation.set(0,yaw,0);d.scale.set(0.26,0.68,5.8);d.updateMatrix();rails.setMatrixAt(ri++,d.matrix);}
-    if(i%9===0){d.position.set(p.x,p.y+0.03,p.z);d.rotation.set(0,yaw,0);d.scale.set(0.16,0.025,5.5);d.updateMatrix();marks.setMatrixAt(mi++,d.matrix);}
-    if(i%15===0)for(const edge of [-1,1]){d.position.set(p.x+side.x*edge*(width*0.5+1.5),p.y+0.45,p.z+side.z*edge*(width*0.5+1.5));d.rotation.set(0,yaw,0);d.scale.set(0.16,0.9,0.16);d.updateMatrix();posts.setMatrixAt(pi++,d.matrix);}
-  }
-  rails.count=ri;marks.count=mi;posts.count=pi;scene.add(rails,marks,posts);
-  return samples;
+ const curve=new THREE.CatmullRomCurve3(controlPoints.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+ const samples=curve.getSpacedPoints(360),positions=[],uvs=[],indices=[],leftRail=[],rightRail=[];
+ for(let i=0;i<samples.length;i++){
+  const tangent=curve.getTangentAt(i/(samples.length-1)).normalize(),side=new THREE.Vector3(-tangent.z,0,tangent.x).normalize();
+  const left=samples[i].clone().addScaledVector(side,width*.5),right=samples[i].clone().addScaledVector(side,-width*.5);
+  positions.push(left.x,left.y,left.z,right.x,right.y,right.z);uvs.push(0,i/16,1,i/16);
+  if(i<samples.length-1){const n=i*2;indices.push(n,n+1,n+2,n+1,n+3,n+2);}
+  leftRail.push(new THREE.Vector3(left.x+side.x*.72,samples[i].y+.82,left.z+side.z*.72));
+  rightRail.push(new THREE.Vector3(right.x-side.x*.72,samples[i].y+.82,right.z-side.z*.72));
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();
+ const roadMat=asphalt.clone();roadMat.map=asphalt.map.clone();roadMat.map.repeat.set(1,3);roadMat.map.needsUpdate=true;roadMat.side=THREE.DoubleSide;
+ const roadMesh=new THREE.Mesh(geo,roadMat);roadMesh.receiveShadow=true;scene.add(roadMesh);
+ const leftTube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(leftRail),samples.length,.115,7,false),railMaterial);
+ const rightTube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rightRail),samples.length,.115,7,false),railMaterial);
+ leftTube.castShadow=true;rightTube.castShadow=true;scene.add(leftTube,rightTube);
+ const supports=new THREE.InstancedMesh(unitBoxGeo,railMaterial,Math.ceil(samples.length/2)*2);
+ const marks=new THREE.InstancedMesh(unitBoxGeo,white,Math.ceil(samples.length/5));
+ const reflectors=new THREE.InstancedMesh(unitBoxGeo,signWhite,Math.ceil(samples.length/8)*2);
+ const d=new THREE.Object3D();let si=0,mi=0,ri=0;
+ for(let i=0;i<samples.length;i++){
+  const p=samples[i],t=curve.getTangentAt(i/(samples.length-1)).normalize(),side=new THREE.Vector3(-t.z,0,t.x).normalize(),yaw=Math.atan2(t.x,t.z);
+  if(i%2===0)for(const edge of [-1,1]){d.position.set(p.x+side.x*edge*(width*.5+.72),p.y+.40,p.z+side.z*edge*(width*.5+.72));d.rotation.set(0,yaw,0);d.scale.set(.18,.78,.20);d.updateMatrix();supports.setMatrixAt(si++,d.matrix);}
+  if(i%5===0){d.position.set(p.x,p.y+.035,p.z);d.rotation.set(0,yaw,0);d.scale.set(.14,.025,3.4);d.updateMatrix();marks.setMatrixAt(mi++,d.matrix);}
+  if(i%8===0)for(const edge of [-1,1]){d.position.set(p.x+side.x*edge*(width*.5+.72),p.y+.82,p.z+side.z*edge*(width*.5+.72));d.rotation.set(0,yaw,0);d.scale.set(.10,.17,.04);d.updateMatrix();reflectors.setMatrixAt(ri++,d.matrix);}
+ }
+ supports.count=si;marks.count=mi;reflectors.count=ri;scene.add(supports,marks,reflectors);
+ return samples;
 }
 const kyotoRouteSamples = buildScenicRoad([
   [-12, 0.1, -455], [-26, 0.5, -555], [-48, 1.2, -690], [-68, 2, -850],
@@ -646,16 +709,30 @@ const driveRoads=[
 {name:'OSAKA COASTAL LOOP',samples:osakaRouteSamples,width:14},
 {name:'NORTHERN FOREST ROAD',samples:forestRouteSamples,width:13}
 ];
+const ROAD_GRID_SIZE=48,roadSpatialGrid=new Map();
+const roadCellKey=(x,z)=>x+':'+z;
+driveRoads.forEach(road=>{
+ road.segments=[];
+ for(let i=0;i<road.samples.length-1;i++){
+  const a=road.samples[i],b=road.samples[i+1],dx=b.x-a.x,dz=b.z-a.z;
+  const seg={road,a,b,dx,dz,len2:dx*dx+dz*dz,halfWidth:road.width*.5};road.segments.push(seg);
+  const pad=seg.halfWidth+1.4,minX=Math.floor((Math.min(a.x,b.x)-pad)/ROAD_GRID_SIZE),maxX=Math.floor((Math.max(a.x,b.x)+pad)/ROAD_GRID_SIZE);
+  const minZ=Math.floor((Math.min(a.z,b.z)-pad)/ROAD_GRID_SIZE),maxZ=Math.floor((Math.max(a.z,b.z)+pad)/ROAD_GRID_SIZE);
+  for(let gx=minX;gx<=maxX;gx++)for(let gz=minZ;gz<=maxZ;gz++){const key=roadCellKey(gx,gz);if(!roadSpatialGrid.has(key))roadSpatialGrid.set(key,[]);roadSpatialGrid.get(key).push(seg);}
+ }
+});
 function getRoadSurface(x,z){
-  if(Math.abs(x)<=12.9&&z<=40&&z>=WORLD_END_Z)return {height:0,name:'JAPAN EXPRESSWAY',distance:0};
-  let best=null,bestD=Infinity;
-  for(const road of driveRoads)for(let i=0;i<road.samples.length-1;i++){
-    const a=road.samples[i],b=road.samples[i+1],dx=b.x-a.x,dz=b.z-a.z,len2=dx*dx+dz*dz;
-    const t=len2?THREE.MathUtils.clamp(((x-a.x)*dx+(z-a.z)*dz)/len2,0,1):0;
-    const px=a.x+dx*t,pz=a.z+dz*t,ex=x-px,ez=z-pz,d2=ex*ex+ez*ez;
-    if(d2<bestD){bestD=d2;best={height:a.y+(b.y-a.y)*t,name:road.name,distance:Math.sqrt(d2),halfWidth:road.width/2};}
-  }
-  return best&&best.distance<=best.halfWidth+0.9?best:null;
+ const main=(Math.abs(x)<=20.25&&z<=40&&z>=WORLD_END_Z)?{height:0,name:'JAPAN EXPRESSWAY',distance:Math.abs(x),halfWidth:20.25}:null;
+ let best=null,bestD=Infinity;const gx=Math.floor(x/ROAD_GRID_SIZE),gz=Math.floor(z/ROAD_GRID_SIZE);
+ const candidates=roadSpatialGrid.get(roadCellKey(gx,gz))||[];
+ for(const seg of candidates){
+  const t=seg.len2?THREE.MathUtils.clamp(((x-seg.a.x)*seg.dx+(z-seg.a.z)*seg.dz)/seg.len2,0,1):0;
+  const px=seg.a.x+seg.dx*t,pz=seg.a.z+seg.dz*t,ex=x-px,ez=z-pz,d2=ex*ex+ez*ez;
+  if(d2<bestD){bestD=d2;best={height:seg.a.y+(seg.b.y-seg.a.y)*t,name:seg.road.name,distance:Math.sqrt(d2),halfWidth:seg.halfWidth};}
+ }
+ const scenic=best&&best.distance<=best.halfWidth+1.4?best:null;
+ if(scenic&&(!main||scenic.distance<main.distance-1))return scenic;
+ return main||scenic;
 }
 function routeHeightAt(x,z){const s=getRoadSurface(x,z);return s?s.height:0;}
 
@@ -769,11 +846,11 @@ scene.add(lampPosts,lampArms,lampBulbs,lanterns,lanternCaps);
 // Layered mountain cones and snowy caps frame the elevated Hakone switchbacks.
 const rockMats = [mat(0x4f6258, 0.98), mat(0x68745f, 0.98), mat(0x7b7b70, 0.96), mat(0xa4a69c, 0.95)];
 function createMountain(x, z, radius, height, seed) {
-  const m = new THREE.Mesh(new THREE.ConeGeometry(radius, height, 8, 3), rockMats[seed % rockMats.length]);
+  const m = new THREE.Mesh(new THREE.ConeGeometry(radius, height, 20, 9), rockMats[seed % rockMats.length]);
   m.position.set(x, height * 0.47 - 4, z); m.scale.set(1.15 + (seed % 3) * 0.18, 1, 1.25); m.rotation.y = seed * 0.37;
   m.castShadow = true; m.receiveShadow = true; scene.add(m);
   if (height > 115) {
-    const snow = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.34, height * 0.24, 8, 1), mat(0xe5e8e5, 0.92));
+    const snow = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.38, height * 0.26, 18, 3), mat(0xe5e8e5, 0.92));
     snow.position.set(x, height * 0.82, z); snow.scale.x = 1.12; snow.rotation.y = m.rotation.y; scene.add(snow);
   }
 }
@@ -1149,7 +1226,7 @@ let isSunset = false;
 function toggleAtmosphere() {
   isSunset = !isSunset;
   if (isSunset) {
-    scene.background.setHex(0x2a1b3d);
+    scene.background=skySunset;
     scene.fog.color.setHex(0x2a1b3d);
     hemiLight.color.setHex(0xff8fa3);
     hemiLight.groundColor.setHex(0x1f1633);
@@ -1162,7 +1239,7 @@ function toggleAtmosphere() {
     $('skyBtn').textContent = 'DAYLIGHT · N';
     $('skyBtn').classList.add('active');
   } else {
-    scene.background.setHex(0x9ab7c9);
+    scene.background=skyDay;
     scene.fog.color.setHex(0x9ab7c9);
     hemiLight.color.setHex(0xd9efff);
     hemiLight.groundColor.setHex(0x47515b);
@@ -1252,60 +1329,58 @@ function regionName(x, z) {
   return 'JAPAN · OPEN HIGHWAY';
 }
 let mapOpen = false;
-function drawWorldMap() {
-  const canvas = $('worldMap');
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width, h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-  const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, '#183b3d'); bg.addColorStop(1, '#142a2b');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = 'rgba(205,225,203,.09)'; ctx.lineWidth = 1;
-  for (let x = 0; x < w; x += 55) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-  for (let y = 0; y < h; y += 55) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-  ctx.fillStyle = '#24576a'; ctx.fillRect(0, 0, 145, h);
-  ctx.fillStyle = 'rgba(116,159,113,.22)';
-  for (let i = 0; i < 12; i++) {
-    ctx.beginPath(); ctx.ellipse(760 + (i % 3) * 68, 80 + i * 48, 155, 72, -0.3, 0, Math.PI * 2); ctx.fill();
-  }
-  const project=p=>({x:750+p.x*3.25,y:42+(-p.z/8200)*860});
-  const strokeRoute = (pts, color, width) => {
-    ctx.beginPath();
-    pts.forEach((p, i) => { const q = project(p); if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y); });
-    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
-  };
-  strokeRoute([{x:0,z:35},{x:0,z:-8100}],'#d7d1b9',17);
-  strokeRoute([{x:0,z:35},{x:0,z:-8100}],'#6c7371',12);
-  strokeRoute(mountainRouteSamples,'#efbd70',12);
-  strokeRoute(kyotoRouteSamples,'#dc8577',11);
-  strokeRoute(osakaRouteSamples,'#6dd6c5',11);
-  strokeRoute(forestRouteSamples,'#c2a7ee',11);
-  const places = [
-    {x:0,z:-170,n:'TOKYO',c:'#f3e6bd'},
-    {x:0,z:-690,n:'YOKOHAMA',c:'#f3e6bd'},
-    {x:-55,z:-920,n:'KYOTO',c:'#ffc3ad'},
-    {x:72,z:-1750,n:'HAKONE',c:'#ffe0a1'},
-    {x:35,z:-3780,n:'MT. FUJI',c:'#f5f0df'},
-    {x:-58,z:-5250,n:'OSAKA COAST',c:'#93e8db'},
-    {x:62,z:-6900,n:'FOREST CIRCUIT',c:'#d2c1f5'}
-  ];
-  ctx.font = 'bold 19px system-ui'; ctx.textAlign = 'left';
-  places.forEach(p => { const q = project(p); ctx.fillStyle = p.c; ctx.fillText(p.n, q.x + 18, q.y - 12); ctx.beginPath(); ctx.arc(q.x,q.y,5,0,Math.PI*2); ctx.fill(); });
-  const player = project(car.position);
-  ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(-heading);
-  ctx.fillStyle = '#d8ff69'; ctx.strokeStyle = '#0c1715'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(0,-17); ctx.lineTo(12,13); ctx.lineTo(0,7); ctx.lineTo(-12,13); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-  ctx.fillStyle = '#d8ff69'; ctx.font = 'bold 16px system-ui'; ctx.fillText('YOU ARE HERE', player.x + 20, player.y + 5);
-  $('mapLocation').textContent = regionName(car.position.x, car.position.z) + ' · ' + Math.round(Math.abs(car.position.z)) + ' M FROM NORTH GATE';
+let mapZoom=1,mapLastDraw=0,miniMapLastDraw=0;
+function drawWorldMap(canvasId='worldMap'){
+ const canvas=$(canvasId);if(!canvas)return;
+ const mini=canvasId==='miniMap',ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ ctx.clearRect(0,0,w,h);
+ const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#1a3a42');bg.addColorStop(.55,'#18333a');bg.addColorStop(1,'#12262f');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#245b70';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w*.10,0);ctx.lineTo(w*.12,h*.25);ctx.lineTo(w*.08,h*.42);ctx.lineTo(w*.13,h*.66);ctx.lineTo(w*.08,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(102,146,102,.20)';
+ for(let i=0;i<18;i++){const px=w*(.30+(i%4)*.16),py=h*(.07+i*.052);ctx.beginPath();ctx.ellipse(px,py,w*(.06+(i%3)*.015),h*(.035+(i%4)*.009),-.32,0,Math.PI*2);ctx.fill();}
+ ctx.fillStyle='rgba(184,148,104,.10)';
+ for(let i=0;i<14;i++){const px=w*(.28+(i%5)*.13),py=h*(.12+i*.061);ctx.beginPath();ctx.ellipse(px,py,w*.09,h*.035,-.4,0,Math.PI*2);ctx.fill();}
+ ctx.strokeStyle='rgba(210,231,221,.09)';ctx.lineWidth=mini?1:1.2;
+ const grid=mini?50:80;for(let x=0;x<w;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+ for(let y=0;y<h;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+ const zoom=mini?1:mapZoom;
+ const project=p=>({x:w*.5+(p.x-30)*(mini?w/300:5.2*zoom),y:h*.5+((-p.z/8200)-.5)*(h-(mini?22:100))*zoom});
+ const strokeRoute=(pts,color,width)=>{
+  ctx.beginPath();pts.forEach((p,i)=>{const q=project(p);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+ };
+ const highway=[{x:0,z:35},{x:0,z:-8100}];
+ strokeRoute(highway,'#d8d4c2',mini?8:30);strokeRoute(highway,'#4e5961',mini?5:19);
+ ctx.save();ctx.setLineDash(mini?[4,5]:[18,15]);strokeRoute(highway,'rgba(238,236,221,.75)',mini?1.2:3);ctx.setLineDash([]);ctx.restore();
+ strokeRoute(mountainRouteSamples,'#edb86e',mini?4:13);strokeRoute(kyotoRouteSamples,'#df8276',mini?4:12);
+ strokeRoute(osakaRouteSamples,'#6dd6c5',mini?4:12);strokeRoute(forestRouteSamples,'#c2a7ee',mini?4:12);
+ const places=[
+  {x:0,z:-170,n:'TOKYO',c:'#f4e6c3'},{x:0,z:-690,n:'YOKOHAMA',c:'#f4e6c3'},
+  {x:-55,z:-920,n:'KYOTO',c:'#ffc3ad'},{x:72,z:-1750,n:'HAKONE',c:'#ffe0a1'},
+  {x:35,z:-3780,n:'MT. FUJI',c:'#f5f0df'},{x:-58,z:-5250,n:'OSAKA COAST',c:'#93e8db'},
+  {x:62,z:-6900,n:'FOREST CIRCUIT',c:'#d2c1f5'}
+ ];
+ places.forEach(p=>{const q=project(p);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(q.x,q.y,mini?3.5:7,0,Math.PI*2);ctx.fill();if(!mini){ctx.font='bold 21px system-ui';ctx.textAlign='left';ctx.fillText(p.n,q.x+17,q.y-14);}});
+ const player=project(car.position);ctx.save();ctx.translate(player.x,player.y);ctx.rotate(-heading);ctx.fillStyle='#d8ff69';ctx.strokeStyle='#071319';ctx.lineWidth=mini?2:4;
+ ctx.beginPath();ctx.moveTo(0,mini?-9:-20);ctx.lineTo(mini?7:15,mini?7:17);ctx.lineTo(0,mini?4:9);ctx.lineTo(mini?-7:-15,mini?7:17);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ if(!mini){
+  ctx.fillStyle='#d8ff69';ctx.font='bold 16px system-ui';ctx.fillText('YOU ARE HERE',player.x+22,player.y+5);
+  ctx.fillStyle='rgba(240,247,239,.85)';ctx.font='bold 16px system-ui';ctx.fillText('N',w-58,48);
+  ctx.beginPath();ctx.moveTo(w-48,58);ctx.lineTo(w-40,78);ctx.lineTo(w-56,78);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(240,247,239,.72)';ctx.fillRect(38,h-45,110,4);ctx.fillRect(38,h-50,2,14);ctx.fillRect(146,h-50,2,14);
+  ctx.font='bold 13px system-ui';ctx.fillText('1 KM',38,h-58);
+  $('mapLocation').textContent=regionName(car.position.x,car.position.z)+' · '+Math.round(Math.abs(car.position.z))+' M FROM NORTH GATE';
+ }
 }
-function toggleMap() {
-  mapOpen = !mapOpen;
-  $('mapOverlay').classList.toggle('open', mapOpen);
-  $('mapBtn').classList.toggle('active', mapOpen);
-  if (mapOpen) drawWorldMap();
+function toggleMap(){
+ mapOpen=!mapOpen;$('mapOverlay').classList.toggle('open',mapOpen);$('mapBtn').classList.toggle('active',mapOpen);
+ if(mapOpen){drawWorldMap('worldMap');mapLastDraw=performance.now();}
 }
-$('mapBtn').onclick = toggleMap;
-$('mapClose').onclick = toggleMap;
+$('mapBtn').onclick=toggleMap;$('mapClose').onclick=toggleMap;
+$('miniMapButton').onclick=()=>{if(!mapOpen)toggleMap();};
+$('mapZoomIn').onclick=()=>{mapZoom=Math.min(1.8,mapZoom+.15);drawWorldMap('worldMap');};
+$('mapZoomOut').onclick=()=>{mapZoom=Math.max(.75,mapZoom-.15);drawWorldMap('worldMap');};
+$('mapZoomReset').onclick=()=>{mapZoom=1;drawWorldMap('worldMap');};
 
 $('camera').onclick = changeCamera;
 $('reset').onclick = () => { car.position.set(2.1, 0, 12); heading = 0; speed = 0; lateralVelocity = 0; yawRate = 0; currentDriftCombo = 0; };
@@ -1336,14 +1411,15 @@ document.querySelectorAll('[data-key]').forEach(b => {
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, () => up(k)));
 });
 
-function collides(x, z) {
-  for (const o of obstacles) {
-    if (Math.abs(x - o.x) < o.w / 2 + 1.15 && Math.abs(z - o.z) < o.d / 2 + 2.15) return true;
-  }
-  for (const v of traffic) {
-    if (Math.abs(x - v.position.x) < 2.15 && Math.abs(z - v.position.z) < 4.25) return true;
-  }
-  return false;
+function collides(x,z){
+ for(const o of obstacles)if(Math.abs(x-o.x)<o.w/2+1.15&&Math.abs(z-o.z)<o.d/2+2.15)return true;
+ for(const v of traffic)if(Math.abs(x-v.position.x)<2.15&&Math.abs(z-v.position.z)<4.25)return true;
+ // Actual collision envelope on the visible main-road rails, except the two branch entrances.
+ if(z<=40&&z>=WORLD_END_Z)for(const side of [-1,1])if(!mainBarrierOpen(side,z)&&Math.abs(x-side*20.7)<1.42)return true;
+ // Continuous scenic rail collision envelope.
+ const surface=getRoadSurface(x,z);
+ if(surface&&surface.name!=='JAPAN EXPRESSWAY'&&surface.distance>surface.halfWidth-.48)return true;
+ return false;
 }
 
 function smooth(a, b, t) { return a + (b - a) * Math.min(1, t); }
@@ -1539,7 +1615,8 @@ function animate() {
   camera.fov = smooth(camera.fov, targetFov, dt * 5);
   camera.updateProjectionMatrix();
 
-  if (mapOpen) drawWorldMap();
+  if(mapOpen&&now-mapLastDraw>160){drawWorldMap('worldMap');mapLastDraw=now;}
+  if(now-miniMapLastDraw>320){drawWorldMap('miniMap');miniMapLastDraw=now;}
   $('regionPill').textContent = regionName(car.position.x, car.position.z);
   const target = new THREE.Vector3(car.position.x, car.position.y + 1.1, car.position.z);
   let desired;
@@ -1581,6 +1658,7 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+drawWorldMap('miniMap');
 window.__VDRIVE_READY=true;
 window.__VDRIVE_STATUS='READY';
 $('startupStatus').textContent='ENGINE READY · 10 VEHICLES · JAPAN OPEN WORLD';
