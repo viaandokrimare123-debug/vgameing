@@ -844,7 +844,7 @@ function toggleHomeSidebar(){
               <p class="mt-1 text-xs text-gray-500">Enter an existing player's exact Gamer Tag.</p>
               <div class="mt-3 flex items-center justify-between gap-3 rounded-xl border border-gray-800 bg-[#090912] p-3">
                 <div class="min-w-0"><div class="text-[10px] uppercase tracking-widest text-gray-500">YOUR GAMER TAG</div><div id="friendsCurrentTag" class="truncate font-black text-white">Loading…</div></div>
-                <button type="button" onclick="openGamerTagChange()" class="shrink-0 rounded-lg border border-neon-purple/50 px-3 py-2 text-[10px] font-black text-neon-purple hover:bg-neon-purple/10">✏️ CHANGE</button>
+                <button type="button" data-vg-avatar-edit class="shrink-0 rounded-lg border border-neon-cyan/50 px-3 py-2 text-[10px] font-black text-neon-cyan">🖼️ PICTURE</button><button type="button" onclick="openGamerTagChange()" class="shrink-0 rounded-lg border border-neon-purple/50 px-3 py-2 text-[10px] font-black text-neon-purple hover:bg-neon-purple/10">✏️ CHANGE</button>
               </div>
               <form id="friendForm" class="mt-5 space-y-3">
                 <input id="friendTagInput" required maxlength="20" autocomplete="off" placeholder="e.g. Steve123" class="w-full rounded-xl bg-[#090912] border border-gray-800 p-3 text-sm text-white outline-none focus:border-neon-cyan">
@@ -899,7 +899,7 @@ function toggleHomeSidebar(){
 <div id="vgFriendChatModal" class="hidden fixed inset-0 z-[80] bg-black/90 backdrop-blur-md items-center justify-center p-4">
   <div class="w-full max-w-lg h-[min(680px,90vh)] rounded-2xl border border-neon-cyan/40 bg-neon-card shadow-2xl flex flex-col overflow-hidden">
     <div class="flex items-center justify-between p-4 border-b border-gray-800">
-      <div><div class="text-xs text-neon-cyan font-black tracking-widest">V-GAMING // FRIEND CHAT</div><div id="vgChatFriendName" class="text-xl font-black text-white">Player</div></div>
+      <div><div class="text-xs text-neon-cyan font-black tracking-widest">V-GAMING // FRIEND CHAT</div><span class="vg-av" id="vgChatAvatar" style="width:32px;height:32px;border-radius:9px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px"></span><span id="vgChatFriendName" class="text-xl font-black text-white">Player</span></div>
       <button type="button" onclick="closeFriendChat()" class="text-gray-400 hover:text-white text-2xl">×</button>
     </div>
     <div id="vgFriendMessages" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
@@ -3168,7 +3168,7 @@ function toggleHomeSidebar(){
                 const safeName=String(e.name||'Player').replace(/[&<>"']/g,function(x){return({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[x]);});
                 return `<tr class="hover:bg-gray-800/40 transition">
                     <td class="p-3 text-center font-mono font-bold ${i===0?'text-yellow-400':'text-gray-500'}">#${i+1}</td>
-                    <td class="p-3 font-semibold text-gray-200">${safeName}</td>
+                    <td class="p-3 font-semibold text-gray-200">${e.user_id&&window.VGAvatar?VGAvatar.html(e.user_id,e.name,28)+' ':''}${safeName}</td>
                     <td class="p-3 text-right font-mono text-neon-cyan font-bold">${e.score}</td>
                 </tr>`;
             }).join('');
@@ -3789,7 +3789,7 @@ function renderMobTable() {
       const count=document.getElementById("incomingFriendCount"); if(count) count.textContent=reqs.length+" pending";
       if(incoming){
         incoming.innerHTML=reqs.length?reqs.map(function(x){
-          return '<div class="flex items-center justify-between gap-3 rounded-xl border border-gray-800 bg-[#090912] p-3"><div><div class="font-bold text-white">'+escapeHtml(byId[x.requester_id]||"Player")+'</div><div class="text-[10px] text-neon-purple">WANTS TO BE YOUR FRIEND</div></div><div class="flex gap-2"><button onclick="respondFriendRequest(\''+x.id+'\',\'accepted\')" class="rounded-lg bg-neon-green px-3 py-2 text-[10px] font-black text-black">ACCEPT</button><button onclick="respondFriendRequest(\''+x.id+'\',\'declined\')" class="rounded-lg border border-gray-700 px-3 py-2 text-[10px] font-black text-gray-300">DECLINE</button></div></div>';
+          return '<div class="flex items-center justify-between gap-3 rounded-xl border border-gray-800 bg-[#090912] p-3">'+(window.VGAvatar?VGAvatar.html(x.requester_id,byId[x.requester_id],40):'')+'<div><div class="font-bold text-white">'+escapeHtml(byId[x.requester_id]||"Player")+'</div><div class="text-[10px] text-neon-purple">WANTS TO BE YOUR FRIEND</div></div><div class="flex gap-2"><button onclick="respondFriendRequest(\''+x.id+'\',\'accepted\')" class="rounded-lg bg-neon-green px-3 py-2 text-[10px] font-black text-black">ACCEPT</button><button onclick="respondFriendRequest(\''+x.id+'\',\'declined\')" class="rounded-lg border border-gray-700 px-3 py-2 text-[10px] font-black text-gray-300">DECLINE</button></div></div>';
         }).join(""):'<div class="rounded-xl border border-gray-800 bg-[#090912] p-4 text-xs text-gray-500">No pending requests.</div>';
       }
       if(document.getElementById("friendCount")) document.getElementById("friendCount").textContent=acc.length+(acc.length===1?" friend":" friends");
@@ -3797,7 +3797,7 @@ function renderMobTable() {
         friends.innerHTML=acc.length?acc.map(function(x){
           const other=x.requester_id===vgAuthUser.id?x.addressee_id:x.requester_id;
           const friendTag=escapeHtml(byId[other]||"Player");
-          return '<div class="flex items-center gap-3 rounded-xl border border-gray-800 bg-[#090912] p-3"><div class="w-10 h-10 rounded-full bg-gradient-to-br from-neon-cyan to-neon-purple flex items-center justify-center text-black font-black">👤</div><div class="min-w-0 flex-1"><div class="font-bold text-white">'+friendTag+'</div><div class="text-[10px] text-neon-green">💬 FRIEND</div></div><button type="button" data-friend-id="'+other+'" data-friend-tag="'+friendTag+'" class="vg-message-friend rounded-lg bg-neon-cyan px-3 py-2 text-[10px] font-black text-black hover:opacity-90">💬 MESSAGE</button></div>';
+          return '<div class="flex items-center gap-3 rounded-xl border border-gray-800 bg-[#090912] p-3">'+(window.VGAvatar?VGAvatar.html(other,byId[other],40):'')+'<div class="min-w-0 flex-1"><div class="font-bold text-white">'+friendTag+'</div><div class="text-[10px] text-neon-green">💬 FRIEND</div></div><button type="button" data-friend-id="'+other+'" data-friend-tag="'+friendTag+'" class="vg-message-friend rounded-lg bg-neon-cyan px-3 py-2 text-[10px] font-black text-black hover:opacity-90">💬 MESSAGE</button></div>';
         }).join(""):'<div class="rounded-xl border border-gray-800 bg-[#090912] p-4 text-xs text-gray-500">No accepted friends yet.</div>';
       }
     }catch(e){
@@ -3836,7 +3836,7 @@ function renderMobTable() {
 
   window.openFriendChat=async function(friendId,friendTag){
     if(!isLoggedIn()||!window.vgProfile){openLogin();return;}
-    activeFriendChatUserId=friendId; activeFriendChatTag=friendTag||"Player";
+    activeFriendChatUserId=friendId; activeFriendChatTag=friendTag||"Player"; if(window.VGAvatar)VGAvatar.set(document.getElementById("vgChatAvatar"),friendId);
     document.getElementById("vgChatFriendName").textContent=activeFriendChatTag;
     document.getElementById("vgFriendChatModal").classList.remove("hidden");
     const taskbar=document.getElementById("vgTaskbar"); if(taskbar) taskbar.style.display="none";
@@ -4898,6 +4898,7 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 
+<script src="./avatars.js" defer></script>
 <script src="./boss-fight.js" defer></script>
 <script>
 (function(){

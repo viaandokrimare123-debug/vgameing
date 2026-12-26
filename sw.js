@@ -1,4 +1,4 @@
-const VERSION = "vgameing-pwa-v10-call-ringtone";
+const VERSION = "vgameing-pwa-v11-avatars";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
@@ -16,7 +16,8 @@ const APP_FILES = [
   "./assets/favicon.png",
   "./assets/pwa-icon.svg",
   "./assets/vgameing-logo.svg",
-  "./boss-fight.js"
+  "./boss-fight.js",
+  "./avatars.js"
 ].map(path => new URL(path, SCOPE_URL).href);
 
 self.addEventListener("install", event => {

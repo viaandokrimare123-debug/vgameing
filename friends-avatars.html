@@ -21,12 +21,15 @@ main{max-width:1180px;margin:auto;padding:28px 22px 70px}.hero{border:1px solid 
 <section class="hero"><div class="eyebrow">PLAYER IDENTITY // AVATAR VAULT</div><h1>Choose your <span>game face.</span></h1><p>Pick an original, high-resolution vector gamer avatar. These designs are made for V-GAMEING and scale cleanly at any size. Select one to preview it, then save your choice on this device or export a 1024px PNG.</p></section>
 <div class="layout">
 <section class="panel"><div class="toolbar"><input id="search" class="search" placeholder="Search avatars…" maxlength="30"><button class="filter active" data-filter="all">ALL</button><button class="filter" data-filter="cyber">CYBER</button><button class="filter" data-filter="cosmic">COSMIC</button><button class="filter" data-filter="stealth">STEALTH</button></div><div class="grid" id="avatarGrid" aria-label="Avatar choices"></div></section>
-<aside class="panel preview"><div class="eyebrow" style="text-align:center">YOUR SELECTED AVATAR</div><img id="preview" class="preview-art" alt="Selected gamer avatar"><h2 id="selectedName">Nova Sentinel</h2><p class="hint">Original V-GAMEING artwork · Vector master · PNG export</p><button class="action" id="save">SAVE ON THIS DEVICE</button><button class="action alt" id="download">EXPORT 1024×1024 PNG</button><div class="status" id="status" role="status" aria-live="polite"></div><div class="note"><b>Preview mode:</b> your selection is saved in this browser only. It is not yet written to your V-GAMEING account. Account-wide profile syncing needs a safe database migration.</div></aside>
+<aside class="panel preview"><div class="eyebrow" style="text-align:center">YOUR SELECTED AVATAR</div><img id="preview" class="preview-art" alt="Selected gamer avatar"><h2 id="selectedName">Nova Sentinel</h2><p class="hint">Original V-GAMEING artwork · Vector master · PNG export</p><button class="action" id="save">USE AS MY PICTURE</button><button class="action alt" id="download">EXPORT 1024×1024 PNG</button><div class="status" id="status" role="status" aria-live="polite"></div><div class="note">Signed-in players: your choice shows across V-GAMEING. To upload your own photo, use MY PICTURE on Friends Hub.</div></aside>
 </div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./avatars.js"></script>
 <script>
 (function(){
 'use strict';
+const account=window.supabase?window.supabase.createClient('https://xtmjivldcwyajgyhmygk.supabase.co','sb_publishable_LJYIhtSx9nbKbt9VjLXkeg_ubMt_KSI'):null;
 const palettes=[
  {name:'Violet Pulse',a:'#a855f7',b:'#ec4899',c:'#2e1065'},
  {name:'Arctic Blue',a:'#38bdf8',b:'#818cf8',c:'#172554'},
@@ -64,7 +67,7 @@ function render(){
 function choose(id){selected=id;const a=avatars[selected];document.getElementById('preview').src=dataSvg(a);document.getElementById('selectedName').textContent=a.name+' · '+a.palette.name;render();document.getElementById('status').textContent=''}
 document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()}));
 document.getElementById('search').addEventListener('input',render);
-document.getElementById('save').addEventListener('click',()=>{try{localStorage.setItem('vg-friends-avatar-v1',String(selected));document.getElementById('status').textContent='✓ Saved on this device.'}catch(e){document.getElementById('status').textContent='Could not save in this browser.'}});
+document.getElementById('save').addEventListener('click',async()=>{const st=document.getElementById('status');try{localStorage.setItem('vg-friends-avatar-v1',String(selected))}catch(e){}try{const session=account&&(await account.auth.getSession()).data.session;if(!session){st.textContent='✓ Saved on this device. Sign in on Friends Hub to show it to others.';return}await VGAvatar.init(account);await VGAvatar.save('preset:'+selected);st.textContent='✓ Saved to your account.'}catch(e){st.textContent='Could not save: '+(e.message||'try again from Friends Hub')}});
 document.getElementById('download').addEventListener('click',async()=>{try{const svg=svgFor(avatars[selected]),blob=new Blob([svg],{type:'image/svg+xml'}),url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1024;c.height=1024;const ctx=c.getContext('2d');ctx.clearRect(0,0,1024,1024);ctx.drawImage(img,0,0,1024,1024);URL.revokeObjectURL(url);c.toBlob(png=>{const a=document.createElement('a');a.href=URL.createObjectURL(png);a.download='vgameing-avatar-'+(selected+1)+'.png';a.click();URL.revokeObjectURL(a.href);document.getElementById('status').textContent='✓ 1024px PNG exported.'},'image/png')};img.onerror=()=>{URL.revokeObjectURL(url);throw new Error('Could not render avatar')};img.src=url}catch(e){document.getElementById('status').textContent='PNG export failed in this browser.'}});
 try{const saved=Number(localStorage.getItem('vg-friends-avatar-v1'));if(Number.isInteger(saved)&&saved>=0&&saved<avatars.length)selected=saved}catch(e){}
 choose(selected);
