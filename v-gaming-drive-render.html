@@ -900,12 +900,12 @@ function animate() {
     const targetSteer = (left ? 1 : 0) - (right ? 1 : 0);
     steer = smooth(steer, targetSteer, dt * (Math.abs(speed) > 30 ? 3.8 : 6.5));
     const speedFactor = Math.min(Math.abs(speed) / 8, 1);
-    const steerAngle = steer * 0.48 * (1 - 0.34 * speedFactor);
+    const steerAngle = steer * 0.42 * (1 - 0.82 * speedFactor);
     car.userData.frontPivots.forEach(p => { p.rotation.y = steerAngle; });
 
     const wheelBase = 2.85;
     const rearGrip = hand ? 1.15 : 6.2 * spec.grip;
-    yawRate = (speed / wheelBase) * Math.tan(steerAngle) * (hand ? 0.92 : 0.82);
+    yawRate = THREE.MathUtils.clamp((speed / wheelBase) * Math.tan(steerAngle) * (hand ? 0.92 : 0.82), -0.95, 0.95);
     lateralVelocity += (yawRate * speed - lateralVelocity * rearGrip) * dt;
     lateralVelocity = THREE.MathUtils.clamp(lateralVelocity, -Math.max(4, Math.abs(speed) * 0.48), Math.max(4, Math.abs(speed) * 0.48));
     heading += yawRate * dt;
