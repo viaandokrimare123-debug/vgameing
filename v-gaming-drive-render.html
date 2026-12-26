@@ -575,9 +575,6 @@ scene.add(trunkInst); scene.add(crownInst);
 const vendingRed = mat(0xb83545, 0.38, 0.2), vendingBlue = mat(0x286b9c, 0.38, 0.2);
 const vendingGlass = new THREE.MeshStandardMaterial({ color: 0xb9e7ed, emissive: 0x5aaec2, emissiveIntensity: 0.38, roughness: 0.25 });
 const signWhite = mat(0xf0eee2, 0.75);
-const vendingRed=mat(0xb83545,0.38,0.2),vendingBlue=mat(0x286b9c,0.38,0.2);
-const vendingGlass=new THREE.MeshStandardMaterial({color:0xb9e7ed,emissive:0x5aaec2,emissiveIntensity:0.38,roughness:0.25});
-const signWhite=mat(0xf0eee2,0.75);
 const vendingLocations={red:[],blue:[]};
 function addVendingMachine(x,z,colorMat){vendingLocations[colorMat===vendingRed?'red':'blue'].push({x,z});}
 for(let i=0;i<55;i++){const z=-i*145-90;addVendingMachine(-17.4,z,i%2?vendingBlue:vendingRed);if(i%2===0)addVendingMachine(17.4,z-45,vendingBlue);}
