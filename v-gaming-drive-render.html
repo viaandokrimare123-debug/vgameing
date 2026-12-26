@@ -503,7 +503,7 @@ const WORLD_END_Z = -8120;
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 8800), mat(0x526b5b, 0.98));
 ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.2, -4060); ground.receiveShadow = true; scene.add(ground);
 
-const obstacles = [], buildingMeshes = [];
+const obstacles = [], buildingMeshes = [], worldLODs = [];
 function addObstacle(x, z, w, d) { obstacles.push({ x, z, w, d }); }
 const mainRoadMesh = box(scene, 26, 0.16, ROAD_LEN, asphalt, 0, -0.08, ROAD_CENTER_Z, false);
 mainRoadMesh.receiveShadow = true;
@@ -514,16 +514,23 @@ highwayDashes.count=dashI;scene.add(highwayDashes);
 for (const x of [-0.22, 0.22]) box(scene, 0.16, 0.025, ROAD_LEN, yellow, x, 0.02, ROAD_CENTER_Z, false);
 for (const x of [-17, 17]) box(scene, 7.5, 0.24, ROAD_LEN, concrete, x, -0.02, ROAD_CENTER_Z, false);
 
-function createBuilding(x, z, w, h, d, seed) {
-  const idx = seed % dayBuildingMats.length;
-  const body = new THREE.Mesh(unitBoxGeo, dayBuildingMats[idx]);
-  body.scale.set(w, h, d); body.position.set(x, h / 2, z);
-  body.castShadow = true; body.receiveShadow = true; body.userData.matIdx = idx; scene.add(body);
-  buildingMeshes.push(body);
-  box(scene, w + 0.25, 0.42, d + 0.25, concrete, x, h + 0.18, z, false);
-  box(scene, w * 0.42, 0.8, d * 0.34, mat(0x58636a, 0.82), x - w * 0.12, h + 0.58, z, false);
-  box(scene, w * 0.78, 0.28, 1, mat(0x313e49, 0.55, 0.2), x, 3.2, z + d * 0.52, false);
+const buildingRoofMat=mat(0x58636a,0.82),buildingTrimMat=mat(0x313e49,0.55,0.2);
+function createBuilding(x,z,w,h,d,seed){
+  const idx=seed%dayBuildingMats.length,lod=new THREE.LOD();
+  const high=new THREE.Group(),mid=new THREE.Group(),low=new THREE.Group();
+  const highBody=new THREE.Mesh(unitBoxGeo,dayBuildingMats[idx]);highBody.scale.set(w,h,d);highBody.position.y=h/2;highBody.castShadow=true;high.add(highBody);
+  box(high,w+0.25,0.42,d+0.25,concrete,0,h+0.18,0,false);
+  box(high,w*0.42,0.8,d*0.34,buildingRoofMat,-w*0.12,h+0.58,0,false);
+  box(high,w*0.78,0.28,1,buildingTrimMat,0,3.2,d*0.52,false);
+  for(let floor=0;floor<Math.min(4,Math.floor(h/10));floor++)box(high,w*0.62,0.08,0.32,buildingTrimMat,0,4+floor*8,-d*0.51,false);
+  const midBody=new THREE.Mesh(unitBoxGeo,dayBuildingMats[idx]);midBody.scale.set(w,h,d);midBody.position.y=h/2;mid.add(midBody);
+  box(mid,w+0.25,0.42,d+0.25,concrete,0,h+0.18,0,false);
+  const lowBody=new THREE.Mesh(unitBoxGeo,dayBuildingMats[idx]);lowBody.scale.set(w,h,d);lowBody.position.y=h/2;low.add(lowBody);
+  lod.addLevel(high,0);lod.addLevel(mid,145);lod.addLevel(low,310);
+  lod.position.set(x,0,z);lod.userData={matIdx:idx,highBody,midBody,lowBody};scene.add(lod);
+  worldLODs.push(lod);buildingMeshes.push(lod);
 }
+
 for (const side of [-1, 1]) for (let i = 0; i < 42; i++) {
   const z = -i * 43 - 24;
   const w = 10 + ((i * 7 + (side > 0 ? 5 : 0)) % 15);
@@ -547,14 +554,21 @@ const crownInst = new THREE.InstancedMesh(crownGeo, leaf, treeCount);
 trunkInst.castShadow = true; crownInst.castShadow = true;
 const dummy = new THREE.Object3D();
 let tIdx = 0;
-for (let i = 0; i < 380; i++) for (const side of [-1, 1]) {
-  const x = side * (25 + (i % 4) * 1.35), z = -i * 21 - (side < 0 ? 6 : 15);
-  const s = 0.75 + ((i + (side > 0 ? 1 : 0)) % 4) * 0.13;
-  dummy.position.set(x, 1.45 * s, z); dummy.scale.set(s, s, s); dummy.updateMatrix(); trunkInst.setMatrixAt(tIdx, dummy.matrix);
-  dummy.position.set(x, 3.15 * s, z); dummy.scale.set(s, s * 1.2, s); dummy.updateMatrix(); crownInst.setMatrixAt(tIdx, dummy.matrix);
-  if (i % 7 === 0) crownInst.setColorAt(tIdx, new THREE.Color(0xe8a6bf));
-  tIdx++;
+function addDetailedTreeLOD(x,z,s){
+  const lod=new THREE.LOD(),high=new THREE.Group(),low=new THREE.Group();
+  cylinder(high,0.22,0.34,2.9*s,trunk,0,1.45*s,0,7,false);
+  for(let k=0;k<3;k++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3*s,1),leaf);crown.position.set((k-1)*0.5*s,(2.5+k*0.48)*s,(k%2)*0.28*s);high.add(crown);}
+  const simple=new THREE.Mesh(crownGeo,leaf);simple.position.y=2.5*s;simple.scale.setScalar(1.7*s);low.add(simple);
+  lod.addLevel(high,0);lod.addLevel(low,95);lod.position.set(x,0,z);scene.add(lod);worldLODs.push(lod);
 }
+for(let i=0;i<380;i++)for(const side of [-1,1]){
+  const x=side*(25+(i%4)*1.35),z=-i*21-(side<0?6:15),s=0.75+((i+(side>0?1:0))%4)*0.13;
+  if(i<24&&i%3===0){addDetailedTreeLOD(x,z,s);continue;}
+  dummy.position.set(x,1.45*s,z);dummy.scale.set(s,s,s);dummy.updateMatrix();trunkInst.setMatrixAt(tIdx,dummy.matrix);
+  dummy.position.set(x,3.15*s,z);dummy.scale.set(s,s*1.2,s);dummy.updateMatrix();crownInst.setMatrixAt(tIdx,dummy.matrix);
+  if(i%7===0)crownInst.setColorAt(tIdx,new THREE.Color(0xe8a6bf));tIdx++;
+}
+trunkInst.count=tIdx;crownInst.count=tIdx;
 scene.add(trunkInst); scene.add(crownInst);
 
 // Vending machines, street lamps, lanterns and signboards add Japanese roadside character.
@@ -819,11 +833,11 @@ function createCar(spec, isPlayer = false) {
 
       const rim = new THREE.Mesh(rimGeo, chrome);
       wheel.add(rim);
-      const spokeMat = mat(0x26333d, 0.26, 0.72);
-      for (let spoke = 0; spoke < 10; spoke++) {
-        const arm = box(wheel, 0.055, wheelRadius * 0.9, 0.045, spokeMat, 0, wheelRadius * 0.18, 0, false);
-        arm.rotation.z = spoke * Math.PI / 5;
-      }
+      const spokeMat=mat(0x26333d,0.26,0.72);
+      const spokes=new THREE.InstancedMesh(new THREE.BoxGeometry(0.055,wheelRadius*0.9,0.045),spokeMat,10);
+      const spokeDummy=new THREE.Object3D();
+      for(let spoke=0;spoke<10;spoke++){spokeDummy.position.set(0,wheelRadius*0.18,0);spokeDummy.rotation.z=spoke*Math.PI/5;spokeDummy.updateMatrix();spokes.setMatrixAt(spoke,spokeDummy.matrix);}
+      wheel.add(spokes);
       cylinder(wheel, wheelRadius * 0.18, wheelRadius * 0.18, 0.34, chrome, 0, 0, 0, 16, false);
       const caliper = box(pivot, 0.12, wheelRadius * 0.56, 0.12, mat(0xb94a3b, 0.38, 0.3), 0.11, 0, -wheelRadius * 0.2, false);
 
@@ -878,6 +892,15 @@ function createCar(spec, isPlayer = false) {
   return root;
 }
 
+function createTrafficCar(spec){
+  const root=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color:spec.color,metalness:0.56,roughness:0.34});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(2,0.62,4.15),paint);body.position.y=0.66;root.add(body);
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.62,0.72,1.95),glass);cabin.position.set(0,1.28,0.15);root.add(cabin);
+  const wheelGeo=new THREE.CylinderGeometry(0.42,0.42,0.27,10),wheelBatch=new THREE.InstancedMesh(wheelGeo,rubber,4),d=new THREE.Object3D();
+  let wi=0;for(const sx of [-1,1])for(const sz of [-1,1]){d.position.set(sx*1.03,0.43,sz*1.35);d.rotation.z=Math.PI/2;d.updateMatrix();wheelBatch.setMatrixAt(wi++,d.matrix);}
+  root.add(wheelBatch);root.userData={wheels:[wheelBatch],spec};return root;
+}
+
 let car = createCar(cars[selected], true);
 scene.add(car);
 car.position.set(2.1, 0.04, 12);
@@ -888,7 +911,7 @@ for (let i = 0; i < 16; i++) {
   const oncoming = i % 2 === 0;
   const laneOptions = oncoming ? [-6.4, -2.2] : [2.2, 6.4];
   const laneIndex = Math.floor(i / 2) % 2;
-  const v = createCar(cars[(i + 2) % cars.length], false);
+  const v = createTrafficCar(cars[(i + 2) % cars.length]);
   v.scale.setScalar(0.78 + (i % 4) * 0.035);
   const laneX = laneOptions[laneIndex];
   const cruise = 13 + (i % 5) * 2.1;
@@ -932,7 +955,7 @@ function toggleAtmosphere() {
     hemiLight.intensity = 1.5;
     sun.color.setHex(0xff9e44);
     sun.intensity = 3.2;
-    buildingMeshes.forEach(b => b.material = sunsetBuildingMats[b.userData.matIdx]);
+    buildingMeshes.forEach(b=>{b.userData.highBody.material=sunsetBuildingMats[b.userData.matIdx];b.userData.midBody.material=sunsetBuildingMats[b.userData.matIdx];b.userData.lowBody.material=sunsetBuildingMats[b.userData.matIdx];});
     bulbMat.emissiveIntensity = 2.2;
     $('timePill').innerHTML = 'COASTAL BOULEVARD &nbsp;·&nbsp; SUNSET DUSK';
     $('skyBtn').textContent = 'DAYLIGHT · N';
@@ -945,7 +968,7 @@ function toggleAtmosphere() {
     hemiLight.intensity = 2.0;
     sun.color.setHex(0xffedcf);
     sun.intensity = 3.0;
-    buildingMeshes.forEach(b => b.material = dayBuildingMats[b.userData.matIdx]);
+    buildingMeshes.forEach(b=>{b.userData.highBody.material=dayBuildingMats[b.userData.matIdx];b.userData.midBody.material=dayBuildingMats[b.userData.matIdx];b.userData.lowBody.material=dayBuildingMats[b.userData.matIdx];});
     bulbMat.emissiveIntensity = 0.6;
     $('timePill').innerHTML = 'COASTAL BOULEVARD &nbsp;·&nbsp; GOLDEN DAY';
     $('skyBtn').textContent = 'SUNSET · N';
@@ -1342,6 +1365,7 @@ function animate() {
   $('gear').textContent = 'GEAR ' + (gearNow === 0 ? 'N' : gearNow);
   $('distText').textContent = (distanceMeters / 1000).toFixed(1) + ' KM';
 
+  worldLODs.forEach(lod=>lod.update(camera));
   renderer.render(scene, camera);
 }
 
