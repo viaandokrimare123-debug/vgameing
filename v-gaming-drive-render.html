@@ -939,16 +939,133 @@ function createCar(spec, isPlayer = false) {
   return root;
 }
 
-function createTrafficCar(spec){
-  const root=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color:spec.color,metalness:0.56,roughness:0.34});
-  const body=new THREE.Mesh(new THREE.BoxGeometry(2,0.62,4.15),paint);body.position.y=0.66;root.add(body);
-  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.62,0.72,1.95),glass);cabin.position.set(0,1.28,0.15);root.add(cabin);
-  const wheelGeo=new THREE.CylinderGeometry(0.42,0.42,0.27,10),wheels=[];
-  for(const sx of [-1,1])for(const sz of [-1,1]){
-    const wheel=new THREE.Mesh(wheelGeo,rubber);wheel.rotation.z=Math.PI/2;
-    wheel.position.set(sx*1.03,0.43,sz*1.35);root.add(wheel);wheels.push(wheel);
+function makeVehicleLoft(stations){
+  const ring=8,vertices=[],indices=[];
+  for(const [z,w,bottom,top] of stations){
+    const pts=[[-w*.72,bottom],[-w,bottom+.12],[-w,top-.13],[-w*.73,top],[w*.73,top],[w,top-.13],[w,bottom+.12],[w*.72,bottom]];
+    for(const [x,y] of pts)vertices.push(x,y,z);
   }
-  root.userData={wheels,spec};return root;
+  for(let s=0;s<stations.length-1;s++)for(let j=0;j<ring;j++){
+    const a=s*ring+j,b=s*ring+(j+1)%ring,c=(s+1)*ring+j,d=(s+1)*ring+(j+1)%ring;
+    indices.push(a,c,b,b,c,d);
+  }
+  for(const end of [0,stations.length-1]){
+    const st=stations[end],center=vertices.length/3;
+    vertices.push(0,(st[2]+st[3])*0.5,st[0]);
+    for(let j=0;j<ring;j++){
+      const a=end*ring+j,b=end*ring+(j+1)%ring;
+      if(end===0)indices.push(center,b,a);else indices.push(center,a,b);
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
+  return g;
+}
+function makeQuad(points,material){
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(points.flat(),3));
+  g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();
+  return new THREE.Mesh(g,material);
+}
+function createTrafficCar(spec){
+  const root=new THREE.Group();
+  const paint=new THREE.MeshPhysicalMaterial({color:spec.color,metalness:0.68,roughness:0.23,clearcoat:0.85,clearcoatRoughness:0.18});
+  const glassMat=new THREE.MeshPhysicalMaterial({color:0x102b3d,metalness:0.32,roughness:0.13,clearcoat:0.9,side:THREE.DoubleSide});
+  const trimMat=mat(0x111820,0.34,0.42), chromeMat=mat(0xb4c5cc,0.22,0.84);
+  const frontLampMat=new THREE.MeshStandardMaterial({color:0xfff5d8,emissive:0xffe3a8,emissiveIntensity:1.55});
+  const rearLampMat=new THREE.MeshStandardMaterial({color:0xf02e3e,emissive:0xc20c22,emissiveIntensity:1.35});
+  // Tapered, rounded section body gives a real hood, cabin waist and rear deck instead of two cubes.
+  const shell=new THREE.Mesh(makeVehicleLoft([
+    [-2.18,.66,.36,.67],[-1.85,.88,.29,.82],[-1.25,1.02,.27,.92],
+    [-.55,1.05,.27,.94],[.88,1.02,.27,.91],[1.65,.92,.31,.82],[2.14,.67,.37,.68]
+  ]),paint);
+  shell.castShadow=true;shell.receiveShadow=true;root.add(shell);
+  // Sloping glazed cabin, with separate windscreen, rear glass and side windows.
+  const cabin=new THREE.Mesh(makeVehicleLoft([
+    [-1.38,.67,.91,1.13],[-.84,.76,.94,1.62],[.48,.76,.94,1.62],[1.28,.66,.91,1.15]
+  ]),glassMat);
+  cabin.castShadow=false;root.add(cabin);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(1.18,.075,1.16),paint);
+  roof.position.set(0,1.59,-.12);root.add(roof);
+  const windshield=makeQuad([[-.65,1.03,-1.34],[.65,1.03,-1.34],[.60,1.53,-.83],[-.60,1.53,-.83]],glassMat);root.add(windshield);
+  const rearGlass=makeQuad([[-.61,1.52,.50],[.61,1.52,.50],[.65,1.02,1.28],[-.65,1.02,1.28]],glassMat);root.add(rearGlass);
+  const sideGlass=new THREE.Group();
+  for(const s of [-1,1]){
+    const panel=makeQuad([[s*.765,1.04,-.76],[s*.765,1.48,-.57],[s*.765,1.48,.48],[s*.765,1.04,.94]],glassMat);
+    sideGlass.add(panel);
+  }
+  root.add(sideGlass);
+  // One instanced trim batch: bumpers, grille bars, skirts, mirror stems, handles, rear diffuser and spoiler.
+  const trimBatch=new THREE.InstancedMesh(unitBoxGeo,trimMat,22),detailD=new THREE.Object3D();let ti=0;
+  const putTrim=(x,y,z,w,hh,d,yaw=0)=>{
+    detailD.position.set(x,y,z);detailD.rotation.set(0,yaw,0);detailD.scale.set(w,hh,d);detailD.updateMatrix();trimBatch.setMatrixAt(ti++,detailD.matrix);
+  };
+  putTrim(0,.43,-2.13,1.72,.16,.20);
+  putTrim(0,.43,2.12,1.76,.16,.20);
+  putTrim(0,.68,-2.235,.90,.21,.035);
+  for(let k=0;k<5;k++)putTrim(0,.60+k*.035,-2.26,.76,.018,.025);
+  for(const s of [-1,1]){
+    putTrim(s*1.02,.42,0,.10,.20,2.75);
+    putTrim(s*1.05,.89,-.73,.16,.12,.22);
+    putTrim(s*1.01,1.0,-.68,.055,.075,.10);
+    putTrim(s*.80,.82,.10,.045,.065,.25);
+    putTrim(s*.79,.92,-.12,.08,.06,.28);
+  }
+  putTrim(0,.35,2.23,1.15,.12,.18);
+  putTrim(0,1.32,1.72,1.15,.06,.34);
+  for(const s of [-1,1])putTrim(s*.48,1.22,1.63,.07,.22,.08);
+  root.add(trimBatch);
+  // Lenses and rear light bars are separate instanced batches, not painted squares.
+  const headLights=new THREE.InstancedMesh(unitBoxGeo,frontLampMat,2),tailLights=new THREE.InstancedMesh(unitBoxGeo,rearLampMat,2);
+  for(let i=0;i<2;i++){
+    const x=i===0?-.67:.67;detailD.position.set(x,.75,-2.225);detailD.scale.set(.42,.13,.05);detailD.rotation.set(0,0,0);detailD.updateMatrix();headLights.setMatrixAt(i,detailD.matrix);
+    detailD.position.set(x,.72,2.17);detailD.scale.set(.43,.15,.055);detailD.updateMatrix();tailLights.setMatrixAt(i,detailD.matrix);
+  }
+  root.add(headLights,tailLights);
+  // Four complete wheel assemblies are batched; tire, machined rim, hub and spokes animate together.
+  const tireGeo=new THREE.CylinderGeometry(.43,.43,.32,20,1,false);
+  const rimGeo=new THREE.CylinderGeometry(.265,.265,.335,16,1,false);
+  const hubGeo=new THREE.CylinderGeometry(.082,.082,.35,12,1,false);
+  const tireBatch=new THREE.InstancedMesh(tireGeo,rubber,4),rimBatch=new THREE.InstancedMesh(rimGeo,chromeMat,4),hubBatch=new THREE.InstancedMesh(hubGeo,trimMat,4);
+  const spokeGeo=new THREE.BoxGeometry(.045,.31,.055),spokeBatch=new THREE.InstancedMesh(spokeGeo,chromeMat,40);
+  const wheelPositions=[];
+  const axisAlign=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-Math.PI/2);
+  const wheelSpin=0,spinQ=new THREE.Quaternion(),wheelD=new THREE.Object3D();let wi=0,si=0;
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+    const x=sx*1.03,z=sz*1.37,y=.43;
+    wheelPositions.push({x,y,z});
+    wheelD.position.set(x,y,z);wheelD.quaternion.copy(axisAlign);wheelD.scale.set(1,1,1);wheelD.updateMatrix();
+    tireBatch.setMatrixAt(wi,wheelD.matrix);rimBatch.setMatrixAt(wi,wheelD.matrix);hubBatch.setMatrixAt(wi,wheelD.matrix);wi++;
+    for(let spoke=0;spoke<5;spoke++){
+      const a=spoke*Math.PI*2/5;
+      wheelD.position.set(x,y+Math.cos(a)*.15,z+Math.sin(a)*.15);
+      wheelD.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),a);
+      wheelD.scale.set(1,1,1);wheelD.updateMatrix();spokeBatch.setMatrixAt(si++,wheelD.matrix);
+    }
+  }
+  root.add(tireBatch,rimBatch,hubBatch,spokeBatch);
+  root.userData={wheelPositions,tireBatch,rimBatch,hubBatch,spokeBatch,wheelSpin:0,spec};
+  return root;
+}
+function updateTrafficWheelSpin(v,delta){
+  v.userData.wheelSpin+=delta;
+  const qAlign=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-Math.PI/2);
+  const qSpin=new THREE.Quaternion(),d=new THREE.Object3D();
+  v.userData.wheelPositions.forEach((p,i)=>{
+    qSpin.setFromAxisAngle(new THREE.Vector3(1,0,0),v.userData.wheelSpin);
+    d.position.set(p.x,p.y,p.z);d.quaternion.copy(qSpin).multiply(qAlign);d.updateMatrix();
+    v.userData.tireBatch.setMatrixAt(i,d.matrix);v.userData.rimBatch.setMatrixAt(i,d.matrix);v.userData.hubBatch.setMatrixAt(i,d.matrix);
+    for(let spoke=0;spoke<5;spoke++){
+      const a=spoke*Math.PI*2/5+v.userData.wheelSpin;
+      d.position.set(p.x,p.y+Math.cos(a)*.15,p.z+Math.sin(a)*.15);
+      d.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),a);d.updateMatrix();
+      v.userData.spokeBatch.setMatrixAt(i*5+spoke,d.matrix);
+    }
+  });
+  v.userData.tireBatch.instanceMatrix.needsUpdate=true;
+  v.userData.rimBatch.instanceMatrix.needsUpdate=true;
+  v.userData.hubBatch.instanceMatrix.needsUpdate=true;
+  v.userData.spokeBatch.instanceMatrix.needsUpdate=true;
 }
 
 let car = createCar(cars[selected], true);
@@ -1340,7 +1457,7 @@ function animate() {
       v.position.x = smooth(v.position.x, ai.targetLaneX, dt * 1.25);
       v.position.z += direction * dt * v.userData.cruise;
       v.rotation.y = v.userData.oncoming ? Math.PI : 0;
-      v.userData.wheels.forEach(w => { w.rotation.x -= direction * v.userData.cruise * dt * 2.0; });
+      updateTrafficWheelSpin(v,direction*v.userData.cruise*dt/.43);
       if (v.userData.oncoming && v.position.z > 75) v.position.z = -8000 - i * 12;
       if (!v.userData.oncoming && v.position.z < -8100) v.position.z = 65 + i * 16;
     });
