@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080d17">
-<title>V-GAMING DRIVE | Custom Render & Performance Edition</title>
+<title>V-GAMEING DRIVE PRO | Japan Open World</title>
 <style>
 :root{color-scheme:dark;--cyan:#65f4ed;--lime:#d8ff69;--amber:#ffd166;--glass:rgba(7,13,23,.78)}
 *{box-sizing:border-box}
@@ -131,16 +131,16 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <button class="presetBtn" data-preset="ultra">ULTRA</button>
   </div>
   <div class="sliderRow">
-    <div class="sliderLabel"><span>RENDER DISTANCE</span><b id="valDist">260 M</b></div>
-    <input type="range" id="rngDist" min="120" max="1600" step="40" value="540">
+    <div class="sliderLabel"><span>RENDER DISTANCE</span><b id="valDist">450 M</b></div>
+    <input type="range" id="rngDist" min="120" max="1600" step="40" value="450">
   </div>
   <div class="sliderRow">
-    <div class="sliderLabel"><span>RESOLUTION SCALE</span><b id="valRes">1.00x</b></div>
-    <input type="range" id="rngRes" min="0.5" max="1.75" step="0.25" value="1.0">
+    <div class="sliderLabel"><span>RESOLUTION SCALE</span><b id="valRes">0.75x</b></div>
+    <input type="range" id="rngRes" min="0.5" max="1.75" step="0.25" value="0.75">
   </div>
   <div class="sliderRow">
-    <div class="sliderLabel"><span>SHADOW QUALITY</span><b id="valShadow">FAST (1024)</b></div>
-    <input type="range" id="rngShadow" min="0" max="3" step="1" value="1">
+    <div class="sliderLabel"><span>SHADOW QUALITY</span><b id="valShadow">OFF (MAX FPS)</b></div>
+    <input type="range" id="rngShadow" min="0" max="3" step="1" value="0">
   </div>
   <div class="sliderRow">
     <div class="sliderLabel"><span>BASE CAMERA FOV</span><b id="valFov">58°</b></div>
@@ -268,22 +268,22 @@ $('soundBtn').onclick = toggleSound;
 // THREE.JS RENDERER & REAL-TIME RENDERING SETTINGS CONTROLLER
 // =========================================================================
 const renderCfg = {
-  dist: 540,
-  res: 1.0,
-  shadowLevel: 1, // 0: OFF, 1: FAST (1024), 2: HIGH (1024 Soft), 3: ULTRA (2048 Soft)
+  dist: 450,
+  res: 0.75,
+  shadowLevel: 0, // 0: OFF, 1: FAST (1024), 2: HIGH (1024 Soft), 3: ULTRA (2048 Soft)
   baseFov: 58
 };
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9ab7c9);
-scene.fog = new THREE.FogExp2(0x9ab7c9, 1.85 / renderCfg.dist);
+scene.fog = new THREE.FogExp2(0x9ab7c9, 1.25 / renderCfg.dist);
 
 const camera = new THREE.PerspectiveCamera(renderCfg.baseFov, innerWidth / innerHeight, 0.2, renderCfg.dist);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(renderCfg.res);
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = false;
 renderer.shadowMap.type = THREE.BasicShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -295,7 +295,7 @@ scene.add(hemiLight);
 
 const sun = new THREE.DirectionalLight(0xffedcf, 3.0);
 sun.position.set(-40, 65, 35);
-sun.castShadow = true;
+sun.castShadow = false;
 sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.camera.near = 10;
 sun.shadow.camera.far = 160;
@@ -387,9 +387,9 @@ document.querySelectorAll('.presetBtn').forEach(btn => {
     if (p === 'potato') {
       renderCfg.dist = 220; renderCfg.res = 0.75; renderCfg.shadowLevel = 0; renderCfg.baseFov = 58;
     } else if (p === 'smooth') {
-      renderCfg.dist = 540; renderCfg.res = 1.0; renderCfg.shadowLevel = 1; renderCfg.baseFov = 58;
+      renderCfg.dist = 450; renderCfg.res = 0.75; renderCfg.shadowLevel = 0; renderCfg.baseFov = 58;
     } else if (p === 'ultra') {
-      renderCfg.dist = 1200; renderCfg.res = 1.25; renderCfg.shadowLevel = 3; renderCfg.baseFov = 60;
+      renderCfg.dist = 1100; renderCfg.res = 1.0; renderCfg.shadowLevel = 1; renderCfg.baseFov = 60;
     }
     $('rngDist').value = renderCfg.dist;
     $('rngRes').value = renderCfg.res;
@@ -398,6 +398,8 @@ document.querySelectorAll('.presetBtn').forEach(btn => {
     applyRenderSettings();
   };
 });
+
+applyRenderSettings();
 
 // =========================================================================
 // SHARED GEOMETRIES, PROCEDURAL TEXTURES & WORLD
@@ -422,7 +424,7 @@ function box(parent, w, h, d, material, x, y, z, cast = false) {
   m.scale.set(w, h, d);
   m.position.set(x, y, z);
   m.castShadow = cast;
-  m.receiveShadow = true;
+  m.receiveShadow = cast;
   parent.add(m);
   return m;
 }
@@ -431,7 +433,7 @@ function cylinder(parent, r1, r2, h, material, x, y, z, segments = 10, cast = fa
   const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, segments), material);
   m.position.set(x, y, z);
   m.castShadow = cast;
-  m.receiveShadow = true;
+  m.receiveShadow = cast;
   parent.add(m);
   return m;
 }
@@ -502,7 +504,8 @@ ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.2, -2260); ground.re
 
 const obstacles = [], buildingMeshes = [];
 function addObstacle(x, z, w, d) { obstacles.push({ x, z, w, d }); }
-box(scene, 26, 0.16, ROAD_LEN, asphalt, 0, -0.08, ROAD_CENTER_Z, false);
+const mainRoadMesh = box(scene, 26, 0.16, ROAD_LEN, asphalt, 0, -0.08, ROAD_CENTER_Z, false);
+mainRoadMesh.receiveShadow = true;
 for (const x of [-12.6, 12.6]) box(scene, 0.28, 0.04, ROAD_LEN, yellow, x, 0.015, ROAD_CENTER_Z, false);
 for (const x of [-4.2, 4.2]) for (let z = -4580; z < 70; z += 16) box(scene, 0.18, 0.025, 7.5, white, x, 0.02, z, false);
 for (const x of [-0.22, 0.22]) box(scene, 0.16, 0.025, ROAD_LEN, yellow, x, 0.02, ROAD_CENTER_Z, false);
@@ -1091,6 +1094,7 @@ function smooth(a, b, t) { return a + (b - a) * Math.min(1, t); }
 // Live FPS Counter
 let fpsFrames = 0, fpsLastTime = performance.now();
 
+let lowFpsReadings = 0, autoQualityApplied = false;
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
@@ -1104,6 +1108,18 @@ function animate() {
     const fps = Math.round((fpsFrames * 1000) / (now - fpsLastTime));
     $('fpsPill').textContent = fps + ' FPS';
     $('fpsPill').style.color = fps >= 50 ? '#65f4ed' : fps >= 30 ? '#ffd166' : '#ff4d6d';
+    if (fps < 18 && !autoQualityApplied) {
+      lowFpsReadings++;
+      if (lowFpsReadings >= 2) {
+        autoQualityApplied = true;
+        renderCfg.shadowLevel = 0;
+        renderCfg.res = 0.5;
+        renderCfg.dist = Math.min(renderCfg.dist, 320);
+        $('rngShadow').value = 0; $('rngRes').value = 0.5; $('rngDist').value = renderCfg.dist;
+        applyRenderSettings();
+        $('fpsPill').textContent = fps + ' FPS · AUTO';
+      }
+    } else if (fps >= 18) lowFpsReadings = 0;
     fpsFrames = 0;
     fpsLastTime = now;
   }
