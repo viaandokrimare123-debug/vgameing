@@ -625,12 +625,13 @@ function createBuilding(x,z,w,h,d,seed){
 
 // Continuous steel guardrails: beams, support posts and reflective markers.
 const railMat=mat(0x89969b,0.34,0.68),signWhite=mat(0xf0eee2,0.75);
-function mainBarrierOpen(side,z){
- return (side<0&&z<-300&&z>-660) ||
-        (side>0&&z<-700&&z>-1010) ||
-        (side<0&&z<-4660&&z>-4935) ||
-        (side>0&&z<-5980&&z>-6260);
-}
+// Leave enough clearance for the full length of each instanced rail beam.
+ function mainBarrierOpen(side,z){
+  return (side<0&&z<-278&&z>-682) ||
+         (side>0&&z<-678&&z>-1032) ||
+         (side<0&&z<-4638&&z>-4958) ||
+         (side>0&&z<-5958&&z>-6282);
+ }
 const highwayRails=new THREE.InstancedMesh(unitBoxGeo,railMat,460),highwayRailLower=new THREE.InstancedMesh(unitBoxGeo,mat(0x46535d,.55,.18),460);
 const highwayRailPosts=new THREE.InstancedMesh(unitBoxGeo,concrete,3300),highwayRailReflectors=new THREE.InstancedMesh(unitBoxGeo,new THREE.MeshStandardMaterial({color:0xffbd3f,emissive:0xff7b12,emissiveIntensity:2.4,roughness:.22,toneMapped:false}),1500);
 const railDummy=new THREE.Object3D();let railI=0,railLowerI=0,railPostI=0,railReflectorI=0;
@@ -701,8 +702,12 @@ function buildScenicRoad(controlPoints,width,railMaterial){
  const roadMat=asphalt.clone();roadMat.map=asphalt.map.clone();roadMat.map.repeat.set(1,3);roadMat.map.needsUpdate=true;roadMat.side=THREE.DoubleSide;
  const roadMesh=new THREE.Mesh(geo,roadMat);roadMesh.receiveShadow=true;scene.add(roadMesh);
  const entry=samples[0];
- const apron=new THREE.Mesh(new THREE.CircleGeometry(width*.92,32),roadMat);
- apron.rotation.x=-Math.PI/2;apron.position.set(entry.x,entry.y+.012,entry.z);apron.receiveShadow=true;scene.add(apron);
+ // Wide, flattened asphalt merge apron overlaps both the expressway and branch.
+ const apron=new THREE.Mesh(new THREE.CircleGeometry(1,48),roadMat);
+ apron.scale.set(width*.98,1,23);
+ apron.rotation.x=-Math.PI/2;
+ apron.position.set(entry.x,entry.y+.018,entry.z-7);
+ apron.receiveShadow=true;scene.add(apron);
  const leftTube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(leftRail),samples.length,.115,7,false),railMaterial);
  const rightTube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rightRail),samples.length,.115,7,false),railMaterial);
  leftTube.castShadow=true;rightTube.castShadow=true;scene.add(leftTube,rightTube);
