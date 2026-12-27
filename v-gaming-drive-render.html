@@ -113,6 +113,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 
 <div class="help">
   W / ↑ &nbsp; ACCELERATE<br>
+  SHIFT &nbsp; NITRO BOOST<br>
   S / ↓ &nbsp; BRAKE / REVERSE<br>
   A D / ← → &nbsp; STEER<br>
   SPACE &nbsp; HANDBRAKE DRIFT<br>
@@ -130,6 +131,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <div class="readout"><span>DRIFT SCORE</span><b id="driftScore" style="color:var(--lime)">0 PTS</b></div>
     <div class="readout"><span>VEHICLE</span><b id="vehicleName">NOVA GT</b></div>
     <div class="readout"><span>DISTANCE</span><b id="distText">0.0 KM</b></div>
+    <div class="readout"><span>NITRO · SHIFT</span><b id="nitroText">100%</b><div style="height:4px;background:#ffffff20;border-radius:8px;margin-top:6px;overflow:hidden"><div id="nitroFill" style="height:100%;width:100%;background:linear-gradient(90deg,#42c9ff,#d8ff69);border-radius:8px"></div></div></div>
   </div>
 </div>
 
@@ -166,6 +168,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
   <button class="control active" id="gfxBtn">RENDER · G</button>
   <button class="control active" id="soundBtn">SOUND · M</button>
   <button class="control" id="skyBtn">SUNSET · N</button>
+  <button class="control" id="nitroBtn">NITRO · SHIFT</button>
   <button class="control" id="camera">CAMERA · C</button>
   <button class="control" id="reset">RESET · R</button>
   <button class="control" id="mapBtn">MAP · TAB</button>
@@ -177,6 +180,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
   <button data-key="ArrowUp">▲</button>
   <button data-key="ArrowDown">▼</button>
   <button data-key="ArrowRight">▶</button>
+  <button data-key="shift" aria-label="Hold nitro">N₂O</button>
 </div>
 
 <div class="mapOverlay" id="mapOverlay"><section class="mapPanel"><div class="mapHead"><div><strong>JAPAN OPEN WORLD · LIVE MAP</strong><small id="mapLocation">TOKYO BAY · COASTAL RING</small></div><div class="mapTools"><button id="mapZoomOut" aria-label="Zoom out">−</button><button id="mapZoomReset">FIT WORLD</button><button id="mapZoomIn" aria-label="Zoom in">+</button><button id="mapClose">CLOSE · TAB</button></div></div><div class="mapCanvasWrap"><canvas id="worldMap" width="2000" height="1200"></canvas></div><div class="mapLegend"><span>Main highway</span><span class="mountain">Hakone mountain pass</span><span class="kyoto">Kyoto shrine road</span><span style="color:#6dd6c5">Osaka coastal loop</span><span style="color:#c2a7ee">Northern forest road</span><span class="player">Your car</span></div></section></div>
@@ -588,7 +592,7 @@ function createGroundMaterial(){
  return new THREE.MeshStandardMaterial({map:tex,color:0xffffff,roughness:1});
 }
 const groundMaterial=createGroundMaterial();
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 8800), groundMaterial);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 8800, 90, 440), groundMaterial);
 ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.2, -4060); ground.receiveShadow = true; scene.add(ground);
 
 const obstacles = [], buildingMeshes = [], worldLODs = [];
@@ -621,7 +625,7 @@ function createBuilding(x,z,w,h,d,seed){
 
 // Continuous steel guardrails: beams, support posts and reflective markers.
 const railMat=mat(0x89969b,0.34,0.68),signWhite=mat(0xf0eee2,0.75);
-function mainBarrierOpen(side,z){return (side<0&&z<-330&&z>-610)||(side>0&&z<-720&&z>-960);}
+function mainBarrierOpen(side,z){return (side<0&&z<-300&&z>-660)||(side>0&&z<-700&&z>-1010);}
 const highwayRails=new THREE.InstancedMesh(unitBoxGeo,railMat,460),highwayRailLower=new THREE.InstancedMesh(unitBoxGeo,mat(0x46535d,.55,.18),460);
 const highwayRailPosts=new THREE.InstancedMesh(unitBoxGeo,concrete,3300),highwayRailReflectors=new THREE.InstancedMesh(unitBoxGeo,new THREE.MeshStandardMaterial({color:0xffbd3f,emissive:0xff7b12,emissiveIntensity:2.4,roughness:.22,toneMapped:false}),1500);
 const railDummy=new THREE.Object3D();let railI=0,railLowerI=0,railPostI=0,railReflectorI=0;
@@ -723,6 +727,20 @@ const driveRoads=[
 {name:'OSAKA COASTAL LOOP',samples:osakaRouteSamples,width:14},
 {name:'NORTHERN FOREST ROAD',samples:forestRouteSamples,width:13}
 ];
+// Shape the ground to follow the Hakone climb instead of leaving the road suspended over a flat plane.
+{
+ const pos=ground.geometry.attributes.position;
+ const profile=mountainRouteSamples.filter((p,i)=>i%3===0);
+ const smoothstep=(a,b,v)=>{const t=THREE.MathUtils.clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+ for(let i=0;i<pos.count;i++){
+  const wx=pos.getX(i),wz=ground.position.z-pos.getY(i);
+  let bestD=Infinity,bestY=0;
+  for(const p of profile){const d=Math.hypot(wx-p.x,wz-p.z);if(d<bestD){bestD=d;bestY=p.y;}}
+  const fade=smoothstep(20,205,bestD);
+  pos.setZ(i,Math.max(0,bestY-.48)*(1-fade));
+ }
+ pos.needsUpdate=true;ground.geometry.computeVertexNormals();
+}
 const ROAD_GRID_SIZE=48,roadSpatialGrid=new Map();
 const roadCellKey=(x,z)=>x+':'+z;
 driveRoads.forEach(road=>{
@@ -859,7 +877,12 @@ scene.add(lampPosts,lampArms,lampBulbs,lanterns,lanternCaps);
 
 // Layered mountain cones and snowy caps frame the elevated Hakone switchbacks.
 const rockMats=[mat(0x4f6258,.98),mat(0x68745f,.98),mat(0x7b7b70,.96),mat(0xa4a69c,.95)];
-const mountainGeo=new THREE.ConeGeometry(1,2,20,9),snowCapGeo=new THREE.ConeGeometry(1,2,18,3);
+const mountainGeo=new THREE.ConeGeometry(1,2,24,10),snowCapGeo=new THREE.ConeGeometry(1,2,20,4);
+{
+ const a=mountainGeo.attributes.position;
+ for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),n=1+.055*Math.sin(i*12.73)+.035*Math.cos(i*4.91);a.setXYZ(i,x*n,y,z*n);}
+ a.needsUpdate=true;mountainGeo.computeVertexNormals();
+}
 const mountainBatches=rockMats.map(material=>new THREE.InstancedMesh(mountainGeo,material,120));
 const snowMaterial=mat(0xe5e8e5,.92),snowBatch=new THREE.InstancedMesh(snowCapGeo,snowMaterial,120);
 const mountainCounts=[0,0,0,0];let snowCount=0;const mountainDummy=new THREE.Object3D();
@@ -905,21 +928,36 @@ for(let i=0;i<9;i++){
 mountainBatches.forEach((batch,i)=>{batch.count=mountainCounts[i];batch.castShadow=true;batch.receiveShadow=true;});
 snowBatch.count=snowCount;scene.add(...mountainBatches,snowBatch);
 
-// Instanced conifers across the mountain slopes.
-const pineGeo = new THREE.ConeGeometry(1.45, 5.2, 7), pineMat = mat(0x214d3c, 0.95);
-const pineInst = new THREE.InstancedMesh(pineGeo, pineMat, 360);
+// Layered conifers with visible trunks and three separate foliage tiers.
+const pineGeo=new THREE.ConeGeometry(1.45,5.2,7),pineMat=mat(0x214d3c,.95),pineMidMat=mat(0x2b6048,.96),pineTopMat=mat(0x397354,.96);
+const pineBase=new THREE.InstancedMesh(pineGeo,pineMat,360),pineMid=new THREE.InstancedMesh(pineGeo,pineMidMat,360),pineTop=new THREE.InstancedMesh(pineGeo,pineTopMat,360);
+const pineTrunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.13,.2,1.9,6),trunk,360);
 let pineI=0;
 for(let i=0;i<360;i++){
-  const sample=mountainRouteSamples[(i*17)%mountainRouteSamples.length],side=i%2?1:-1;
-  const rawX=sample.x+side*(30+(i%9)*5.5)+Math.sin(i*1.7)*8;
-  const z=sample.z+Math.cos(i*0.73)*28,x=placeClearOfRoads(rawX,z,2.6,side,10,18);
-  if(x===null){continue;}
-  const y=Math.max(0,sample.y-7-(i%6)*2);
-  dummy.position.set(x, y + 2.6, z);
-  const sc = 0.7 + (i % 6) * 0.11; dummy.scale.set(sc, sc, sc); dummy.rotation.set(0, i * 0.31, 0);
-  dummy.updateMatrix();pineInst.setMatrixAt(pineI++,dummy.matrix);
+ const sample=mountainRouteSamples[(i*17)%mountainRouteSamples.length],side=i%2?1:-1;
+ const rawX=sample.x+side*(30+(i%9)*5.5)+Math.sin(i*1.7)*8;
+ const z=sample.z+Math.cos(i*.73)*28,x=placeClearOfRoads(rawX,z,2.8,side,10,18);
+ if(x===null)continue;
+ const y=Math.max(0,sample.y-7-(i%6)*2),sc=.7+(i%6)*.11;
+ dummy.position.set(x,y+.95*sc,z);dummy.scale.set(sc*.55,sc*.55,sc*.55);dummy.rotation.set(0,i*.31,0);dummy.updateMatrix();pineTrunks.setMatrixAt(pineI,dummy.matrix);
+ dummy.position.set(x,y+2.15*sc,z);dummy.scale.set(sc,sc*.72,sc);dummy.rotation.set(0,i*.31,0);dummy.updateMatrix();pineBase.setMatrixAt(pineI,dummy.matrix);
+ dummy.position.set(x,y+3.35*sc,z);dummy.scale.set(sc*.73,sc*.58,sc*.73);dummy.rotation.set(0,i*.31+.7,0);dummy.updateMatrix();pineMid.setMatrixAt(pineI,dummy.matrix);
+ dummy.position.set(x,y+4.25*sc,z);dummy.scale.set(sc*.48,sc*.48,sc*.48);dummy.rotation.set(0,i*.31+1.1,0);dummy.updateMatrix();pineTop.setMatrixAt(pineI,dummy.matrix);
+ pineI++;
 }
-pineInst.count=pineI;pineInst.castShadow=true;scene.add(pineInst);
+[pineBase,pineMid,pineTop,pineTrunks].forEach(m=>{m.count=pineI;m.castShadow=true;scene.add(m);});
+// Angular rock outcrops and scattered boulders add texture to the mountain shoulders.
+const boulderGeo=new THREE.DodecahedronGeometry(1,1),boulderMat=mat(0x62675e,.98),boulders=new THREE.InstancedMesh(boulderGeo,boulderMat,220);
+let boulderI=0;
+for(let i=0;i<220;i++){
+ const p=mountainRouteSamples[(i*7)%mountainRouteSamples.length],side=i%2?1:-1;
+ const off=27+(i%7)*8,z=p.z+Math.sin(i*1.31)*12,x=placeClearOfRoads(p.x+side*off,z,2.8,side,8,12);
+ if(x===null)continue;
+ const fade=Math.max(0,1-Math.hypot(x-p.x,z-p.z)/205),y=Math.max(0,p.y*fade-.3);
+ dummy.position.set(x,y+.55+(i%3)*.2,z);dummy.rotation.set(i*.17,i*.61,i*.23);
+ dummy.scale.set(1.1+(i%4)*.35,.55+(i%3)*.22,.8+(i%5)*.2);dummy.updateMatrix();boulders.setMatrixAt(boulderI++,dummy.matrix);
+}
+boulders.count=boulderI;boulders.castShadow=true;scene.add(boulders);
 
 // Vermilion shrine gates, viewpoints and mountain-road lookouts.
 const vermilion = mat(0xb63e32, 0.58);
@@ -1075,7 +1113,15 @@ function createCar(spec, isPlayer = false) {
     box(root, 0.7, 0.06, 0.22, mat(0x77e8dc, 0.28, 0.3), 0, bodyY - 0.01, -halfL - 0.23, false);
   }
 
-  root.userData = { wheels: wheelMeshes, frontPivots, tailMat: tail, spec };
+  const nitroFlames=[];
+  if(isPlayer){
+    const flameMat=new THREE.MeshBasicMaterial({color:0x54dfff,transparent:true,opacity:.92});
+    for(const sx of [-.48,.48]){
+      const flame=new THREE.Mesh(new THREE.ConeGeometry(.13,.82,8),flameMat);
+      flame.rotation.x=Math.PI/2;flame.position.set(sx,bodyY-.17,halfL+.27);flame.visible=false;root.add(flame);nitroFlames.push(flame);
+    }
+  }
+  root.userData = { wheels: wheelMeshes, frontPivots, tailMat: tail, spec, nitroFlames };
   return root;
 }
 
@@ -1418,6 +1464,9 @@ $('reset').onclick = () => { car.position.set(2.1, 0, 12); heading = 0; speed = 
 
 function down(k) { keys.add(k); }
 function up(k) { keys.delete(k); }
+let nitroCharge=100;
+$('nitroBtn').addEventListener('pointerdown',e=>{e.preventDefault();keys.add('shift');});
+['pointerup','pointerleave','pointercancel'].forEach(t=>$('nitroBtn').addEventListener(t,()=>keys.delete('shift')));
 
 addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
@@ -1495,13 +1544,18 @@ function animate() {
     const right = keys.has('d') || keys.has('arrowright');
     const hand = keys.has(' ');
 
-    const max = maxSpeed();
     const spec = cars[selected];
+    const nitroActive=keys.has('shift')&&speed>0&&nitroCharge>0;
+    const max = maxSpeed()*(nitroActive?1.35:1);
+    nitroCharge=THREE.MathUtils.clamp(nitroCharge+(nitroActive?-42:13)*dt,0,100);
+    $('nitroText').textContent=Math.round(nitroCharge)+'%';
+    $('nitroFill').style.width=nitroCharge+'%';
+    $('nitroBtn').classList.toggle('active',nitroActive);
     const throttle = forward ? 1 : 0;
     const braking = back ? 1 : 0;
 
     // Longitudinal dynamics: engine force, service braking, rolling resistance and aero drag.
-    if (throttle) speed = Math.min(max, speed + spec.accel * dt);
+    if (throttle) speed = Math.min(max, speed + spec.accel * (nitroActive?1.9:1) * dt);
     if (braking) {
       if (speed > 0.8) speed = Math.max(0, speed - 34 * dt);
       else speed = Math.max(-9, speed - 13 * dt);
@@ -1512,6 +1566,7 @@ function animate() {
     }
 
     car.userData.tailMat.emissiveIntensity = braking ? 3.5 : 1.3;
+    if(car.userData.nitroFlames)car.userData.nitroFlames.forEach((f,i)=>{f.visible=nitroActive;f.scale.setScalar(nitroActive?.9+Math.sin(performance.now()*.035+i)*.16:0);});
 
     // Progressive steering and a bicycle-model yaw response.
     const targetSteer = (left ? 1 : 0) - (right ? 1 : 0);
