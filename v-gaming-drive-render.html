@@ -149,8 +149,9 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <button class="presetBtn" data-preset="high">HIGH</button>
     <button class="presetBtn" data-preset="ultra">ULTRA</button>
     <button class="presetBtn" data-preset="extreme">EXTREME</button>
-    <button class="presetBtn active" id="autoQ">AUTO FPS</button>
   </div>
+  <button class="presetBtn active" id="autoQ" type="button" role="switch" aria-checked="true">ADAPTIVE RENDERING · ON</button>
+  <div id="adaptStatus" style="font-size:9px;letter-spacing:.1em;color:#8ea0b7;margin-top:-6px"></div>
   <div class="sliderRow">
     <div class="sliderLabel"><span>RENDER DISTANCE</span><b id="valDist">450 M</b></div>
     <input type="range" id="rngDist" min="200" max="2400" step="20" value="620">
@@ -219,7 +220,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <div class="cars" id="cars"></div>
     <button class="start" id="start">START YOUR DRIVE &nbsp;→</button>
     <p id="startupStatus" class="footnote">ENGINE CHECK · READY</p>
-    <p class="footnote">V-GAMING RENDER EDITION · JAPAN OPEN WORLD · 10 VEHICLES · LIVE GRAPHICS · BUILD 2026.12.27-2</p>
+    <p class="footnote">V-GAMING RENDER EDITION · JAPAN OPEN WORLD · 10 VEHICLES · LIVE GRAPHICS · BUILD 2026.12.27-3</p>
   </div>
 </div>
 
@@ -414,14 +415,38 @@ function setTextureQuality(){
   scene.traverse(o=>{const list=Array.isArray(o.material)?o.material:o.material?[o.material]:[];
     for(const m of list)for(const k of ['map','normalMap','roughnessMap']){const t=m[k];if(t&&t.anisotropy!==aniso){t.anisotropy=aniso;t.needsUpdate=true;}}});
 }
+// Adaptive rendering lowers a temporary copy of the settings; renderCfg (the player's choice) is never edited by it.
+const ADAPT_STEPS=[
+  {scale:1},
+  {scale:.9},
+  {scale:.8,shadow:1},
+  {scale:.7,shadow:0,fx:1},
+  {scale:.65,shadow:0,fx:0,refl:0,dist:.8}
+];
+let adaptLevel=0;
+function effectiveCfg(){
+  const c={...renderCfg},a=ADAPT_STEPS[autoQuality?adaptLevel:0];
+  c.res=Math.max(Math.min(.5,c.res),c.res*a.scale);
+  if(a.shadow!==undefined)c.shadowLevel=Math.min(c.shadowLevel,a.shadow);
+  if(a.fx!==undefined)c.fx=Math.min(c.fx,a.fx);
+  if(a.refl!==undefined)c.refl=Math.min(c.refl,a.refl);
+  if(a.dist)c.dist=Math.round(c.dist*a.dist);
+  return c;
+}
+function adaptStatusText(){
+  if(!autoQuality)return 'QUALITY LOCKED TO YOUR SETTINGS';
+  if(!adaptLevel)return 'RUNNING AT YOUR SELECTED QUALITY';
+  return 'REDUCING LOAD · STEP '+adaptLevel+' OF '+(ADAPT_STEPS.length-1)+' · '+effectiveCfg().res.toFixed(2)+'x';
+}
 function applyRenderSettings() {
-  camera.far = renderCfg.dist;
+  const live=effectiveCfg();
+  camera.far = live.dist;
   camera.updateProjectionMatrix();
-  scene.fog.density = 1.25 / renderCfg.dist;
-  renderer.setPixelRatio(renderCfg.res);
+  scene.fog.density = 1.25 / live.dist;
+  renderer.setPixelRatio(live.res);
   renderer.setSize(innerWidth, innerHeight);
 
-  const lvl = renderCfg.shadowLevel;
+  const lvl = live.shadowLevel;
   renderer.shadowMap.enabled = lvl > 0;
   sun.castShadow = lvl > 0;
   if (lvl > 0) {
@@ -436,42 +461,41 @@ function applyRenderSettings() {
     }
   }
   renderer.shadowMap.needsUpdate = true;
-  qualityHooks.forEach(f=>f());
+  qualityHooks.forEach(f=>f(live));
   setTextureQuality();
 
   const labels={
-    Dist:renderCfg.dist+' M',Res:renderCfg.res.toFixed(2)+'x',Shadow:['OFF','FAST 1024','SOFT 2048','SOFT 4096'][lvl],Fov:renderCfg.baseFov+'°',
+    Dist:renderCfg.dist+' M',Res:renderCfg.res.toFixed(2)+'x',Shadow:['OFF','FAST 1024','SOFT 2048','SOFT 4096'][renderCfg.shadowLevel],Fov:renderCfg.baseFov+'°',
     Refl:['OFF','SKY','ENHANCED'][renderCfg.refl],Tex:['BASIC','DETAILED','MAXIMUM'][renderCfg.tex],Veg:['SPARSE','NORMAL','LUSH','MAXIMUM'][renderCfg.veg],
     Fx:['OFF','NORMAL','FULL'][renderCfg.fx],Aa:(renderCfg.aa?'ON':'OFF')+(renderCfg.aa!==bootAA?' · AFTER REFRESH':'')};
   for(const [k,v] of Object.entries(labels)){$('val'+k).textContent=v;}
   for(const [id,key] of SLIDERS)$(id).value=renderCfg[key];
   document.querySelectorAll('.presetBtn[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset===presetName));
-  $('autoQ').classList.toggle('active',autoQuality);
+  $('autoQ').classList.toggle('active',autoQuality);$('autoQ').setAttribute('aria-checked',String(autoQuality));
+  $('autoQ').textContent='ADAPTIVE RENDERING · '+(autoQuality?'ON':'OFF');$('adaptStatus').textContent=adaptStatusText();
   try{localStorage.setItem('vdrive-graphics',JSON.stringify({cfg:renderCfg,preset:presetName,auto:autoQuality}));}catch(e){}
 }
 const SLIDERS=[['rngDist','dist'],['rngRes','res'],['rngShadow','shadowLevel'],['rngFov','baseFov'],['rngRefl','refl'],['rngTex','tex'],['rngVeg','veg'],['rngFx','fx'],['rngAa','aa']];
-function choosePreset(name){presetName=name;Object.assign(renderCfg,PRESETS[name]);applyRenderSettings();}
-// One step cheaper each time the frame rate stays low. It never raises quality by itself.
-function stepQualityDown(){
-  const i=PRESET_ORDER.indexOf(presetName);
-  if(i>0){choosePreset(PRESET_ORDER[i-1]);return true;}
-  const before=JSON.stringify(renderCfg);
-  renderCfg.shadowLevel=0;renderCfg.res=Math.max(.5,Math.round((renderCfg.res-.1)*100)/100);renderCfg.dist=Math.max(300,renderCfg.dist-60);
-  if(presetName!=='low'){renderCfg.refl=renderCfg.fx=renderCfg.veg=renderCfg.tex=0;presetName='low';}
-  applyRenderSettings();return before!==JSON.stringify(renderCfg);
+function choosePreset(name){presetName=name;adaptLevel=0;Object.assign(renderCfg,PRESETS[name]);applyRenderSettings();}
+// Called twice a second while driving. Drops one step after 3 s below 26 FPS,
+// recovers one step after a longer stretch above 45 FPS (waits longer each time to avoid flip-flopping).
+let slowReadings=0,fastReadings=0,recoverAfter=16,recovered=false;
+function adaptToFps(fps){
+  if(!autoQuality)return;
+  slowReadings=fps<26?slowReadings+1:0;fastReadings=fps>45?fastReadings+1:0;
+  if(slowReadings>=6&&adaptLevel<ADAPT_STEPS.length-1){
+    if(recovered)recoverAfter=Math.min(120,recoverAfter*2);
+    adaptLevel++;recovered=false;slowReadings=0;applyRenderSettings();
+  }else if(fastReadings>=recoverAfter&&adaptLevel>0){
+    adaptLevel--;recovered=true;fastReadings=0;applyRenderSettings();
+  }
 }
-
-// Wire up Rendering Drawer UI
-$('gfxBtn').onclick = () => {
-  $('renderDrawer').classList.toggle('open');
-};
-$('closeRender').onclick = () => {
-  $('renderDrawer').classList.remove('open');
-};
-
+function setAdaptive(on){
+  autoQuality=on;adaptLevel=0;slowReadings=fastReadings=0;recoverAfter=16;recovered=false;applyRenderSettings();
+}
 for(const [id,key] of SLIDERS)$(id).oninput=e=>{renderCfg[key]=Number(e.target.value);presetName='custom';applyRenderSettings();};
 document.querySelectorAll('.presetBtn[data-preset]').forEach(btn=>{btn.onclick=()=>choosePreset(btn.dataset.preset);});
-$('autoQ').onclick=()=>{autoQuality=!autoQuality;applyRenderSettings();};
+$('autoQ').onclick=()=>setAdaptive(!autoQuality);
 
 // =========================================================================
 // SHARED GEOMETRIES, PROCEDURAL TEXTURES & WORLD
@@ -1497,7 +1521,7 @@ const smokeGeo = new THREE.SphereGeometry(0.32, 6, 6);
 const smokeMat = new THREE.MeshBasicMaterial({ color: 0xe6eef5, transparent: true, opacity: 0.45 });
 
 function spawnTireSmoke(x, z) {
-  if (renderCfg.fx === 0) return;
+  if (effectiveCfg().fx === 0) return;
   const sy = routeHeightAt(x, z) + 0.25;
   if (smokeParticles.length > 40) return;
   const m = new THREE.Mesh(smokeGeo, smokeMat.clone());
@@ -1517,7 +1541,7 @@ let isSunset = false;
 function toggleAtmosphere() {
   isSunset = !isSunset;
   if (isSunset) {
-    scene.background=skySunset;scene.environment=renderCfg.refl?envSunset:null;skyDome.material.map=skyDomeSunsetMap;
+    scene.background=skySunset;scene.environment=effectiveCfg().refl?envSunset:null;skyDome.material.map=skyDomeSunsetMap;
     scene.fog.color.setHex(0x2a1b3d);
     hemiLight.color.setHex(0xff8fa3);
     hemiLight.groundColor.setHex(0x1f1633);
@@ -1530,7 +1554,7 @@ function toggleAtmosphere() {
     $('skyBtn').textContent = 'DAYLIGHT · N';
     $('skyBtn').classList.add('active');
   } else {
-    scene.background=skyDay;scene.environment=renderCfg.refl?envDay:null;
+    scene.background=skyDay;scene.environment=effectiveCfg().refl?envDay:null;
     scene.fog.color.setHex(0x9ab7c9);
     hemiLight.color.setHex(0xd9efff);
     hemiLight.groundColor.setHex(0x47515b);
@@ -1746,7 +1770,6 @@ function smooth(a, b, t) { return a + (b - a) * Math.min(1, t); }
 // Live FPS Counter
 let fpsFrames=0,fpsLastTime=performance.now(),lastWorldLodUpdate=0;
 
-let lowFpsReadings = 0;
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
@@ -1760,10 +1783,8 @@ function animate() {
     const fps = Math.round((fpsFrames * 1000) / (now - fpsLastTime));
     $('fpsPill').textContent = fps + ' FPS';
     $('fpsPill').style.color = fps >= 50 ? '#65f4ed' : fps >= 30 ? '#ffd166' : '#ff4d6d';
-    // Only react to sustained low frame rates while the page is actually being driven.
-    if(autoQuality&&started&&document.visibilityState==='visible'&&fps<26){
-      if(++lowFpsReadings>=6){lowFpsReadings=0;if(stepQualityDown())$('fpsPill').textContent=fps+' FPS · AUTO';}
-    }else lowFpsReadings=0;
+    if(started&&document.visibilityState==='visible')adaptToFps(fps);
+    if(autoQuality&&adaptLevel)$('fpsPill').textContent=fps+' FPS · AUTO';
     fpsFrames = 0;
     fpsLastTime = now;
   }
@@ -1981,11 +2002,11 @@ function animate() {
   renderer.render(scene, camera);
 }
 
-qualityHooks.push(()=>{
+qualityHooks.push(live=>{
   const share=[.45,.75,.9,1][renderCfg.veg];
   for(const v of vegetationBatches)v.mesh.count=Math.floor(v.full*share);
-  scene.environment=renderCfg.refl?(isSunset?envSunset:envDay):null;
-  water.envMapIntensity=renderCfg.refl===2?1.6:1;water.metalness=renderCfg.refl===2?.6:.35;water.needsUpdate=true;
+  scene.environment=live.refl?(isSunset?envSunset:envDay):null;
+  water.envMapIntensity=live.refl===2?1.6:1;water.metalness=live.refl===2?.6:.35;water.needsUpdate=true;
 });
 applyRenderSettings();
 drawWorldMap('miniMap');
@@ -2001,7 +2022,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(renderCfg.res);
+  renderer.setPixelRatio(effectiveCfg().res);
 });
 })();
 </script>
