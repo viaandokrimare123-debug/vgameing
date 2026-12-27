@@ -95,6 +95,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 @media(max-width:700px){.minimapWrap{right:12px;bottom:82px;width:168px;height:118px}.mapPanel{padding:8px}.mapHead strong{font-size:11px}.mapHead button{padding:7px 9px;font-size:9px}}.mapLegend span:before{content:"";display:inline-block;width:16px;height:4px;border-radius:4px;background:#fff;margin:0 7px 2px 0}.mapLegend .mountain:before{background:#e6b76e}.mapLegend .kyoto:before{background:#dc7c6e}.mapLegend .player:before{width:9px;height:9px;border-radius:50%;background:#d8ff69}
 @media(max-width:700px){.top{top:12px;left:13px;right:13px}.brand b{font-size:19px}.help{display:none}.hud{left:12px;bottom:12px;gap:7px}.speed{width:105px;height:105px}.speed strong{font-size:38px}.readout{min-width:82px;padding:7px 9px}.controls{right:12px;bottom:130px;flex-direction:column}.control{padding:9px 11px;font-size:9px}.cars{grid-template-columns:1fr}.panel{max-height:92vh;overflow:auto}.touch{display:flex}.pill{font-size:8px}#renderDrawer{right:12px;bottom:240px;width:265px}}
 @media(max-width:700px){.hud{bottom:88px}.minimapWrap{bottom:88px}.controls{bottom:214px;gap:5px}.control{padding:7px 9px}}
+#renderDrawer{max-height:calc(100vh - 100px);overflow:auto}
 </style>
 </head>
 <body>
@@ -143,17 +144,20 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <span style="cursor:pointer;color:#fff" id="closeRender">✕</span>
   </div>
   <div class="presets">
-    <button class="presetBtn" data-preset="performance">PERFORMANCE</button>
-    <button class="presetBtn active" data-preset="balanced">BALANCED</button>
-    <button class="presetBtn" data-preset="high">HIGH DETAIL</button>
+    <button class="presetBtn" data-preset="low">LOW</button>
+    <button class="presetBtn active" data-preset="medium">MEDIUM</button>
+    <button class="presetBtn" data-preset="high">HIGH</button>
+    <button class="presetBtn" data-preset="ultra">ULTRA</button>
+    <button class="presetBtn" data-preset="extreme">EXTREME</button>
+    <button class="presetBtn active" id="autoQ">AUTO FPS</button>
   </div>
   <div class="sliderRow">
     <div class="sliderLabel"><span>RENDER DISTANCE</span><b id="valDist">450 M</b></div>
-    <input type="range" id="rngDist" min="120" max="1600" step="40" value="450">
+    <input type="range" id="rngDist" min="200" max="2400" step="20" value="620">
   </div>
   <div class="sliderRow">
     <div class="sliderLabel"><span>RESOLUTION SCALE</span><b id="valRes">0.75x</b></div>
-    <input type="range" id="rngRes" min="0.5" max="1.75" step="0.25" value="0.75">
+    <input type="range" id="rngRes" min="0.5" max="2" step="0.05" value="0.85">
   </div>
   <div class="sliderRow">
     <div class="sliderLabel"><span>SHADOW QUALITY</span><b id="valShadow">OFF (MAX FPS)</b></div>
@@ -162,6 +166,26 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
   <div class="sliderRow">
     <div class="sliderLabel"><span>BASE CAMERA FOV</span><b id="valFov">58°</b></div>
     <input type="range" id="rngFov" min="48" max="80" step="2" value="58">
+  </div>
+  <div class="sliderRow">
+    <div class="sliderLabel"><span>REFLECTIONS</span><b id="valRefl"></b></div>
+    <input type="range" id="rngRefl" min="0" max="2" step="1" value="1">
+  </div>
+  <div class="sliderRow">
+    <div class="sliderLabel"><span>TEXTURE QUALITY</span><b id="valTex"></b></div>
+    <input type="range" id="rngTex" min="0" max="2" step="1" value="1">
+  </div>
+  <div class="sliderRow">
+    <div class="sliderLabel"><span>VEGETATION</span><b id="valVeg"></b></div>
+    <input type="range" id="rngVeg" min="0" max="3" step="1" value="1">
+  </div>
+  <div class="sliderRow">
+    <div class="sliderLabel"><span>EFFECTS</span><b id="valFx"></b></div>
+    <input type="range" id="rngFx" min="0" max="2" step="1" value="1">
+  </div>
+  <div class="sliderRow">
+    <div class="sliderLabel"><span>ANTI-ALIASING</span><b id="valAa"></b></div>
+    <input type="range" id="rngAa" min="0" max="1" step="1" value="1">
   </div>
 </div>
 
@@ -195,7 +219,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <div class="cars" id="cars"></div>
     <button class="start" id="start">START YOUR DRIVE &nbsp;→</button>
     <p id="startupStatus" class="footnote">ENGINE CHECK · READY</p>
-    <p class="footnote">V-GAMING RENDER EDITION · JAPAN OPEN WORLD · 10 VEHICLES · LIVE GRAPHICS · BUILD 2026.12.27-1</p>
+    <p class="footnote">V-GAMING RENDER EDITION · JAPAN OPEN WORLD · 10 VEHICLES · LIVE GRAPHICS · BUILD 2026.12.27-2</p>
   </div>
 </div>
 
@@ -308,20 +332,26 @@ $('soundBtn').onclick = toggleSound;
 // =========================================================================
 // THREE.JS RENDERER & REAL-TIME RENDERING SETTINGS CONTROLLER
 // =========================================================================
-const renderCfg = {
-  dist: 620,
-  res: 0.85,
-  shadowLevel: 0, // 0: OFF, 1: FAST (1024), 2: HIGH (1024 Soft), 3: ULTRA (2048 Soft)
-  baseFov: 62
+const PRESETS={
+  low:    {dist:360, res:.6,  shadowLevel:0, baseFov:58, refl:0, tex:0, veg:0, fx:0, aa:0},
+  medium: {dist:620, res:.85, shadowLevel:0, baseFov:62, refl:1, tex:1, veg:1, fx:1, aa:1},
+  high:   {dist:950, res:1,   shadowLevel:1, baseFov:62, refl:1, tex:2, veg:2, fx:2, aa:1},
+  ultra:  {dist:1500,res:1.35,shadowLevel:2, baseFov:62, refl:2, tex:2, veg:3, fx:2, aa:1},
+  extreme:{dist:2400,res:Math.min(2,Math.max(1.5,window.devicePixelRatio||1)), shadowLevel:3, baseFov:62, refl:2, tex:2, veg:3, fx:2, aa:1}
 };
+const PRESET_ORDER=['low','medium','high','ultra','extreme'];
+let presetName='medium',autoQuality=true;
+const renderCfg={...PRESETS.medium};
+try{const saved=JSON.parse(localStorage.getItem('vdrive-graphics')||'null');if(saved){Object.assign(renderCfg,saved.cfg);presetName=saved.preset;autoQuality=saved.auto!==false;}}catch(e){}
 
+const bootAA=renderCfg.aa;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9ab7c9);
 scene.fog = new THREE.FogExp2(0x9ab7c9, 1.25 / renderCfg.dist);
 
 const camera = new THREE.PerspectiveCamera(renderCfg.baseFov, innerWidth / innerHeight, 0.2, renderCfg.dist);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: !!renderCfg.aa, powerPreference: 'high-performance' });
 renderer.setPixelRatio(renderCfg.res);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = false;
@@ -377,43 +407,58 @@ sun.shadow.bias = -0.0005;
 scene.add(sun);
 scene.add(sun.target);
 
+// World modules register here so settings can change density and textures after load.
+const vegetationBatches=[],qualityHooks=[];
+function setTextureQuality(){
+  const max=renderer.capabilities.getMaxAnisotropy(),aniso=[1,Math.min(4,max),max][renderCfg.tex];
+  scene.traverse(o=>{const list=Array.isArray(o.material)?o.material:o.material?[o.material]:[];
+    for(const m of list)for(const k of ['map','normalMap','roughnessMap']){const t=m[k];if(t&&t.anisotropy!==aniso){t.anisotropy=aniso;t.needsUpdate=true;}}});
+}
 function applyRenderSettings() {
-  // 1. Render Distance & Matched Distance Fog
   camera.far = renderCfg.dist;
   camera.updateProjectionMatrix();
   scene.fog.density = 1.25 / renderCfg.dist;
-  $('valDist').textContent = renderCfg.dist + ' M';
-
-  // 2. Resolution Scale (Device Pixel Ratio)
   renderer.setPixelRatio(renderCfg.res);
   renderer.setSize(innerWidth, innerHeight);
-  $('valRes').textContent = renderCfg.res.toFixed(2) + 'x';
 
-  // 3. Shadow Quality & Map Size
   const lvl = renderCfg.shadowLevel;
-  const labels = ['OFF (MAX FPS)', 'FAST (1024)', 'SOFT (1024)', 'ULTRA (2048)'];
-  $('valShadow').textContent = labels[lvl];
-
-  if (lvl === 0) {
-    renderer.shadowMap.enabled = false;
-    sun.castShadow = false;
-  } else {
-    renderer.shadowMap.enabled = true;
-    sun.castShadow = true;
+  renderer.shadowMap.enabled = lvl > 0;
+  sun.castShadow = lvl > 0;
+  if (lvl > 0) {
     renderer.shadowMap.type = lvl === 1 ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-    const sz = lvl === 3 ? 2048 : 1024;
+    const sz = Math.min([1024,1024,2048,4096][lvl], renderer.capabilities.maxTextureSize);
+    const reach = [48,48,70,95][lvl];
+    Object.assign(sun.shadow.camera,{left:-reach,right:reach,top:reach,bottom:-reach});
+    sun.shadow.camera.updateProjectionMatrix();
     if (sun.shadow.mapSize.width !== sz) {
       sun.shadow.mapSize.set(sz, sz);
-      if (sun.shadow.map) {
-        sun.shadow.map.dispose();
-        sun.shadow.map = null;
-      }
+      if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
     }
   }
   renderer.shadowMap.needsUpdate = true;
+  qualityHooks.forEach(f=>f());
+  setTextureQuality();
 
-  // 4. Base FOV
-  $('valFov').textContent = renderCfg.baseFov + '°';
+  const labels={
+    Dist:renderCfg.dist+' M',Res:renderCfg.res.toFixed(2)+'x',Shadow:['OFF','FAST 1024','SOFT 2048','SOFT 4096'][lvl],Fov:renderCfg.baseFov+'°',
+    Refl:['OFF','SKY','ENHANCED'][renderCfg.refl],Tex:['BASIC','DETAILED','MAXIMUM'][renderCfg.tex],Veg:['SPARSE','NORMAL','LUSH','MAXIMUM'][renderCfg.veg],
+    Fx:['OFF','NORMAL','FULL'][renderCfg.fx],Aa:(renderCfg.aa?'ON':'OFF')+(renderCfg.aa!==bootAA?' · AFTER REFRESH':'')};
+  for(const [k,v] of Object.entries(labels)){$('val'+k).textContent=v;}
+  for(const [id,key] of SLIDERS)$(id).value=renderCfg[key];
+  document.querySelectorAll('.presetBtn[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset===presetName));
+  $('autoQ').classList.toggle('active',autoQuality);
+  try{localStorage.setItem('vdrive-graphics',JSON.stringify({cfg:renderCfg,preset:presetName,auto:autoQuality}));}catch(e){}
+}
+const SLIDERS=[['rngDist','dist'],['rngRes','res'],['rngShadow','shadowLevel'],['rngFov','baseFov'],['rngRefl','refl'],['rngTex','tex'],['rngVeg','veg'],['rngFx','fx'],['rngAa','aa']];
+function choosePreset(name){presetName=name;Object.assign(renderCfg,PRESETS[name]);applyRenderSettings();}
+// One step cheaper each time the frame rate stays low. It never raises quality by itself.
+function stepQualityDown(){
+  const i=PRESET_ORDER.indexOf(presetName);
+  if(i>0){choosePreset(PRESET_ORDER[i-1]);return true;}
+  const before=JSON.stringify(renderCfg);
+  renderCfg.shadowLevel=0;renderCfg.res=Math.max(.5,Math.round((renderCfg.res-.1)*100)/100);renderCfg.dist=Math.max(300,renderCfg.dist-60);
+  if(presetName!=='low'){renderCfg.refl=renderCfg.fx=renderCfg.veg=renderCfg.tex=0;presetName='low';}
+  applyRenderSettings();return before!==JSON.stringify(renderCfg);
 }
 
 // Wire up Rendering Drawer UI
@@ -424,52 +469,9 @@ $('closeRender').onclick = () => {
   $('renderDrawer').classList.remove('open');
 };
 
-$('rngDist').oninput = e => {
-  renderCfg.dist = Number(e.target.value);
-  clearPresetHighlight();
-  applyRenderSettings();
-};
-$('rngRes').oninput = e => {
-  renderCfg.res = Number(e.target.value);
-  clearPresetHighlight();
-  applyRenderSettings();
-};
-$('rngShadow').oninput = e => {
-  renderCfg.shadowLevel = Number(e.target.value);
-  clearPresetHighlight();
-  applyRenderSettings();
-};
-$('rngFov').oninput = e => {
-  renderCfg.baseFov = Number(e.target.value);
-  clearPresetHighlight();
-  applyRenderSettings();
-};
-
-function clearPresetHighlight() {
-  document.querySelectorAll('.presetBtn').forEach(b => b.classList.remove('active'));
-}
-
-document.querySelectorAll('.presetBtn').forEach(btn => {
-  btn.onclick = () => {
-    clearPresetHighlight();
-    btn.classList.add('active');
-    const p = btn.dataset.preset;
-    if(p==='performance'){
-      renderCfg.dist=360;renderCfg.res=0.65;renderCfg.shadowLevel=0;renderCfg.baseFov=58;
-    }else if(p==='balanced'){
-      renderCfg.dist=620;renderCfg.res=0.85;renderCfg.shadowLevel=0;renderCfg.baseFov=62;
-    }else if(p==='high'){
-      renderCfg.dist=1050;renderCfg.res=1.0;renderCfg.shadowLevel=1;renderCfg.baseFov=64;
-    }
-    $('rngDist').value = renderCfg.dist;
-    $('rngRes').value = renderCfg.res;
-    $('rngShadow').value = renderCfg.shadowLevel;
-    $('rngFov').value = renderCfg.baseFov;
-    applyRenderSettings();
-  };
-});
-
-applyRenderSettings();
+for(const [id,key] of SLIDERS)$(id).oninput=e=>{renderCfg[key]=Number(e.target.value);presetName='custom';applyRenderSettings();};
+document.querySelectorAll('.presetBtn[data-preset]').forEach(btn=>{btn.onclick=()=>choosePreset(btn.dataset.preset);});
+$('autoQ').onclick=()=>{autoQuality=!autoQuality;applyRenderSettings();};
 
 // =========================================================================
 // SHARED GEOMETRIES, PROCEDURAL TEXTURES & WORLD
@@ -1043,7 +1045,7 @@ for(let i=0;i<2600;i++){const side=rnd()<.5?-1:1;plant(rnd()<.7?'pine':'oak',sid
   for(const [key,list] of Object.entries(plants)){
     const [kind,k]=key.split('|'),m=new THREE.InstancedMesh(treeGeos[kind],vegMat,list.length);
     list.forEach(([x,y,z,s,r],i)=>{d.position.set(x,y,z);d.rotation.set(0,r,0);d.scale.setScalar(s);d.updateMatrix();m.setMatrixAt(i,d.matrix);});
-    m.castShadow=true;addChunked(m,(+k+1)*300,(+k)*300);
+    m.castShadow=true;addChunked(m,(+k+1)*300,(+k)*300);vegetationBatches.push({mesh:m,full:list.length});
   }
 }
 // Boulders sit on the terrain, half buried.
@@ -1495,6 +1497,7 @@ const smokeGeo = new THREE.SphereGeometry(0.32, 6, 6);
 const smokeMat = new THREE.MeshBasicMaterial({ color: 0xe6eef5, transparent: true, opacity: 0.45 });
 
 function spawnTireSmoke(x, z) {
+  if (renderCfg.fx === 0) return;
   const sy = routeHeightAt(x, z) + 0.25;
   if (smokeParticles.length > 40) return;
   const m = new THREE.Mesh(smokeGeo, smokeMat.clone());
@@ -1514,7 +1517,7 @@ let isSunset = false;
 function toggleAtmosphere() {
   isSunset = !isSunset;
   if (isSunset) {
-    scene.background=skySunset;scene.environment=envSunset;skyDome.material.map=skyDomeSunsetMap;
+    scene.background=skySunset;scene.environment=renderCfg.refl?envSunset:null;skyDome.material.map=skyDomeSunsetMap;
     scene.fog.color.setHex(0x2a1b3d);
     hemiLight.color.setHex(0xff8fa3);
     hemiLight.groundColor.setHex(0x1f1633);
@@ -1527,7 +1530,7 @@ function toggleAtmosphere() {
     $('skyBtn').textContent = 'DAYLIGHT · N';
     $('skyBtn').classList.add('active');
   } else {
-    scene.background=skyDay;scene.environment=envDay;
+    scene.background=skyDay;scene.environment=renderCfg.refl?envDay:null;
     scene.fog.color.setHex(0x9ab7c9);
     hemiLight.color.setHex(0xd9efff);
     hemiLight.groundColor.setHex(0x47515b);
@@ -1743,7 +1746,7 @@ function smooth(a, b, t) { return a + (b - a) * Math.min(1, t); }
 // Live FPS Counter
 let fpsFrames=0,fpsLastTime=performance.now(),lastWorldLodUpdate=0;
 
-let lowFpsReadings = 0, autoQualityApplied = false;
+let lowFpsReadings = 0;
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
@@ -1757,19 +1760,10 @@ function animate() {
     const fps = Math.round((fpsFrames * 1000) / (now - fpsLastTime));
     $('fpsPill').textContent = fps + ' FPS';
     $('fpsPill').style.color = fps >= 50 ? '#65f4ed' : fps >= 30 ? '#ffd166' : '#ff4d6d';
-    if(fps<26&&!autoQualityApplied&&document.visibilityState==='visible'){
-      lowFpsReadings++;
-      if(lowFpsReadings>=4){
-        autoQualityApplied=true;
-        renderCfg.shadowLevel=0;
-        renderCfg.res=Math.max(0.6,renderCfg.res-0.15);
-        renderCfg.dist=Math.max(360,renderCfg.dist-120);
-        $('rngShadow').value=0;$('rngRes').value=renderCfg.res;$('rngDist').value=renderCfg.dist;
-        applyRenderSettings();
-        $('fpsPill').textContent=fps+' FPS · AUTO';
-      }
-    }else if(fps>=26){lowFpsReadings=0;}
-    if(autoQualityApplied&&renderCfg.res>0.61&&fps<22){autoQualityApplied=false;}
+    // Only react to sustained low frame rates while the page is actually being driven.
+    if(autoQuality&&started&&document.visibilityState==='visible'&&fps<26){
+      if(++lowFpsReadings>=6){lowFpsReadings=0;if(stepQualityDown())$('fpsPill').textContent=fps+' FPS · AUTO';}
+    }else lowFpsReadings=0;
     fpsFrames = 0;
     fpsLastTime = now;
   }
@@ -1987,6 +1981,13 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+qualityHooks.push(()=>{
+  const share=[.45,.75,.9,1][renderCfg.veg];
+  for(const v of vegetationBatches)v.mesh.count=Math.floor(v.full*share);
+  scene.environment=renderCfg.refl?(isSunset?envSunset:envDay):null;
+  water.envMapIntensity=renderCfg.refl===2?1.6:1;water.metalness=renderCfg.refl===2?.6:.35;water.needsUpdate=true;
+});
+applyRenderSettings();
 drawWorldMap('miniMap');
 window.__VDRIVE_READY=true;
 window.__VDRIVE_STATUS='READY';
