@@ -94,6 +94,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 .mapTools button:hover,.minimapWrap:hover{border-color:#d8ff69}
 @media(max-width:700px){.minimapWrap{right:12px;bottom:82px;width:168px;height:118px}.mapPanel{padding:8px}.mapHead strong{font-size:11px}.mapHead button{padding:7px 9px;font-size:9px}}.mapLegend span:before{content:"";display:inline-block;width:16px;height:4px;border-radius:4px;background:#fff;margin:0 7px 2px 0}.mapLegend .mountain:before{background:#e6b76e}.mapLegend .kyoto:before{background:#dc7c6e}.mapLegend .player:before{width:9px;height:9px;border-radius:50%;background:#d8ff69}
 @media(max-width:700px){.top{top:12px;left:13px;right:13px}.brand b{font-size:19px}.help{display:none}.hud{left:12px;bottom:12px;gap:7px}.speed{width:105px;height:105px}.speed strong{font-size:38px}.readout{min-width:82px;padding:7px 9px}.controls{right:12px;bottom:130px;flex-direction:column}.control{padding:9px 11px;font-size:9px}.cars{grid-template-columns:1fr}.panel{max-height:92vh;overflow:auto}.touch{display:flex}.pill{font-size:8px}#renderDrawer{right:12px;bottom:240px;width:265px}}
+@media(max-width:700px){.hud{bottom:88px}.minimapWrap{bottom:88px}.controls{bottom:214px;gap:5px}.control{padding:7px 9px}}
 </style>
 </head>
 <body>
@@ -327,7 +328,7 @@ renderer.shadowMap.enabled = false;
 renderer.shadowMap.type = THREE.BasicShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.22;
+renderer.toneMappingExposure = 1.08;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 mount.appendChild(renderer.domElement);
 
@@ -355,7 +356,11 @@ const skyDomeMaterial=new THREE.MeshBasicMaterial({map:skyDomeDayMap,side:THREE.
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(1,40,24),skyDomeMaterial);
 skyDome.frustumCulled=false;skyDome.renderOrder=-1000;scene.add(skyDome);
 
-const hemiLight = new THREE.HemisphereLight(0xd9efff, 0x47515b, 2.0);
+const pmrem=new THREE.PMREMGenerator(renderer);
+const envDay=pmrem.fromEquirectangular(skyDay).texture,envSunset=pmrem.fromEquirectangular(skySunset).texture;
+scene.environment=envDay;
+
+const hemiLight = new THREE.HemisphereLight(0xd9efff, 0x47515b, 1.45);
 scene.add(hemiLight);
 
 const sun = new THREE.DirectionalLight(0xffedcf, 3.0);
@@ -470,7 +475,7 @@ applyRenderSettings();
 // SHARED GEOMETRIES, PROCEDURAL TEXTURES & WORLD
 // =========================================================================
 const mat = (color, rough = 0.7, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
-const asphalt = mat(0x303942, 0.92);
+const asphalt = mat(0x9aa0a8, 0.92);
 const concrete = mat(0x9b9d98, 0.85);
 const white = mat(0xe9e9dc, 0.6);
 const yellow = mat(0xf1c85a, 0.5);
@@ -583,74 +588,336 @@ const sunsetBuildingMats = buildingHexes.map(hex => new THREE.MeshStandardMateri
 const ROAD_LEN = 8200;
 const ROAD_CENTER_Z = -4060;
 const WORLD_END_Z = -8120;
+const HIGHWAY_HALF = 20.7;      // drivable half width; the guardrail stands exactly here
+const SHOULDER = 1.2;           // gravel verge between scenic asphalt and its guardrail
+const CAR_RADIUS = 0.95;
+const smoothStep=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t);};
+let seed=20261227;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+// ---------------- ROAD NETWORK (single source for asphalt, rails, collision, terrain) ----------------
+function makeRoad(name,controlPoints,width){
+  const curve=new THREE.CatmullRomCurve3(controlPoints.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+  const samples=curve.getSpacedPoints(Math.ceil(curve.getLength()/3));
+  // Stay perfectly level while still beside the expressway, then climb.
+  for(const p of samples)p.y*=smoothStep(HIGHWAY_HALF+width*.5,HIGHWAY_HALF+width*.5+30,Math.abs(p.x));
+  return {name,samples,width,half:width*.5+SHOULDER};
+}
+const kyotoRoad=makeRoad('KYOTO SHRINE ROAD',[[-9,0,-430],[-14,0,-470],[-28,.5,-555],[-48,1.2,-690],[-68,2,-850],[-62,2.2,-1010],[-46,1.5,-1150],[-30,.8,-1280],[-15,0,-1400],[-8,0,-1500]],12);
+const mountainRoad=makeRoad('HAKONE MOUNTAIN PASS',[[9,0,-805],[14,0,-850],[34,1,-945],[76,6,-1060],[122,12,-1200],[122,18,-1360],[94,23,-1510],[86,30,-1670],[116,38,-1810],[148,46,-1970],[158,54,-2140],[133,62,-2310],[102,70,-2480],[96,77,-2660],[128,85,-2830],[172,94,-3020],[185,104,-3220],[152,113,-3420],[122,121,-3600]],13);
+const osakaRoad=makeRoad('OSAKA COASTAL LOOP',[[-9,0,-4650],[-14,0,-4695],[-32,.3,-4820],[-56,.7,-5020],[-84,1,-5220],[-78,1.5,-5420],[-48,1,-5600],[-20,.3,-5755],[-9,0,-5860]],14);
+const forestRoad=makeRoad('NORTHERN FOREST ROAD',[[9,0,-5975],[14,0,-6020],[34,.5,-6170],[64,2,-6350],[91,3.5,-6550],[78,6,-6750],[52,8,-6940],[42,10,-7150],[64,12,-7420],[102,14,-7650]],13);
+const kyotoRouteSamples=kyotoRoad.samples,mountainRouteSamples=mountainRoad.samples,osakaRouteSamples=osakaRoad.samples,forestRouteSamples=forestRoad.samples;
+const driveRoads=[mountainRoad,kyotoRoad,osakaRoad,forestRoad];
+// Turnaround circles so the two dead-end routes can be driven back to the expressway.
+const turnarounds=[mountainRoad,forestRoad].map(r=>{const p=r.samples[r.samples.length-1];return {p,half:18,name:r.name};});
+
+const SEGS=[],CELL=48,segGrid=new Map();
+function addSeg(a,b,half,name){
+  const s={a,b,half,name,dx:b.x-a.x,dz:b.z-a.z};s.len2=s.dx*s.dx+s.dz*s.dz;SEGS.push(s);
+  const pad=half+4;
+  for(let gx=Math.floor((Math.min(a.x,b.x)-pad)/CELL);gx<=Math.floor((Math.max(a.x,b.x)+pad)/CELL);gx++)
+  for(let gz=Math.floor((Math.min(a.z,b.z)-pad)/CELL);gz<=Math.floor((Math.max(a.z,b.z)+pad)/CELL);gz++){
+    const k=gx+':'+gz;if(!segGrid.has(k))segGrid.set(k,[]);segGrid.get(k).push(s);
+  }
+}
+for(let z=40;z>WORLD_END_Z;z-=40)addSeg(new THREE.Vector3(0,0,z),new THREE.Vector3(0,0,Math.max(WORLD_END_Z,z-40)),HIGHWAY_HALF,'JAPAN EXPRESSWAY');
+for(const road of driveRoads)for(let i=0;i<road.samples.length-1;i++)addSeg(road.samples[i],road.samples[i+1],road.half,road.name);
+for(const t of turnarounds)addSeg(t.p,t.p,t.half,t.name);
+function segDistance(s,x,z){
+  const t=s.len2?Math.min(1,Math.max(0,((x-s.a.x)*s.dx+(z-s.a.z)*s.dz)/s.len2)):0;
+  return {t,d:Math.hypot(x-s.a.x-s.dx*t,z-s.a.z-s.dz*t)};
+}
+// Positive = inside the drivable area (distance to its edge); negative = outside.
+function clearanceAt(x,z){
+  let best=-99;
+  for(const s of segGrid.get(Math.floor(x/CELL)+':'+Math.floor(z/CELL))||[]){const c=s.half-segDistance(s,x,z).d;if(c>best)best=c;}
+  return best;
+}
+function getRoadSurface(x,z){
+  let best=null,bc=-.5;
+  for(const s of segGrid.get(Math.floor(x/CELL)+':'+Math.floor(z/CELL))||[]){
+    const r=segDistance(s,x,z),c=s.half-r.d;
+    if(c>bc){bc=c;best={height:s.a.y+(s.b.y-s.a.y)*r.t,name:s.name,distance:r.d,halfWidth:s.half};}
+  }
+  return best;
+}
+function routeHeightAt(x,z){const s=getRoadSurface(x,z);return s?s.height:0;}
+function roadGap(x,z){ // distance from the nearest drivable edge (negative = on a road)
+  let best=Infinity;
+  if(z<=60&&z>=WORLD_END_Z-20)best=Math.abs(x)-HIGHWAY_HALF;
+  for(const s of SEGS){
+    if(s.name==='JAPAN EXPRESSWAY'||Math.abs(z-s.a.z)>best+s.half+60)continue;
+    const c=segDistance(s,x,z).d-s.half;if(c<best)best=c;
+  }
+  return best;
+}
+function isRoadClearOf(x,z,radius=1,margin=2.5){return roadGap(x,z)>radius+margin;}
+function placeClearOfRoads(x,z,radius,side=1,step=8,maxSteps=14){
+  for(let n=0;n<=maxSteps;n++){const px=x+side*step*n;if(isRoadClearOf(px,z,radius,2)&&!isSea(px,z))return px;}
+  return null;
+}
+
+// ---------------- COASTLINE + TERRAIN ----------------
+function lerpTable(t,z){
+  if(z>t[0][0]||z<t[t.length-1][0])return -1000;
+  for(let i=0;i<t.length-1;i++)if(z<=t[i][0]&&z>=t[i+1][0]){const k=(t[i][0]-z)/(t[i][0]-t[i+1][0]);return t[i][1]+(t[i+1][1]-t[i][1])*k;}
+  return -1000;
+}
+const YOKOHAMA_COAST=[[-640,-460],[-740,-130],[-1500,-130],[-1780,-460]];
+const OSAKA_COAST=[[-4420,-460],[-4640,-90],[-4800,-80],[-5000,-102],[-5220,-124],[-5420,-118],[-5600,-88],[-5800,-64],[-5950,-90],[-6120,-460]];
+const coastAt=z=>Math.max(lerpTable(YOKOHAMA_COAST,z),lerpTable(OSAKA_COAST,z));
+function isSea(x,z){return x<coastAt(z)+10;}
+const noise2=(x,z)=>Math.sin(x*.021+Math.sin(z*.013)*2)*Math.cos(z*.017+x*.006)*.5+Math.sin(x*.047+z*.031)*.25+Math.sin(z*.0071-x*.012)*.25;
+
+const XS=[],ZS=[];
+for(let x=-460;x<-200;x+=13)XS.push(x);for(let x=-200;x<264;x+=4)XS.push(x);for(let x=264;x<=472;x+=13)XS.push(x);
+for(let z=96;z>-8292;z-=6)ZS.push(z);
+const NX=XS.length,NZ=ZS.length,H=new Float32Array(NX*NZ),CAP=new Float32Array(NX*NZ).fill(1e9),EMB=new Float32Array(NX*NZ).fill(-1e9),GAP=new Float32Array(NX*NZ).fill(999);
+const lowerX=v=>{let lo=0,hi=NX-1;while(lo<hi){const m=(lo+hi)>>1;if(XS[m]<v)lo=m+1;else hi=m;}return lo;};
+for(const s of SEGS){
+  if(s.name==='JAPAN EXPRESSWAY')continue;
+  const reach=s.half+Math.max(40,Math.max(s.a.y,s.b.y)/.55+12);
+  const iz0=Math.max(0,Math.floor((96-(Math.max(s.a.z,s.b.z)+reach))/6)),iz1=Math.min(NZ-1,Math.ceil((96-(Math.min(s.a.z,s.b.z)-reach))/6));
+  const ix0=lowerX(Math.min(s.a.x,s.b.x)-reach),ix1=lowerX(Math.max(s.a.x,s.b.x)+reach);
+  for(let iz=iz0;iz<=iz1;iz++)for(let ix=ix0;ix<=ix1;ix++){
+    const r=segDistance(s,XS[ix],ZS[iz]),d=r.d-s.half,y=s.a.y+(s.b.y-s.a.y)*r.t,k=iz*NX+ix;
+    if(d<GAP[k])GAP[k]=d;
+    CAP[k]=Math.min(CAP[k],y-.4+Math.max(0,d-7.5)*1.8);
+    EMB[k]=Math.max(EMB[k],y-.4-Math.max(0,d-7.5)*.55);
+  }
+}
+for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){
+  const x=XS[ix],z=ZS[iz],k=iz*NX+ix,hd=Math.abs(x)-HIGHWAY_HALF,gap=Math.min(GAP[k],hd);GAP[k]=gap;
+  const coast=coastAt(z);
+  let natural=-.25+Math.max(0,noise2(x,z)+.35)*16*smoothStep(55,150,gap)*smoothStep(20,90,x-coast);
+  let h=Math.max(natural,EMB[k]);
+  h=Math.min(h,CAP[k],-.3+Math.max(0,hd-7.5)*1.8);
+  if(x<coast+18&&GAP[k]>8)h=Math.min(h,-.3-Math.min(3.5,(coast+18-x)*.09));
+  H[k]=h;
+}
+// Exact height of the rendered terrain triangle: every prop is grounded with this.
+function groundAt(x,z){
+  const fz=Math.min(NZ-1.001,Math.max(0,(96-z)/6)),iz=Math.floor(fz),v=fz-iz;
+  const ix=Math.max(0,Math.min(NX-2,lowerX(x)-1)),u=Math.min(1,Math.max(0,(x-XS[ix])/(XS[ix+1]-XS[ix])));
+  const a=H[iz*NX+ix],b=H[iz*NX+ix+1],c=H[(iz+1)*NX+ix],d=H[(iz+1)*NX+ix+1];
+  return u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v);
+}
+const groundMin=(x,z,r)=>Math.min(groundAt(x,z),groundAt(x-r,z),groundAt(x+r,z),groundAt(x,z-r),groundAt(x,z+r));
+
+// Distance-culled chunks: anything far beyond the render distance is skipped entirely.
+const chunks=[];
+function addChunked(object,z0,z1){scene.add(object);chunks.push({object,z0,z1});return object;}
+function updateChunks(cz,dist){for(const c of chunks)c.object.visible=cz<c.z0+dist+60&&cz>c.z1-dist-60;}
+
 function createGroundMaterial(){
- const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');
- x.fillStyle='#586951';x.fillRect(0,0,512,512);
- for(let i=0;i<18000;i++){const px=Math.random()*512,py=Math.random()*512,a=.025+Math.random()*.12;x.fillStyle=Math.random()>.48?'rgba(181,178,128,'+a+')':'rgba(20,38,30,'+(a*1.35)+')';const s=.5+Math.random()*2.8;x.fillRect(px,py,s,s);}
- for(let i=0;i<90;i++){const px=Math.random()*512,py=Math.random()*512,w=10+Math.random()*60,patch=x.createRadialGradient(px,py,1,px,py,w);patch.addColorStop(0,'rgba(37,63,39,.16)');patch.addColorStop(1,'rgba(37,63,39,0)');x.fillStyle=patch;x.fillRect(px-w,py-w,w*2,w*2);}
- const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(54,520);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
- return new THREE.MeshStandardMaterial({map:tex,color:0xffffff,roughness:1});
+  const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+  x.fillStyle='#d4d6cc';x.fillRect(0,0,512,512);
+  for(let i=0;i<22000;i++){const a=.04+rnd()*.14;x.fillStyle=rnd()>.5?'rgba(255,255,235,'+a+')':'rgba(60,70,45,'+(a*1.3)+')';const s=.6+rnd()*2.6;x.fillRect(rnd()*512,rnd()*512,s,s);}
+  const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  return new THREE.MeshStandardMaterial({map:tex,vertexColors:true,roughness:1,envMapIntensity:.25});
 }
 const groundMaterial=createGroundMaterial();
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 8800, 90, 440), groundMaterial);
-ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.2, -4060); ground.receiveShadow = true; scene.add(ground);
+{
+  const col={grass:new THREE.Color(0x688250),dry:new THREE.Color(0x8b8c5a),forest:new THREE.Color(0x45643f),rock:new THREE.Color(0x85827a),sand:new THREE.Color(0xe3cd97),wet:new THREE.Color(0x8f7f60),verge:new THREE.Color(0x7d7b62)},tmp=new THREE.Color();
+  const colorAt=(ix,iz)=>{
+    const x=XS[ix],z=ZS[iz],h=H[iz*NX+ix],gap=GAP[iz*NX+ix];
+    const sx=(H[iz*NX+Math.min(NX-1,ix+1)]-H[iz*NX+Math.max(0,ix-1)])/(XS[Math.min(NX-1,ix+1)]-XS[Math.max(0,ix-1)]);
+    const sz=(H[Math.min(NZ-1,iz+1)*NX+ix]-H[Math.max(0,iz-1)*NX+ix])/12,slope=Math.hypot(sx,sz);
+    tmp.copy(col.grass).lerp(col.dry,smoothStep(-.2,.7,noise2(x*3.1,z*2.3))).lerp(col.forest,smoothStep(8,45,h)*.8);
+    tmp.lerp(col.rock,smoothStep(.7,1.35,slope));
+    if(gap<6)tmp.lerp(col.verge,.75*(1-smoothStep(1,6,gap)));
+    if(x<coastAt(z)+22)tmp.copy(col.sand).lerp(col.wet,smoothStep(.9,1.9,-h));
+    return tmp;
+  };
+  const ROWS=40;
+  for(let z0=0;z0<NZ-1;z0+=ROWS){
+    const z1=Math.min(NZ-1,z0+ROWS),rows=z1-z0+1,pos=new Float32Array(NX*rows*3),uv=new Float32Array(NX*rows*2),cs=new Float32Array(NX*rows*3),nr=new Float32Array(NX*rows*3),idx=[];
+    for(let iz=z0;iz<=z1;iz++)for(let ix=0;ix<NX;ix++){
+      const k=(iz-z0)*NX+ix;pos.set([XS[ix],H[iz*NX+ix],ZS[iz]],k*3);uv.set([XS[ix]/17,ZS[iz]/17],k*2);
+      const c=colorAt(ix,iz);cs.set([c.r,c.g,c.b],k*3);
+      const l=Math.max(0,ix-1),r=Math.min(NX-1,ix+1),u=Math.max(0,iz-1),d=Math.min(NZ-1,iz+1);
+      const n=new THREE.Vector3(-(H[iz*NX+r]-H[iz*NX+l])/(XS[r]-XS[l]),1,(H[d*NX+ix]-H[u*NX+ix])/((d-u)*6)).normalize();nr.set([n.x,n.y,n.z],k*3);
+    }
+    for(let iz=0;iz<rows-1;iz++)for(let ix=0;ix<NX-1;ix++){const a=iz*NX+ix,b=a+1,c=a+NX,d=c+1;idx.push(a,b,c,b,d,c);}
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('color',new THREE.BufferAttribute(cs,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3));g.setIndex(idx);
+    const m=new THREE.Mesh(g,groundMaterial);m.receiveShadow=true;addChunked(m,ZS[z0],ZS[z1]);
+  }
+}
 
 const obstacles = [], buildingMeshes = [], worldLODs = [];
 function addObstacle(x, z, w, d) { obstacles.push({ x, z, w, d }); }
-const mainRoadMesh = box(scene, 26, 0.16, ROAD_LEN, asphalt, 0, -0.08, ROAD_CENTER_Z, false);
-mainRoadMesh.receiveShadow = true;
-for (const x of [-12.6, 12.6]) box(scene, 0.28, 0.04, ROAD_LEN, yellow, x, 0.015, ROAD_CENTER_Z, false);
-const highwayDashes=new THREE.InstancedMesh(unitBoxGeo,white,1020), dashDummy=new THREE.Object3D(); let dashI=0;
-for(const x of [-4.2,4.2]) for(let z=-8100;z<60;z+=16){dashDummy.position.set(x,0.02,z);dashDummy.scale.set(0.18,0.025,7.5);dashDummy.updateMatrix();highwayDashes.setMatrixAt(dashI++,dashDummy.matrix);}
+
+// ---------------- ASPHALT, VERGES AND MARKINGS ----------------
+const flat=(m,offset)=>{m.polygonOffset=true;m.polygonOffsetFactor=-offset;m.polygonOffsetUnits=-offset*2;return m;};
+const roadMat=flat(asphalt.clone(),2);roadMat.map=asphalt.map.clone();roadMat.map.repeat.set(1,1);roadMat.map.needsUpdate=true;roadMat.side=THREE.DoubleSide;
+const gravelMat=flat(mat(0x77746a,.98),1);gravelMat.side=THREE.DoubleSide;
+const shoulderMat=mat(0x8f918c,.9);
+const lineWhite=flat(mat(0xeeeee2,.6),4),lineYellow=flat(mat(0xf1c85a,.5),4);lineWhite.side=lineYellow.side=THREE.DoubleSide;
+asphalt.map.repeat.set(3,120*.5);
+const mainRoadMesh=box(scene,26,.16,ROAD_LEN+40,asphalt,0,-.08,ROAD_CENTER_Z,false);mainRoadMesh.receiveShadow=true;
+for(const x of [-16.85,16.85])box(scene,7.7,.3,ROAD_LEN+40,shoulderMat,x,-.162,ROAD_CENTER_Z,false);
+const highwayDashes=new THREE.InstancedMesh(unitBoxGeo,white,1100),dashDummy=new THREE.Object3D();let dashI=0;
+for(const x of [-4.2,4.2])for(let z=-8100;z<30;z+=16){dashDummy.position.set(x,.008,z);dashDummy.scale.set(.18,.02,7.5);dashDummy.updateMatrix();highwayDashes.setMatrixAt(dashI++,dashDummy.matrix);}
 highwayDashes.count=dashI;scene.add(highwayDashes);
-for (const x of [-0.22, 0.22]) box(scene, 0.16, 0.025, ROAD_LEN, yellow, x, 0.02, ROAD_CENTER_Z, false);
-for (const x of [-17, 17]) box(scene, 7.5, 0.24, ROAD_LEN, concrete, x, -0.02, ROAD_CENTER_Z, false);
-
-const buildingRoofMat=mat(0x58636a,0.82),buildingTrimMat=mat(0x313e49,0.55,0.2);
-function createBuilding(x,z,w,h,d,seed){
-  const idx=seed%dayBuildingMats.length,lod=new THREE.LOD();
-  const high=new THREE.Group(),mid=new THREE.Group(),low=new THREE.Group();
-  const highBody=new THREE.Mesh(unitBoxGeo,dayBuildingMats[idx]);highBody.scale.set(w,h,d);highBody.position.y=h/2;highBody.castShadow=true;high.add(highBody);
-  box(high,w+0.25,0.42,d+0.25,concrete,0,h+0.18,0,false);
-  box(high,w*0.42,0.8,d*0.34,buildingRoofMat,-w*0.12,h+0.58,0,false);
-  box(high,w*0.78,0.28,1,buildingTrimMat,0,3.2,d*0.52,false);
-  for(let floor=0;floor<Math.min(4,Math.floor(h/10));floor++)box(high,w*0.62,0.08,0.32,buildingTrimMat,0,4+floor*8,-d*0.51,false);
-  const midBody=new THREE.Mesh(unitBoxGeo,dayBuildingMats[idx]);midBody.scale.set(w,h,d);midBody.position.y=h/2;mid.add(midBody);
-  box(mid,w+0.25,0.42,d+0.25,concrete,0,h+0.18,0,false);
-  const lowBody=new THREE.Mesh(unitBoxGeo,dayBuildingMats[idx]);lowBody.scale.set(w,h,d);lowBody.position.y=h/2;low.add(lowBody);
-  lod.addLevel(high,0);lod.addLevel(mid,145);lod.addLevel(low,310);
-  lod.position.set(x,0,z);lod.userData={matIdx:idx,highBody,midBody,lowBody};scene.add(lod);
-  worldLODs.push(lod);buildingMeshes.push(lod);
-}
-
-// Continuous steel guardrails: beams, support posts and reflective markers.
-const railMat=mat(0x89969b,0.34,0.68),signWhite=mat(0xf0eee2,0.75);
-// Leave enough clearance for the full length of each instanced rail beam.
- function mainBarrierOpen(side,z){
-  return (side<0&&z<-278&&z>-682) ||
-         (side>0&&z<-678&&z>-1032) ||
-         (side<0&&z<-4638&&z>-4958) ||
-         (side>0&&z<-5958&&z>-6282);
- }
-const highwayRails=new THREE.InstancedMesh(unitBoxGeo,railMat,460),highwayRailLower=new THREE.InstancedMesh(unitBoxGeo,mat(0x46535d,.55,.18),460);
-const highwayRailPosts=new THREE.InstancedMesh(unitBoxGeo,concrete,3300),highwayRailReflectors=new THREE.InstancedMesh(unitBoxGeo,new THREE.MeshStandardMaterial({color:0xffbd3f,emissive:0xff7b12,emissiveIntensity:2.4,roughness:.22,toneMapped:false}),1500);
-const railDummy=new THREE.Object3D();let railI=0,railLowerI=0,railPostI=0,railReflectorI=0;
+for(const x of [-.22,.22])box(scene,.16,.02,ROAD_LEN,yellow,x,.008,ROAD_CENTER_Z,false);
+// Expressway edge line: solid, turning dashed across every junction mouth.
 for(const side of [-1,1]){
- for(let z=-24;z>-8100;z-=38){
-  if(mainBarrierOpen(side,z))continue;
-  railDummy.position.set(side*20.7,.82,z);railDummy.scale.set(.28,.28,38.25);railDummy.rotation.set(0,0,0);railDummy.updateMatrix();highwayRails.setMatrixAt(railI++,railDummy.matrix);
-  railDummy.position.set(side*20.7,.34,z);railDummy.scale.set(.28,.20,38.25);railDummy.updateMatrix();highwayRailLower.setMatrixAt(railLowerI++,railDummy.matrix);
- }
- for(let z=-24;z>-8100;z-=5.4){
-  if(mainBarrierOpen(side,z))continue;
-  railDummy.position.set(side*20.7,.49,z);railDummy.scale.set(.24,.98,.34);railDummy.updateMatrix();highwayRailPosts.setMatrixAt(railPostI++,railDummy.matrix);
-  if(Math.floor(Math.abs(z)/16.2)%2===0){railDummy.position.set(side*20.53,.82,z);railDummy.scale.set(.09,.30,.22);railDummy.updateMatrix();highwayRailReflectors.setMatrixAt(railReflectorI++,railDummy.matrix);}
- }
+  const mouths=driveRoads.flatMap(r=>[r.samples[0],r.samples[r.samples.length-1]]).filter(p=>Math.sign(p.x)===side&&Math.abs(p.x)<12);
+  const items=[];
+  for(let z=30;z>-8100;z-=6){const open=driveRoads.some(r=>r.samples.some(p=>Math.sign(p.x)===side&&Math.abs(p.z-z)<9&&Math.abs(p.x)<19));items.push([z,open?2.2:6.05]);}
+  const m=new THREE.InstancedMesh(unitBoxGeo,yellow,items.length);
+  items.forEach(([z,len],i)=>{dashDummy.position.set(side*12.6,.008,z);dashDummy.scale.set(.26,.02,len);dashDummy.updateMatrix();m.setMatrixAt(i,dashDummy.matrix);});
+  scene.add(m);
 }
-highwayRails.count=railI;highwayRailLower.count=railLowerI;highwayRailPosts.count=railPostI;highwayRailReflectors.count=railReflectorI;
-scene.add(highwayRails,highwayRailLower,highwayRailPosts,highwayRailReflectors);
+
+const frames=samples=>samples.map((p,i)=>{
+  const a=samples[Math.max(0,i-1)],b=samples[Math.min(samples.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;
+  return {p,tx:(b.x-a.x)/l,tz:(b.z-a.z)/l,sx:-(b.z-a.z)/l,sz:(b.x-a.x)/l};
+});
+// Ribbon between two lateral offsets. Where it meets the expressway it is trimmed to the
+// carriageway edge, so asphalt never overlaps asphalt.
+function ribbon(fr,o0,o1,y,material,{clip=12.9,every=1,len=1,skirt=0}={}){
+  const pos=[],uv=[],idx=[];let dist=0,n=0;
+  const pt=(f,o)=>{let x=f.p.x+f.sx*o,z=f.p.z+f.sz*o;const side=Math.sign(f.p.x)||1;if(x*side<clip)x=side*clip;return [x,z];};
+  for(let i=0;i<fr.length-1;i++){
+    const a=fr[i],b=fr[i+1],seg=a.p.distanceTo(b.p),d0=dist;dist+=seg;
+    if(i%every>=len)continue;
+    if(Math.abs(a.p.x)<=clip-Math.max(Math.abs(o0),Math.abs(o1))&&Math.abs(b.p.x)<=clip-Math.max(Math.abs(o0),Math.abs(o1)))continue;
+    const [ax,az]=pt(a,o0),[bx,bz]=pt(a,o1),[cx,cz]=pt(b,o0),[dx,dz]=pt(b,o1);
+    pos.push(ax,a.p.y+y,az,bx,a.p.y+y,bz,cx,b.p.y+y,cz,dx,b.p.y+y,dz);uv.push(0,d0/14,1,d0/14,0,dist/14,1,dist/14);
+    idx.push(n,n+1,n+2,n+1,n+3,n+2);n+=4;
+    if(skirt)for(const [px,pz,qx,qz] of [[ax,az,cx,cz],[bx,bz,dx,dz]]){
+      pos.push(px,a.p.y+y,pz,qx,b.p.y+y,qz,px,a.p.y+y-skirt,pz,qx,b.p.y+y-skirt,qz);uv.push(0,0,0,1,1,0,1,1);idx.push(n,n+1,n+2,n+1,n+3,n+2);n+=4;
+    }
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  // Ribbons are double sided; keep lighting normals pointing up.
+  const nr=g.attributes.normal;for(let i=0;i<nr.count;i++)if(nr.getY(i)<0)nr.setXYZ(i,-nr.getX(i),-nr.getY(i),-nr.getZ(i));
+  const m=new THREE.Mesh(g,material);m.receiveShadow=true;scene.add(m);return m;
+}
+for(const road of driveRoads){
+  const all=frames(road.samples),w=road.width*.5;
+  for(let i=0;i<all.length-1;i+=60){
+    const fr=all.slice(i,i+61),zs=fr.map(f=>f.p.z),parts=[
+      ribbon(fr,road.half+.2,-road.half-.2,.006,gravelMat,{skirt:.9}),
+      ribbon(fr,w,-w,.016,roadMat),
+      ribbon(fr,w-.25,w-.45,.03,lineWhite,{clip:14}),
+      ribbon(fr,-w+.45,-w+.25,.03,lineWhite,{clip:14}),
+      ribbon(fr,.09,-.09,.03,lineYellow,{clip:16,every:4,len:2})];
+    parts.forEach(m=>{scene.remove(m);addChunked(m,Math.max(...zs),Math.min(...zs));});
+  }
+}
+for(const t of turnarounds){
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(t.half-.6,48),roadMat);disc.rotation.x=-Math.PI/2;disc.position.set(t.p.x,t.p.y+.022,t.p.z);scene.add(disc);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(5.5,6,48),lineWhite);ring.rotation.x=-Math.PI/2;ring.position.set(t.p.x,t.p.y+.04,t.p.z);scene.add(ring);
+}
+
+// ---------------- GUARDRAILS: the outline of the drivable area ----------------
+const railMat=mat(0x9aa7ac,.34,.68),signWhite=mat(0xf0eee2,.75);
+const railPieces=[];
+function traceRail(pts){
+  for(let i=0;i<pts.length-1;i++){
+    const a=pts[i],b=pts[i+1],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/3.2));
+    for(let j=0;j<n;j++){
+      const p=a.clone().lerp(b,j/n),q=a.clone().lerp(b,(j+1)/n),m=p.clone().lerp(q,.5);
+      // A piece is only built where it is not inside another road: junctions open themselves.
+      if(clearanceAt(m.x,m.z)<.12&&clearanceAt(p.x,p.z)<.35&&clearanceAt(q.x,q.z)<.35)railPieces.push([p,q]);
+    }
+  }
+}
+for(const side of [-1,1])traceRail([new THREE.Vector3(side*HIGHWAY_HALF,0,40),new THREE.Vector3(side*HIGHWAY_HALF,0,WORLD_END_Z)]);
+const arc=(c,r,from,to)=>{const out=[];for(let i=0;i<=24;i++){const a=from+(to-from)*i/24;out.push(new THREE.Vector3(c.x+Math.cos(a)*r,c.y,c.z+Math.sin(a)*r));}return out;};
+traceRail(arc(new THREE.Vector3(0,0,40),HIGHWAY_HALF,0,Math.PI));
+traceRail(arc(new THREE.Vector3(0,0,WORLD_END_Z),HIGHWAY_HALF,Math.PI,Math.PI*2));
+for(const road of driveRoads){
+  const fr=frames(road.samples);
+  for(const e of [-1,1])traceRail(fr.map(f=>new THREE.Vector3(f.p.x+f.sx*road.half*e,f.p.y,f.p.z+f.sz*road.half*e)));
+}
+for(const t of turnarounds)traceRail(arc(t.p,t.half,0,Math.PI*2).concat());
+{
+  const groups=new Map();
+  for(const piece of railPieces){const k=Math.floor(piece[0].z/400);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(piece);}
+  const reflectorMat=new THREE.MeshStandardMaterial({color:0xffbd3f,emissive:0xff7b12,emissiveIntensity:2,roughness:.22});
+  const d=new THREE.Object3D();
+  for(const [k,list] of groups){
+    const beams=new THREE.InstancedMesh(unitBoxGeo,railMat,list.length*2),posts=new THREE.InstancedMesh(unitBoxGeo,concrete,list.length),refl=new THREE.InstancedMesh(unitBoxGeo,reflectorMat,Math.ceil(list.length/4));
+    let bi=0,pi=0,ri=0;
+    list.forEach(([a,b],i)=>{
+      const len=a.distanceTo(b);
+      for(const h of [.8,.45]){d.position.set((a.x+b.x)/2,(a.y+b.y)/2+h,(a.z+b.z)/2);d.lookAt(b.x,b.y+h,b.z);d.scale.set(.14,h>.6?.22:.14,len+.06);d.updateMatrix();beams.setMatrixAt(bi++,d.matrix);}
+      d.rotation.set(0,Math.atan2(b.x-a.x,b.z-a.z),0);d.position.set(a.x,a.y+.3,a.z);d.scale.set(.18,1.25,.18);d.updateMatrix();posts.setMatrixAt(pi++,d.matrix);
+      if(i%4===0){d.position.set(a.x,a.y+1,a.z);d.scale.set(.2,.14,.2);d.updateMatrix();refl.setMatrixAt(ri++,d.matrix);}
+    });
+    beams.count=bi;posts.count=pi;refl.count=ri;
+    const g=new THREE.Group();g.add(beams,posts,refl);addChunked(g,(k+1)*400+10,k*400-10);
+  }
+}
+
+// ---------------- SEA, BEACH, SEAWALLS ----------------
+function waterTexture(){
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#8fb6c4';x.fillRect(0,0,256,256);
+  for(let i=0;i<900;i++){x.strokeStyle=rnd()>.5?'rgba(235,250,255,.35)':'rgba(30,80,110,.3)';x.lineWidth=1+rnd()*1.5;const a=rnd()*256,b=rnd()*256;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+7,b-3,a+15+rnd()*12,b);x.stroke();}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const seaTex=waterTexture();
+const water=new THREE.MeshStandardMaterial({map:seaTex,color:0x2f7f9c,roughness:.12,metalness:.35});
+for(const [table] of [[YOKOHAMA_COAST],[OSAKA_COAST]]){
+  const zA=table[0][0],zB=table[table.length-1][0],pos=[],uv=[],idx=[];let n=0;
+  for(let z=zA;z>=zB;z-=20){const e=Math.max(-459,coastAt(z)+24);pos.push(-460,-1.15,z,e,-1.15,z);uv.push(-460/24,z/24,e/24,z/24);if(z-20>=zB)idx.push(n,n+1,n+2,n+1,n+3,n+2);n+=2;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  addChunked(new THREE.Mesh(g,water),zA,zB);
+}
+const wallMat=mat(0xb9b6aa,.9),tetraMat=mat(0x9ea2a0,.95);
+function seawall(zFrom,zTo,offset,height){
+  for(let z=zFrom;z>zTo;z-=8){
+    const x0=coastAt(z)+offset,x1=coastAt(z-8)+offset,x=(x0+x1)/2;
+    if(roadGap(x,z-4)<3)continue;
+    const base=Math.min(groundAt(x0,z),groundAt(x1,z-8),groundAt(x,z-4))-.4,top=Math.max(groundAt(x,z-4),-.6)+height;
+    const m=box(scene,1.1,top-base,Math.hypot(8,x1-x0)+.15,wallMat,x,(top+base)/2,z-4,false);m.rotation.y=Math.atan2(x0-x1,8);
+    scene.remove(m);addChunked(m,z,z-8);
+  }
+}
+seawall(-4650,-5940,19,1);   // promenade wall behind the Osaka beach
+seawall(-750,-1500,2,1.2);   // Yokohama quay
+{
+  const tetraGeo=new THREE.TetrahedronGeometry(1.3),list=[];
+  for(let z=-4660;z>-5920;z-=3.4){if(Math.floor(-z/90)%3===0)list.push([coastAt(z)-3-rnd()*4,z+rnd()*2]);}
+  const m=new THREE.InstancedMesh(tetraGeo,tetraMat,list.length),d=new THREE.Object3D();
+  list.forEach(([x,z],i)=>{d.position.set(x,Math.max(groundAt(x,z),-1.3)+.4,z);d.rotation.set(rnd()*6,rnd()*6,rnd()*6);d.updateMatrix();m.setMatrixAt(i,d.matrix);});
+  addChunked(m,-4660,-5920);
+  // Harbour pier with a lighthouse.
+  const lx=coastAt(-5300)-55,lz=-5300,red=mat(0xc9473d,.6),cream=mat(0xf0ede0,.7);
+  box(scene,66,2.2,7,wallMat,lx+31,-1.1,lz,false);
+  cylinder(scene,2.2,2.8,9,cream,lx,4.5,lz,16);cylinder(scene,1.9,2.2,5,red,lx,11.5,lz,16);
+  cylinder(scene,1.3,1.3,2,new THREE.MeshStandardMaterial({color:0xfff3c0,emissive:0xffd36b,emissiveIntensity:1.2}),lx,15,lz,12);
+  cylinder(scene,0,2,2,red,lx,17,lz,16);
+}
+
+// ---------------- BUILDINGS, SIGNS, PORT ----------------
+const buildingRoofMat=mat(0x58636a,0.82),buildingTrimMat=mat(0x313e49,0.55,0.2),awningMats=[mat(0xa8433c,.7),mat(0x2f6d73,.7),mat(0xd0a24a,.7)];
+function createBuilding(x,z,w,h,d,seedNo){
+  const idx=seedNo%dayBuildingMats.length,lod=new THREE.LOD();
+  const high=new THREE.Group(),mid=new THREE.Group(),low=new THREE.Group();
+  const body=g=>{const m=new THREE.Mesh(unitBoxGeo,dayBuildingMats[idx]);m.scale.set(w,h,d);m.position.y=h/2;g.add(m);return m;};
+  const highBody=body(high),midBody=body(mid),lowBody=body(low);highBody.castShadow=true;
+  for(const g of [high,mid,low])box(g,w+.25,.42,d+.25,concrete,0,h+.18,0,false);
+  box(high,w*.42,.8,d*.34,buildingRoofMat,-w*.12,h+.7,0,false);
+  cylinder(high,.9,.9,1.5,chrome,w*.22,h+1.1,d*.18,10);
+  box(high,.12,4,.12,chrome,w*.3,h+2.3,-d*.3,false);
+  const face=x<0?1:-1; // street side
+  box(high,.3,2.7,d*.82,glass,face*(w/2+.1),1.55,0,false);
+  box(high,1.3,.18,d*.86,awningMats[seedNo%3],face*(w/2+.65),3.1,0,false);
+  for(let k=-2;k<=2;k++)box(high,.4,2.7,.16,buildingTrimMat,face*(w/2+.2),1.55,k*d*.19,false);
+  for(let floor=1;floor<Math.min(6,Math.floor(h/6));floor++)box(high,w+.5,.14,d+.5,buildingTrimMat,0,floor*6,0,false);
+  lod.addLevel(high,0);lod.addLevel(mid,145);lod.addLevel(low,310);
+  lod.position.set(x,groundMin(x,z,Math.max(w,d)*.5)-.1,z);lod.userData={matIdx:idx,highBody,midBody,lowBody};scene.add(lod);
+  worldLODs.push(lod);buildingMeshes.push(lod);chunks.push({object:lod,z0:z,z1:z,lod:true});
+}
 
 function addRegionSign(x, z, english, japanese) {
+  const side=Math.sign(x)||1,px=placeClearOfRoads(x,z,4.5,side,3,30);if(px===null)return;x=px;
+  const y=groundMin(x,z,3.3);
   const c = document.createElement('canvas'); c.width = 512; c.height = 160;
   const ctx = c.getContext('2d'); ctx.fillStyle = '#102336'; ctx.fillRect(0, 0, 512, 160);
   ctx.strokeStyle = '#e7cf9b'; ctx.lineWidth = 8; ctx.strokeRect(5, 5, 502, 150);
@@ -658,190 +925,148 @@ function addRegionSign(x, z, english, japanese) {
   ctx.fillStyle = '#ffcf78'; ctx.font = 'bold 40px sans-serif'; ctx.fillText(japanese, 24, 125);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const board = new THREE.Mesh(new THREE.PlaneGeometry(8, 2.5), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
-  board.position.set(x, 6.6, z); scene.add(board);
-  box(scene, 0.22, 5.8, 0.22, railMat, x - 3.3, 2.8, z, false);
-  box(scene, 0.22, 5.8, 0.22, railMat, x + 3.3, 2.8, z, false);
+  board.position.set(x, y+6.6, z); scene.add(board);
+  for(const dx of [-3.3,3.3])box(scene, 0.22, 5.8, 0.22, railMat, x+dx, y+2.8, z, false);
 }
 addRegionSign(-27, -130, 'TOKYO BAY', '東京湾');
 addRegionSign(27, -690, 'YOKOHAMA', '横浜');
-addRegionSign(-78, -840, 'KYOTO ROUTE', '京都');
-addRegionSign(105, -1040, 'HAKONE PASS', '箱根');
-addRegionSign(115, -2840, 'MT. FUJI VIEW', '富士山');
+addRegionSign(-28, -425, 'KYOTO ROUTE', '京都');
+addRegionSign(28, -800, 'HAKONE PASS', '箱根');
+addRegionSign(28, -2840, 'MT. FUJI VIEW', '富士山');
+addRegionSign(-28, -4640, 'OSAKA COAST', '大阪');
+addRegionSign(28, -5960, 'NORTH FOREST', '北の森');
 
-// Waterfront port with water, stacked containers and crane silhouettes.
-const water = new THREE.Mesh(new THREE.PlaneGeometry(210, 1050), new THREE.MeshStandardMaterial({ color: 0x245b70, roughness: 0.28, metalness: 0.28 }));
-water.rotation.x = -Math.PI / 2; water.position.set(-150, -0.12, -1220); scene.add(water);
 const containerMats = [mat(0x9d493c, 0.76), mat(0x345c70, 0.76), mat(0x9a7843, 0.76), mat(0x526d54, 0.76)];
 for (let i = 0; i < 26; i++) {
   const x = -92 - (i % 4) * 10, z = -760 - Math.floor(i / 4) * 58;
-  box(scene, 8.5, 2.7, 18, containerMats[i % 4], x, 1.35, z, false);
-  box(scene, 0.12, 2.7, 18.1, chrome, x - 3.8, 1.35, z, false);
+  if(!isRoadClearOf(x,z,10,2))continue;
+  const y=groundMin(x,z,4);
+  box(scene, 8.5, 2.7, 18, containerMats[i % 4], x, y+1.35, z, false);
+  for(let r=-8;r<=8;r+=2)box(scene, 8.6, 2.5, 0.18, containerMats[i % 4], x, y+1.35, z+r, false);
 }
+const craneMat=mat(0xd4a34c,.5,.3);
 for (let i = 0; i < 3; i++) {
-  const x = -112 - i * 24, z = -900 - i * 170;
-  box(scene, 1.1, 28, 1.1, mat(0xd4a34c, 0.5, 0.3), x, 14, z, false);
-  box(scene, 22, 0.9, 1, mat(0xd4a34c, 0.5, 0.3), x + 10, 27, z, false);
-  box(scene, 0.7, 15, 0.7, chrome, x + 19, 19, z, false);
-}
-
-// Build smooth driveable ribbon roads with center markings, edge rails and reflectors.
-function buildScenicRoad(controlPoints,width,railMaterial){
- const curve=new THREE.CatmullRomCurve3(controlPoints.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
- const samples=curve.getSpacedPoints(360),positions=[],uvs=[],indices=[],leftRail=[],rightRail=[];
- for(let i=0;i<samples.length;i++){
-  const tangent=curve.getTangentAt(i/(samples.length-1)).normalize(),side=new THREE.Vector3(-tangent.z,0,tangent.x).normalize();
-  const left=samples[i].clone().addScaledVector(side,width*.5),right=samples[i].clone().addScaledVector(side,-width*.5);
-  positions.push(left.x,left.y,left.z,right.x,right.y,right.z);uvs.push(0,i/16,1,i/16);
-  if(i<samples.length-1){const n=i*2;indices.push(n,n+1,n+2,n+1,n+3,n+2);}
-  if(i>42){
-   leftRail.push(new THREE.Vector3(left.x+side.x*.72,samples[i].y+.82,left.z+side.z*.72));
-   rightRail.push(new THREE.Vector3(right.x-side.x*.72,samples[i].y+.82,right.z-side.z*.72));
-  }
- }
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();
- const roadMat=asphalt.clone();roadMat.map=asphalt.map.clone();roadMat.map.repeat.set(1,3);roadMat.map.needsUpdate=true;roadMat.side=THREE.DoubleSide;
- const roadMesh=new THREE.Mesh(geo,roadMat);roadMesh.receiveShadow=true;scene.add(roadMesh);
- const entry=samples[0];
- // Wide, flattened asphalt merge apron overlaps both the expressway and branch.
- const apron=new THREE.Mesh(new THREE.CircleGeometry(1,48),roadMat);
- apron.scale.set(width*.98,1,23);
- apron.rotation.x=-Math.PI/2;
- apron.position.set(entry.x,entry.y+.018,entry.z-7);
- apron.receiveShadow=true;scene.add(apron);
- const leftTube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(leftRail),samples.length,.115,7,false),railMaterial);
- const rightTube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rightRail),samples.length,.115,7,false),railMaterial);
- leftTube.castShadow=true;rightTube.castShadow=true;scene.add(leftTube,rightTube);
- const supports=new THREE.InstancedMesh(unitBoxGeo,railMaterial,Math.ceil(samples.length/2)*2);
- const marks=new THREE.InstancedMesh(unitBoxGeo,white,Math.ceil(samples.length/5));
- const reflectors=new THREE.InstancedMesh(unitBoxGeo,signWhite,Math.ceil(samples.length/8)*2);
- const d=new THREE.Object3D();let si=0,mi=0,ri=0;
- for(let i=0;i<samples.length;i++){
-  const p=samples[i],t=curve.getTangentAt(i/(samples.length-1)).normalize(),side=new THREE.Vector3(-t.z,0,t.x).normalize(),yaw=Math.atan2(t.x,t.z);
-  if(i>42&&i%2===0)for(const edge of [-1,1]){d.position.set(p.x+side.x*edge*(width*.5+.72),p.y+.40,p.z+side.z*edge*(width*.5+.72));d.rotation.set(0,yaw,0);d.scale.set(.18,.78,.20);d.updateMatrix();supports.setMatrixAt(si++,d.matrix);}
-  if(i>24&&i%5===0){d.position.set(p.x,p.y+.035,p.z);d.rotation.set(0,yaw,0);d.scale.set(.14,.025,3.4);d.updateMatrix();marks.setMatrixAt(mi++,d.matrix);}
-  if(i>42&&i%8===0)for(const edge of [-1,1]){d.position.set(p.x+side.x*edge*(width*.5+.72),p.y+.82,p.z+side.z*edge*(width*.5+.72));d.rotation.set(0,yaw,0);d.scale.set(.10,.17,.04);d.updateMatrix();reflectors.setMatrixAt(ri++,d.matrix);}
- }
- supports.count=si;marks.count=mi;reflectors.count=ri;scene.add(supports,marks,reflectors);
- return samples;
-}
-const kyotoRouteSamples = buildScenicRoad([
-  [-12, 0.1, -455], [-26, 0.5, -555], [-48, 1.2, -690], [-68, 2, -850],
-  [-62, 2.2, -1010], [-42, 1.5, -1150], [-22, 0.8, -1280], [-16, 0.5, -1420]
-], 12, railMat);
-const mountainRouteSamples = buildScenicRoad([
-  [12, 0.1, -830], [25, 1.5, -950], [48, 6, -1060], [72, 12, -1200], [62, 18, -1360],
-  [34, 23, -1510], [26, 30, -1670], [56, 38, -1810], [88, 46, -1970], [98, 54, -2140],
-  [73, 62, -2310], [42, 70, -2480], [36, 77, -2660], [68, 85, -2830], [112, 94, -3020],
-  [125, 104, -3220], [92, 113, -3420], [62, 121, -3600]
-], 13, railMat);
-const osakaRouteSamples=buildScenicRoad([[-12,0.1,-4680],[-30,0.3,-4820],[-56,0.7,-5020],[-84,1,-5220],[-78,1.5,-5420],[-48,1,-5600],[-18,0.4,-5770]],14,railMat);
-const forestRouteSamples=buildScenicRoad([[12,0.1,-6000],[30,0.5,-6160],[64,2,-6350],[91,3.5,-6550],[78,6,-6750],[47,8,-6940],[30,10,-7150],[62,12,-7420],[102,14,-7650]],13,railMat);
-const driveRoads=[
-{name:'HAKONE MOUNTAIN PASS',samples:mountainRouteSamples,width:13},
-{name:'KYOTO SHRINE ROAD',samples:kyotoRouteSamples,width:12},
-{name:'OSAKA COASTAL LOOP',samples:osakaRouteSamples,width:14},
-{name:'NORTHERN FOREST ROAD',samples:forestRouteSamples,width:13}
-];
-// Keep the base terrain level. The scenic mountain meshes are placed separately
-// with a generous road-clearance envelope, so no coarse terrain triangles can rise through a road.
-const ROAD_GRID_SIZE=48,roadSpatialGrid=new Map();
-const roadCellKey=(x,z)=>x+':'+z;
-driveRoads.forEach(road=>{
- road.segments=[];
- for(let i=0;i<road.samples.length-1;i++){
-  const a=road.samples[i],b=road.samples[i+1],dx=b.x-a.x,dz=b.z-a.z;
-  const seg={road,a,b,dx,dz,len2:dx*dx+dz*dz,halfWidth:road.width*.5};road.segments.push(seg);
-  const pad=seg.halfWidth+1.4,minX=Math.floor((Math.min(a.x,b.x)-pad)/ROAD_GRID_SIZE),maxX=Math.floor((Math.max(a.x,b.x)+pad)/ROAD_GRID_SIZE);
-  const minZ=Math.floor((Math.min(a.z,b.z)-pad)/ROAD_GRID_SIZE),maxZ=Math.floor((Math.max(a.z,b.z)+pad)/ROAD_GRID_SIZE);
-  for(let gx=minX;gx<=maxX;gx++)for(let gz=minZ;gz<=maxZ;gz++){const key=roadCellKey(gx,gz);if(!roadSpatialGrid.has(key))roadSpatialGrid.set(key,[]);roadSpatialGrid.get(key).push(seg);}
- }
-});
-function getRoadSurface(x,z){
- const main=(Math.abs(x)<=20.25&&z<=40&&z>=WORLD_END_Z)?{height:0,name:'JAPAN EXPRESSWAY',distance:Math.abs(x),halfWidth:20.25}:null;
- let best=null,bestD=Infinity;const gx=Math.floor(x/ROAD_GRID_SIZE),gz=Math.floor(z/ROAD_GRID_SIZE);
- const candidates=roadSpatialGrid.get(roadCellKey(gx,gz))||[];
- for(const seg of candidates){
-  const t=seg.len2?THREE.MathUtils.clamp(((x-seg.a.x)*seg.dx+(z-seg.a.z)*seg.dz)/seg.len2,0,1):0;
-  const px=seg.a.x+seg.dx*t,pz=seg.a.z+seg.dz*t,ex=x-px,ez=z-pz,d2=ex*ex+ez*ez;
-  if(d2<bestD){bestD=d2;best={height:seg.a.y+(seg.b.y-seg.a.y)*t,name:seg.road.name,distance:Math.sqrt(d2),halfWidth:seg.halfWidth};}
- }
- const scenic=best&&best.distance<=best.halfWidth+1.4?best:null;
- if(scenic&&(!main||scenic.distance<main.distance-1))return scenic;
- return main||scenic;
-}
-function routeHeightAt(x,z){const s=getRoadSurface(x,z);return s?s.height:0;}
-
-function nearestRoadDistance(x,z){
-  let best=Math.abs(x);
-  if(z<=40&&z>=WORLD_END_Z) best=Math.max(0,Math.abs(x)-13);
-  for(const road of driveRoads){
-    const pts=road.samples;
-    for(let i=0;i<pts.length-1;i++){
-      const a=pts[i],b=pts[i+1],dx=b.x-a.x,dz=b.z-a.z,len2=dx*dx+dz*dz;
-      const t=len2?THREE.MathUtils.clamp(((x-a.x)*dx+(z-a.z)*dz)/len2,0,1):0;
-      const px=a.x+dx*t,pz=a.z+dz*t;
-      best=Math.min(best,Math.hypot(x-px,z-pz)-road.width*0.5);
-    }
-  }
-  return best;
-}
-function isRoadClearOf(x,z,radius=1,margin=2.5){
-  if(z<=40&&z>=WORLD_END_Z&&Math.abs(x)<13+radius+margin)return false;
-  return nearestRoadDistance(x,z)>radius+margin;
-}
-function placeClearOfRoads(x,z,radius,side=1,step=8,maxSteps=14){
-  let px=x;
-  for(let n=0;n<=maxSteps;n++){
-    if(isRoadClearOf(px,z,radius,3))return px;
-    px+=side*step;
-  }
-  return null;
+  const x = -122, z = -900 - i * 210, y=groundAt(x,z);
+  for(const dz of [-5,5])box(scene, 1.1, 28, 1.1, craneMat, x, y+14, z+dz, false);
+  box(scene, 1.1, 1, 11, craneMat, x, y+27, z, false);
+  box(scene, 34, 0.9, 1, craneMat, x - 8, y+28, z, false);
+  box(scene, 0.15, 12, 0.15, chrome, x - 22, y+22, z, false);
 }
 
 // City blocks are placed only after every driveable road is known.
-// Candidate buildings that intrude into any route's safety envelope are moved outward or omitted.
 for(const side of [-1,1])for(let i=0;i<42;i++){
  const z=-i*43-24,w=10+((i*7+(side>0?5:0))%15);
- const bh=i<22?24+((i*17)%76):i<42?16+((i*11)%38):10+((i*13)%30);
+ const bh=i<22?24+((i*17)%76):16+((i*11)%38);
  const d=14+((i*5)%13),baseX=side*(37+w/2),radius=Math.hypot(w/2,d/2)+1.5;
  const x=placeClearOfRoads(baseX,z,radius,side,12,16);
  if(x===null)continue;
  createBuilding(x,z,w,bh,d,i+(side>0?3:0));
  addObstacle(x,z,w+1,d+1);
 }
-// Rebuild the roadside tree rows after road layout is complete so no trunk or crown enters tarmac.
-const treeCount=760;
-const trunkGeo=new THREE.CylinderGeometry(0.22,0.34,2.9,7),crownGeo=new THREE.IcosahedronGeometry(1.6,1);
-const trunkInst=new THREE.InstancedMesh(trunkGeo,trunk,treeCount),crownInst=new THREE.InstancedMesh(crownGeo,leaf,treeCount);
-trunkInst.castShadow=true;crownInst.castShadow=true;
-const dummy=new THREE.Object3D();let tIdx=0;
-function addDetailedTreeLOD(x,z,s){
- const lod=new THREE.LOD(),high=new THREE.Group(),low=new THREE.Group();
- cylinder(high,0.22,0.34,2.9*s,trunk,0,1.45*s,0,7,false);
- for(let k=0;k<3;k++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3*s,1),leaf);crown.position.set((k-1)*0.5*s,(2.5+k*0.48)*s,(k%2)*0.28*s);high.add(crown);}
- const simple=new THREE.Mesh(crownGeo,leaf);simple.position.y=2.5*s;simple.scale.setScalar(1.7*s);low.add(simple);
- lod.addLevel(high,0);lod.addLevel(low,95);lod.position.set(x,0,z);scene.add(lod);worldLODs.push(lod);
+
+// Japanese houses with tiled gable roofs along the Kyoto, Osaka and forest routes.
+{
+  const roofGeo=new THREE.CylinderGeometry(1,1,1,3,1);roofGeo.rotateX(Math.PI/2);roofGeo.scale(1/Math.sqrt(3),1/1.5,1);roofGeo.translate(0,1/3,0);
+  const list=[];
+  for(const [road,step] of [[kyotoRoad,9],[osakaRoad,13],[forestRoad,37]]){
+    for(let i=25;i<road.samples.length-12;i+=step){
+      const f=frames(road.samples)[i],side=list.length%2?1:-1;
+      for(const e of [side,-side]){
+        const x=f.p.x+f.sx*e*(road.half+10+rnd()*7),z=f.p.z+f.sz*e*(road.half+10);
+        if(!isRoadClearOf(x,z,6,1.5)||x<coastAt(z)+28||Math.abs(x)<30||Math.abs(groundAt(x+4,z)-groundAt(x-4,z))>2.5)continue;
+        if(list.some(h=>Math.hypot(h.x-x,h.z-z)<12))continue;
+        list.push({x,z,yaw:Math.atan2(f.tx,f.tz),w:5+rnd()*2,d:6+rnd()*3});break;
+      }
+    }
+  }
+  const n=list.length,wall=new THREE.InstancedMesh(unitBoxGeo,mat(0xe9e1cc,.9),n),base=new THREE.InstancedMesh(unitBoxGeo,mat(0x6e5846,.9),n),roof=new THREE.InstancedMesh(roofGeo,mat(0x39434e,.6,.15),n),win=new THREE.InstancedMesh(unitBoxGeo,glass,n*4),door=new THREE.InstancedMesh(unitBoxGeo,mat(0x4a3428,.8),n*2);
+  const d=new THREE.Object3D();let wi=0,di=0;
+  list.forEach((h,i)=>{
+    const y=groundMin(h.x,h.z,h.d*.6)-.1,c=Math.cos(h.yaw),s=Math.sin(h.yaw);
+    const put=(mesh,j,ox,oy,oz,sx,sy,sz)=>{d.position.set(h.x+c*ox+s*oz,y+oy,h.z-s*ox+c*oz);d.rotation.set(0,h.yaw,0);d.scale.set(sx,sy,sz);d.updateMatrix();mesh.setMatrixAt(j,d.matrix);};
+    put(base,i,0,.35,0,h.w+.3,.9,h.d+.3);put(wall,i,0,2.1,0,h.w,2.8,h.d);put(roof,i,0,3.45,0,h.w+1.5,2.2,h.d+1.2);
+    for(const e of [-1,1]){for(const k of [-.24,.24])put(win,wi++,e*(h.w/2+.03),2.3,k*h.d,.08,1.1,h.d*.22);put(door,di++,e*(h.w/2+.04),1.6,0,.08,1.9,.9);}
+    addObstacle(h.x,h.z,Math.max(h.w,h.d),Math.max(h.w,h.d));
+  });
+  scene.add(wall,base,roof,win,door);
+}
+
+// ---------------- VEGETATION (instanced, merged geometry, culled per chunk) ----------------
+function merged(parts){
+  const pos=[],nr=[],col=[];
+  for(const [geo,color,x,y,z,sx=1,sy=1,sz=1,ry=0,rx=0,rz=0] of parts){
+    const g=geo.index?geo.toNonIndexed():geo.clone();
+    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(sx,sy,sz)));
+    pos.push(...g.attributes.position.array);nr.push(...g.attributes.normal.array);
+    const c=new THREE.Color(color),p=g.attributes.position;
+    for(let i=0;i<p.count;i++){const k=.86+.28*((Math.sin(p.getX(i)*9.1+p.getY(i)*5.3+p.getZ(i)*7.7)+1)/2);col.push(c.r*k,c.g*k,c.b*k);}
+  }
+  const out=new THREE.BufferGeometry();
+  out.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));out.setAttribute('color',new THREE.Float32BufferAttribute(col,3));return out;
+}
+const vegMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,envMapIntensity:.3});
+const cyl=new THREE.CylinderGeometry(1,1.4,1,6),blob=new THREE.IcosahedronGeometry(1,1),cone=new THREE.ConeGeometry(1,1,8),leafGeo=new THREE.ConeGeometry(1,1,4);
+const broadleaf=(a,b,c)=>merged([[cyl,0x5a4232,0,1.5,0,.17,3,.17],[cyl,0x5a4232,.35,2.8,0,.08,1.4,.08,0,0,-.6],[blob,a,0,3.9,0,1.5,1.35,1.5],[blob,b,1,3.4,.3,1.05,.9,1.05],[blob,c,-.95,3.55,-.35,1.1,.95,1.1],[blob,b,.15,4.8,-.2,1,.85,1]]);
+const treeGeos={
+  oak:broadleaf(0x3f6b3c,0x4f7d42,0x35603a),
+  sakura:broadleaf(0xeeb3c6,0xf6cbd8,0xe29ab4),
+  maple:broadleaf(0xc25534,0xd9803a,0xa93f2e),
+  pine:merged([[cyl,0x503a2c,0,.9,0,.17,1.8,.17],[cone,0x1f4634,0,2.4,0,1.65,2.4,1.65],[cone,0x2a5a3f,0,3.6,0,1.3,2.2,1.3,.4],[cone,0x356b48,0,4.8,0,.9,2,.9,.8]]),
+  palm:merged([[cyl,0x8a6f4c,0,2.6,0,.16,5.2,.16,0,0,.06],...[0,1,2,3,4,5,6].map(i=>{const a=i*.9;return [leafGeo,i%2?0x4c8a4a:0x3c7641,-.16+Math.cos(a)*1.25,5.15,Math.sin(a)*1.25,.32,2.7,.1,-a,0,Math.PI/2+.28];})]),
+  shrub:merged([[blob,0x4e7a46,0,.35,0,.9,.6,.9],[blob,0x5f8a4e,.6,.25,.2,.55,.45,.55],[blob,0x426b3d,-.55,.25,-.15,.6,.45,.6]])
+};
+const plants={};
+function plant(kind,x,z,s,radius=1.6){
+  if(!isRoadClearOf(x,z,radius*s,1)||x<coastAt(z)+(kind==='palm'||kind==='shrub'?15:26))return false;
+  if(obstacles.some(o=>Math.abs(x-o.x)<o.w/2+1.5&&Math.abs(z-o.z)<o.d/2+1.5))return false;
+  const key=kind+'|'+Math.floor(z/300);(plants[key]||(plants[key]=[])).push([x,groundMin(x,z,.5*s)-.12,z,s,rnd()*6.3]);return true;
 }
 for(let i=0;i<380;i++)for(const side of [-1,1]){
- const z=-i*21-(side<0?6:15),s=0.75+((i+(side>0?1:0))%4)*0.13;
- const startX=side*(25+(i%4)*1.35),x=placeClearOfRoads(startX,z,2.6,side,9,16);
- if(x===null)continue;
- if(i<24&&i%3===0){addDetailedTreeLOD(x,z,s);continue;}
- dummy.position.set(x,1.45*s,z);dummy.scale.set(s,s,s);dummy.updateMatrix();trunkInst.setMatrixAt(tIdx,dummy.matrix);
- dummy.position.set(x,3.15*s,z);dummy.scale.set(s,s*1.2,s);dummy.updateMatrix();crownInst.setMatrixAt(tIdx,dummy.matrix);
- if(i%7===0)crownInst.setColorAt(tIdx,new THREE.Color(0xe8a6bf));tIdx++;
+  const z=-i*21-(side<0?6:15),s=.8+rnd()*.4,x=placeClearOfRoads(side*(25+(i%4)*1.35),z,2.8,side,7,16);
+  if(x!==null)plant(i%7===0?'sakura':'oak',x,z,s);
 }
-trunkInst.count=tIdx;crownInst.count=tIdx;scene.add(trunkInst,crownInst);
+function alongRoad(road,count,near,far,pick){
+  const fr=frames(road.samples);
+  for(let i=0;i<count;i++){
+    const f=fr[Math.floor(rnd()*fr.length)],e=rnd()<.5?-1:1,off=road.half+near+rnd()*rnd()*far;
+    plant(pick(i),f.p.x+f.sx*e*off+(rnd()-.5)*6,f.p.z+f.sz*e*off+(rnd()-.5)*6,.75+rnd()*.55);
+  }
+}
+alongRoad(kyotoRoad,420,3,45,i=>['sakura','maple','oak','pine'][i%4]);
+alongRoad(mountainRoad,2200,3,110,i=>i%6?'pine':i%12?'oak':'maple');
+alongRoad(forestRoad,2000,2.5,90,i=>i%5?'pine':'oak');
+alongRoad(osakaRoad,260,3,30,i=>['palm','shrub','pine','shrub'][i%4]);
+for(let z=-4660;z>-5920;z-=11){plant('palm',coastAt(z)+22+rnd()*3,z,.85+rnd()*.35,.5);plant('shrub',coastAt(z)+26+rnd()*6,z-5,.7+rnd()*.5,.9);}
+for(let i=0;i<2600;i++){const side=rnd()<.5?-1:1;plant(rnd()<.7?'pine':'oak',side*(70+rnd()*230),-1500-rnd()*6600,.9+rnd()*.8);}
+{
+  const d=new THREE.Object3D();
+  for(const [key,list] of Object.entries(plants)){
+    const [kind,k]=key.split('|'),m=new THREE.InstancedMesh(treeGeos[kind],vegMat,list.length);
+    list.forEach(([x,y,z,s,r],i)=>{d.position.set(x,y,z);d.rotation.set(0,r,0);d.scale.setScalar(s);d.updateMatrix();m.setMatrixAt(i,d.matrix);});
+    m.castShadow=true;addChunked(m,(+k+1)*300,(+k)*300);
+  }
+}
+// Boulders sit on the terrain, half buried.
+{
+  const geo=new THREE.DodecahedronGeometry(1,1),list=[];
+  const fr=frames(mountainRouteSamples);
+  for(let i=0;i<320;i++){
+    const f=fr[Math.floor(rnd()*fr.length)],e=i%2?1:-1,off=mountainRoad.half+3+rnd()*30,x=f.p.x+f.sx*e*off,z=f.p.z+f.sz*e*off,s=.5+rnd()*1.3;
+    if(isRoadClearOf(x,z,s*1.4,1))list.push([x,z,s]);
+  }
+  const m=new THREE.InstancedMesh(geo,mat(0x6f716a,.98),list.length),d=new THREE.Object3D();
+  list.forEach(([x,z,s],i)=>{d.position.set(x,groundMin(x,z,s*.6)+s*.15,z);d.rotation.set(rnd(),rnd()*6,rnd());d.scale.set(s*1.3,s*.75,s);d.updateMatrix();m.setMatrixAt(i,d.matrix);});
+  m.castShadow=true;scene.add(m);
+}
 
-// Japanese roadside machines and lamps use the same road-clearance test as buildings and trees.
-// Vending machines, street lamps, lanterns and signboards add Japanese roadside character.
+// ---------------- ROADSIDE FURNITURE ----------------
 const vendingRed = mat(0xb83545, 0.38, 0.2), vendingBlue = mat(0x286b9c, 0.38, 0.2);
 const vendingGlass = new THREE.MeshStandardMaterial({ color: 0xb9e7ed, emissive: 0x5aaec2, emissiveIntensity: 0.38, roughness: 0.25 });
 const vendingLocations={red:[],blue:[]};
 function addVendingMachine(x,z,colorMat){vendingLocations[colorMat===vendingRed?'red':'blue'].push({x,z});}
 for(let i=0;i<55;i++){
  const z=-i*145-90;
- if(isRoadClearOf(-27,z,1.1,3))addVendingMachine(-27,z,i%2?vendingBlue:vendingRed);
+ if(isRoadClearOf(-27,z,1.1,3)&&!isSea(-27,z))addVendingMachine(-27,z,i%2?vendingBlue:vendingRed);
  if(i%2===0&&isRoadClearOf(27,z-45,1.1,3))addVendingMachine(27,z-45,vendingBlue);
 }
 function renderVendingBatch(items,material){
@@ -850,10 +1075,11 @@ function renderVendingBatch(items,material){
   const headers=new THREE.InstancedMesh(unitBoxGeo,signWhite,items.length),buttons=new THREE.InstancedMesh(unitBoxGeo,mat(0x54d58a,0.5),items.length);
   const d=new THREE.Object3D();
   items.forEach((p,i)=>{
-    d.position.set(p.x,0.95,p.z);d.scale.set(1,1.9,0.62);d.updateMatrix();shell.setMatrixAt(i,d.matrix);
-    d.position.set(p.x,1.15,p.z-0.325);d.scale.set(0.68,1.18,0.035);d.updateMatrix();windows.setMatrixAt(i,d.matrix);
-    d.position.set(p.x,1.7,p.z-0.35);d.scale.set(0.7,0.16,0.04);d.updateMatrix();headers.setMatrixAt(i,d.matrix);
-    d.position.set(p.x+0.3,0.35,p.z-0.36);d.scale.set(0.18,0.16,0.04);d.updateMatrix();buttons.setMatrixAt(i,d.matrix);
+    const y=groundAt(p.x,p.z);
+    d.position.set(p.x,y+0.95,p.z);d.scale.set(1,1.9,0.62);d.updateMatrix();shell.setMatrixAt(i,d.matrix);
+    d.position.set(p.x,y+1.15,p.z-0.325);d.scale.set(0.68,1.18,0.035);d.updateMatrix();windows.setMatrixAt(i,d.matrix);
+    d.position.set(p.x,y+1.7,p.z-0.35);d.scale.set(0.7,0.16,0.04);d.updateMatrix();headers.setMatrixAt(i,d.matrix);
+    d.position.set(p.x+0.3,y+0.35,p.z-0.36);d.scale.set(0.18,0.16,0.04);d.updateMatrix();buttons.setMatrixAt(i,d.matrix);
   });
   scene.add(shell,windows,headers,buttons);
 }
@@ -865,119 +1091,78 @@ const lampArms=new THREE.InstancedMesh(unitBoxGeo,chrome,276),lampBulbs=new THRE
 const lanterns=new THREE.InstancedMesh(unitBoxGeo,lanternMat,70),lanternCaps=new THREE.InstancedMesh(unitBoxGeo,railMat,70);
 const lampDmy=new THREE.Object3D();let lampI=0,lanternI=0;
 for(let i=0;i<138;i++)for(const side of [-1,1]){
-  const x=side*25,z=-i*58-18;
-  if(!isRoadClearOf(x,z,1.2,2.2))continue;
-  lampDmy.position.set(x,3.6,z);lampDmy.scale.set(1,1,1);lampDmy.updateMatrix();lampPosts.setMatrixAt(lampI,lampDmy.matrix);
-  lampDmy.position.set(x+(side<0?0.9:-0.9),7.1,z);lampDmy.scale.set(2,0.12,0.12);lampDmy.updateMatrix();lampArms.setMatrixAt(lampI,lampDmy.matrix);
-  lampDmy.position.set(x+(side<0?1.7:-1.7),7,z);lampDmy.scale.set(0.68,0.16,0.4);lampDmy.updateMatrix();lampBulbs.setMatrixAt(lampI,lampDmy.matrix);lampI++;
-  if(i%4===0&&isRoadClearOf(side*30,z-12,0.8,2)){lampDmy.position.set(side*30,0.55,z-12);lampDmy.scale.set(0.45,1.05,0.45);lampDmy.updateMatrix();lanterns.setMatrixAt(lanternI,lampDmy.matrix);lampDmy.position.set(side*30,1.12,z-12);lampDmy.scale.set(0.6,0.12,0.6);lampDmy.updateMatrix();lanternCaps.setMatrixAt(lanternI,lampDmy.matrix);lanternI++;}
+  const x=side*23,z=-i*58-18;
+  if(!isRoadClearOf(x,z,.3,.8))continue;
+  const y=groundAt(x,z);
+  lampDmy.position.set(x,y+3.6,z);lampDmy.scale.set(1,1,1);lampDmy.updateMatrix();lampPosts.setMatrixAt(lampI,lampDmy.matrix);
+  lampDmy.position.set(x-side*.9,y+7.1,z);lampDmy.scale.set(2,0.12,0.12);lampDmy.updateMatrix();lampArms.setMatrixAt(lampI,lampDmy.matrix);
+  lampDmy.position.set(x-side*1.7,y+7,z);lampDmy.scale.set(0.68,0.16,0.4);lampDmy.updateMatrix();lampBulbs.setMatrixAt(lampI,lampDmy.matrix);lampI++;
+  if(i%4===0&&lanternI<70&&isRoadClearOf(side*29,z-12,0.8,2)&&!isSea(side*29,z-12)){const ly=groundAt(side*29,z-12);lampDmy.position.set(side*29,ly+0.52,z-12);lampDmy.scale.set(0.45,1.05,0.45);lampDmy.updateMatrix();lanterns.setMatrixAt(lanternI,lampDmy.matrix);lampDmy.position.set(side*29,ly+1.1,z-12);lampDmy.scale.set(0.6,0.12,0.6);lampDmy.updateMatrix();lanternCaps.setMatrixAt(lanternI,lampDmy.matrix);lanternI++;}
 }
 lampPosts.count=lampI;lampArms.count=lampI;lampBulbs.count=lampI;lanterns.count=lanternI;lanternCaps.count=lanternI;
 scene.add(lampPosts,lampArms,lampBulbs,lanterns,lanternCaps);
 
-// Move lamp poles away from shoulders and omit any prop that conflicts with a scenic route.
+// ---------------- MOUNTAINS ----------------
+const mountainMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.97,flatShading:true,envMapIntensity:.2});
+function mountainGeometry(variant,snowy){
+  const g=new THREE.ConeGeometry(1,1,28,12,true);g.translate(0,.5,0);
+  const p=g.attributes.position,colors=[],c=new THREE.Color(),forest=new THREE.Color(0x466444),grass=new THREE.Color(0x71805a),rock=new THREE.Color(0x82807a),snow=new THREE.Color(0xeef1f2);
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,z),a=Math.atan2(z,x);
+    // Position-based noise: seam vertices move together, so no cracks.
+    const ridge=1+(.2*Math.sin(Math.round(a*1000)/1000*3+variant+y*4)+.11*Math.sin(a*7+variant*2.3-y*9))*(1-y*.6);
+    const soft=Math.pow(Math.max(0,1-y),1.35);
+    if(r>1e-4)p.setXYZ(i,x/r*soft*ridge,y*(y<.98?1+.05*Math.sin(a*5+y*11+variant)*(1-y):1),z/r*soft*ridge);
+    const t=y+.06*Math.sin(a*6+variant)+.04*Math.sin(a*13);
+    c.copy(forest).lerp(grass,smoothStep(.18,.4,t)).lerp(rock,smoothStep(.45,.66,t));if(snowy)c.lerp(snow,smoothStep(.68,.76,t));
+    colors.push(c.r,c.g,c.b);
+  }
+  g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();return g;
+}
+const mountainGeos=[mountainGeometry(1,false),mountainGeometry(2.6,false),mountainGeometry(4.1,true)];
+function createMountain(x,z,radius,height,s){
+  const top=groundAt(x,z)+height*.8,base=Math.min(-4,groundMin(x,z,radius)-6);
+  const m=new THREE.Mesh(mountainGeos[height>140?2:s%2],mountainMat);
+  m.position.set(x,base,z);m.scale.set(radius*1.25,top-base,radius*1.25);m.rotation.y=s*.37;
+  addChunked(m,z+radius,z-radius);
+}
+function placeMountainAwayFromRoads(x,z,radius,height,s,dirX=0,dirZ=0){
+  const safeRadius=radius*1.7,push=Math.max(28,radius*.9);
+  for(let n=0;n<14;n++){
+    const px=x+dirX*push*n,pz=z+dirZ*push*n;
+    if(isRoadClearOf(px,pz,safeRadius,14)&&px-safeRadius>coastAt(pz)+20){createMountain(px,pz,radius,height,s);return true;}
+  }
+  return false;
+}
+for(let i=0;i<22;i++){
+  const p=mountainRouteSamples[Math.floor(mountainRouteSamples.length*(.12+i*.04))];if(!p)continue;
+  for(const side of [-1,1])placeMountainAwayFromRoads(p.x+170*side,p.z,58+(i%3)*14,70+(i%5)*18,i+(side>0?3:0),side,0);
+}
+for(let i=0;i<14;i++){const z=-6000-i*160;for(const side of [-1,1])placeMountainAwayFromRoads(side*(200+(i%3)*24),z,60+(i%3)*12,65+(i%4)*20,i+13,side,0);}
+placeMountainAwayFromRoads(330,-3880,190,330,4,0,-1); // Mt. Fuji
+placeMountainAwayFromRoads(-150,-330,56,105,63,-1,0);
+placeMountainAwayFromRoads(150,-360,56,118,64,1,0);
+for(let i=0;i<19;i++){const z=-180-i*440;for(const side of [-1,1])placeMountainAwayFromRoads(side*(300+(i%3)*30),z,80+(i%4)*14,60+(i%5)*16,i+51,side,0);}
 
-
-// Layered mountain cones and snowy caps frame the elevated Hakone switchbacks.
-const rockMats=[mat(0x4f6258,.98),mat(0x68745f,.98),mat(0x7b7b70,.96),mat(0xa4a69c,.95)];
-const mountainGeo=new THREE.ConeGeometry(1,2,24,10),snowCapGeo=new THREE.ConeGeometry(1,2,20,4);
-{
- const a=mountainGeo.attributes.position;
- for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),n=1+.055*Math.sin(i*12.73)+.035*Math.cos(i*4.91);a.setXYZ(i,x*n,y,z*n);}
- a.needsUpdate=true;mountainGeo.computeVertexNormals();
-}
-const mountainBatches=rockMats.map(material=>new THREE.InstancedMesh(mountainGeo,material,120));
-const snowMaterial=mat(0xe5e8e5,.92),snowBatch=new THREE.InstancedMesh(snowCapGeo,snowMaterial,120);
-const mountainCounts=[0,0,0,0];let snowCount=0;const mountainDummy=new THREE.Object3D();
-function createMountain(x,z,radius,height,seed){
- const index=seed%rockMats.length,scaleX=1.15+(seed%3)*.18;
- mountainDummy.position.set(x,height*.47-4,z);mountainDummy.rotation.set(0,seed*.37,0);
- mountainDummy.scale.set(radius*scaleX,height*.5,radius*1.25);mountainDummy.updateMatrix();
- mountainBatches[index].setMatrixAt(mountainCounts[index]++,mountainDummy.matrix);
- if(height>115){
-  mountainDummy.position.set(x,height*.82,z);mountainDummy.rotation.set(0,seed*.37,0);
-  mountainDummy.scale.set(radius*.38*1.12,height*.26/2,radius*.38);mountainDummy.updateMatrix();
-  snowBatch.setMatrixAt(snowCount++,mountainDummy.matrix);
- }
-}
-function placeMountainAwayFromRoads(x,z,radius,height,seed,dirX=0,dirZ=0){
- // The visible cone footprint is wider than its nominal radius; keep the whole base
- // outside every road plus a broad gravel/shoulder buffer.
- const safeRadius=radius*2.05+12;
- const push=Math.max(28,radius*2.35+24);
- for(let n=0;n<18;n++){
-   const px=x+dirX*push*n,pz=z+dirZ*push*n;
-   if(isRoadClearOf(px,pz,safeRadius,18)){createMountain(px,pz,radius,height,seed);return true;}
- }
- return false;
-}
-for(let i=0;i<28;i++){
- const p=mountainRouteSamples[18+i*12];if(!p)continue;
- const q=mountainRouteSamples[Math.min(mountainRouteSamples.length-1,19+i*12)],t=q.clone().sub(p).normalize(),n=new THREE.Vector3(-t.z,0,t.x);
- const r=34+(i%3)*7;
- for(const side of [-1,1])placeMountainAwayFromRoads(p.x+n.x*(112+r*0.55)*side,p.z+n.z*(112+r*0.55)*side,r,92+(i%5)*25,i+(side>0?3:0),n.x*side,n.z*side);
-}
-for(let i=0;i<12;i++){
- const p=forestRouteSamples[20+i*22];if(!p)continue;
- const q=forestRouteSamples[Math.min(forestRouteSamples.length-1,21+i*22)],t=q.clone().sub(p).normalize(),n=new THREE.Vector3(-t.z,0,t.x),r=33+(i%3)*6;
- for(const side of [-1,1])placeMountainAwayFromRoads(p.x+n.x*120*side,p.z+n.z*120*side,r,82+(i%4)*24,i+13,n.x*side,n.z*side);
-}
-placeMountainAwayFromRoads(330,-3880,170,300,4,0,1);
-// Near-start skyline ridge: visible from the Tokyo ring but well beyond the Kyoto junction safety envelope.
-placeMountainAwayFromRoads(-112,-360,48,118,63,-1,0);
-placeMountainAwayFromRoads(112,-360,48,118,64,1,0);
-// Gentle foothills frame the Tokyo/Yokohama skyline, kept well outside every driveable corridor.
-for(let i=0;i<9;i++){
- const z=-180-i*420;
- for(const side of [-1,1])placeMountainAwayFromRoads(side*(188+(i%3)*22),z,52+(i%4)*9,45+(i%5)*12,i+51,side,0);
-}
-mountainBatches.forEach((batch,i)=>{batch.count=mountainCounts[i];batch.castShadow=true;batch.receiveShadow=true;});
-snowBatch.count=snowCount;scene.add(...mountainBatches,snowBatch);
-
-// Layered conifers with visible trunks and three separate foliage tiers.
-const pineGeo=new THREE.ConeGeometry(1.45,5.2,7),pineMat=mat(0x214d3c,.95),pineMidMat=mat(0x2b6048,.96),pineTopMat=mat(0x397354,.96);
-const pineBase=new THREE.InstancedMesh(pineGeo,pineMat,360),pineMid=new THREE.InstancedMesh(pineGeo,pineMidMat,360),pineTop=new THREE.InstancedMesh(pineGeo,pineTopMat,360);
-const pineTrunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.13,.2,1.9,6),trunk,360);
-let pineI=0;
-for(let i=0;i<360;i++){
- const sample=mountainRouteSamples[(i*17)%mountainRouteSamples.length],side=i%2?1:-1;
- const rawX=sample.x+side*(30+(i%9)*5.5)+Math.sin(i*1.7)*8;
- const z=sample.z+Math.cos(i*.73)*28,x=placeClearOfRoads(rawX,z,2.8,side,10,18);
- if(x===null)continue;
- const y=Math.max(0,sample.y-7-(i%6)*2),sc=.7+(i%6)*.11;
- dummy.position.set(x,y+.95*sc,z);dummy.scale.set(sc*.55,sc*.55,sc*.55);dummy.rotation.set(0,i*.31,0);dummy.updateMatrix();pineTrunks.setMatrixAt(pineI,dummy.matrix);
- dummy.position.set(x,y+2.15*sc,z);dummy.scale.set(sc,sc*.72,sc);dummy.rotation.set(0,i*.31,0);dummy.updateMatrix();pineBase.setMatrixAt(pineI,dummy.matrix);
- dummy.position.set(x,y+3.35*sc,z);dummy.scale.set(sc*.73,sc*.58,sc*.73);dummy.rotation.set(0,i*.31+.7,0);dummy.updateMatrix();pineMid.setMatrixAt(pineI,dummy.matrix);
- dummy.position.set(x,y+4.25*sc,z);dummy.scale.set(sc*.48,sc*.48,sc*.48);dummy.rotation.set(0,i*.31+1.1,0);dummy.updateMatrix();pineTop.setMatrixAt(pineI,dummy.matrix);
- pineI++;
-}
-[pineBase,pineMid,pineTop,pineTrunks].forEach(m=>{m.count=pineI;m.castShadow=true;scene.add(m);});
-// Angular rock outcrops and scattered boulders add texture to the mountain shoulders.
-const boulderGeo=new THREE.DodecahedronGeometry(1,1),boulderMat=mat(0x62675e,.98),boulders=new THREE.InstancedMesh(boulderGeo,boulderMat,220);
-let boulderI=0;
-for(let i=0;i<220;i++){
- const p=mountainRouteSamples[(i*7)%mountainRouteSamples.length],side=i%2?1:-1;
- const off=27+(i%7)*8,z=p.z+Math.sin(i*1.31)*12,x=placeClearOfRoads(p.x+side*off,z,2.8,side,8,12);
- if(x===null)continue;
- const fade=Math.max(0,1-Math.hypot(x-p.x,z-p.z)/205),y=Math.max(0,p.y*fade-.3);
- dummy.position.set(x,y+.55+(i%3)*.2,z);dummy.rotation.set(i*.17,i*.61,i*.23);
- dummy.scale.set(1.1+(i%4)*.35,.55+(i%3)*.22,.8+(i%5)*.2);dummy.updateMatrix();boulders.setMatrixAt(boulderI++,dummy.matrix);
-}
-boulders.count=boulderI;boulders.castShadow=true;scene.add(boulders);
-
-// Vermilion shrine gates, viewpoints and mountain-road lookouts.
+// ---------------- SHRINE GATES AND LOOKOUTS ----------------
 const vermilion = mat(0xb63e32, 0.58);
-function addTorii(x, z, y) {
-  box(scene, 0.72, 7.5, 0.72, vermilion, x - 3.2, y + 3.75, z, false);
-  box(scene, 0.72, 7.5, 0.72, vermilion, x + 3.2, y + 3.75, z, false);
-  box(scene, 9.2, 0.65, 0.9, vermilion, x, y + 7.3, z, false);
-  box(scene, 7.6, 0.42, 0.75, vermilion, x, y + 6.55, z, false);
+function addTorii(road,at) {
+  const f=frames(road.samples)[Math.floor(road.samples.length*at)],yaw=Math.atan2(f.tx,f.tz),g=new THREE.Group(),w=road.half+1.3;
+  for(const s of [-w,w]){cylinder(g,.42,.5,8.6,vermilion,s,3.8,0,12);box(g,1.3,.7,1.3,concrete,s,.1,0,false);}
+  box(g,w*2+3.4,.7,1,vermilion,0,8.1,0,false);box(g,w*2+3.8,.24,1.3,buildingRoofMat,0,8.55,0,false);box(g,w*2+1,.45,.7,vermilion,0,6.9,0,false);
+  g.position.set(f.p.x,f.p.y,f.p.z);g.rotation.y=yaw;scene.add(g);
 }
-addTorii(-77, -930, 0); addTorii(113, -2820, routeHeightAt(113, -2820));
-for (let i = 0; i < 12; i++) {
-  const x = 120 + (i % 3) * 13, z = -1120 - i * 190, y = routeHeightAt(x, z);
-  box(scene, 20, 0.34, 11, concrete, x, y, z, false);
-  for (let p = 0; p < 6; p++) box(scene, 0.18, 1, 0.18, railMat, x - 9 + p * 3.6, y + 0.65, z - 4.8, false);
+addTorii(kyotoRoad,.35);addTorii(kyotoRoad,.62);addTorii(mountainRoad,.72);
+{
+  const fr=frames(mountainRouteSamples);
+  for(let i=1;i<8;i++){
+    const f=fr[Math.floor(fr.length*i/8.2)],e=i%2?1:-1,o=mountainRoad.half+6,x=f.p.x+f.sx*e*o,z=f.p.z+f.sz*e*o;
+    if(!isRoadClearOf(x,z,4,0))continue;
+    const low=groundMin(x,z,5)-1,top=f.p.y+.1,g=new THREE.Group();
+    box(g,7,top-low,9,wallMat,0,(low-top)/2,0,false);
+    for(let p=-4;p<=4;p+=2)box(g,.16,1,.16,railMat,e*3.3,.5,p,false);box(g,.16,.14,8.4,railMat,e*3.3,1,0,false);
+    g.position.set(x,top,z);g.rotation.y=Math.atan2(f.tx,f.tz);scene.add(g);
+  }
 }
 
 // =========================================================================
@@ -1310,9 +1495,10 @@ const smokeGeo = new THREE.SphereGeometry(0.32, 6, 6);
 const smokeMat = new THREE.MeshBasicMaterial({ color: 0xe6eef5, transparent: true, opacity: 0.45 });
 
 function spawnTireSmoke(x, z) {
+  const sy = routeHeightAt(x, z) + 0.25;
   if (smokeParticles.length > 40) return;
   const m = new THREE.Mesh(smokeGeo, smokeMat.clone());
-  m.position.set(x, 0.25, z);
+  m.position.set(x, sy, z);
   scene.add(m);
   smokeParticles.push({
     mesh: m,
@@ -1328,7 +1514,7 @@ let isSunset = false;
 function toggleAtmosphere() {
   isSunset = !isSunset;
   if (isSunset) {
-    scene.background=skySunset;skyDome.material.map=skyDomeSunsetMap;
+    scene.background=skySunset;scene.environment=envSunset;skyDome.material.map=skyDomeSunsetMap;
     scene.fog.color.setHex(0x2a1b3d);
     hemiLight.color.setHex(0xff8fa3);
     hemiLight.groundColor.setHex(0x1f1633);
@@ -1341,11 +1527,11 @@ function toggleAtmosphere() {
     $('skyBtn').textContent = 'DAYLIGHT · N';
     $('skyBtn').classList.add('active');
   } else {
-    scene.background=skyDay;
+    scene.background=skyDay;scene.environment=envDay;
     scene.fog.color.setHex(0x9ab7c9);
     hemiLight.color.setHex(0xd9efff);
     hemiLight.groundColor.setHex(0x47515b);
-    hemiLight.intensity = 2.0;
+    hemiLight.intensity = 1.45;
     sun.color.setHex(0xffedcf);
     sun.intensity = 3.0;
     buildingMeshes.forEach(b=>{b.userData.highBody.material=dayBuildingMats[b.userData.matIdx];b.userData.midBody.material=dayBuildingMats[b.userData.matIdx];b.userData.lowBody.material=dayBuildingMats[b.userData.matIdx];});
@@ -1421,10 +1607,10 @@ function changeCamera() {
   $('camera').classList.toggle('active', camMode !== 0);
 }
 function regionName(x, z) {
-  if (x < -24 && z < -360 && z > -1500) return 'KYOTO · SHRINE & OLD TOWN';
+  if (x < -22 && z < -360 && z > -1500) return 'KYOTO · SHRINE & OLD TOWN';
   if (z > -820) return 'TOKYO · CITY RING';
   if (z > -1500) return 'YOKOHAMA · WATERFRONT';
-  if (x > 15 && z > -3400) return 'HAKONE · MOUNTAIN PASS';
+  if (x > 22 && z > -3700) return 'HAKONE · MOUNTAIN PASS';
   if(z<=-7200)return 'NORTHERN FOREST · CIRCUIT';
   if(z<=-4700)return 'OSAKA · COASTAL LOOP';
   if(z<=-3400)return 'MT. FUJI · SKYLINE ROUTE';
@@ -1446,7 +1632,7 @@ function drawWorldMap(canvasId='worldMap'){
  const grid=mini?50:80;for(let x=0;x<w;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
  for(let y=0;y<h;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
  const zoom=mini?1:mapZoom;
- const project=p=>({x:w*.5+(p.x-30)*(mini?w/300:5.2*zoom),y:h*.5+((-p.z/8200)-.5)*(h-(mini?22:100))*zoom});
+ const project=p=>({x:w*.5+(p.x-45)*(mini?w/340:5.2*zoom),y:h*.5+((-p.z/8200)-.5)*(h-(mini?22:100))*zoom});
  const strokeRoute=(pts,color,width)=>{
   ctx.beginPath();pts.forEach((p,i)=>{const q=project(p);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});
   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
@@ -1454,11 +1640,12 @@ function drawWorldMap(canvasId='worldMap'){
  const highway=[{x:0,z:35},{x:0,z:-8100}];
  strokeRoute(highway,'#d8d4c2',mini?8:30);strokeRoute(highway,'#4e5961',mini?5:19);
  ctx.save();ctx.setLineDash(mini?[4,5]:[18,15]);strokeRoute(highway,'rgba(238,236,221,.75)',mini?1.2:3);ctx.setLineDash([]);ctx.restore();
- strokeRoute(mountainRouteSamples,'#edb86e',mini?4:13);strokeRoute(kyotoRouteSamples,'#df8276',mini?4:12);
- strokeRoute(osakaRouteSamples,'#6dd6c5',mini?4:12);strokeRoute(forestRouteSamples,'#c2a7ee',mini?4:12);
+ const joined=(pts,both)=>[{x:0,z:pts[0].z+25},...pts,...(both?[{x:0,z:pts[pts.length-1].z-25}]:[])];
+ strokeRoute(joined(mountainRouteSamples,false),'#edb86e',mini?4:13);strokeRoute(joined(kyotoRouteSamples,true),'#df8276',mini?4:12);
+ strokeRoute(joined(osakaRouteSamples,true),'#6dd6c5',mini?4:12);strokeRoute(joined(forestRouteSamples,false),'#c2a7ee',mini?4:12);
  const places=[
   {x:0,z:-170,n:'TOKYO',c:'#f4e6c3'},{x:0,z:-690,n:'YOKOHAMA',c:'#f4e6c3'},
-  {x:-55,z:-920,n:'KYOTO',c:'#ffc3ad'},{x:72,z:-1750,n:'HAKONE',c:'#ffe0a1'},
+  {x:-55,z:-920,n:'KYOTO',c:'#ffc3ad'},{x:125,z:-1750,n:'HAKONE',c:'#ffe0a1'},
   {x:35,z:-3780,n:'MT. FUJI',c:'#f5f0df'},{x:-58,z:-5250,n:'OSAKA COAST',c:'#93e8db'},
   {x:62,z:-6900,n:'FOREST CIRCUIT',c:'#d2c1f5'}
  ];
@@ -1485,7 +1672,7 @@ $('mapZoomOut').onclick=()=>{mapZoom=Math.max(.75,mapZoom-.15);drawWorldMap('wor
 $('mapZoomReset').onclick=()=>{mapZoom=1;drawWorldMap('worldMap');};
 
 $('camera').onclick = changeCamera;
-$('reset').onclick = () => { car.position.set(2.1, 0, 12); heading = 0; speed = 0; lateralVelocity = 0; yawRate = 0; currentDriftCombo = 0; };
+$('reset').onclick = () => { car.position.set(2.1, 0.04, 12); car.rotation.set(0,0,0); steer = 0; nitroCharge = 100; heading = 0; speed = 0; lateralVelocity = 0; yawRate = 0; currentDriftCombo = 0; };
 
 function down(k) { keys.add(k); }
 function up(k) { keys.delete(k); }
@@ -1505,6 +1692,7 @@ addEventListener('keydown', e => {
   if (k === 'tab') { e.preventDefault(); toggleMap(); }
   if (k === 'escape' && mapOpen) toggleMap();
 });
+addEventListener('blur', () => keys.clear());
 addEventListener('keyup', e => {
   const k = e.key.toLowerCase();
   up(k === ' ' ? ' ' : k);
@@ -1516,15 +1704,38 @@ document.querySelectorAll('[data-key]').forEach(b => {
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, () => up(k)));
 });
 
-function collides(x,z,knownSurface=null){
- for(const o of obstacles)if(Math.abs(x-o.x)<o.w/2+1.15&&Math.abs(z-o.z)<o.d/2+2.15)return true;
- for(const v of traffic)if(Math.abs(x-v.position.x)<2.15&&Math.abs(z-v.position.z)<4.25)return true;
- // Actual collision envelope on the visible main-road rails, except the two branch entrances.
- if(z<=40&&z>=WORLD_END_Z)for(const side of [-1,1])if(!mainBarrierOpen(side,z)&&Math.abs(x-side*20.7)<1.42)return true;
- // Continuous scenic rail collision envelope.
- const surface=knownSurface||getRoadSurface(x,z);
- if(surface&&surface.name!=='JAPAN EXPRESSWAY'&&surface.distance>surface.halfWidth-.48)return true;
- return false;
+// Nose, centre and tail are tested against the same outline the guardrails are built on.
+function worstPoint(x,z,h){
+  let worst=null;
+  for(const o of [1.35,0,-1.35]){
+    const px=x-Math.sin(h)*o,pz=z-Math.cos(h)*o,c=clearanceAt(px,pz);
+    if(!worst||c<worst.c)worst={c,px,pz};
+  }
+  return worst;
+}
+function hitsSolid(x,z){
+  const cx=car.position.x,cz=car.position.z;
+  for(const o of obstacles)if(Math.abs(x-o.x)<o.w/2+1.15&&Math.abs(z-o.z)<o.d/2+2.15)return true;
+  // Traffic only blocks movement towards it, so an overlapping car can never pin the player.
+  for(const v of traffic)if(Math.abs(x-v.position.x)<1.9&&Math.abs(z-v.position.z)<3.9&&Math.hypot(x-v.position.x,z-v.position.z)<Math.hypot(cx-v.position.x,cz-v.position.z))return true;
+  return false;
+}
+function driveTo(nx,nz){
+  if(hitsSolid(nx,nz)){speed*=-.12;lateralVelocity*=.3;return false;}
+  let w=worstPoint(nx,nz,heading);
+  if(w.c>=CAR_RADIUS){car.position.x=nx;car.position.z=nz;return true;}
+  // Guardrail contact: push back inside and slide along it instead of stopping dead.
+  let gx=clearanceAt(w.px+.3,w.pz)-clearanceAt(w.px-.3,w.pz),gz=clearanceAt(w.px,w.pz+.3)-clearanceAt(w.px,w.pz-.3);
+  const gl=Math.hypot(gx,gz)||1;gx/=gl;gz/=gl;
+  const push=Math.min(.6,CAR_RADIUS-w.c);
+  const sx=nx+gx*push,sz=nz+gz*push,after=worstPoint(sx,sz,heading),before=worstPoint(car.position.x,car.position.z,heading);
+  const fx=-Math.sin(heading),fz=-Math.cos(heading),into=Math.max(0,-(fx*gx+fz*gz)*Math.sign(speed||1));
+  speed*=1-Math.min(.6,into*into*.7+.01);lateralVelocity*=.5;
+  // Glance off: rotate the car toward the rail direction.
+  const turn=(fx*gz-fz*gx)>0?1:-1;
+  if(into>.04&&into<.93)heading+=turn*Math.sign(speed||1)*Math.min(.05,into*.09);
+  if((after.c>=CAR_RADIUS-.12||after.c>before.c)&&!hitsSolid(sx,sz)){car.position.x=sx;car.position.z=sz;return true;}
+  speed*=.5;return false;
 }
 
 function smooth(a, b, t) { return a + (b - a) * Math.min(1, t); }
@@ -1546,18 +1757,19 @@ function animate() {
     const fps = Math.round((fpsFrames * 1000) / (now - fpsLastTime));
     $('fpsPill').textContent = fps + ' FPS';
     $('fpsPill').style.color = fps >= 50 ? '#65f4ed' : fps >= 30 ? '#ffd166' : '#ff4d6d';
-    if(fps<14&&!autoQualityApplied){
+    if(fps<26&&!autoQualityApplied&&document.visibilityState==='visible'){
       lowFpsReadings++;
       if(lowFpsReadings>=4){
         autoQualityApplied=true;
         renderCfg.shadowLevel=0;
-        renderCfg.res=Math.max(0.65,renderCfg.res-0.1);
-        renderCfg.dist=Math.max(420,renderCfg.dist-120);
+        renderCfg.res=Math.max(0.6,renderCfg.res-0.15);
+        renderCfg.dist=Math.max(360,renderCfg.dist-120);
         $('rngShadow').value=0;$('rngRes').value=renderCfg.res;$('rngDist').value=renderCfg.dist;
         applyRenderSettings();
         $('fpsPill').textContent=fps+' FPS · AUTO';
       }
-    }else if(fps>30){lowFpsReadings=0;autoQualityApplied=false;}
+    }else if(fps>=26){lowFpsReadings=0;}
+    if(autoQualityApplied&&renderCfg.res>0.61&&fps<22){autoQualityApplied=false;}
     fpsFrames = 0;
     fpsLastTime = now;
   }
@@ -1616,9 +1828,9 @@ function animate() {
     const nx = car.position.x + worldVX * dt;
     const nz = car.position.z + worldVZ * dt;
 
-    const nextRoad=getRoadSurface(nx,nz);
-    if(!collides(nx,nz,nextRoad)&&nextRoad&&Math.abs(nx)<165&&nz<75&&nz>WORLD_END_Z-20){car.position.x=nx;car.position.z=nz;distanceMeters+=Math.hypot(worldVX,worldVZ)*dt;}
-    else{speed*=nextRoad?-0.08:0.86;lateralVelocity*=0.3;currentDriftCombo=0;}
+    const px0=car.position.x,pz0=car.position.z;
+    if(driveTo(nx,nz))distanceMeters+=Math.hypot(car.position.x-px0,car.position.z-pz0);
+    else currentDriftCombo=0;
 
     if (isDrifting) {
       currentDriftCombo += Math.round(Math.abs(speed) * Math.abs(slipAngle) * dt * 85);
@@ -1643,7 +1855,9 @@ function animate() {
 
     // Visible chassis response: body roll, acceleration pitch and subtle suspension travel.
     const targetRoll = THREE.MathUtils.clamp(-yawRate * 0.075 - slipAngle * 0.22, -0.13, 0.13);
-    const targetPitch = THREE.MathUtils.clamp((throttle ? -0.025 : 0) + (braking ? 0.055 : 0), -0.06, 0.08);
+    const grade=Math.atan2(routeHeightAt(car.position.x-Math.sin(heading)*2,car.position.z-Math.cos(heading)*2)-routeHeightAt(car.position.x+Math.sin(heading)*2,car.position.z+Math.cos(heading)*2),4);
+    const targetPitch = THREE.MathUtils.clamp(grade+(throttle ? -0.025 : 0) + (braking ? 0.055 : 0), -0.2, 0.2);
+    car.rotation.order='YXZ';
     car.rotation.y = heading;
     car.rotation.z = smooth(car.rotation.z, targetRoll, dt * 5.5);
     car.rotation.x = smooth(car.rotation.x, targetPitch, dt * 4.0);
@@ -1752,7 +1966,9 @@ function animate() {
     );
   }
 
+  if(camMode!==2)desired.y=Math.max(desired.y,groundAt(desired.x,desired.z)+1.2);
   camera.position.lerp(desired, 1 - Math.pow(0.0005, dt));
+  if(camMode!==2)camera.position.y=Math.max(camera.position.y,groundAt(camera.position.x,camera.position.z)+1);
   const look = camMode === 2
     ? new THREE.Vector3(car.position.x - Math.sin(heading) * 28, car.position.y + 1.35, car.position.z - Math.cos(heading) * 28)
     : target;
@@ -1766,7 +1982,8 @@ function animate() {
   $('gear').textContent = 'GEAR ' + (gearNow === 0 ? 'N' : gearNow);
   $('distText').textContent = (distanceMeters / 1000).toFixed(1) + ' KM';
 
-  if(now-lastWorldLodUpdate>180){worldLODs.forEach(lod=>lod.update(camera));lastWorldLodUpdate=now;}
+  seaTex.offset.set((now*.000012)%1,(now*.000021)%1);
+  if(now-lastWorldLodUpdate>180){updateChunks(camera.position.z,renderCfg.dist);worldLODs.forEach(lod=>lod.update(camera));lastWorldLodUpdate=now;}
   renderer.render(scene, camera);
 }
 
