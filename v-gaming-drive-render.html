@@ -1566,7 +1566,7 @@ function animate() {
     }
 
     car.userData.tailMat.emissiveIntensity = braking ? 3.5 : 1.3;
-    if(car.userData.nitroFlames)car.userData.nitroFlames.forEach((f,i)=>{f.visible=nitroActive;f.scale.setScalar(nitroActive?.9+Math.sin(performance.now()*.035+i)*.16:0);});
+    if(car.userData.nitroFlames)car.userData.nitroFlames.forEach((f,i)=>{f.visible=nitroActive;f.scale.setScalar(nitroActive ? .9+Math.sin(performance.now()*.035+i)*.16 : 0);});
 
     // Progressive steering and a bicycle-model yaw response.
     const targetSteer = (left ? 1 : 0) - (right ? 1 : 0);
