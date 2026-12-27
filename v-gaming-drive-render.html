@@ -625,7 +625,12 @@ function createBuilding(x,z,w,h,d,seed){
 
 // Continuous steel guardrails: beams, support posts and reflective markers.
 const railMat=mat(0x89969b,0.34,0.68),signWhite=mat(0xf0eee2,0.75);
-function mainBarrierOpen(side,z){return (side<0&&z<-300&&z>-660)||(side>0&&z<-700&&z>-1010);}
+function mainBarrierOpen(side,z){
+ return (side<0&&z<-300&&z>-660) ||
+        (side>0&&z<-700&&z>-1010) ||
+        (side<0&&z<-4660&&z>-4935) ||
+        (side>0&&z<-5980&&z>-6260);
+}
 const highwayRails=new THREE.InstancedMesh(unitBoxGeo,railMat,460),highwayRailLower=new THREE.InstancedMesh(unitBoxGeo,mat(0x46535d,.55,.18),460);
 const highwayRailPosts=new THREE.InstancedMesh(unitBoxGeo,concrete,3300),highwayRailReflectors=new THREE.InstancedMesh(unitBoxGeo,new THREE.MeshStandardMaterial({color:0xffbd3f,emissive:0xff7b12,emissiveIntensity:2.4,roughness:.22,toneMapped:false}),1500);
 const railDummy=new THREE.Object3D();let railI=0,railLowerI=0,railPostI=0,railReflectorI=0;
@@ -687,12 +692,17 @@ function buildScenicRoad(controlPoints,width,railMaterial){
   const left=samples[i].clone().addScaledVector(side,width*.5),right=samples[i].clone().addScaledVector(side,-width*.5);
   positions.push(left.x,left.y,left.z,right.x,right.y,right.z);uvs.push(0,i/16,1,i/16);
   if(i<samples.length-1){const n=i*2;indices.push(n,n+1,n+2,n+1,n+3,n+2);}
-  leftRail.push(new THREE.Vector3(left.x+side.x*.72,samples[i].y+.82,left.z+side.z*.72));
-  rightRail.push(new THREE.Vector3(right.x-side.x*.72,samples[i].y+.82,right.z-side.z*.72));
+  if(i>42){
+   leftRail.push(new THREE.Vector3(left.x+side.x*.72,samples[i].y+.82,left.z+side.z*.72));
+   rightRail.push(new THREE.Vector3(right.x-side.x*.72,samples[i].y+.82,right.z-side.z*.72));
+  }
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();
  const roadMat=asphalt.clone();roadMat.map=asphalt.map.clone();roadMat.map.repeat.set(1,3);roadMat.map.needsUpdate=true;roadMat.side=THREE.DoubleSide;
  const roadMesh=new THREE.Mesh(geo,roadMat);roadMesh.receiveShadow=true;scene.add(roadMesh);
+ const entry=samples[0];
+ const apron=new THREE.Mesh(new THREE.CircleGeometry(width*.92,32),roadMat);
+ apron.rotation.x=-Math.PI/2;apron.position.set(entry.x,entry.y+.012,entry.z);apron.receiveShadow=true;scene.add(apron);
  const leftTube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(leftRail),samples.length,.115,7,false),railMaterial);
  const rightTube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rightRail),samples.length,.115,7,false),railMaterial);
  leftTube.castShadow=true;rightTube.castShadow=true;scene.add(leftTube,rightTube);
@@ -702,9 +712,9 @@ function buildScenicRoad(controlPoints,width,railMaterial){
  const d=new THREE.Object3D();let si=0,mi=0,ri=0;
  for(let i=0;i<samples.length;i++){
   const p=samples[i],t=curve.getTangentAt(i/(samples.length-1)).normalize(),side=new THREE.Vector3(-t.z,0,t.x).normalize(),yaw=Math.atan2(t.x,t.z);
-  if(i%2===0)for(const edge of [-1,1]){d.position.set(p.x+side.x*edge*(width*.5+.72),p.y+.40,p.z+side.z*edge*(width*.5+.72));d.rotation.set(0,yaw,0);d.scale.set(.18,.78,.20);d.updateMatrix();supports.setMatrixAt(si++,d.matrix);}
-  if(i%5===0){d.position.set(p.x,p.y+.035,p.z);d.rotation.set(0,yaw,0);d.scale.set(.14,.025,3.4);d.updateMatrix();marks.setMatrixAt(mi++,d.matrix);}
-  if(i%8===0)for(const edge of [-1,1]){d.position.set(p.x+side.x*edge*(width*.5+.72),p.y+.82,p.z+side.z*edge*(width*.5+.72));d.rotation.set(0,yaw,0);d.scale.set(.10,.17,.04);d.updateMatrix();reflectors.setMatrixAt(ri++,d.matrix);}
+  if(i>42&&i%2===0)for(const edge of [-1,1]){d.position.set(p.x+side.x*edge*(width*.5+.72),p.y+.40,p.z+side.z*edge*(width*.5+.72));d.rotation.set(0,yaw,0);d.scale.set(.18,.78,.20);d.updateMatrix();supports.setMatrixAt(si++,d.matrix);}
+  if(i>24&&i%5===0){d.position.set(p.x,p.y+.035,p.z);d.rotation.set(0,yaw,0);d.scale.set(.14,.025,3.4);d.updateMatrix();marks.setMatrixAt(mi++,d.matrix);}
+  if(i>42&&i%8===0)for(const edge of [-1,1]){d.position.set(p.x+side.x*edge*(width*.5+.72),p.y+.82,p.z+side.z*edge*(width*.5+.72));d.rotation.set(0,yaw,0);d.scale.set(.10,.17,.04);d.updateMatrix();reflectors.setMatrixAt(ri++,d.matrix);}
  }
  supports.count=si;marks.count=mi;reflectors.count=ri;scene.add(supports,marks,reflectors);
  return samples;
@@ -727,20 +737,8 @@ const driveRoads=[
 {name:'OSAKA COASTAL LOOP',samples:osakaRouteSamples,width:14},
 {name:'NORTHERN FOREST ROAD',samples:forestRouteSamples,width:13}
 ];
-// Shape the ground to follow the Hakone climb instead of leaving the road suspended over a flat plane.
-{
- const pos=ground.geometry.attributes.position;
- const profile=mountainRouteSamples.filter((p,i)=>i%3===0);
- const smoothstep=(a,b,v)=>{const t=THREE.MathUtils.clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
- for(let i=0;i<pos.count;i++){
-  const wx=pos.getX(i),wz=ground.position.z-pos.getY(i);
-  let bestD=Infinity,bestY=0;
-  for(const p of profile){const d=Math.hypot(wx-p.x,wz-p.z);if(d<bestD){bestD=d;bestY=p.y;}}
-  const fade=smoothstep(20,205,bestD);
-  pos.setZ(i,Math.max(0,bestY-.48)*(1-fade));
- }
- pos.needsUpdate=true;ground.geometry.computeVertexNormals();
-}
+// Keep the base terrain level. The scenic mountain meshes are placed separately
+// with a generous road-clearance envelope, so no coarse terrain triangles can rise through a road.
 const ROAD_GRID_SIZE=48,roadSpatialGrid=new Map();
 const roadCellKey=(x,z)=>x+':'+z;
 driveRoads.forEach(road=>{
@@ -898,10 +896,13 @@ function createMountain(x,z,radius,height,seed){
  }
 }
 function placeMountainAwayFromRoads(x,z,radius,height,seed,dirX=0,dirZ=0){
- const push=Math.max(16,radius*1.85+16);
- for(let n=0;n<12;n++){
+ // The visible cone footprint is wider than its nominal radius; keep the whole base
+ // outside every road plus a broad gravel/shoulder buffer.
+ const safeRadius=radius*2.05+12;
+ const push=Math.max(28,radius*2.35+24);
+ for(let n=0;n<18;n++){
    const px=x+dirX*push*n,pz=z+dirZ*push*n;
-   if(isRoadClearOf(px,pz,radius*1.55,8)){createMountain(px,pz,radius,height,seed);return true;}
+   if(isRoadClearOf(px,pz,safeRadius,18)){createMountain(px,pz,radius,height,seed);return true;}
  }
  return false;
 }
@@ -1011,15 +1012,34 @@ function createCar(spec, isPlayer = false) {
   const bodyY = isSUV ? 0.9 : isHyper ? 0.64 : 0.68;
   const bodyL = isSUV ? 4.65 : isSedan ? 4.75 : isHyper ? 4.52 : 4.38;
 
-  box(root, bodyW, bodyH, bodyL, paint, 0, bodyY, 0, isPlayer);
-  box(root, bodyW - 0.1, bodyH * 0.58, 1.35, paint, 0, bodyY + bodyH * 0.62, -1.35, isPlayer);
-  box(root, bodyW - 0.12, bodyH * 0.6, 1.1, paint, 0, bodyY + bodyH * 0.62, 1.48, false);
-
+  const bodyStations=[
+    [-bodyL*.50,bodyW*.34,.30,.70],
+    [-bodyL*.43,bodyW*.46,.27,.88],
+    [-bodyL*.25,bodyW*.50,.25,.96],
+    [ bodyL*.22,bodyW*.50,.25,.94],
+    [ bodyL*.42,bodyW*.44,.29,.86],
+    [ bodyL*.50,bodyW*.33,.35,.69]
+  ];
+  const shell=new THREE.Mesh(makeVehicleLoft(bodyStations),paint);
+  shell.castShadow=isPlayer;shell.receiveShadow=true;root.add(shell);
   const cabinH = isSUV ? 0.96 : isHyper ? 0.72 : isSedan ? 0.88 : 0.82;
   const cabinL = isSUV ? 2.82 : isHyper ? 1.9 : isSedan ? 2.35 : 1.98;
   const cabinZ = isSUV ? 0.38 : 0.05;
-  box(root, bodyW - 0.48, cabinH, cabinL, glass, 0, bodyY + bodyH * 0.5 + cabinH * 0.48, cabinZ, isPlayer);
-  box(root, bodyW - 0.54, 0.12, cabinL * 0.82, paint, 0, bodyY + bodyH * 0.5 + cabinH + 0.02, cabinZ + 0.05, false);
+  const cabHalfW=bodyW*.36, cabBase=.86, cabTop=cabBase+cabinH;
+  const cabinShell=new THREE.Mesh(makeVehicleLoft([
+    [-cabinL*.50,cabHalfW*.82,cabBase,cabBase+.22],
+    [-cabinL*.34,cabHalfW,cabBase+.10,cabTop],
+    [ cabinL*.30,cabHalfW,cabBase+.10,cabTop],
+    [ cabinL*.50,cabHalfW*.82,cabBase,cabBase+.24]
+  ]),glass);
+  cabinShell.position.z=cabinZ;root.add(cabinShell);
+  const roofPanel=new THREE.Mesh(new THREE.BoxGeometry(bodyW*.66,.075,cabinL*.48),paint);
+  roofPanel.position.set(0,cabTop+.015,cabinZ-.02);root.add(roofPanel);
+  const hoodLine=mat(0xffffff,.72,.18);
+  for(const side of [-1,1]){
+    const hoodSeam=box(root,.025,.012,bodyL*.24,hoodLine,side*bodyW*.31,.91,-bodyL*.29,false);
+    hoodSeam.material=hoodLine;
+  }
 
   if (isSUV) {
     for (const rx of [-0.72, 0.72]) box(root, 0.08, 0.14, 2.2, black, rx, bodyY + bodyH * 0.5 + cabinH + 0.14, 0.4, false);
