@@ -211,6 +211,14 @@ window.addEventListener('unhandledrejection',ev=>{
   window.__VDRIVE_ERRORS.push(msg);
   const status=$('startupStatus');if(status)status.textContent='ENGINE ERROR · '+msg;
 });
+// Keep the Start button responsive even while the 3D scene is still initializing.
+$('start').addEventListener('click',()=>{
+  if(!window.__VDRIVE_READY){
+    window.__VDRIVE_START_REQUESTED=true;
+    const status=$('startupStatus');
+    if(status)status.textContent='ENGINE LOADING… PLEASE WAIT';
+  }
+});
 
 // =========================================================================
 // SYNTHESIZED WEB AUDIO ENGINE & TIRE SCREECH
@@ -1687,6 +1695,10 @@ window.__VDRIVE_READY=true;
 window.__VDRIVE_STATUS='READY';
 $('startupStatus').textContent='ENGINE READY · 10 VEHICLES · JAPAN OPEN WORLD';
 animate();
+if(window.__VDRIVE_START_REQUESTED){
+  window.__VDRIVE_START_REQUESTED=false;
+  $('start').click();
+}
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
