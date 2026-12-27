@@ -343,7 +343,7 @@ function createSkyTexture(sunset=false){
  x.fillStyle=radial;x.fillRect(sx-200,sy-200,400,400);
  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;return t;
 }
-const skyDay=createSkyTexture(false),skySunset=createSkyTexture(true);scene.background=skyDay;skyDome.material.map=skyDomeDayMap;
+const skyDay=createSkyTexture(false),skySunset=createSkyTexture(true);scene.background=skyDay;
 const skyDomeDayMap=skyDay.clone(),skyDomeSunsetMap=skySunset.clone();
 skyDomeDayMap.mapping=THREE.UVMapping;skyDomeSunsetMap.mapping=THREE.UVMapping;
 skyDomeDayMap.needsUpdate=true;skyDomeSunsetMap.needsUpdate=true;
