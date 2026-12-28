@@ -13,15 +13,24 @@ var TUNES={
  general:[[880,0,.22],[1174.7,.09,.4]],
  call:[[659.3,0,.22],[830.6,.14,.22],[987.8,.28,.22],[1318.5,.42,.5],[987.8,.72,.35],[659.3,1.1,.22],[830.6,1.24,.22],[987.8,1.38,.22],[1318.5,1.52,.75]]
 };
+/* choosable ringtones; 'premium' is the original call tune above */
+TUNES.ring_classic=(function(){var n=[];[0,.6].forEach(function(at){for(var i=0;i<12;i++)n.push([i%2?1320:1040,at+i*.033,.033])});return n})();
+TUNES.ring_digital=[[523,0,.12],[659,.14,.12],[784,.28,.12],[1047,.42,.24],[523,.9,.12],[1047,1.04,.3]];
+TUNES.ring_bell=[[880,0,1.2],[660,.5,1.4]];
+TUNES.ring_cyber=[[220,0,.18],[440,.2,.18],[880,.4,.18],[660,.62,.35],[880,1.1,.45]];
+TUNES.ring_minimal=[[740,0,.15],[988,.2,.3]];
+var ringTune='call';
+function tune(type){return type==='call'?ringTune:type}
+function chooseRing(id){ringTune=TUNES['ring_'+id]?'ring_'+id:'call'}
 function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function write(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function enabled(){return read(ON_KEY)!=='off'}
 function volume(){var v=parseFloat(read(VOL_KEY));return isFinite(v)?Math.min(1,Math.max(0,v)):0.7}
-function length(type){return Math.max.apply(null,TUNES[type].map(function(n){return n[1]+n[2]}))}
+function length(type){return Math.max.apply(null,TUNES[tune(type)].map(function(n){return n[1]+n[2]}))}
 
 /* Bell-like voice: fundamental plus two quiet harmonics so it carries on small phone speakers. */
 function schedule(c,dest,type,t0){
- TUNES[type].forEach(function(n){
+ TUNES[tune(type)].forEach(function(n){
   [[1,.34,'sine'],[2,.1,'sine'],[3,.035,'triangle']].forEach(function(h){
    var o=c.createOscillator(),g=c.createGain(),s=t0+n[1],e=s+n[2];
    o.type=h[2];o.frequency.value=n[0]*h[0];
@@ -71,6 +80,7 @@ function claim(id){
 }
 function play(type,eventId){
  if(!TUNES[type]||!enabled()||!volume())return false;
+ if(window.VGRing&&window.VGRing.quiet())return false;
  if(!ready())return false; /* never queue stale beeps for later */
  var now=Date.now();
  if(ringTimer)return false;
@@ -96,8 +106,9 @@ function ringTick(){
  ringNext=Date.now()+3200;emit('call');
  if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive)navigator.vibrate([350,120,350]);
 }
-function startRing(){
- if(ringTimer)return;
+function previewRing(id){if(ringTimer)return;chooseRing(id);preview('call')}
+function startRing(id){
+ if(ringTimer)return;chooseRing(id);
  context();silence();ringNext=0;
  ringTimer=setInterval(ringTick,500);ringTick();
 }
@@ -203,5 +214,5 @@ function watch(c){
 /* The Hub page exposes its client as window.vgSupabase; friends.html calls watch() itself. */
 var tries=0,wait=setInterval(function(){if(window.vgSupabase)watch(window.vgSupabase);if(client||++tries>100)clearInterval(wait)},200);
 
-window.VGSound={play:play,preview:preview,startRing:startRing,stopRing:stopRing,watch:watch,mount:mount,schedule:schedule,length:length};
+window.VGSound={play:play,preview:preview,previewRing:previewRing,startRing:startRing,stopRing:stopRing,watch:watch,mount:mount,schedule:schedule,length:length};
 })();

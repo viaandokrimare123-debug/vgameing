@@ -1,4 +1,4 @@
-const VERSION = "vgameing-pwa-v14-notification-sounds";
+const VERSION = "vgameing-pwa-v15-calls";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
@@ -19,7 +19,8 @@ const APP_FILES = [
   "./boss-fight.js",
   "./avatars.js",
   "./presence.js",
-  "./vg-sounds.js"
+  "./vg-sounds.js",
+  "./calls.js"
 ].map(path => new URL(path, SCOPE_URL).href);
 
 self.addEventListener("install", event => {
@@ -113,14 +114,15 @@ self.addEventListener("message", event => {
 self.addEventListener("push", event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (_) {}
-  const isCall = data.kind === "call" || !!data.callId;
-  const title = data.title || (isCall ? "Incoming V-GAMEING call" : "V-GAMEING alert");
+  const expired = data.kind === "call" && data.expiresAt && Date.now() > data.expiresAt;
+  const isCall = !expired && (data.kind === "call" || !!data.callId);
+  const title = (expired ? "Missed V-GAMEING call" : data.title) || (isCall ? "Incoming V-GAMEING call" : "V-GAMEING alert");
   const tag = data.callId
     ? "vg-call-" + data.callId
-    : (data.kind && data.eventId ? "vg-" + data.kind + "-" + data.eventId : "vg-social-alert");
+    : (data.kind && data.eventId ? "vg-" + (data.kind === "missed-call" ? "call" : data.kind) + "-" + data.eventId : "vg-social-alert");
   const options = {
     body: data.body || (isCall ? "A friend is calling you." : "You have new Friends Hub activity."),
-    icon: "./assets/vgameing-logo.svg",
+    icon: data.icon || "./assets/vgameing-logo.svg",
     badge: "./assets/vgameing-logo.svg",
     tag,
     renotify: true,
@@ -129,7 +131,7 @@ self.addEventListener("push", event => {
     requireInteraction: isCall,
     data: { url: data.url || "./friends.html?social=notifications" },
     actions: isCall
-      ? [{ action: "open", title: "Open Friends" }, { action: "dismiss", title: "Dismiss" }]
+      ? [{ action: "answer", title: "Accept" }, { action: "decline", title: "Decline" }]
       : [{ action: "open", title: "Open Friends" }]
   };
   event.waitUntil((async () => {
@@ -142,14 +144,16 @@ self.addEventListener("push", event => {
 });
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  if (event.action === "dismiss") return;
-  const target = new URL(event.notification.data?.url || "./friends.html?social=notifications", self.registration.scope).href;
+  const url = new URL(event.notification.data?.url || "./friends.html?social=notifications", self.registration.scope);
+  if (event.action === "answer" || event.action === "decline") url.searchParams.set("act", event.action);
+  const target = url.href;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const client of windows) {
-      if (client.url.startsWith(self.registration.scope)) {
+      if (client.url.startsWith(self.registration.scope + "friends.html")) {
         await client.focus();
-        if (client.navigate) await client.navigate(target);
+        if (event.action) client.postMessage({ type: "vg-call-action", action: event.action });
+        else if (!url.searchParams.has("incomingCall") && client.navigate) await client.navigate(target);
         return;
       }
     }

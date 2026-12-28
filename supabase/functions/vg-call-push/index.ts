@@ -17,6 +17,17 @@ function validUuid(value: unknown): value is string {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
+// deno-lint-ignore no-explicit-any
+function isQuiet(p: any): boolean {
+  if (!p.quiet_on) return false;
+  let now: string;
+  try { now = new Intl.DateTimeFormat("en-GB", { timeZone: p.time_zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()); }
+  catch { return false; }
+  const [h, m] = now.split(":").map(Number);
+  const t = h * 60 + m;
+  return p.quiet_start <= p.quiet_end ? t >= p.quiet_start && t < p.quiet_end : t >= p.quiet_start || t < p.quiet_end;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "POST required" }, 405);
@@ -77,7 +88,7 @@ Deno.serve(async (req: Request) => {
 
   if (!privateKey) return reply({ error: "Push private key is not configured on the server." }, 503);
 
-  if (!["send-call", "send-social"].includes(String(body.action))) {
+  if (!["send-call", "send-missed", "send-social"].includes(String(body.action))) {
     return reply({ error: "Unsupported action" }, 400);
   }
 
@@ -88,13 +99,16 @@ Deno.serve(async (req: Request) => {
   let message = "";
   let targetUrl = "/vgameing/friends.html";
   let ttl = 60 * 60;
+  let icon = "";
+  let expiresAt = 0;
 
-  if (body.action === "send-call") {
+  if (body.action === "send-call" || body.action === "send-missed") {
+    const missed = body.action === "send-missed";
     if (!validUuid(body.callId)) return reply({ error: "Invalid call ID." }, 400);
     const { data: call, error: callError } = await admin.from("vg_call_sessions")
-      .select("id,caller_id,callee_id,status")
+      .select("id,caller_id,callee_id,status,call_type,created_at")
       .eq("id", body.callId).maybeSingle();
-    if (callError || !call || call.caller_id !== callerId || call.status !== "ringing") {
+    if (callError || !call || call.caller_id !== callerId || call.status !== (missed ? "ended" : "ringing") || Date.now() - Date.parse(call.created_at) > 120000) {
       return reply({ error: "Call not found or caller is not authorized." }, 403);
     }
     const { data: friendship } = await admin.from("vg_friend_requests").select("id")
@@ -102,13 +116,26 @@ Deno.serve(async (req: Request) => {
       .or(`and(requester_id.eq.${callerId},addressee_id.eq.${call.callee_id}),and(requester_id.eq.${call.callee_id},addressee_id.eq.${callerId})`)
       .limit(1);
     if (!friendship?.length) return reply({ error: "Calls are only allowed between accepted friends." }, 403);
+    const { data: prefs } = await admin.from("vg_call_settings").select("*").eq("user_id", call.callee_id).maybeSingle();
+    if (prefs && (!prefs.push_calls || prefs.dnd || isQuiet(prefs))) return reply({ sent: 0, message: "The recipient has not enabled push for this time." });
+    if (!missed) {
+      const { data: busy } = await admin.from("vg_call_sessions").select("id").eq("status", "accepted")
+        .gt("created_at", new Date(Date.now() - 3 * 3600 * 1000).toISOString())
+        .or(`caller_id.eq.${call.callee_id},callee_id.eq.${call.callee_id}`).limit(1);
+      if (busy?.length) return reply({ sent: 0, message: "The recipient has not enabled push while in another call." });
+    }
+    const { data: who } = await admin.from("vg_profiles").select("gamer_tag,avatar_url").eq("user_id", callerId).maybeSingle();
+    const name = who?.gamer_tag || "A V-GAMEING friend";
+    if (who?.avatar_url?.startsWith("https://")) icon = who.avatar_url;
+    const kind = call.call_type === "voice" ? "Voice" : "Video";
     recipientId = call.callee_id;
-    eventType = "call";
+    eventType = missed ? "missed-call" : "call";
     eventId = call.id;
-    title = "Incoming V-GAMEING call";
-    message = "A V-GAMEING friend is calling you.";
-    targetUrl = `/vgameing/friends.html?incomingCall=${encodeURIComponent(call.id)}`;
-    ttl = 75;
+    title = missed ? `Missed ${kind} Call` : `Incoming ${kind} Call`;
+    message = missed ? `${name} called you.` : `${name} is calling you.`;
+    targetUrl = missed ? "/vgameing/friends.html" : `/vgameing/friends.html?incomingCall=${encodeURIComponent(call.id)}`;
+    ttl = missed ? 3600 : 45;
+    if (!missed) expiresAt = Date.now() + 50000;
   } else {
     if (!validUuid(body.eventId)) return reply({ error: "Invalid notification event ID." }, 400);
     eventType = String(body.eventType || "");
@@ -215,7 +242,9 @@ Deno.serve(async (req: Request) => {
     body: message,
     kind: eventType,
     eventId,
-    url: targetUrl
+    url: targetUrl,
+    icon,
+    expiresAt
   });
   let sent = 0;
   let failed = 0;
@@ -228,7 +257,7 @@ Deno.serve(async (req: Request) => {
         await webpush.sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
           payload,
-          { TTL: ttl, urgency: body.action === "send-call" ? "high" : "normal" }
+          { TTL: ttl, urgency: body.action !== "send-social" ? "high" : "normal" }
         );
         sent++;
         delivered = true;
