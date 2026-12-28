@@ -507,6 +507,7 @@ function toggleHomeSidebar(){
                 <div class="vg-setting-row"><span>🎯 Challenge completed</span><button id="setNotifChallengeBtn" type="button" class="vg-toggle" onclick="toggleVgSetting('notifChallenge')"></button></div>
                 <div class="vg-setting-row"><span>🆕 New seed added</span><button id="setNotifSeedBtn" type="button" class="vg-toggle" onclick="toggleVgSetting('notifSeed')"></button></div>
                 <div class="vg-setting-row"><span>🔔 Enable/disable notifications</span><button id="setNotifMasterBtn" type="button" class="vg-toggle" onclick="toggleVgSetting('notifications')"></button></div>
+                <div class="pt-3 border-t border-gray-800"><h4 class="text-xs font-black text-white mb-2">Notification sounds</h4><div data-vg-sound-settings></div></div>
               </div>
             </div>
 
@@ -4900,6 +4901,7 @@ if ("serviceWorker" in navigator) {
 
 <script src="./avatars.js" defer></script>
 <script src="./presence.js" defer></script>
+<script src="./vg-sounds.js" defer></script>
 <script src="./boss-fight.js" defer></script>
 <script>
 (function(){
