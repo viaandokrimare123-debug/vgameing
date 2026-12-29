@@ -256,7 +256,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
   <button data-key="shift" aria-label="Hold nitro">N₂O</button>
 </div>
 
-<div class="mapOverlay" id="mapOverlay"><section class="mapPanel"><div class="mapHead"><div><strong>JAPAN OPEN WORLD · LIVE MAP</strong><small id="mapLocation">TOKYO BAY · COASTAL RING</small></div><div class="mapTools"><button id="mapZoomOut" aria-label="Zoom out">−</button><button id="mapZoomReset">FIT WORLD</button><button id="mapZoomIn" aria-label="Zoom in">+</button><button id="mapClose">CLOSE · TAB</button></div></div><div class="mapCanvasWrap"><canvas id="worldMap" width="2000" height="1200"></canvas></div><div class="mapLegend"><span>Main highway</span><span class="mountain">Hakone mountain pass</span><span class="kyoto">Kyoto shrine road</span><span style="color:#6dd6c5">Osaka coastal loop</span><span style="color:#c2a7ee">Northern forest road</span><span class="player">Your car</span></div></section></div>
+<div class="mapOverlay" id="mapOverlay"><section class="mapPanel"><div class="mapHead"><div><strong>JAPAN OPEN WORLD · LIVE MAP</strong><small id="mapLocation">TOKYO BAY · COASTAL RING</small></div><div class="mapTools"><button id="mapZoomOut" aria-label="Zoom out">−</button><button id="mapZoomReset">FIT WORLD</button><button id="mapZoomIn" aria-label="Zoom in">+</button><button id="mapClose">CLOSE · TAB</button></div></div><div class="mapCanvasWrap"><canvas id="worldMap" width="2000" height="1200"></canvas></div><div class="mapLegend"><span>Main highway</span><span class="mountain">Hakone mountain pass</span><span class="kyoto">Kyoto shrine road</span><span style="color:#6dd6c5">Osaka coastal loop</span><span style="color:#c2a7ee">Northern forest road</span><span style="color:#cfd8d2">New expansion roads</span><span class="player">Your car</span></div></section></div>
 <button class="minimapWrap" id="miniMapButton" type="button" aria-label="Open full world map"><div class="miniTitle">LIVE WORLD MAP · CLICK TO EXPAND</div><canvas id="miniMap" width="500" height="300"></canvas></button>
 
 <div class="garage" id="garage">
@@ -267,7 +267,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <div class="cars" id="cars"></div>
     <button class="start" id="start">START YOUR DRIVE &nbsp;→</button>
     <p id="startupStatus" class="footnote">ENGINE CHECK · READY</p>
-    <p class="footnote">V-GAMING RENDER EDITION · JAPAN OPEN WORLD · 10 VEHICLES · LIVE GRAPHICS · BUILD 2026.12.27-4</p>
+    <p class="footnote">V-GAMING RENDER EDITION · JAPAN OPEN WORLD · 10 VEHICLES · LIVE GRAPHICS · BUILD 2026.12.29-EXPANSION</p>
   </div>
 </div>
 
@@ -485,11 +485,12 @@ function updateAudio(speedRatio,isDrifting){
   set(L.brake.g.gain,braking&&speed>8?Math.min(.05,(speed-8)/600):0,.06);
   // ---- environment, blended by where the car actually is
   const px=car.position.x,pz=car.position.z;
-  const sea=coastAt(pz)>-400?Math.min(1,Math.max(0,1-(px-coastAt(pz)-20)/130)):0;
+  const shore=px<CORE_W?westShore(pz):coastAt(pz);
+  const sea=shore>-400||px<CORE_W?Math.min(1,Math.max(0,1-(px-shore-20)/130)):0;
   const onSide=Math.abs(px)>30;
-  const forest=(pz<-5990?Math.min(1,(-5990-pz)/300):0)*(onSide?1:.5);
-  const mountain=(px>30&&pz<-900&&pz>-3750)?1:0;
-  const city=pz>-1800?Math.min(1,(pz+1800)/500)*Math.max(.15,1-Math.max(0,Math.abs(px)-40)/80):0;
+  const forest=Math.max((pz<-5990?Math.min(1,(-5990-pz)/300):0)*(onSide?1:.5),px>CORE_E||(px<CORE_W&&!sea)?.6:0);
+  const mountain=(px>30&&pz<-900&&pz>-3750)||car.position.y>25?1:0;
+  const city=pz>-1800&&Math.abs(px)<200?Math.min(1,(pz+1800)/500)*Math.max(.15,1-Math.max(0,Math.abs(px)-40)/80):0;
   const swell=.6+.4*Math.sin(t*.55)*Math.sin(t*.23+1);
   set(L.ocean.g.gain,sea*.55*swell,.3);set(L.surf.g.gain,sea*.05*Math.max(0,Math.sin(t*.55+1.2)),.25);
   set(L.forest.g.gain,forest*.035*(1+.5*Math.sin(t*.4)),.4);
@@ -1132,11 +1133,134 @@ const coastAt=z=>Math.max(lerpTable(YOKOHAMA_COAST,z),lerpTable(OSAKA_COAST,z));
 function isSea(x,z){return x<coastAt(z)+10;}
 const noise2=(x,z)=>Math.sin(x*.021+Math.sin(z*.013)*2)*Math.cos(z*.017+x*.006)*.5+Math.sin(x*.047+z*.031)*.25+Math.sin(z*.0071-x*.012)*.25;
 
+// =========================================================================
+// MAP EXPANSION · OUTER WORLD DESIGN (terrain shape, coast, lake, new roads)
+// The original corridor (x -460..472) keeps its own terrain grid; everything
+// outside it is described by outerDesign() and rendered as separate tiles.
+// =========================================================================
+const CORE_W=-460,CORE_E=472,WEST_X=-1804,EAST_X=1816,NORTH_Z=96,SOUTH_Z=-8304,SEA_Y=-1.15;
+const lerpN=(a,b,t)=>a+(b-a)*t;
+const bayDist=z=>Math.min(z>-640?z+640:(z<-1780?-1780-z:0),z>-4420?z+4420:(z<-6120?-6120-z:0));
+// Western ocean shore. It pulls back to x=-460 where the two original bays are, so they open to the sea.
+const westShore=z=>lerpN(-1640+Math.sin(z*.0047)*70+Math.sin(z*.0013+2)*55,CORE_W,1-smoothStep(0,300,bayDist(z)));
+const LAKE={x:-950,z:-2900,rx:290,rz:420};
+const lakeDist=(x,z)=>{const a=Math.atan2(z-LAKE.z,x-LAKE.x);return Math.hypot((x-LAKE.x)/LAKE.rx,(z-LAKE.z)/LAKE.rz)/(1+.09*Math.sin(a*3+1)+.05*Math.sin(a*7));};
+const riverZ=x=>-2900+Math.sin(x*.011)*70;
+// [x, z, radius, height]
+const PEAKS=[
+  [1200,-2900,430,230],[1750,-2450,400,200],[1760,-3300,420,270],[1130,-3150,260,120],[800,-2750,330,140],[1680,-4050,470,230],[660,-2350,230,70],[1220,-2000,300,90],
+  [1400,-600,450,120],[1620,-1400,520,170],[560,-1000,210,48],[1300,-1250,300,80],[500,-2500,200,60],
+  [1100,-6900,380,160],[1780,-7300,440,210],[1770,-6150,380,150],[1150,-8300,380,170],[500,-8100,300,100],[1800,-5200,450,160],
+  [-900,-7280,300,95],[-1500,-7750,260,80],[-800,-1950,220,42],[-650,-520,210,38],[-1450,-3900,230,60],[-650,-6900,200,45]
+];
+function outerDesign(x,z,edgeH){
+  const n=noise2(x,z),n2=noise2(x*2.7+310,z*2.9-120);
+  let h=-.25+Math.max(0,n+.35)*(x>0?11:6);
+  let peak=0;
+  for(const [px,pz,r,ph] of PEAKS){
+    const dx=x-px,dz=z-pz;if(Math.abs(dx)>r||Math.abs(dz)>r)continue;
+    const t=1-Math.hypot(dx,dz)/r;if(t<=0)continue;
+    const ridge=.86+.2*Math.sin(Math.atan2(dz,dx)*5+px)+.16*n2;
+    peak=Math.max(peak,ph*Math.pow(t,1.55)*Math.min(1.12,lerpN(1,ridge,smoothStep(0,.5,1-t))));
+  }
+  h+=peak;
+  if(x>0){
+    h+=26*smoothStep(4500,5000,-z)*(1-smoothStep(6100,6500,-z))*(.65+.35*n);
+    h+=smoothStep(1600,EAST_X,x)*(80+45*n+30*n2);           // eastern border range
+  }
+  h+=(x>0?1:smoothStep(-1450,-1200,x))*Math.max(smoothStep(-90,NORTH_Z,z),smoothStep(8120,8300,-z))*(30+20*n);
+  if(x<0){
+    const ld=lakeDist(x,z);
+    if(ld<1.45){
+      h=lerpN(-.35,h,smoothStep(1.08,1.45,ld));
+      if(ld<1.08)h=lerpN(-5.5,-.35,smoothStep(.72,1.08,ld));
+    }
+    if(x<LAKE.x){const rd=Math.abs(z-riverZ(x));if(rd<90)h=Math.min(h,lerpN(-4,Math.max(h,-.35),smoothStep(24,90,rd)));}
+  }
+  const d=x<CORE_W?CORE_W-x:(x>CORE_E?x-CORE_E:0);
+  h=lerpN(edgeH,h,smoothStep(0,180,d));
+  if(x<CORE_W){
+    const s=westShore(z);
+    h=lerpN(-.3,h,smoothStep(s+8,s+90,x));
+    if(x<s+8)h=-.3-Math.min(3.5,(s+8-x)*.09);
+  }
+  return h;
+}
+const designGround=(x,z)=>{
+  if(x>=CORE_W&&x<=CORE_E)return x<coastAt(z)+18?-3.5:0;
+  return outerDesign(x,z,x<CORE_W&&coastAt(z)>=CORE_W?-3.8:0);
+};
+
+// ---------------- NEW ROADS: the height profile follows the land, with a limited grade ----------------
+const newRoads=[];
+function terrainRoad(name,pts,width,{y0,y1,deck=9,profile,tint='#cfd8d2'}={}){
+  const flatCurve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal');
+  const samples=flatCurve.getSpacedPoints(Math.ceil(flatCurve.getLength()/3)),n=samples.length;
+  const wet=samples.map(p=>designGround(p.x,p.z)<SEA_Y+.2);
+  const ys=samples.map((p,i)=>{
+    const u=i/(n-1);
+    if(profile==='linear')return lerpN(y0,y1,u);
+    return wet[i]?deck:Math.max(.05,designGround(p.x,p.z)*.82);
+  });
+  const start=y0===undefined?ys[0]:y0,end=y1===undefined?ys[n-1]:y1;
+  // Both ends stay level for a while, so roads that share a junction also share its height.
+  const flat=Math.min(24,Math.floor(n/5)),last=n-1-flat;
+  const pin=()=>{for(let i=0;i<=flat;i++){ys[i]=start;ys[n-1-i]=end;}};
+  // The averaging window shrinks towards the pinned ends, which keeps the profile continuous there.
+  const smooth=(passes,w)=>{for(let k=0;k<passes;k++){const c=ys.slice();for(let i=flat+1;i<last;i++){const r=Math.min(w,i-flat,last-i);let s=0;for(let j=i-r;j<=i+r;j++)s+=c[j];ys[i]=s/(2*r+1);}}};
+  pin();smooth(3,28);
+  const step=samples[0].distanceTo(samples[1]),g=Math.max(.095*step,Math.abs(end-start)/Math.max(1,last-flat)*1.05);
+  for(let i=flat+1;i<last;i++)ys[i]=Math.max(start-g*(i-flat),end-g*(last-i),Math.min(start+g*(i-flat),end+g*(last-i),ys[i]));
+  for(let i=flat+1;i<last;i++)ys[i]=Math.min(ys[i-1]+g,Math.max(ys[i-1]-g,ys[i]));
+  for(let i=last-1;i>flat;i--)ys[i]=Math.min(ys[i+1]+g,Math.max(ys[i+1]-g,ys[i]));
+  smooth(2,8);
+  samples.forEach((p,i)=>{p.y=ys[i]*smoothStep(HIGHWAY_HALF+width*.5,HIGHWAY_HALF+width*.5+30,Math.abs(p.x));});
+  const road={name,samples,width,half:width*.5+SHOULDER,isNew:true,tint,wet};
+  newRoads.push(road);
+  return road;
+}
+// Junction nodes [x, z, height]
+const NA=[-1000,-2350,3],NB=[-950,-3600,3],NC=[-1050,-6600,4],NE=[950,-2200,8],NF=[900,-3750,32],NG=[600,-5650,16];
+const hakoneEnd=mountainRoad.samples[mountainRoad.samples.length-1];
+const xz=n=>[n[0],n[1]];
+terrainRoad('TOKYO BAY BRIDGE ROUTE',[[-9,8],[-45,16],[-110,32],[-300,40],[-560,0],[-900,-120],[-1100,-340],[-1180,-700],[-1180,-1200],[-1150,-1700],[-1100,-2100],xz(NA)],13,{y0:0,y1:NA[2],deck:12});
+terrainRoad('BIWA EAST SHORE',[xz(NA),[-720,-2450],[-585,-2750],[-590,-3100],[-690,-3440],xz(NB)],11,{y0:NA[2],y1:NB[2],deck:4});
+terrainRoad('BIWA WEST SHORE',[xz(NA),[-1280,-2470],[-1390,-2700],[-1400,-3000],[-1330,-3350],[-1150,-3540],xz(NB)],11,{y0:NA[2],y1:NB[2],deck:5});
+terrainRoad('BIWA EXPRESS LINK',[xz(NB),[-720,-3770],[-480,-3880],[-240,-3900],[-70,-3903],[-20,-3925],[-9,-3965]],12,{y0:NB[2],y1:0});
+terrainRoad('WESTERN SKYWAY',[xz(NB),[-1120,-3840],[-1180,-4200],[-1180,-4800],[-1180,-5800],[-1150,-6300],xz(NC)],13,{y0:NB[2],y1:NC[2],deck:14});
+terrainRoad('NORTHWEST COAST LOOP',[xz(NC),[-1340,-6880],[-1330,-7450],[-1100,-7860],[-760,-7930],[-560,-7560],[-570,-7080],[-760,-6750],xz(NC)],12,{y0:NC[2],y1:NC[2]});
+terrainRoad('NORTHWEST LINK',[xz(NC),[-850,-6480],[-600,-6220],[-390,-6030],[-240,-5992],[-70,-5995],[-18,-6015],[-9,-6055]],12,{y0:NC[2],y1:0,deck:4});
+terrainRoad('SATOYAMA VALLEY ROAD',[[9,8],[45,16],[110,32],[300,40],[560,-20],[820,-250],[950,-600],[900,-1000],[760,-1400],[800,-1850],xz(NE)],13,{y0:0,y1:NE[2]});
+terrainRoad('JAPAN ALPS ROAD',[xz(NE),[1220,-2330],[1440,-2640],[1500,-3050],[1400,-3430],[1180,-3640],xz(NF)],12,{y0:NE[2],y1:NF[2]});
+terrainRoad('HAKONE SKYLINE',[[hakoneEnd.x,hakoneEnd.z],[134,-3750],[205,-3870],[360,-3915],[620,-3900],xz(NF)],12,{y0:hakoneEnd.y,y1:NF[2],profile:'linear'});
+terrainRoad('MOMIJI HIGHLAND ROAD',[xz(NF),[1230,-3930],[1440,-4350],[1400,-4880],[1120,-5300],[820,-5540],xz(NG)],12,{y0:NF[2],y1:NG[2]});
+terrainRoad('HIGHLAND EXPRESS LINK',[xz(NG),[430,-5668],[240,-5672],[75,-5668],[20,-5645],[9,-5610]],12,{y0:NG[2],y1:0});
+terrainRoad('SNOW COUNTRY LOOP',[xz(NG),[900,-5920],[1300,-6320],[1470,-6900],[1360,-7580],[980,-7920],[680,-7580],[640,-6900],[690,-6280],xz(NG)],12,{y0:NG[2],y1:NG[2]});
+for(const road of newRoads){
+  driveRoads.push(road);
+  for(let i=0;i<road.samples.length-1;i++){
+    const a=road.samples[i],b=road.samples[i+1];
+    addSeg(a,b,road.half,road.name);
+    const s=SEGS[SEGS.length-1];s.isNew=true;s.bridge=road.wet[i]||road.wet[i+1];
+    SCENIC_SEGS.push(s);
+    const pad=s.half+4;
+    for(let k=Math.floor((Math.min(a.z,b.z)-pad)/SCENIC_Z_STEP);k<=Math.floor((Math.max(a.z,b.z)+pad)/SCENIC_Z_STEP);k++){let arr=SCENIC_Z.get(k);if(!arr){arr=[];SCENIC_Z.set(k,arr);}arr.push(s);}
+  }
+}
+
 const XS=[],ZS=[];
 for(let x=-460;x<-200;x+=13)XS.push(x);for(let x=-200;x<264;x+=4)XS.push(x);for(let x=264;x<=472;x+=13)XS.push(x);
 for(let z=96;z>-8292;z-=6)ZS.push(z);
 const NX=XS.length,NZ=ZS.length,H=new Float32Array(NX*NZ),CAP=new Float32Array(NX*NZ).fill(1e9),EMB=new Float32Array(NX*NZ).fill(-1e9),GAP=new Float32Array(NX*NZ).fill(999);
 const lowerX=v=>{let lo=0,hi=NX-1;while(lo<hi){const m=(lo+hi)>>1;if(XS[m]<v)lo=m+1;else hi=m;}return lo;};
+// Distance from each core vertex to the nearest new road centreline.
+const NEW_NEAR=new Float32Array(NX*NZ).fill(1e9);
+for(const s of SCENIC_SEGS){
+  if(!s.isNew)continue;
+  const reach=s.half+40,x0=lowerX(Math.min(s.a.x,s.b.x)-reach),x1=lowerX(Math.max(s.a.x,s.b.x)+reach);
+  for(let iz=Math.max(0,Math.floor((96-Math.max(s.a.z,s.b.z)-reach)/6));iz<=Math.min(NZ-1,Math.ceil((96-Math.min(s.a.z,s.b.z)+reach)/6));iz++)
+  for(let ix=x0;ix<=x1;ix++){const d=segDistance(s,XS[ix],ZS[iz]).d,k=iz*NX+ix;if(d<NEW_NEAR[k])NEW_NEAR[k]=d;}
+}
 for(const s of SCENIC_SEGS){
   const ax=s.a.x,ay=s.a.y,az=s.a.z,dx=s.dx,dy=s.b.y-ay,dz=s.dz,len2=s.len2,half=s.half;
   const reach=half+Math.max(40,Math.max(ay,s.b.y)/.55+12),reach2=reach*reach;
@@ -1150,7 +1274,8 @@ for(const s of SCENIC_SEGS){
       if(d2>reach2)continue;
       const d=Math.sqrt(d2)-half,y=ay+dy*t,k=row+ix;
       if(d<GAP[k])GAP[k]=d;
-      const o=d>7.5?d-7.5:0,cap=y-.4+o*1.8,emb=y-.4-o*.55;
+      // New roads cross the wider 13 m columns, so they need a wider shelf to stay above the terrain.
+      const shelf=s.isNew&&(x<-196||x>260)?14.5:7.5,o=d>shelf?d-shelf:0,cap=y-.4+o*1.8+(s.isNew?Math.max(0,d+half-NEW_NEAR[k])*.095:0),emb=s.bridge?-1e9:y-.4-o*.55;
       if(cap<CAP[k])CAP[k]=cap;
       if(emb>EMB[k])EMB[k]=emb;
     }
@@ -1167,6 +1292,7 @@ for(let iz=0;iz<NZ;iz++)for(let ix=0;ix<NX;ix++){
 }
 // Exact height of the rendered terrain triangle: every prop is grounded with this.
 function groundAt(x,z){
+  if(x<CORE_W||x>CORE_E)return outerGround(x,z);
   const fz=Math.min(NZ-1.001,Math.max(0,(96-z)/6)),iz=Math.floor(fz),v=fz-iz;
   const ix=Math.max(0,Math.min(NX-2,lowerX(x)-1)),u=Math.min(1,Math.max(0,(x-XS[ix])/(XS[ix+1]-XS[ix])));
   const a=H[iz*NX+ix],b=H[iz*NX+ix+1],c=H[(iz+1)*NX+ix],d=H[(iz+1)*NX+ix+1];
@@ -1176,8 +1302,9 @@ const groundMin=(x,z,r)=>Math.min(groundAt(x,z),groundAt(x-r,z),groundAt(x+r,z),
 
 // Distance-culled chunks: anything far beyond the render distance is skipped entirely.
 const chunks=[];
-function addChunked(object,z0,z1){scene.add(object);chunks.push({object,z0,z1});return object;}
-function updateChunks(cz,dist){for(const c of chunks)c.object.visible=cz<c.z0+dist+60&&cz>c.z1-dist-60;}
+function addChunked(object,z0,z1,x0,x1,cap){scene.add(object);chunks.push({object,z0,z1,x0,x1,cap});return object;}
+// cap limits how far small detail (trees, houses) is drawn, even on the longest view distance.
+function updateChunks(cz,dist,cx){for(const c of chunks){const d=c.cap<dist?c.cap:dist;c.object.visible=cz<c.z0+d+60&&cz>c.z1-d-60&&(c.x0===undefined||(cx>c.x0-d-60&&cx<c.x1+d+60));}}
 
 function createGroundMaterial(){
   const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
@@ -1227,6 +1354,120 @@ const groundMaterial=createGroundMaterial();
     const g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('color',new THREE.BufferAttribute(cs,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3));g.setIndex(idx);
     const m=new THREE.Mesh(g,groundMaterial);m.receiveShadow=true;addChunked(m,ZS[z0],ZS[z1]);
+  }
+}
+
+// ---------------- OUTER TERRAIN TILES ----------------
+// Tiles with a road use a fine grid, open land a coarse one. Skirts hide the resolution seams.
+const TILE_W=224,TILE_D=240,TILE_COLS=Math.round((CORE_W-WEST_X)/TILE_W);
+const newSegGrid=new Map();
+for(const s of SEGS){
+  if(!s.isNew&&s.name!=='HAKONE MOUNTAIN PASS'&&s.name!=='NORTHERN FOREST ROAD'&&s.name!=='OSAKA COASTAL LOOP')continue;
+  const reach=s.half+Math.max(40,Math.max(s.a.y,s.b.y)/.55+12);
+  const x0=Math.min(s.a.x,s.b.x)-reach,x1=Math.max(s.a.x,s.b.x)+reach;
+  if(x1<CORE_W&&x0>WEST_X-400||x1>CORE_E||x0<CORE_W){
+    for(let gx=Math.floor(x0/64);gx<=Math.floor(x1/64);gx++)
+    for(let gz=Math.floor((Math.min(s.a.z,s.b.z)-reach)/64);gz<=Math.floor((Math.max(s.a.z,s.b.z)+reach)/64);gz++){
+      const k=gx+':'+gz;let arr=newSegGrid.get(k);if(!arr){arr=[];newSegGrid.set(k,arr);}arr.push(s);
+    }
+  }
+}
+const coreEdgeH=(ix,z)=>{const f=Math.min(NZ-1.001,Math.max(0,(96-z)/6)),i=Math.floor(f);return lerpN(H[i*NX+ix],H[(i+1)*NX+ix],f-i);};
+// Final outer height (design + road cuttings/embankments). Returns [height, distance to road edge].
+function outerHeight(x,z,shelf){
+  let h=outerDesign(x,z,coreEdgeH(x<0?0:NX-1,z)),cap=1e9,emb=-1e9,gap=999;
+  const list=newSegGrid.get(Math.floor(x/64)+':'+Math.floor(z/64));
+  if(list){
+    // The nearest road point sets the level. Farther samples of a sloping road may sit lower by the grade.
+    let near=1e9;
+    for(const s of list){const r=segDistance(s,x,z);if(r.d<near)near=r.d;}
+    for(const s of list){
+      const r=segDistance(s,x,z),d=r.d-s.half;
+      if(d<gap)gap=d;
+      // At the original terrain edge, use the same shelf as the core grid so the two meet.
+      const flatW=s.isNew?lerpN(14.5,shelf,smoothStep(0,80,x<0?CORE_W-x:x-CORE_E)):7.5,y=s.a.y+(s.b.y-s.a.y)*r.t,o=d>flatW?d-flatW:0;
+      cap=Math.min(cap,y-.4+o*1.5+Math.max(0,r.d-near)*.095);
+      if(!s.bridge)emb=Math.max(emb,y-.4-o*.55);
+    }
+  }
+  return [Math.min(Math.max(h,emb),cap),gap];
+}
+const outerTiles=new Map();
+const tileCoord=(x,z)=>{const west=x<0,tx=Math.max(0,Math.min(TILE_COLS-1,Math.floor((x-(west?WEST_X:CORE_E))/TILE_W))),tz=Math.max(0,Math.min(Math.round((NORTH_Z-SOUTH_Z)/TILE_D)-1,Math.floor((NORTH_Z-z)/TILE_D)));return (west?'w':'e')+tx+':'+tz;};
+function outerGround(x,z){
+  const t=outerTiles.get(tileCoord(x,z));
+  const fx=Math.min(t.nx-1.001,Math.max(0,(x-t.x0)/t.sx)),fz=Math.min(t.nz-1.001,Math.max(0,(t.z0-z)/t.sz));
+  const ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz,H0=t.h,n=t.nx;
+  const a=H0[iz*n+ix],b=H0[iz*n+ix+1],c=H0[(iz+1)*n+ix],d=H0[(iz+1)*n+ix+1];
+  return u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v);
+}
+const snowAmount=(x,z)=>smoothStep(6300,6850,-z)*smoothStep(520,800,x);
+function outerColor(x,z,h,slope,gap,col,tmp){
+  const n=noise2(x*3.1,z*2.3);
+  tmp.copy(col.grass).lerp(col.dry,smoothStep(-.2,.7,n));
+  // Regional tints fade in from the original terrain edge so no colour seam shows.
+  const k=smoothStep(0,220,x<0?CORE_W-x:x-CORE_E);
+  if(x<0){
+    tmp.lerp(col.meadow,.5*k*smoothStep(-1500,-1900,z)*smoothStep(-.3,.3,noise2(x*1.3+90,z*1.7)));
+    tmp.lerp(col.moor,k*smoothStep(6500,7000,-z)*.75);
+  }else{
+    tmp.lerp(col.autumn,k*smoothStep(4200,4800,-z)*(1-smoothStep(6200,6700,-z))*smoothStep(-.6,.5,noise2(x*2.2,z*2.2)));
+  }
+  tmp.lerp(col.forest,smoothStep(8,45,h)*.8);
+  tmp.lerp(col.rock,Math.max(smoothStep(.75,1.3,slope),smoothStep(105,150,h+n*14)));
+  tmp.lerp(col.snow,Math.max(smoothStep(150,182,h+n*16)*(1-.55*smoothStep(1,1.5,slope)),snowAmount(x,z)*(1-.6*smoothStep(.9,1.5,slope))));
+  if(gap<6)tmp.lerp(col.verge,.6*(1-smoothStep(1,6,gap)));
+  if((x<CORE_W&&x<westShore(z)+45)||(x<0&&lakeDist(x,z)<1.16)||h<-.6)tmp.copy(col.sand).lerp(col.wet,smoothStep(.9,1.9,-h));
+  return tmp;
+}
+{
+  const col={grass:new THREE.Color(0x688250),dry:new THREE.Color(0x8b8c5a),forest:new THREE.Color(0x45643f),rock:new THREE.Color(0x85827a),sand:new THREE.Color(0xe3cd97),wet:new THREE.Color(0x8f7f60),verge:new THREE.Color(0x7d7b62),
+    meadow:new THREE.Color(0x8fa552),moor:new THREE.Color(0x87845f),autumn:new THREE.Color(0xa06a3a),snow:new THREE.Color(0xeef2f5)},tmp=new THREE.Color();
+  const rows=Math.round((NORTH_Z-SOUTH_Z)/TILE_D);
+  for(const west of [true,false])for(let tx=0;tx<TILE_COLS;tx++)for(let tz=0;tz<rows;tz++){
+    const x0=(west?WEST_X:CORE_E)+tx*TILE_W,z0=NORTH_Z-tz*TILE_D;
+    let fine=false;
+    for(let gx=Math.floor(x0/64);gx<=Math.floor((x0+TILE_W)/64)&&!fine;gx++)
+    for(let gz=Math.floor((z0-TILE_D)/64);gz<=Math.floor(z0/64)&&!fine;gz++){
+      for(const s of newSegGrid.get(gx+':'+gz)||[]){
+        if(Math.min(s.a.x,s.b.x)<x0+TILE_W+12&&Math.max(s.a.x,s.b.x)>x0-12&&Math.min(s.a.z,s.b.z)<z0+12&&Math.max(s.a.z,s.b.z)>z0-TILE_D-12){fine=true;break;}
+      }
+    }
+    // Tiles touching the original terrain use its 6 m rows, so the two meshes meet exactly.
+    const cx=fine?32:14,cz=fine||tx===(west?TILE_COLS-1:0)?40:15,sx=TILE_W/cx,sz=TILE_D/cz,nx=cx+1,nz=cz+1,shelf=fine?10:22;
+    const h=new Float32Array(nx*nz),gap=new Float32Array(nx*nz);
+    for(let iz=0;iz<nz;iz++)for(let ix=0;ix<nx;ix++){const r=outerHeight(x0+ix*sx,z0-iz*sz,shelf);h[iz*nx+ix]=r[0];gap[iz*nx+ix]=r[1];}
+    outerTiles.set((west?'w':'e')+tx+':'+tz,{x0,z0,sx,sz,nx,nz,h});
+    // Fully submerged tiles are covered by the sea sheet and need no geometry.
+    if(h.every(v=>v<-3.5))continue;
+    const pos=[],uv=[],cs=[],nr=[],idx=[];
+    const at=(ix,iz)=>h[Math.max(0,Math.min(nz-1,iz))*nx+Math.max(0,Math.min(nx-1,ix))];
+    const sample=(x,z)=>outerDesign(x,z,coreEdgeH(x<0?0:NX-1,z));
+    for(let iz=0;iz<nz;iz++)for(let ix=0;ix<nx;ix++){
+      const x=x0+ix*sx,z=z0-iz*sz,y=h[iz*nx+ix];
+      // Edge vertices take their slope from the design surface, so neighbouring tiles shade alike.
+      const l=ix>0?at(ix-1,iz):y+sample(x-sx,z)-sample(x,z),r=ix<nx-1?at(ix+1,iz):y+sample(x+sx,z)-sample(x,z);
+      const u=iz>0?at(ix,iz-1):y+sample(x,z+sz)-sample(x,z),d=iz<nz-1?at(ix,iz+1):y+sample(x,z-sz)-sample(x,z);
+      const gx=(r-l)/(2*sx),gz=(d-u)/(2*sz),inv=1/Math.sqrt(gx*gx+1+gz*gz);
+      const c=outerColor(x,z,y,Math.hypot(gx,gz),gap[iz*nx+ix],col,tmp);
+      pos.push(x,y,z);uv.push(x/17,z/17);cs.push(c.r,c.g,c.b);nr.push(-gx*inv,inv,gz*inv);
+    }
+    for(let iz=0;iz<cz;iz++)for(let ix=0;ix<cx;ix++){const a=iz*nx+ix,b=a+1,c=a+nx,d=c+1;idx.push(a,b,c,b,d,c);}
+    const skirt=(ids)=>{
+      let prev=-1,prevLow=-1;
+      for(const i of ids){
+        const low=pos.length/3;
+        pos.push(pos[i*3],pos[i*3+1]-7,pos[i*3+2]);uv.push(uv[i*2],uv[i*2+1]);cs.push(cs[i*3],cs[i*3+1],cs[i*3+2]);nr.push(nr[i*3],nr[i*3+1],nr[i*3+2]);
+        if(prev>=0)idx.push(prev,prevLow,i,i,prevLow,low, prev,i,prevLow,i,low,prevLow);
+        prev=i;prevLow=low;
+      }
+    };
+    skirt([...Array(nx).keys()]);skirt([...Array(nx).keys()].map(i=>cz*nx+i));
+    skirt([...Array(nz).keys()].map(i=>i*nx));skirt([...Array(nz).keys()].map(i=>i*nx+cx));
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));g.setIndex(idx);
+    const m=new THREE.Mesh(g,groundMaterial);m.receiveShadow=true;m.name='outerTerrain';
+    addChunked(m,z0,z0-TILE_D,x0,x0+TILE_W);
   }
 }
 
@@ -1284,13 +1525,13 @@ function ribbon(fr,o0,o1,y,material,{clip=12.9,every=1,len=1,skirt=0}={}){
 for(const road of driveRoads){
   const all=frames(road.samples),w=road.width*.5;
   for(let i=0;i<all.length-1;i+=60){
-    const fr=all.slice(i,i+61),zs=fr.map(f=>f.p.z),parts=[
-      ribbon(fr,road.half+.2,-road.half-.2,.006,gravelMat,{skirt:.9}),
+    const fr=all.slice(i,i+61),zs=fr.map(f=>f.p.z),xs=fr.map(f=>f.p.x),parts=[
+      ribbon(fr,road.half+.2,-road.half-.2,.006,gravelMat,{skirt:road.isNew?2.8:.9}),
       ribbon(fr,w,-w,.016,roadMat),
       ribbon(fr,w-.25,w-.45,.03,lineWhite,{clip:14}),
       ribbon(fr,-w+.45,-w+.25,.03,lineWhite,{clip:14}),
       ribbon(fr,.09,-.09,.03,lineYellow,{clip:16,every:4,len:2})];
-    parts.forEach(m=>{scene.remove(m);addChunked(m,Math.max(...zs),Math.min(...zs));});
+    parts.forEach(m=>{scene.remove(m);addChunked(m,Math.max(...zs),Math.min(...zs),Math.min(...xs)-12,Math.max(...xs)+12);});
   }
 }
 for(const t of turnarounds){
@@ -1322,7 +1563,7 @@ for(const road of driveRoads){
 for(const t of turnarounds)traceRail(arc(t.p,t.half,0,Math.PI*2).concat());
 {
   const groups=new Map();
-  for(const piece of railPieces){const k=Math.floor(piece[0].z/400);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(piece);}
+  for(const piece of railPieces){const k=Math.floor(piece[0].z/400)+':'+Math.floor(piece[0].x/600);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(piece);}
   const reflectorMat=new THREE.MeshStandardMaterial({color:0xffbd3f,emissive:0xff7b12,emissiveIntensity:2,roughness:.22});
   const d=new THREE.Object3D();
   for(const [k,list] of groups){
@@ -1335,7 +1576,8 @@ for(const t of turnarounds)traceRail(arc(t.p,t.half,0,Math.PI*2).concat());
       if(i%4===0){d.position.set(a.x,a.y+1,a.z);d.scale.set(.2,.14,.2);d.updateMatrix();refl.setMatrixAt(ri++,d.matrix);}
     });
     beams.count=bi;posts.count=pi;refl.count=ri;
-    const g=new THREE.Group();g.add(beams,posts,refl);addChunked(g,(k+1)*400+10,k*400-10);
+    const [kz,kx]=k.split(':').map(Number);
+    const g=new THREE.Group();g.add(beams,posts,refl);addChunked(g,(kz+1)*400+10,kz*400-10,kx*600-10,(kx+1)*600+10);
   }
 }
 
@@ -1427,6 +1669,26 @@ for(const [table] of [[YOKOHAMA_COAST],[OSAKA_COAST]]){
     const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fpos,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(fuv,2));fg.setIndex(fidx);fg.computeVertexNormals();
     addChunked(new THREE.Mesh(fg,foamMat),zA,zB);
   }
+}
+// Western ocean, Lake Biwa and its river share the existing sea material.
+{
+  const sheet=(zA,zB,left,right,foamAt)=>{
+    const pos=[],uv=[],idx=[],fp=[],fuv=[],fi=[];let n=0,fn=0;
+    for(let z=zA;z>=zB;z-=20){
+      const l=left(z),r=Math.max(l+1,right(z));
+      pos.push(l,SEA_Y,z,r,SEA_Y,z);uv.push(l/28,z/28,r/28,z/28);
+      if(z-20>=zB)idx.push(n,n+1,n+2,n+1,n+3,n+2);n+=2;
+      if(foamAt){const s=foamAt(z);fp.push(s-4,SEA_Y+.07,z,s+12,SEA_Y+.07,z);fuv.push(0,z/22,1,z/22);if(z-20>=zB&&Math.abs(foamAt(z-20)-s)<60&&s<CORE_W-60)fi.push(fn,fn+1,fn+2,fn+1,fn+3,fn+2);fn+=2;}
+    }
+    const add=(p,u,i,m,x0,x1)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(i);g.computeVertexNormals();addChunked(new THREE.Mesh(g,m),zA,zB,x0,x1);};
+    add(pos,uv,idx,water,WEST_X,CORE_W);
+    if(fi.length)add(fp,fuv,fi,foamMat,WEST_X,CORE_W);
+  };
+  for(let z=NORTH_Z;z>SOUTH_Z;z-=480){
+    const zB=Math.max(SOUTH_Z+4,z-480);
+    sheet(z,zB,()=>WEST_X-500,v=>Math.min(CORE_W,westShore(v)+34),v=>Math.min(CORE_W-12,westShore(v)));
+  }
+  sheet(-2400,-3420,v=>westShore(v)+34,()=>-590,null);
 }
 const wallMat=new THREE.MeshStandardMaterial({map:stoneWallTex,color:0xc9c6ba,roughness:.88});
 const wallCapMat=mat(0xd6d4ca,.82);
@@ -1635,7 +1897,7 @@ for(const side of [-1,1])for(let i=0;i<42;i++){
 
 // Japanese houses with tiled gable roofs along the Kyoto, Osaka and forest routes.
 {
-  const roofGeo=new THREE.CylinderGeometry(1,1,1,3,1);roofGeo.rotateX(Math.PI/2);roofGeo.scale(1/Math.sqrt(3),1/1.5,1);roofGeo.translate(0,1/3,0);
+  const roofGeo=new THREE.CylinderGeometry(1,1,1,3,1);roofGeo.rotateX(-Math.PI/2);roofGeo.scale(1/Math.sqrt(3),1/1.5,1);roofGeo.translate(0,1/3,0);
   const list=[];
   for(const [road,step] of [[kyotoRoad,9],[osakaRoad,13],[forestRoad,37]]){
     const frs=frames(road.samples);
@@ -1838,7 +2100,7 @@ scene.add(lampPosts,lampArms,lampBulbs,lampGlows,lampPools,lanterns,lanternCaps)
   const cTex=new THREE.CanvasTexture(c);cTex.colorSpace=THREE.SRGBColorSpace;cTex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
   const cMat=new THREE.MeshStandardMaterial({map:cTex,roughness:0.42,metalness:0.15});
   const chevItems=[];
-  for(const road of [mountainRoad,kyotoRoad,osakaRoad]){
+  for(const road of [mountainRoad,kyotoRoad,osakaRoad,...newRoads]){
     const frs=frames(road.samples);
     for(let i=4;i<frs.length-4;i+=5){
       const a=frs[i-2],b=frs[i+2];
@@ -1964,6 +2226,208 @@ const cars = [
   { name: 'SORA GT-R', type: 'hyper', color: 0x6e83f7, top: 342, accel: 47, grip: 1.18, pitch: 1.28, desc: '342 KM/H · AERO PERFORMANCE GT' }
 ];
 let selected = 0;
+
+// ---------------- MAP EXPANSION · SCENERY AND LANDMARKS ----------------
+{
+  let es=918273;const er=()=>(es=(es*16807)%2147483647)/2147483647;
+  const openLand=(x,z,r)=>{
+    if(x>CORE_W-20&&x<CORE_E+20)return false;
+    if(x<WEST_X+12||x>EAST_X-12||z>NORTH_Z-10||z<SOUTH_Z+20)return false;
+    return groundAt(x,z)>-.55&&roadGap(x,z)>r+1;
+  };
+  // Buildings ----------------------------------------------------------------
+  const roofGeo=new THREE.CylinderGeometry(1,1,1,3,1);roofGeo.rotateX(-Math.PI/2);roofGeo.scale(1/Math.sqrt(3),1/1.5,1);roofGeo.translate(0,1/3,0);
+  const houses=[];
+  for(const road of newRoads){
+    const fr=frames(road.samples);
+    for(let start=60+Math.floor(er()*90);start<fr.length-40;start+=170+Math.floor(er()*130)){
+      for(let i=start;i<start+36;i+=6){
+        const f=fr[i];if(!f)break;
+        for(const e of [-1,1]){
+          const off=road.half+11+er()*10,x=f.p.x+f.sx*e*off,z=f.p.z+f.sz*e*off;
+          if(!openLand(x,z,6)||f.p.y>75||Math.abs(groundAt(x+5,z)-groundAt(x-5,z))>2||Math.abs(groundAt(x,z+5)-groundAt(x,z-5))>2||Math.abs(groundAt(x,z)-f.p.y)>5)continue;
+          if(houses.some(h=>Math.hypot(h.x-x,h.z-z)<13))continue;
+          houses.push({x,z,yaw:Math.atan2(f.tx,f.tz),w:5+er()*2.5,d:6+er()*3.5,snow:snowAmount(x,z)>.5});
+        }
+      }
+    }
+  }
+  const cells=new Map();
+  for(const h of houses){const k=Math.floor(h.x/512)+':'+Math.floor(h.z/512);(cells.get(k)||cells.set(k,[]).get(k)).push(h);}
+  const wallM=mat(0xf2ece0,.88),baseM=mat(0x6e5846,.9),roofM=mat(0xd8dde0,.58,.15),doorM=mat(0x4a3428,.8);
+  const d=new THREE.Object3D(),tc=new THREE.Color();
+  const bounds=list=>{const xs=list.map(o=>o.x),zs=list.map(o=>o.z);return [Math.max(...zs),Math.min(...zs),Math.min(...xs),Math.max(...xs)];};
+  for(const list of cells.values()){
+    const n=list.length,wall=new THREE.InstancedMesh(unitBoxGeo,wallM,n),base=new THREE.InstancedMesh(unitBoxGeo,baseM,n),roof=new THREE.InstancedMesh(roofGeo,roofM,n),win=new THREE.InstancedMesh(unitBoxGeo,glass,n*4),door=new THREE.InstancedMesh(unitBoxGeo,doorM,n*2);
+    let wi=0,di=0;
+    list.forEach((h,i)=>{
+      const y=groundMin(h.x,h.z,h.d*.6)-.1,c=Math.cos(h.yaw),s=Math.sin(h.yaw);
+      const put=(mesh,j,ox,oy,oz,sx,sy,sz)=>{d.position.set(h.x+c*ox+s*oz,y+oy,h.z-s*ox+c*oz);d.rotation.set(0,h.yaw,0);d.scale.set(sx,sy,sz);d.updateMatrix();mesh.setMatrixAt(j,d.matrix);};
+      put(base,i,0,.35,0,h.w+.3,.9,h.d+.3);put(wall,i,0,2.1,0,h.w,2.8,h.d);put(roof,i,0,3.45,0,h.w+1.65,2.25,h.d+1.4);
+      tc.setHex([0xf0e9d8,0xe6dfd0,0xd9d2c0,0xc9a98a][i%4]);wall.setColorAt(i,tc);
+      tc.setHex(h.snow?0xf4f8fb:[0x2e3944,0x3c454e,0x7a3f34,0x2b3640][(i*7)%4]);roof.setColorAt(i,tc);
+      for(const e of [-1,1]){for(const k of [-.24,.24])put(win,wi++,e*(h.w/2+.03),2.3,k*h.d,.08,1.1,h.d*.22);put(door,di++,e*(h.w/2+.04),1.6,0,.08,1.9,.9);}
+      addObstacle(h.x,h.z,Math.max(h.w,h.d),Math.max(h.w,h.d));
+    });
+    const g=new THREE.Group();g.add(wall,base,roof,win,door);addChunked(g,...bounds(list),1200);
+  }
+  // Rice paddies: draped over flat valley floors ------------------------------
+  const paddyCanvas=document.createElement('canvas');paddyCanvas.width=paddyCanvas.height=128;
+  {const c=paddyCanvas.getContext('2d');c.fillStyle='#7d9a48';c.fillRect(0,0,128,128);c.fillStyle='#a9bd55';for(let i=4;i<128;i+=10)c.fillRect(i,4,4,120);c.strokeStyle='#6b5a3c';c.lineWidth=8;c.strokeRect(0,0,128,128);}
+  const paddyTex=new THREE.CanvasTexture(paddyCanvas);paddyTex.colorSpace=THREE.SRGBColorSpace;
+  const paddyMat=new THREE.MeshStandardMaterial({map:paddyTex,roughness:.8,envMapIntensity:.2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
+  const paddies=[];
+  const paddyZones=[[500,1150,-150,-1900,150],[-640,-490,-2000,-4100,50],[-1600,-1450,-2200,-2650,20]];
+  for(const [xa,xb,za,zb,count] of paddyZones){
+    for(let t=0,made=0;t<count*12&&made<count;t++){
+      const x=Math.round((xa+er()*(xb-xa))/30)*30,z=Math.round((za+er()*(zb-za))/26)*26;
+      if(paddies.some(p=>p.x===x&&p.z===z)||!openLand(x,z,22))continue;
+      const hs=[[-13,-11],[13,-11],[-13,11],[13,11],[0,0]].map(([a,b])=>groundAt(x+a,z+b));
+      if(Math.max(...hs)-Math.min(...hs)>1.6||Math.max(...hs)>9)continue;
+      paddies.push({x,z});made++;
+    }
+  }
+  const pcells=new Map();
+  for(const p of paddies){const k=Math.floor(p.x/512)+':'+Math.floor(p.z/512);(pcells.get(k)||pcells.set(k,[]).get(k)).push(p);}
+  for(const list of pcells.values()){
+    const pos=[],uv=[],idx=[],N=6;let base=0;
+    for(const p of list){
+      for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const x=p.x-13+26*i/N,z=p.z+11-22*j/N;pos.push(x,groundAt(x,z)+.14,z);uv.push(i/N,j/N);}
+      for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=base+j*(N+1)+i,b=a+1,c=a+N+1,e=c+1;idx.push(a,b,c,b,e,c);}
+      base+=(N+1)*(N+1);
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,paddyMat);m.receiveShadow=true;addChunked(m,...bounds(list),800);
+  }
+  // Forests -------------------------------------------------------------------
+  treeGeos.snowpine=merged([[cyl,0x4e392c,0,.95,0,.18,1.9,.18],[cone,0x3d5c55,0,2.25,0,1.8,2.2,1.8],[cone,0x9fb5b4,0,3.35,0,1.45,2.1,1.45,.4],[cone,0x54756c,0,4.4,0,1.12,1.95,1.12,.8],[cone,0xf1f6f8,0,5.3,0,.78,1.6,.78,1.1]]);
+  treeGeos.bamboo=merged([...[[0,0],[.8,.3],[-.7,.5],[.2,-.8],[-.5,-.5]].flatMap(([a,b],i)=>[[cyl,0x7fa34a,a,3.2,b,.07,6.4+i*.3,.07],[leafGeo,0x8fbb52,a,6.6+i*.3,b,.75,1.9,.75]])]);
+  const groves=new Map(),taken=new Set();
+  const addTree=(kind,x,z,s,r=1.8)=>{
+    const key=Math.round(x/4)+':'+Math.round(z/4);
+    if(taken.has(key)||!openLand(x,z,r*s))return false;
+    const y=groundMin(x,z,.5*s);
+    if(Math.abs(groundAt(x+2,z)-y)>4)return false;
+    if(paddies.some(p=>Math.abs(p.x-x)<15&&Math.abs(p.z-z)<13)||houses.some(h=>Math.abs(h.x-x)<6&&Math.abs(h.z-z)<6))return false;
+    taken.add(key);
+    const k=kind+'|'+Math.floor(x/480)+'|'+Math.floor(z/480);
+    (groves.get(k)||groves.set(k,[]).get(k)).push([x,y-.25,z,s,er()*6.3]);return true;
+  };
+  const kindAt=(x,z,h)=>{
+    if(snowAmount(x,z)>.12||h>128)return 'snowpine';
+    const r=er();
+    if(x>0){
+      if(h>32)return 'pine';
+      if(z<-4400)return r<.5?'maple':(r<.75?'oak':'pine');
+      if(z>-1900)return r<.55?'oak':(r<.75?'sakura':'pine');
+      return r<.8?'pine':'oak';
+    }
+    if(z<-6300)return 'pine';
+    if(z>-1900)return r<.6?'oak':'sakura';
+    return r<.4?'pine':(r<.75?'oak':(r<.88?'sakura':'maple'));
+  };
+  // Forest clumps: seed a centre, then scatter around it, leaving open meadows between.
+  for(let i=0;i<1900;i++){
+    const east=i%3!==0;
+    const cx=east?CORE_E+30+er()*(EAST_X-CORE_E-40):CORE_W-30-er()*(CORE_W-WEST_X-40),cz=NORTH_Z-20-er()*(NORTH_Z-SOUTH_Z-60);
+    const h=groundAt(cx,cz);if(h>150||h<-.5)continue;
+    for(let j=0;j<10;j++){const x=cx+(er()-.5)*70,z=cz+(er()-.5)*70,y=groundAt(x,z);if(y<150)addTree(kindAt(x,z,y),x,z,.9+er()*.9);}
+  }
+  for(const road of newRoads){
+    const fr=frames(road.samples);
+    for(let i=0;i<fr.length*.45;i++){
+      const f=fr[Math.floor(er()*fr.length)],e=er()<.5?-1:1,off=road.half+3+er()*er()*45,x=f.p.x+f.sx*e*off,z=f.p.z+f.sz*e*off;
+      if(openLand(x,z,1))addTree(kindAt(x,z,groundAt(x,z)),x,z,.75+er()*.55);
+    }
+  }
+  for(const [bx,bz] of [[720,-1150],[1040,-1780],[-700,-4000]])for(let i=0;i<260;i++)addTree('bamboo',bx+(er()-.5)*120,bz+(er()-.5)*120,.9+er()*.5,1);
+  for(const [key,list] of groves){
+    const [kind,kx,kz]=key.split('|'),m=new THREE.InstancedMesh(treeGeos[kind],vegMat,list.length);
+    list.forEach(([x,y,z,s,r],i)=>{
+      d.position.set(x,y,z);d.rotation.set(0,r,0);d.scale.set(s*(.9+er()*.2),s*(.9+er()*.22),s*(.9+er()*.2));d.updateMatrix();m.setMatrixAt(i,d.matrix);
+      const t=.84+er()*.30;tc.setRGB(t,t,t*.97);m.setColorAt(i,tc);
+    });
+    m.castShadow=false;addChunked(m,(+kz+1)*480,+kz*480,+kx*480,(+kx+1)*480,1100);vegetationBatches.push({mesh:m,full:list.length,kind});
+  }
+  // Bridges -------------------------------------------------------------------
+  const deckMat=mat(0xb9bbb4,.8),steelRed=mat(0xc2442f,.5,.3),steelWhite=mat(0xe4e8ea,.45,.4);
+  const beam=(mesh,i,a,b,w,h)=>{d.position.copy(a).lerp(b,.5);d.lookAt(b);d.scale.set(w,h,a.distanceTo(b)+.3);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);};
+  for(const road of newRoads){
+    const n=road.samples.length;
+    for(let i=0;i<n;i++){
+      if(!road.wet[i])continue;
+      let j=i;while(j+1<n&&road.wet[j+1])j++;
+      const a=Math.max(0,i-8),b=Math.min(n-1,j+8),span=road.samples.slice(a,b+1),long=(b-a)*3>260;
+      const deck=new THREE.InstancedMesh(unitBoxGeo,deckMat,span.length-1),girder=new THREE.InstancedMesh(unitBoxGeo,long?steelWhite:steelRed,(span.length-1)*2);
+      const fr=frames(span);
+      for(let k=0;k<span.length-1;k++){
+        const p=span[k].clone(),q=span[k+1].clone();p.y-=.75;q.y-=.75;
+        beam(deck,k,p,q,road.half*2+.8,1.1);
+        for(const [m,e] of [0,1].map(m=>[m,m?1:-1])){
+          const o=(road.half+.35)*e,p2=new THREE.Vector3(p.x+fr[k].sx*o,p.y+.25,p.z+fr[k].sz*o),q2=new THREE.Vector3(q.x+fr[k+1].sx*o,q.y+.25,q.z+fr[k+1].sz*o);
+          beam(girder,k*2+m,p2,q2,.5,1.5);
+        }
+      }
+      const g=new THREE.Group();g.add(deck,girder);
+      for(let k=6;k<span.length-6;k+=14){
+        const p=span[k],low=groundMin(p.x,p.z,4)-1,top=p.y-1.2;
+        if(top>low)box(g,road.half*1.3,top-low,2.6,deckMat,p.x,(top+low)/2,p.z,false).rotation.y=Math.atan2(fr[k].tx,fr[k].tz);
+      }
+      if(long)for(let k=55;k<span.length-45;k+=95){
+        const p=span[k],f=fr[k],low=groundAt(p.x,p.z)-1,top=p.y+34,o=road.half+1.6;
+        for(const e of [-1,1]){
+          const x=p.x+f.sx*o*e,z=p.z+f.sz*o*e;
+          box(g,2,top-low,2.6,steelRed,x,(top+low)/2,z,false).rotation.y=Math.atan2(f.tx,f.tz);
+          for(const reach of [-36,-24,-12,12,24,36]){
+            const q=span[k+reach],qf=fr[k+reach];if(!q)continue;
+            const cable=new THREE.InstancedMesh(unitBoxGeo,steelWhite,1);
+            beam(cable,0,new THREE.Vector3(x,top-1,z),new THREE.Vector3(q.x+qf.sx*(road.half+.6)*e,q.y,q.z+qf.sz*(road.half+.6)*e),.14,.14);g.add(cable);
+          }
+        }
+        for(const y of [top-1.5,p.y+9])box(g,o*2+2,1.4,1.8,steelRed,p.x,y,p.z,false).rotation.y=Math.atan2(f.tx,f.tz);
+      }
+      const xs=span.map(p=>p.x),zs=span.map(p=>p.z);
+      addChunked(g,Math.max(...zs),Math.min(...zs),Math.min(...xs),Math.max(...xs));
+      i=j;
+    }
+  }
+  // Mt. Fuji. The original placement call found no clear spot, so it never appeared.
+  createMountain(850,-4560,270,430,63);
+  // Great torii standing in Lake Biwa.
+  {
+    const g=new THREE.Group();
+    for(const s of [-9,9])cylinder(g,.9,1.15,22,vermilion,s,6,0,12);
+    box(g,28,1.5,2.2,vermilion,0,17.2,0,false);box(g,29.5,.6,3,buildingRoofMat,0,18.2,0,false);box(g,21,1,1.4,vermilion,0,14,0,false);
+    g.position.set(-800,SEA_Y-1,-2900);g.rotation.y=Math.PI/2;addChunked(g,-2880,-2920,-820,-780);
+  }
+  // Wind farm on the north-west moor.
+  for(const [x,z] of [[-1500,-6750],[-1560,-7050],[-1520,-7350],[-900,-7500],[-850,-7050],[-1480,-6450],[-420,-7750],[-420,-7350]]){
+    if(!openLand(x,z,30))continue;
+    const g=new THREE.Group(),y=groundAt(x,z);
+    cylinder(g,.7,1.4,46,signWhite,0,23,0,10);box(g,2,2,3.6,signWhite,0,46,.6,false);
+    for(let i=0;i<3;i++){const arm=new THREE.Group();box(arm,.9,19,.22,signWhite,0,9.5,0,false);arm.position.set(0,46,2.5);arm.rotation.z=i*Math.PI*2/3+x*.01;g.add(arm);}
+    g.position.set(x,y-.5,z);addChunked(g,z+20,z-20,x-20,x+20);
+  }
+  // Boulders along the mountain roads.
+  {
+    const geo=new THREE.DodecahedronGeometry(1,1),rockM=mat(0xa0a29a,.96),lists=new Map();
+    for(const road of newRoads){
+      const fr=frames(road.samples);
+      for(let i=0;i<fr.length;i+=5){
+        if(fr[i].p.y<14&&er()<.85)continue;
+        const f=fr[i],e=er()<.5?-1:1,off=road.half+3+er()*25,x=f.p.x+f.sx*e*off,z=f.p.z+f.sz*e*off,s=.6+er()*1.8;
+        if(!openLand(x,z,s*1.4))continue;
+        const k=Math.floor(x/512)+':'+Math.floor(z/512);(lists.get(k)||lists.set(k,[]).get(k)).push({x,z,s});
+      }
+    }
+    for(const list of lists.values()){
+      const m=new THREE.InstancedMesh(geo,rockM,list.length);
+      list.forEach(({x,z,s},i)=>{d.position.set(x,groundMin(x,z,s*.75)-s*.1,z);d.rotation.set(er(),er()*6,er());d.scale.set(s*1.2,s*.7,s);d.updateMatrix();m.setMatrixAt(i,d.matrix);const v=.6+er()*.22;tc.setRGB(v,v*.98,v*.94);m.setColorAt(i,tc);});
+      addChunked(m,...bounds(list),700);
+    }
+  }
+  for(const [x,z,en,jp] of [[-60,34,'BAY BRIDGE','湾岸橋'],[60,34,'SATOYAMA','里山'],[-70,-3880,'LAKE BIWA','琵琶湖'],[-70,-6025,'WEST COAST','西海岸'],[75,-5640,'HIGHLANDS','紅葉高原'],[990,-2220,'JAPAN ALPS','日本アルプス'],[140,-3770,'HAKONE SKYLINE','箱根'],[655,-5720,'SNOW COUNTRY','雪国'],[-1030,-2320,'BIWA SHORE','湖岸']])addRegionSign(x,z,en,jp);
+}
 
 const CAR_FINISH = {
   'NOVA GT':    { metalness: 0.70, roughness: 0.24, clearcoat: 0.90, clearcoatRoughness: 0.12, envScale: 0.92, rimColor: 0xc8d2da, rimMetal: 0.90, rimRough: 0.22, spokeColor: 0x3b4856, caliperColor: 0xc93535, spokeCount: 7,  drlColor: 0xeaf8ff, hasExhaust: true },
@@ -3540,7 +4004,12 @@ function changeCamera() {
   camMode = (camMode + 1) % 3;
   $('camera').classList.toggle('active', camMode !== 0);
 }
+const ROAD_LABELS={'TOKYO BAY BRIDGE ROUTE':'TOKYO · BAY BRIDGE','BIWA EAST SHORE':'LAKE BIWA · EAST SHORE','BIWA WEST SHORE':'LAKE BIWA · WEST SHORE','BIWA EXPRESS LINK':'LAKE BIWA · LINK ROAD','WESTERN SKYWAY':'WESTERN SKYWAY · OSAKA BAY','NORTHWEST COAST LOOP':'WEST COAST · WIND MOOR','NORTHWEST LINK':'WEST COAST · CAUSEWAY','SATOYAMA VALLEY ROAD':'SATOYAMA · RICE VALLEY','JAPAN ALPS ROAD':'JAPAN ALPS · SNOW PEAKS','HAKONE SKYLINE':'HAKONE · SKYLINE','MOMIJI HIGHLAND ROAD':'MOMIJI HIGHLANDS · MT. FUJI','HIGHLAND EXPRESS LINK':'HIGHLANDS · LINK ROAD','SNOW COUNTRY LOOP':'SNOW COUNTRY · NORTH EAST'};
 function regionName(x, z) {
+  const surface=getRoadSurface(x,z);
+  if(surface&&ROAD_LABELS[surface.name])return ROAD_LABELS[surface.name];
+  if(x<CORE_W)return z>-1900?'TOKYO BAY · WESTERN WATERS':(z>-4400?'LAKE BIWA · COUNTRYSIDE':(z>-6300?'OSAKA BAY · OPEN WATER':'WEST COAST · WIND MOOR'));
+  if(x>CORE_E)return z>-1900?'SATOYAMA · RICE VALLEY':(z>-4200?'JAPAN ALPS · SNOW PEAKS':(z>-6400?'MOMIJI HIGHLANDS':'SNOW COUNTRY · NORTH EAST'));
   if (x < -22 && z < -360 && z > -1500) return 'KYOTO · SHRINE & OLD TOWN';
   if (z > -820) return 'TOKYO · CITY RING';
   if (z > -1500) return 'YOKOHAMA · WATERFRONT';
@@ -3552,46 +4021,66 @@ function regionName(x, z) {
 }
 let mapOpen = false;
 let mapZoom=1,mapLastDraw=0,miniMapLastDraw=0;
+const MAP_CELL=8;
+let mapBase=null;
+function buildMapBase(){
+  const c=document.createElement('canvas');c.width=Math.ceil((EAST_X-WEST_X)/MAP_CELL);c.height=Math.ceil((NORTH_Z-SOUTH_Z)/MAP_CELL);
+  const ctx=c.getContext('2d'),img=ctx.createImageData(c.width,c.height);
+  for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){
+    const x=WEST_X+(i+.5)*MAP_CELL,z=NORTH_Z-(j+.5)*MAP_CELL,h=groundAt(x,z),shade=Math.max(-22,Math.min(22,(h-groundAt(x+MAP_CELL*2,z+MAP_CELL*2))*1.1));
+    let rgb=h<-1.1?[33,86,108]:h>145||(x>CORE_E&&snowAmount(x,z)>.5)?[206,216,222]:h>100?[126,124,118]:h>35?[56,88,62]:[82,112,72];
+    if(h>=-1.1)rgb=rgb.map(v=>v+shade);
+    const k=(j*c.width+i)*4;img.data[k]=rgb[0];img.data[k+1]=rgb[1];img.data[k+2]=rgb[2];img.data[k+3]=255;
+  }
+  ctx.putImageData(img,0,0);return c;
+}
 function drawWorldMap(canvasId='worldMap'){
  const canvas=$(canvasId);if(!canvas)return;
- const mini=canvasId==='miniMap',ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
- ctx.clearRect(0,0,w,h);
- const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#1a3a42');bg.addColorStop(.55,'#18333a');bg.addColorStop(1,'#12262f');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
- ctx.fillStyle='#245b70';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w*.10,0);ctx.lineTo(w*.12,h*.25);ctx.lineTo(w*.08,h*.42);ctx.lineTo(w*.13,h*.66);ctx.lineTo(w*.08,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
- ctx.fillStyle='rgba(102,146,102,.20)';
- for(let i=0;i<18;i++){const px=w*(.30+(i%4)*.16),py=h*(.07+i*.052);ctx.beginPath();ctx.ellipse(px,py,w*(.06+(i%3)*.015),h*(.035+(i%4)*.009),-.32,0,Math.PI*2);ctx.fill();}
- ctx.fillStyle='rgba(184,148,104,.10)';
- for(let i=0;i<14;i++){const px=w*(.28+(i%5)*.13),py=h*(.12+i*.061);ctx.beginPath();ctx.ellipse(px,py,w*.09,h*.035,-.4,0,Math.PI*2);ctx.fill();}
- ctx.strokeStyle='rgba(210,231,221,.09)';ctx.lineWidth=mini?1:1.2;
- const grid=mini?50:80;for(let x=0;x<w;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
- for(let y=0;y<h;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
- const zoom=mini?1:mapZoom;
- const project=p=>({x:w*.5+(p.x-45)*(mini?w/340:5.2*zoom),y:h*.5+((-p.z/8200)-.5)*(h-(mini?22:100))*zoom});
+ const mini=canvasId==='miniMap';
+ // Match the backing store to the element so nothing is stretched.
+ const dpr=Math.min(2,window.devicePixelRatio||1),cw=Math.round(canvas.clientWidth*dpr),ch=Math.round(canvas.clientHeight*dpr);
+ if(cw>20&&ch>20&&(canvas.width!==cw||canvas.height!==ch)){canvas.width=cw;canvas.height=ch;}
+ const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,u=w/(canvas.clientWidth||w);
+ if(!mapBase)mapBase=buildMapBase();
+ ctx.fillStyle='#10242d';ctx.fillRect(0,0,w,h);
+ const worldW=EAST_X-WEST_X,worldH=NORTH_Z-SOUTH_Z,fit=Math.min(w/worldW,h/worldH)*.97;
+ const scale=mini?w/1500:fit*mapZoom;
+ let cx=(WEST_X+EAST_X)/2,cz=(NORTH_Z+SOUTH_Z)/2;
+ if(mini){cx=car.position.x;cz=car.position.z;}
+ else{
+  // When zoomed in, follow the car without leaving the world.
+  const hw=w/2/scale,hh=h/2/scale;
+  if(worldW>2*hw)cx=Math.max(WEST_X+hw,Math.min(EAST_X-hw,car.position.x));
+  if(worldH>2*hh)cz=Math.max(SOUTH_Z+hh,Math.min(NORTH_Z-hh,car.position.z));
+ }
+ const project=p=>({x:w/2+(p.x-cx)*scale,y:h/2-(p.z-cz)*scale});
+ const o=project({x:WEST_X,z:NORTH_Z});
+ ctx.imageSmoothingEnabled=true;ctx.drawImage(mapBase,o.x,o.y,worldW*scale,worldH*scale);
  const strokeRoute=(pts,color,width)=>{
   ctx.beginPath();pts.forEach((p,i)=>{const q=project(p);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});
-  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+  ctx.strokeStyle=color;ctx.lineWidth=width*u;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
  };
- const highway=[{x:0,z:35},{x:0,z:-8100}];
- strokeRoute(highway,'#d8d4c2',mini?8:30);strokeRoute(highway,'#4e5961',mini?5:19);
- ctx.save();ctx.setLineDash(mini?[4,5]:[18,15]);strokeRoute(highway,'rgba(238,236,221,.75)',mini?1.2:3);ctx.setLineDash([]);ctx.restore();
+ const zk=mini?1:Math.min(1.8,Math.sqrt(mapZoom));
+ const highway=[{x:0,z:40},{x:0,z:WORLD_END_Z}];
+ strokeRoute(highway,'#d8d4c2',5*zk);strokeRoute(highway,'#4e5961',3*zk);
  const joined=(pts,both)=>[{x:0,z:pts[0].z+25},...pts,...(both?[{x:0,z:pts[pts.length-1].z-25}]:[])];
- strokeRoute(joined(mountainRouteSamples,false),'#edb86e',mini?4:13);strokeRoute(joined(kyotoRouteSamples,true),'#df8276',mini?4:12);
- strokeRoute(joined(osakaRouteSamples,true),'#6dd6c5',mini?4:12);strokeRoute(joined(forestRouteSamples,false),'#c2a7ee',mini?4:12);
- const places=[
-  {x:0,z:-170,n:'TOKYO',c:'#f4e6c3'},{x:0,z:-690,n:'YOKOHAMA',c:'#f4e6c3'},
-  {x:-55,z:-920,n:'KYOTO',c:'#ffc3ad'},{x:125,z:-1750,n:'HAKONE',c:'#ffe0a1'},
-  {x:35,z:-3780,n:'MT. FUJI',c:'#f5f0df'},{x:-58,z:-5250,n:'OSAKA COAST',c:'#93e8db'},
-  {x:62,z:-6900,n:'FOREST CIRCUIT',c:'#d2c1f5'}
- ];
- places.forEach(p=>{const q=project(p);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(q.x,q.y,mini?3.5:7,0,Math.PI*2);ctx.fill();if(!mini){ctx.font='bold 21px system-ui';ctx.textAlign='left';ctx.fillText(p.n,q.x+17,q.y-14);}});
- const player=project(car.position);ctx.save();ctx.translate(player.x,player.y);ctx.rotate(-heading);ctx.fillStyle='#d8ff69';ctx.strokeStyle='#071319';ctx.lineWidth=mini?2:4;
- ctx.beginPath();ctx.moveTo(0,mini?-9:-20);ctx.lineTo(mini?7:15,mini?7:17);ctx.lineTo(0,mini?4:9);ctx.lineTo(mini?-7:-15,mini?7:17);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ strokeRoute(joined(mountainRouteSamples,false),'#edb86e',3*zk);strokeRoute(joined(kyotoRouteSamples,true),'#df8276',3*zk);
+ strokeRoute(joined(osakaRouteSamples,true),'#6dd6c5',3*zk);strokeRoute(joined(forestRouteSamples,false),'#c2a7ee',3*zk);
+ for(const road of newRoads)strokeRoute(road.samples,road.tint,2.6*zk);
  if(!mini){
-  ctx.fillStyle='#d8ff69';ctx.font='bold 16px system-ui';ctx.fillText('YOU ARE HERE',player.x+22,player.y+5);
-  ctx.fillStyle='rgba(240,247,239,.85)';ctx.font='bold 16px system-ui';ctx.fillText('N',w-58,48);
-  ctx.beginPath();ctx.moveTo(w-48,58);ctx.lineTo(w-40,78);ctx.lineTo(w-56,78);ctx.closePath();ctx.fill();
-  ctx.fillStyle='rgba(240,247,239,.72)';ctx.fillRect(38,h-45,110,4);ctx.fillRect(38,h-50,2,14);ctx.fillRect(146,h-50,2,14);
-  ctx.font='bold 13px system-ui';ctx.fillText('1 KM',38,h-58);
+  const places=[
+   {x:0,z:-170,n:'TOKYO'},{x:0,z:-690,n:'YOKOHAMA'},{x:-30,z:-980,n:'KYOTO'},{x:120,z:-1800,n:'HAKONE'},{x:-60,z:-5250,n:'OSAKA'},{x:60,z:-6900,n:'FOREST'},
+   {x:-1180,z:-1200,n:'BAY BRIDGE'},{x:-950,z:-2900,n:'LAKE BIWA'},{x:-1180,z:-5200,n:'WESTERN SKYWAY'},{x:-1000,z:-7300,n:'WIND MOOR'},
+   {x:900,z:-900,n:'SATOYAMA'},{x:1300,z:-2900,n:'JAPAN ALPS'},{x:850,z:-4560,n:'MT. FUJI'},{x:1100,z:-7100,n:'SNOW COUNTRY'}
+  ];
+  ctx.font='bold '+Math.round(11*u)+'px system-ui';ctx.textAlign='center';ctx.lineWidth=3*u;ctx.strokeStyle='#071319';
+  for(const p of places){const q=project(p);ctx.fillStyle='#f4efdd';ctx.beginPath();ctx.arc(q.x,q.y,3*u,0,Math.PI*2);ctx.fill();ctx.strokeText(p.n,q.x,q.y-7*u);ctx.fillText(p.n,q.x,q.y-7*u);}
+ }
+ const player=project(car.position),m=(mini?7:9)*u;ctx.save();ctx.translate(player.x,player.y);ctx.rotate(-heading);ctx.fillStyle='#d8ff69';ctx.strokeStyle='#071319';ctx.lineWidth=2*u;
+ ctx.beginPath();ctx.moveTo(0,-m);ctx.lineTo(m*.75,m*.8);ctx.lineTo(0,m*.45);ctx.lineTo(-m*.75,m*.8);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ if(!mini){
+  ctx.textAlign='left';ctx.fillStyle='rgba(240,247,239,.9)';ctx.font='bold '+Math.round(13*u)+'px system-ui';ctx.fillText('N ▲',w-48*u,24*u);
+  ctx.fillRect(20*u,h-22*u,1000*scale,3*u);ctx.fillText('1 KM',20*u,h-30*u);
   $('mapLocation').textContent=regionName(car.position.x,car.position.z)+' · '+Math.round(Math.abs(car.position.z))+' M FROM NORTH GATE';
  }
 }
@@ -3601,8 +4090,8 @@ function toggleMap(){
 }
 $('mapBtn').onclick=toggleMap;$('mapClose').onclick=toggleMap;
 $('miniMapButton').onclick=()=>{if(!mapOpen)toggleMap();};
-$('mapZoomIn').onclick=()=>{mapZoom=Math.min(1.8,mapZoom+.15);drawWorldMap('worldMap');};
-$('mapZoomOut').onclick=()=>{mapZoom=Math.max(.75,mapZoom-.15);drawWorldMap('worldMap');};
+$('mapZoomIn').onclick=()=>{mapZoom=Math.min(6,mapZoom*1.35);drawWorldMap('worldMap');};
+$('mapZoomOut').onclick=()=>{mapZoom=Math.max(1,mapZoom/1.35);drawWorldMap('worldMap');};
 $('mapZoomReset').onclick=()=>{mapZoom=1;drawWorldMap('worldMap');};
 
 $('camera').onclick = changeCamera;
@@ -4219,7 +4708,7 @@ function animate() {
   seaTex.offset.set((now*.000012)%1,(now*.000021)%1);
   seaBumpTex.offset.set((now*.000018)%1,(-now*.000015)%1);
   foamTex.offset.set(0,(now*.000032)%1);
-  if(now-lastWorldLodUpdate>180){updateChunks(camera.position.z,effectiveCfg().dist);worldLODs.forEach(lod=>lod.update(camera));lastWorldLodUpdate=now;}
+  if(now-lastWorldLodUpdate>180){updateChunks(camera.position.z,effectiveCfg().dist,camera.position.x);worldLODs.forEach(lod=>lod.update(camera));lastWorldLodUpdate=now;}
   renderer.render(scene, camera);
 }
 
