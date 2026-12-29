@@ -84,15 +84,41 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 .mapHead strong{font-size:16px;letter-spacing:.16em;color:#8cf3e8}
 .mapHead small{display:block;color:#a7b9c9;font-size:10px;margin-top:5px}
 .mapTools{display:flex;gap:7px;align-items:center}
-.mapHead button{border:1px solid #ffffff33;background:#ffffff10;color:#fff;border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:800}
-.mapCanvasWrap{overflow:hidden;flex:1;min-height:0;border-radius:13px;border:1px solid #ffffff24;background:#122a31}
-.mapCanvasWrap canvas{width:100%;height:100%;max-height:none;object-fit:contain}
-.mapLegend{display:flex;gap:18px;flex-wrap:wrap;color:#b7c8d4;font-size:10px;padding-top:9px;flex-shrink:0}
-.minimapWrap{position:fixed;right:25px;bottom:86px;z-index:7;width:250px;height:164px;padding:7px;border:1px solid #8ce9dc88;border-radius:13px;background:rgba(5,13,23,.88);backdrop-filter:blur(13px);box-shadow:0 12px 32px #0008;cursor:pointer}
-.minimapWrap .miniTitle{font-size:8px;font-weight:900;letter-spacing:.16em;color:#8cf3e8;padding:0 3px 5px}
-.minimapWrap canvas{width:100%;height:calc(100% - 18px);border-radius:7px;background:#142a31;pointer-events:none}
+.mapHead button{border:1px solid #ffffff33;background:#ffffff10;color:#fff;border-radius:9px;padding:7px 11px;cursor:pointer;font-weight:800;font-size:10px;letter-spacing:.08em}
+.mapHead button.active{border-color:#65f4ed;color:#65f4ed;background:#65f4ed1c}
+.mapBody{display:flex;gap:12px;flex:1;min-height:0}
+.mapCanvasWrap{position:relative;overflow:hidden;flex:1;min-height:0;border-radius:13px;border:1px solid #ffffff24;background:#0d2530;cursor:grab}
+.mapCanvasWrap.dragging{cursor:grabbing}
+.mapCanvasWrap canvas{width:100%;height:100%;max-height:none;display:block}
+.mapSide{width:276px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;min-height:0}
+.mapCard{padding:10px 12px;border:1px solid #ffffff22;border-radius:11px;background:#0a1826e6;font-size:10px;color:#b7c8d4;display:flex;flex-direction:column;gap:6px}
+.mapCard strong{font-size:11px;color:#8cf3e8;letter-spacing:.12em}
+.mapCardRow{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.poiList{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px}
+.poiRow{border:1px solid #ffffff1a;background:#0f2030cc;color:#dce8f5;border-radius:8px;padding:7px 9px;cursor:pointer;text-align:left;font-size:10px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.poiRow:hover,.poiRow.sel{border-color:#65f4ed;background:#65f4ed18}
+.poiRow span{display:block;font-size:9px;color:#8ea6b8}
+.poiTag{font-size:8px;font-weight:900;letter-spacing:.1em;padding:2px 5px;border-radius:5px;border:1px solid #ffffff26;color:#93a6bc;flex-shrink:0}
+.poiTag.found{border-color:#d8ff69;color:#d8ff69}
+.mapTip{font-size:9px;color:#7f96a8;line-height:1.35}
+.mapLegend{display:flex;gap:14px;flex-wrap:wrap;color:#b7c8d4;font-size:10px;padding-top:9px;flex-shrink:0}
+.minimapWrap{position:fixed;right:25px;bottom:86px;z-index:7;width:258px;height:186px;padding:7px;border:1px solid #8ce9dc88;border-radius:13px;background:rgba(5,13,23,.88);backdrop-filter:blur(13px);box-shadow:0 12px 32px #0008;cursor:pointer}
+.miniHead{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:0 2px 5px}
+.minimapWrap .miniTitle{font-size:8px;font-weight:900;letter-spacing:.13em;color:#8cf3e8;padding:0}
+.miniBtns{display:flex;gap:3px}
+.miniBtn{border:1px solid #ffffff30;background:#0a1929cc;color:#dce8f5;border-radius:5px;padding:2px 5px;font-size:8px;font-weight:900;cursor:pointer}
+.miniBtn:hover,.miniBtn.active{border-color:#65f4ed;color:#65f4ed}
+.minimapWrap canvas{width:100%;height:calc(100% - 22px);border-radius:7px;background:#0d2530;pointer-events:none;display:block}
+#gpsHud{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:8;display:none;align-items:center;gap:10px;padding:8px 14px;border:1px solid #65f4ed88;border-radius:12px;background:rgba(5,15,26,.9);backdrop-filter:blur(10px);box-shadow:0 10px 30px #0009;color:#eef8f6;font-size:11px;font-weight:800;letter-spacing:.08em}
+#gpsHud.show{display:flex}
+#gpsHud .gpsArrow{font-size:18px;color:#65f4ed;line-height:1}
+#gpsHud .gpsMeta{display:block;font-size:9px;color:#9fc5c9;letter-spacing:.09em;font-weight:700;margin-top:2px}
+#gpsHud button{border:1px solid #ffffff30;background:#ffffff12;color:#fff;border-radius:6px;padding:4px 7px;font-size:9px;font-weight:800;cursor:pointer}
+#gpsToast{position:fixed;top:116px;left:50%;transform:translateX(-50%);z-index:9;display:none;padding:7px 14px;border:1px solid #d8ff69aa;border-radius:10px;background:rgba(8,22,20,.92);color:#d8ff69;font-size:10px;font-weight:900;letter-spacing:.14em;box-shadow:0 8px 26px #000a}
+#gpsToast.show{display:block}
 .mapTools button:hover,.minimapWrap:hover{border-color:#d8ff69}
-@media(max-width:700px){.minimapWrap{right:12px;bottom:82px;width:168px;height:118px}.mapPanel{padding:8px}.mapHead strong{font-size:11px}.mapHead button{padding:7px 9px;font-size:9px}}.mapLegend span:before{content:"";display:inline-block;width:16px;height:4px;border-radius:4px;background:#fff;margin:0 7px 2px 0}.mapLegend .mountain:before{background:#e6b76e}.mapLegend .kyoto:before{background:#dc7c6e}.mapLegend .player:before{width:9px;height:9px;border-radius:50%;background:#d8ff69}
+@media(max-width:900px){.mapBody{flex-direction:column}.mapSide{width:100%;max-height:165px}}
+@media(max-width:700px){.minimapWrap{right:12px;bottom:82px;width:176px;height:132px}.mapPanel{padding:8px}.mapHead strong{font-size:11px}.mapHead button{padding:6px 8px;font-size:9px}}.mapLegend span:before{content:"";display:inline-block;width:14px;height:4px;border-radius:4px;background:#fff;margin:0 6px 2px 0}.mapLegend .mountain:before{background:#e6b76e}.mapLegend .kyoto:before{background:#dc7c6e}.mapLegend .player:before{width:9px;height:9px;border-radius:50%;background:#d8ff69}
 @media(max-width:700px){.top{top:12px;left:13px;right:13px}.brand b{font-size:19px}.help{display:none}.hud{left:12px;bottom:12px;gap:7px}.speed{width:105px;height:105px}.speed strong{font-size:38px}.readout{min-width:82px;padding:7px 9px}.controls{right:12px;bottom:130px;flex-direction:column}.control{padding:9px 11px;font-size:9px}.cars{grid-template-columns:1fr}.panel{max-height:92vh;overflow:auto}.touch{display:flex}.pill{font-size:8px}#renderDrawer{right:12px;bottom:240px;width:265px}}
 @media(max-width:700px){.hud{bottom:88px}.minimapWrap{bottom:88px}.controls{bottom:214px;gap:5px}.control{padding:7px 9px}}
 #renderDrawer{max-height:calc(100vh - 100px);overflow:auto}
@@ -105,6 +131,77 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 .indBtn.indOn{background:#ffaa002e;color:#ffd04a;border-color:#ffb703;box-shadow:0 0 12px #ff990066}
 .indBtn.hazOn{background:#ff550030;color:#ffcb57;border-color:#ff7b00;box-shadow:0 0 12px #ff660066}
 .indBtn.beamOn{background:#65f4ed24;color:#a8fffb;border-color:var(--cyan);box-shadow:0 0 10px #65f4ed55}
+.balancePill{border:1px solid #d8ff6955!important;color:var(--lime)!important;font-weight:900;letter-spacing:.1em}
+.miniBarWrap{height:4px;background:#ffffff20;border-radius:8px;margin-top:5px;overflow:hidden}
+.miniBar{height:100%;border-radius:8px;transition:width .18s}
+#shopPrompt{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:11;display:none;align-items:center;gap:10px;padding:11px 18px;border:1px solid #d8ff69aa;border-radius:14px;background:rgba(6,16,24,.94);backdrop-filter:blur(12px);box-shadow:0 12px 36px rgba(0,0,0,.75);color:#fff;font-size:11px;font-weight:900;letter-spacing:.14em;cursor:pointer;pointer-events:auto}
+#shopPrompt.show{display:flex}
+#shopPrompt .spKey{background:var(--lime);color:#0b131b;border-radius:7px;padding:4px 9px;font-size:10px;font-weight:900;letter-spacing:.08em}
+#shopPrompt .spSub{display:block;font-size:9px;color:#9cc2cf;font-weight:700;letter-spacing:.1em;margin-top:2px}
+#shopOverlay{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(3,8,15,.84);backdrop-filter:blur(14px)}
+#shopOverlay.open{display:flex}
+.shopPanel{width:min(1060px,98vw);max-height:92vh;display:flex;flex-direction:column;border:1px solid #65f4ed66;border-radius:20px;background:linear-gradient(150deg,rgba(14,25,39,.97),rgba(7,12,21,.98));box-shadow:0 32px 110px rgba(0,0,0,.85);overflow:hidden}
+.shopHead{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid #ffffff1a;background:rgba(10,20,33,.7);flex-shrink:0}
+.shopBrand{display:flex;align-items:center;gap:14px}
+.shopIcon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:#65f4ed18;border:1px solid #65f4ed55;flex-shrink:0}
+.shopHead small{display:block;font-size:9px;letter-spacing:.24em;font-weight:900;color:var(--cyan)}
+.shopHead strong{display:block;font-size:20px;letter-spacing:.06em;color:#fff;margin-top:2px}
+.shopHead em{font-style:normal;font-size:10px;color:#8fa6ba;letter-spacing:.12em}
+.shopHeadRight{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.shopBal{padding:8px 14px;border-radius:11px;border:1px solid #d8ff6955;background:#d8ff6912;color:var(--lime);font-size:13px;font-weight:900;letter-spacing:.08em}
+.shopClose{border:1px solid #ffffff38;background:#ffffff12;color:#fff;border-radius:10px;padding:9px 14px;font-size:10px;font-weight:900;letter-spacing:.1em;cursor:pointer}
+.shopClose:hover{border-color:#ff6b7b;color:#ffb0b8}
+.shopStatusBar{display:flex;gap:10px;flex-wrap:wrap;padding:10px 22px;border-bottom:1px solid #ffffff14;background:#091320b0;font-size:10px;color:#b8cbdc;flex-shrink:0}
+.shopStatChip{padding:5px 10px;border-radius:8px;border:1px solid #ffffff1c;background:#ffffff08;display:flex;align-items:center;gap:6px}
+.shopStatChip b{color:#fff;letter-spacing:.06em}
+.shopBody{padding:18px 22px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:16px}
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:11px}
+.shopCard{border:1px solid #ffffff1e;border-radius:14px;padding:14px;background:rgba(20,34,52,.65);display:flex;flex-direction:column;gap:9px;transition:border-color .15s,background .15s}
+.shopCard:hover{border-color:#65f4ed77}
+.shopCard.owned{border-color:#d8ff6955;background:rgba(24,40,46,.72)}
+.shopCard.activeVeh{border-color:var(--cyan);background:rgba(15,44,54,.82);box-shadow:inset 0 0 24px #65f4ed14}
+.shopCardTop{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.shopCardTop b{font-size:13px;letter-spacing:.06em}
+.shopBadge{font-size:8px;font-weight:900;letter-spacing:.12em;padding:3px 6px;border-radius:5px;border:1px solid #ffffff26;color:#9eb5c9}
+.shopBadge.own{border-color:#d8ff69aa;color:var(--lime)}
+.shopBadge.act{border-color:var(--cyan);color:var(--cyan);background:#65f4ed18}
+.vehPreview{height:68px;border-radius:10px;background:linear-gradient(160deg,#0e1b29,#060c14);border:1px solid #ffffff14;display:grid;place-items:center;position:relative;overflow:hidden}
+.vehBars{display:grid;gap:4px;font-size:9px;color:#9eb5c8}
+.vehBarRow{display:grid;grid-template-columns:50px 1fr 44px;align-items:center;gap:6px}
+.vehBarTrack{height:5px;background:#ffffff1a;border-radius:6px;overflow:hidden}
+.vehBarFill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--lime))}
+.shopPrice{font-size:12px;font-weight:900;color:var(--amber);letter-spacing:.06em}
+.shopBtnRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.sBtn{flex:1;min-width:74px;border:1px solid #ffffff30;background:#ffffff10;color:#fff;border-radius:9px;padding:8px 10px;font-size:9px;font-weight:900;letter-spacing:.1em;cursor:pointer;transition:all .14s}
+.sBtn:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan)}
+.sBtn.primary{background:var(--lime);color:#0a131c;border-color:var(--lime)}
+.sBtn.primary:hover:not(:disabled){filter:brightness(1.06);color:#0a131c}
+.sBtn.cyan{background:#65f4ed24;border-color:var(--cyan);color:#b0fffc}
+.sBtn.danger{background:#ff4d6d22;border-color:#ff4d6d88;color:#ffb4c2}
+.sBtn:disabled{opacity:.42;cursor:not-allowed}
+.shopSectionTitle{font-size:10px;font-weight:900;letter-spacing:.22em;color:var(--cyan);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.swatchGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.paintSwatch{border:1px solid #ffffff24;border-radius:10px;padding:8px;background:#0e1c2b;cursor:pointer;display:flex;flex-direction:column;gap:6px;color:#dbe8f5;font-size:9px;font-weight:800;text-align:left}
+.paintSwatch.sel{border-color:var(--lime);box-shadow:0 0 14px #d8ff6933}
+.paintChip{height:22px;border-radius:6px;border:1px solid #ffffff33}
+.optRow{display:flex;gap:8px;flex-wrap:wrap}
+.optChip{border:1px solid #ffffff26;background:#0f1f30;color:#dce8f5;border-radius:9px;padding:9px 13px;font-size:10px;font-weight:800;letter-spacing:.08em;cursor:pointer}
+.optChip.sel{border-color:var(--cyan);color:var(--cyan);background:#65f4ed1c}
+.shopConfirmBar{padding:12px 22px;border-top:1px solid #ffffff1a;background:rgba(9,18,30,.92);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;flex-shrink:0}
+.shopMsg{font-size:11px;color:#c9dce9;font-weight:700;letter-spacing:.04em}
+.shopMsg.ok{color:var(--lime)}
+.shopMsg.err{color:#ff7e93}
+.poiFilterRow{display:flex;gap:5px}
+.poiFilterBtn{flex:1;border:1px solid #ffffff24;background:#0f2030cc;color:#9eb5c9;border-radius:6px;padding:5px 4px;font-size:8px;font-weight:900;letter-spacing:.1em;cursor:pointer}
+.poiFilterBtn.active{border-color:var(--cyan);color:var(--cyan);background:#65f4ed1c}
+@media(max-width:700px){
+  .shopPanel{max-height:95vh}
+  .shopHead{padding:12px 14px;flex-wrap:wrap}
+  .shopHead strong{font-size:16px}
+  .shopBody{padding:12px 14px}
+  .shopGrid{grid-template-columns:1fr}
+  #shopPrompt{bottom:195px;padding:10px 14px;font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -115,6 +212,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 <div class="top">
   <div class="brand">V-GAMING / MOTORSPORT<b>DRIVE <span style="color:var(--cyan)">PRO</span></b></div>
   <div class="topRight">
+    <div class="pill balancePill" id="balancePill">¥ 125,000</div>
     <div class="pill" id="regionPill">TOKYO · JAPAN</div>
     <div class="pill fpsPill" id="fpsPill">60 FPS</div>
     <div class="pill" id="timePill">COASTAL BOULEVARD &nbsp;·&nbsp; GOLDEN DAY</div>
@@ -150,7 +248,11 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <div class="readout"><span>DRIFT SCORE</span><b id="driftScore" style="color:var(--lime)">0 PTS</b></div>
     <div class="readout"><span>VEHICLE</span><b id="vehicleName">NOVA GT</b></div>
     <div class="readout"><span>DISTANCE</span><b id="distText">0.0 KM</b></div>
-    <div class="readout"><span>NITRO · SHIFT</span><b id="nitroText">100%</b><div style="height:4px;background:#ffffff20;border-radius:8px;margin-top:6px;overflow:hidden"><div id="nitroFill" style="height:100%;width:100%;background:linear-gradient(90deg,#42c9ff,#d8ff69);border-radius:8px"></div></div></div>
+    <div class="readout"><span>NITRO · SHIFT</span><b id="nitroText">100%</b><div class="miniBarWrap"><div id="nitroFill" class="miniBar" style="width:100%;background:linear-gradient(90deg,#42c9ff,#d8ff69)"></div></div></div>
+    <div class="readout" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:146px">
+      <div><span>FUEL</span><b id="fuelText" style="font-size:11px">100%</b><div class="miniBarWrap"><div id="fuelFill" class="miniBar" style="width:100%;background:linear-gradient(90deg,#ff9f43,#d8ff69)"></div></div></div>
+      <div><span>BODY</span><b id="healthText" style="font-size:11px">100%</b><div class="miniBarWrap"><div id="healthFill" class="miniBar" style="width:100%;background:linear-gradient(90deg,#ff5a6e,#65f4ed)"></div></div></div>
+    </div>
   </div>
 </div>
 
@@ -256,8 +358,12 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
   <button data-key="shift" aria-label="Hold nitro">N₂O</button>
 </div>
 
-<div class="mapOverlay" id="mapOverlay"><section class="mapPanel"><div class="mapHead"><div><strong>JAPAN OPEN WORLD · LIVE MAP</strong><small id="mapLocation">TOKYO BAY · COASTAL RING</small></div><div class="mapTools"><button id="mapZoomOut" aria-label="Zoom out">−</button><button id="mapZoomReset">FIT WORLD</button><button id="mapZoomIn" aria-label="Zoom in">+</button><button id="mapClose">CLOSE · TAB</button></div></div><div class="mapCanvasWrap"><canvas id="worldMap" width="2000" height="1200"></canvas></div><div class="mapLegend"><span>Main highway</span><span class="mountain">Hakone mountain pass</span><span class="kyoto">Kyoto shrine road</span><span style="color:#6dd6c5">Osaka coastal loop</span><span style="color:#c2a7ee">Northern forest road</span><span style="color:#cfd8d2">New expansion roads</span><span class="player">Your car</span></div></section></div>
-<button class="minimapWrap" id="miniMapButton" type="button" aria-label="Open full world map"><div class="miniTitle">LIVE WORLD MAP · CLICK TO EXPAND</div><canvas id="miniMap" width="500" height="300"></canvas></button>
+<div class="mapOverlay" id="mapOverlay"><section class="mapPanel"><div class="mapHead"><div><strong>JAPAN OPEN WORLD · TRUE-SCALE 1:1 MAP</strong><small id="mapLocation">TOKYO BAY · COASTAL RING</small></div><div class="mapTools"><button id="mapZoomOut" aria-label="Zoom out">−</button><button id="mapZoomIn" aria-label="Zoom in">+</button><button id="mapZoomReset">FIT WORLD</button><button id="mapCenterBtn">RESET</button><button id="mapRotBtn">NORTH UP</button><button id="mapFollowBtn" class="active">FOLLOW</button><button id="mapClose">CLOSE · TAB</button></div></div><div class="mapBody"><div class="mapCanvasWrap" id="mapCanvasWrap"><canvas id="worldMap" width="1600" height="1000"></canvas></div><aside class="mapSide"><div class="mapCard"><div class="mapCardRow"><strong>GPS NAVIGATION</strong><span class="poiTag" id="gpsStatusTag">IDLE</span></div><div id="gpsPanelText">Select any landmark or click a road on the map to route across all 18 real roads.</div><button id="mapGpsClearBtn" style="display:none;border:1px solid #ff6b7b66;background:#ff6b7b18;color:#ffb3bc;border-radius:7px;padding:5px 8px;font-size:9px;font-weight:800;cursor:pointer">CLEAR ROUTE</button></div><div class="mapCard" id="poiDetailCard" style="display:none"><div class="mapCardRow"><strong id="poiDetailName">POI</strong><span class="poiTag" id="poiDetailBadge">LANDMARK</span></div><div id="poiDetailInfo"></div><button id="poiRouteBtn" style="display:none;border:1px solid #65f4ed88;background:#65f4ed22;color:#a8fffb;border-radius:7px;padding:6px 8px;font-size:9px;font-weight:900;cursor:pointer">SET GPS ROUTE</button></div><div class="mapCard" style="flex:1;min-height:0"><div class="mapCardRow"><strong>LOCATIONS &amp; SHOPS</strong><span class="poiTag" id="poiDiscCount">0 / 0</span></div><div class="poiFilterRow"><button class="poiFilterBtn active" id="poiFilterAll" type="button">ALL</button><button class="poiFilterBtn" id="poiFilterShops" type="button">SHOPS</button><button class="poiFilterBtn" id="poiFilterLandmarks" type="button">POIs</button></div><div class="poiList" id="poiList"></div><div class="mapTip">Drag to pan · Scroll to zoom at cursor · Click road or shop to navigate · ESC/TAB closes</div></div></aside></div><div class="mapLegend"><span>Expressway (41.4 m)</span><span class="mountain">Hakone pass</span><span class="kyoto">Kyoto road</span><span style="color:#6dd6c5">Osaka coast</span><span style="color:#c2a7ee">Forest road</span><span style="color:#ffd166">Shops &amp; garages</span><span style="color:#65f4ed">GPS route</span><span class="player">Your car</span></div></section></div>
+<div id="gpsHud"><span class="gpsArrow" id="gpsArrow">↑</span><div><div id="gpsText">CALCULATING…</div><span class="gpsMeta" id="gpsMeta"></span></div><button id="gpsHudClear" type="button">✕</button></div>
+<div id="gpsToast"></div>
+<button id="shopPrompt" type="button"><span class="spKey">E</span><div><div id="shopPromptTitle">PRESS E TO ENTER</div><span class="spSub" id="shopPromptSub">TAP OR PRESS E</span></div></button>
+<div id="shopOverlay" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><section class="shopPanel"><div class="shopHead"><div class="shopBrand"><div class="shopIcon" id="shopIcon">🏪</div><div><small id="shopDistrict">DISTRICT</small><strong id="shopTitle">SHOP NAME</strong><em id="shopSub">JP SUBTITLE</em></div></div><div class="shopHeadRight"><div class="shopBal" id="shopBalance">¥ 125,000</div><button class="shopClose" id="shopCloseBtn" type="button">CLOSE · ESC</button></div></div><div class="shopStatusBar" id="shopStatusBar"></div><div class="shopBody" id="shopBody"></div><div class="shopConfirmBar"><div class="shopMsg" id="shopMsg">Select an option above.</div><div id="shopActionSlot" style="display:flex;gap:8px;align-items:center"></div></div></section></div>
+<div class="minimapWrap" id="miniMapButton" role="button" tabindex="0" aria-label="Open full world map"><div class="miniHead"><div class="miniTitle" id="miniTitle">RADAR · 1:1</div><div class="miniBtns"><button class="miniBtn active" id="miniRotBtn" type="button" title="Toggle North/Heading Up">H-UP</button><button class="miniBtn" id="miniZoomBtn" type="button" title="Cycle Radar Zoom">1×</button></div></div><canvas id="miniMap" width="260" height="220"></canvas></div>
 
 <div class="garage" id="garage">
   <div class="panel">
@@ -1176,6 +1282,7 @@ const nightBuildingMats = buildingTexSets.map(set => new THREE.MeshStandardMater
 const ROAD_LEN = 8200;
 const ROAD_CENTER_Z = -4060;
 const WORLD_END_Z = -8120;
+const mapLandmarks = [], mapMountains = [], mapWindTurbines = [];
 const HIGHWAY_HALF = 20.7;      // drivable half width; the guardrail stands exactly here
 const SHOULDER = 1.2;           // gravel verge between scenic asphalt and its guardrail
 const CAR_RADIUS = 0.95;
@@ -1211,6 +1318,63 @@ function addSeg(a,b,half,name){
 for(let z=40;z>WORLD_END_Z;z-=40)addSeg(new THREE.Vector3(0,0,z),new THREE.Vector3(0,0,Math.max(WORLD_END_Z,z-40)),HIGHWAY_HALF,'JAPAN EXPRESSWAY');
 for(const road of driveRoads)for(let i=0;i<road.samples.length-1;i++)addSeg(road.samples[i],road.samples[i+1],road.half,road.name);
 for(const t of turnarounds)addSeg(t.p,t.p,t.half,t.name);
+
+// =========================================================================
+// AUTOMOTIVE CITY: 16 VERIFIED FLAT, DRY SHOP SITES (6 DISTRICTS, 10 TYPES)
+// Registered before guardrails/buildings/trees so driveways open cleanly.
+// =========================================================================
+const SHOP_TYPES = {
+  dealership:  { label:'DEALERSHIP',    icon:'🚗', color:'#65f4ed', accent:0x4de8e0, jp:'自動車販売' },
+  bikes:       { label:'BIKE SHOWROOM', icon:'🏍', color:'#ff5a6e', accent:0xff4960, jp:'二輪専門店' },
+  tuning:      { label:'TUNING GARAGE', icon:'⚡', color:'#ffd166', accent:0xffb830, jp:'チューニング' },
+  paint:       { label:'PAINT & WRAP',  icon:'🎨', color:'#c792ff', accent:0xb978ff, jp:'塗装・ラップ' },
+  wheels:      { label:'WHEEL STUDIO',  icon:'🛞', color:'#72f2c8', accent:0x52e0b4, jp:'ホイール専門' },
+  engine:      { label:'ENGINE SHOP',   icon:'🔧', color:'#ff7f50', accent:0xff6432, jp:'エンジン工房' },
+  repair:      { label:'REPAIR GARAGE', icon:'🛠', color:'#5ebeff', accent:0x3ea8ff, jp:'整備・修理' },
+  fuel:        { label:'FUEL STATION',  icon:'⛽', color:'#ff9e3d', accent:0xff8b1f, jp:'給油所' },
+  wash:        { label:'CAR WASH',      icon:'💧', color:'#58d8ff', accent:0x38cbff, jp:'洗車場' },
+  marketplace: { label:'MARKETPLACE',   icon:'🏷', color:'#d8ff69', accent:0xbff040, jp:'中古車市場' }
+};
+const SHOP_SITES = [
+  // City Centre Shopping District
+  { id:'fuel-city',            type:'fuel',        name:'Tokyo Fuel Express',      district:'CITY CENTRE',          side:-1, z:-100,  jp:'東京給油所' },
+  { id:'dealership-tokyo',     type:'dealership',  name:'Tokyo Auto Dealership',   district:'CITY CENTRE',          side: 1, z:-180,  jp:'東京ディーラー' },
+  { id:'paint-shibuya',        type:'paint',       name:'Shibuya Paint & Wrap',    district:'CITY CENTRE',          side:-1, z:-260,  jp:'渋谷ペイント' },
+  { id:'wheels-ginza',         type:'wheels',      name:'Ginza Wheel Studio',      district:'CITY CENTRE',          side: 1, z:-340,  jp:'銀座ホイール' },
+  { id:'wash-metro',           type:'wash',        name:'Metro Car Wash',          district:'CITY CENTRE',          side: 1, z:-500,  jp:'メトロ洗車' },
+  // Suburban Dealership District
+  { id:'bikes-yokohama',       type:'bikes',       name:'Yokohama Bike Showroom',  district:'SUBURBAN DISTRICT',    side: 1, z:-620,  jp:'横浜バイク館' },
+  { id:'marketplace-yokohama', type:'marketplace', name:'Yokohama Marketplace',    district:'SUBURBAN DISTRICT',    side:-1, z:-1680, jp:'横浜オート市場' },
+  // Highway Fuel & Service Stations
+  { id:'fuel-exp-mid',         type:'fuel',        name:'Expressway PA Fuel',      district:'HIGHWAY SERVICE',      side:-1, z:-2200, jp:'高速PA給油所' },
+  { id:'wash-exp-mid',         type:'wash',        name:'Skyline Car Wash',        district:'HIGHWAY SERVICE',      side:-1, z:-4040, jp:'スカイライン洗車' },
+  { id:'fuel-north',           type:'fuel',        name:'Northern Expressway Fuel',district:'HIGHWAY SERVICE',      side:-1, z:-6650, jp:'北部高速給油' },
+  // Mountain-Road Service Stops
+  { id:'repair-hakone',        type:'repair',      name:'Hakone Service & Repair', district:'MOUNTAIN SERVICE',     side:-1, z:-3050, jp:'箱根整備工場' },
+  { id:'fuel-fuji',            type:'fuel',        name:'Fuji Skyline Fuel',       district:'MOUNTAIN SERVICE',     side: 1, z:-4040, jp:'富士スカイ給油' },
+  // Industrial Tuning & Repair District
+  { id:'tuning-wangan',        type:'tuning',      name:'Wangan Tuning Garage',    district:'INDUSTRIAL DISTRICT',  side: 1, z:-4200, jp:'湾岸チューニング' },
+  { id:'engine-apex',          type:'engine',      name:'Apex Engine Workshop',    district:'INDUSTRIAL DISTRICT',  side:-1, z:-4350, jp:'エイペックス工房' },
+  { id:'repair-takumi',        type:'repair',      name:'Takumi Repair Garage',    district:'INDUSTRIAL DISTRICT',  side: 1, z:-4500, jp:'匠ガレージ整備' },
+  // Coastal Vehicle Showroom
+  { id:'dealership-osaka',     type:'dealership',  name:'Osaka Bay Showroom',      district:'COASTAL SHOWROOM',     side: 1, z:-5150, jp:'大阪湾ショールーム' }
+];
+for (const s of SHOP_SITES) {
+  s.padX = s.side * 29.5;
+  s.bldgX = s.side * 46;
+  s.padHalfZ = 14.5;
+  // Drivable throat opening the expressway guardrail + flat parking apron
+  addSeg(new THREE.Vector3(s.side * 21.5, 0, s.z - 9), new THREE.Vector3(s.side * 21.5, 0, s.z + 9), 5.5, s.name);
+  addSeg(new THREE.Vector3(s.padX, 0, s.z - 10), new THREE.Vector3(s.padX, 0, s.z + 10), 9.5, s.name);
+}
+function isInShopZone(x, z, pad = 6) {
+  for (let i = 0; i < SHOP_SITES.length; i++) {
+    const s = SHOP_SITES[i];
+    if (Math.sign(x) !== s.side) continue;
+    if (Math.abs(x) >= 19 - pad && Math.abs(x) <= 60 + pad && Math.abs(z - s.z) <= 22 + pad) return true;
+  }
+  return false;
+}
 function segDistance(s,x,z){
   const t=s.len2?Math.min(1,Math.max(0,((x-s.a.x)*s.dx+(z-s.a.z)*s.dz)/s.len2)):0;
   return {t,d:Math.hypot(x-s.a.x-s.dx*t,z-s.a.z-s.dz*t)};
@@ -1898,6 +2062,8 @@ const lighthouseLampMat=new THREE.MeshStandardMaterial({color:0xfff3c0,emissive:
   cylinder(scene,2.4,2.4,.35,wallCapMat,lx,14.1,lz,16);
   cylinder(scene,1.3,1.3,2,lighthouseLampMat,lx,15.2,lz,12);
   cylinder(scene,0,2.1,2.2,red,lx,17.2,lz,16);
+  mapLandmarks.push({ id: 'harbour-pier', kind: 'scenic', name: 'Harbour Pier', x: lx + 31, z: lz, info: 'Coastal breakwater pier extending west from Osaka shoreline into the bay.', discoverDist: 110, color: '#6dd6c5', snapRoadX: -80, snapRoadZ: -5300 });
+  mapLandmarks.push({ id: 'osaka-lighthouse', kind: 'landmark', name: 'Osaka Lighthouse', x: lx, z: lz, info: 'Red-and-cream bay beacon guiding coastal shipping off Osaka Loop.', discoverDist: 135, color: '#ff8a6b', snapRoadX: -80, snapRoadZ: -5300 });
 }
 
 // ---------------- BUILDINGS, SIGNS, PORT ----------------
@@ -2050,7 +2216,7 @@ for(const side of [-1,1])for(let i=0;i<42;i++){
  const bh=i<22?24+((i*17)%76):16+((i*11)%38);
  const d=14+((i*5)%13),baseX=side*(37+w/2),radius=Math.hypot(w/2,d/2)+1.5;
  const x=placeClearOfRoads(baseX,z,radius,side,12,16);
- if(x===null)continue;
+ if(x===null||isInShopZone(x,z,Math.max(w,d)*0.55+4))continue;
  createBuilding(x,z,w,bh,d,i+(side>0?3:0));
  addObstacle(x,z,w+1,d+1);
 }
@@ -2321,6 +2487,7 @@ function createMountain(x,z,radius,height,s){
   const m=new THREE.Mesh(mountainGeos[height>140?2:s%2],mountainMat);
   m.position.set(x,base,z);m.scale.set(radius*1.25,top-base,radius*1.25);m.rotation.y=s*.37;
   addChunked(m,z+radius,z-radius);
+  mapMountains.push({ x, z, radius, height, snowy: height > 140 });
 }
 function placeMountainAwayFromRoads(x,z,radius,height,s,dirX=0,dirZ=0){
   const safeRadius=radius*1.7,push=Math.max(28,radius*.9);
@@ -2354,10 +2521,12 @@ function addTorii(road,at) {
   box(g,w*2+1.2,.46,.72,vermilion,0,6.9,0,false);
   box(g,.85,1.0,.82,buildingTrimMat,0,7.48,0,false); // central gakuzuka tablet
   g.position.set(f.p.x,f.p.y,f.p.z);g.rotation.y=yaw;scene.add(g);
+  mapLandmarks.push({ id: 'torii-' + road.name.toLowerCase().replace(/[^a-z]+/g,'-') + '-' + Math.round(at*100), kind: 'torii', name: (road.name.includes('KYOTO') ? 'Kyoto Torii Gate ' + (at < 0.5 ? 'I' : 'II') : 'Hakone Summit Torii'), x: f.p.x, z: f.p.z, info: 'Vermilion shrine gate spanning ' + road.name + ' (elev. ' + Math.round(f.p.y) + ' m).', discoverDist: 55, color: '#ff6e59' });
 }
 addTorii(kyotoRoad,.35);addTorii(kyotoRoad,.62);addTorii(mountainRoad,.72);
 {
   const fr=frames(mountainRouteSamples);
+  let lookoutNum = 0;
   for(let i=1;i<8;i++){
     const f=fr[Math.floor(fr.length*i/8.2)],e=i%2?1:-1,o=mountainRoad.half+6,x=f.p.x+f.sx*e*o,z=f.p.z+f.sz*e*o;
     if(!isRoadClearOf(x,z,4,0))continue;
@@ -2366,6 +2535,8 @@ addTorii(kyotoRoad,.35);addTorii(kyotoRoad,.62);addTorii(mountainRoad,.72);
     box(g,7.2,.26,9.2,wallCapMat,0,.1,0,false);
     for(let p=-4;p<=4;p+=2)box(g,.16,1,.16,railMat,e*3.3,.5,p,false);box(g,.16,.14,8.4,railMat,e*3.3,1,0,false);
     g.position.set(x,top,z);g.rotation.y=Math.atan2(f.tx,f.tz);scene.add(g);
+    lookoutNum++;
+    mapLandmarks.push({ id: 'hakone-lookout-' + lookoutNum, kind: 'lookout', name: 'Hakone Lookout ' + lookoutNum, x, z, info: 'Elevated cliffside viewing platform along Hakone Mountain Pass (elev. ' + Math.round(top) + ' m).', discoverDist: 60, color: '#ffd166', snapX: f.p.x, snapZ: f.p.z });
   }
 }
 
@@ -2553,12 +2724,14 @@ let selected = 0;
   }
   // Mt. Fuji. The original placement call found no clear spot, so it never appeared.
   createMountain(850,-4560,270,430,63);
+  mapLandmarks.push({ id: 'mt-fuji', kind: 'view', name: 'Mt. Fuji', x: 850, z: -4560, info: 'Iconic 430 m snow-capped peak rising beside the Momiji Highland Road (also viewable from Skyline Route).', discoverDist: 650, color: '#f5f0df', snapX: 1455, snapZ: -4575 });
   // Great torii standing in Lake Biwa.
   {
     const g=new THREE.Group();
     for(const s of [-9,9])cylinder(g,.9,1.15,22,vermilion,s,6,0,12);
     box(g,28,1.5,2.2,vermilion,0,17.2,0,false);box(g,29.5,.6,3,buildingRoofMat,0,18.2,0,false);box(g,21,1,1.4,vermilion,0,14,0,false);
     g.position.set(-800,SEA_Y-1,-2900);g.rotation.y=Math.PI/2;addChunked(g,-2880,-2920,-820,-780);
+    mapLandmarks.push({ id: 'biwa-great-torii', kind: 'torii', name: 'Lake Biwa Great Torii', x: -800, z: -2900, info: '22 m vermilion shrine gate standing directly in Lake Biwa, visible from Biwa East Shore.', discoverDist: 240, color: '#ff6e59', snapRoadX: -590, snapRoadZ: -2900 });
   }
   // Wind farm on the north-west moor.
   for(const [x,z] of [[-1500,-6750],[-1560,-7050],[-1520,-7350],[-900,-7500],[-850,-7050],[-1480,-6450],[-420,-7750],[-420,-7350]]){
@@ -2567,6 +2740,7 @@ let selected = 0;
     cylinder(g,.7,1.4,46,signWhite,0,23,0,10);box(g,2,2,3.6,signWhite,0,46,.6,false);
     for(let i=0;i<3;i++){const arm=new THREE.Group();box(arm,.9,19,.22,signWhite,0,9.5,0,false);arm.position.set(0,46,2.5);arm.rotation.z=i*Math.PI*2/3+x*.01;g.add(arm);}
     g.position.set(x,y-.5,z);addChunked(g,z+20,z-20,x-20,x+20);
+    mapWindTurbines.push({ x, z });
   }
   // Boulders along the mountain roads.
   {
@@ -3905,6 +4079,7 @@ function setTimeMode(nextMode) {
   }
   syncWeatherAtmosphere();
   syncCarAtmosphere(car);
+  if (typeof syncShopAtmosphere === 'function') syncShopAtmosphere();
 }
 function toggleAtmosphere() {
   setTimeMode(timeMode === 'day' ? 'sunset' : (timeMode === 'sunset' ? 'night' : 'day'));
@@ -3916,10 +4091,14 @@ let speed = 0, lateralVelocity = 0, heading = 0, camMode = 0, started = false, d
 let totalDriftScore = 0, currentDriftCombo = 0;
 const keys = new Set();
 let steer = 0, yawRate = 0;
-const maxSpeed = () => cars[selected].top / 3.6;
+const maxSpeed = () => {
+  if (typeof getActiveVehicleSpec === 'function') return getActiveVehicleSpec().top / 3.6;
+  return cars[selected].top / 3.6;
+};
 
 function chooseCar(i) {
   selected = i;
+  if (typeof activeBikeIdx !== 'undefined') activeBikeIdx = -1;
   document.querySelectorAll('.carpick').forEach((el, j) => el.classList.toggle('selected', j === i));
   $('vehicleName').textContent = cars[i].name;
 }
@@ -3932,20 +4111,34 @@ cars.forEach((c, i) => {
   $('cars').appendChild(el);
 });
 
-function rebuildCar() {
+function rebuildCar(keepPos = false) {
+  const ox = car ? car.position.x : 2.1, oz = car ? car.position.z : 12, oy = car ? car.position.y : 0.04, oh = heading;
   scene.remove(car);
-  car = createCar(cars[selected], true);
+  if (typeof activeBikeIdx !== 'undefined' && activeBikeIdx >= 0 && typeof createBikeMesh === 'function') {
+    car = createBikeMesh(BIKES[activeBikeIdx], true);
+  } else {
+    car = createCar(cars[selected], true);
+  }
+  if (typeof applyVehicleCustom === 'function') applyVehicleCustom(car);
   scene.add(car);
-  car.position.set(2.1, 0.04, 12);
-  updatePlayerShadow(2.1, 0, 12, 0, car.userData.bodyW, car.userData.bodyL);
-  heading = 0;
-  speed = 0;
-  lateralVelocity = 0;
-  yawRate = 0;
-  distanceMeters = 0;
-  totalDriftScore = 0;
-  currentDriftCombo = 0;
-  $('driftScore').textContent = '0 PTS';
+  if (keepPos) {
+    car.position.set(ox, oy, oz);
+    car.rotation.y = oh;
+    updatePlayerShadow(ox, Math.max(0, oy - 0.04), oz, oh, car.userData.bodyW, car.userData.bodyL);
+    speed = 0; lateralVelocity = 0; yawRate = 0;
+  } else {
+    car.position.set(2.1, 0.04, 12);
+    updatePlayerShadow(2.1, 0, 12, 0, car.userData.bodyW, car.userData.bodyL);
+    heading = 0;
+    speed = 0;
+    lateralVelocity = 0;
+    yawRate = 0;
+    distanceMeters = 0;
+    totalDriftScore = 0;
+    currentDriftCombo = 0;
+    $('driftScore').textContent = '0 PTS';
+  }
+  if (typeof getActiveVehicleName === 'function') $('vehicleName').textContent = getActiveVehicleName();
 }
 
 $('start').onclick=()=>{
@@ -3977,93 +4170,745 @@ function changeCamera() {
 }
 const ROAD_LABELS={'TOKYO BAY BRIDGE ROUTE':'TOKYO · BAY BRIDGE','BIWA EAST SHORE':'LAKE BIWA · EAST SHORE','BIWA WEST SHORE':'LAKE BIWA · WEST SHORE','BIWA EXPRESS LINK':'LAKE BIWA · LINK ROAD','WESTERN SKYWAY':'WESTERN SKYWAY · OSAKA BAY','NORTHWEST COAST LOOP':'WEST COAST · WIND MOOR','NORTHWEST LINK':'WEST COAST · CAUSEWAY','SATOYAMA VALLEY ROAD':'SATOYAMA · RICE VALLEY','JAPAN ALPS ROAD':'JAPAN ALPS · SNOW PEAKS','HAKONE SKYLINE':'HAKONE · SKYLINE','MOMIJI HIGHLAND ROAD':'MOMIJI HIGHLANDS · MT. FUJI','HIGHLAND EXPRESS LINK':'HIGHLANDS · LINK ROAD','SNOW COUNTRY LOOP':'SNOW COUNTRY · NORTH EAST'};
 function regionName(x, z) {
-  const surface=getRoadSurface(x,z);
-  if(surface&&ROAD_LABELS[surface.name])return ROAD_LABELS[surface.name];
-  if(x<CORE_W)return z>-1900?'TOKYO BAY · WESTERN WATERS':(z>-4400?'LAKE BIWA · COUNTRYSIDE':(z>-6300?'OSAKA BAY · OPEN WATER':'WEST COAST · WIND MOOR'));
-  if(x>CORE_E)return z>-1900?'SATOYAMA · RICE VALLEY':(z>-4200?'JAPAN ALPS · SNOW PEAKS':(z>-6400?'MOMIJI HIGHLANDS':'SNOW COUNTRY · NORTH EAST'));
-  if (x < -22 && z < -360 && z > -1500) return 'KYOTO · SHRINE & OLD TOWN';
-  if (z > -820) return 'TOKYO · CITY RING';
-  if (z > -1500) return 'YOKOHAMA · WATERFRONT';
-  if (x > 22 && z > -3700) return 'HAKONE · MOUNTAIN PASS';
-  if(z<=-7200)return 'NORTHERN FOREST · CIRCUIT';
-  if(z<=-4700)return 'OSAKA · COASTAL LOOP';
-  if(z<=-3400)return 'MT. FUJI · SKYLINE ROUTE';
+  const surface = getRoadSurface(x, z);
+  if (surface && ROAD_LABELS[surface.name]) return ROAD_LABELS[surface.name];
+  // Outer expansion regions (outside original -460..472 corridor)
+  if (x < CORE_W) return z > -1900 ? 'TOKYO BAY · WESTERN WATERS' : (z > -4400 ? 'LAKE BIWA · COUNTRYSIDE' : (z > -6300 ? 'OSAKA BAY · OPEN WATER' : 'WEST COAST · WIND MOOR'));
+  if (x > CORE_E) return z > -1900 ? 'SATOYAMA · RICE VALLEY' : (z > -4200 ? 'JAPAN ALPS · SNOW PEAKS' : (z > -6400 ? 'MOMIJI HIGHLANDS · MT. FUJI' : 'SNOW COUNTRY · NORTH EAST'));
+  // Specific original scenic road corridors win before expressway latitude bands
+  if (x < -HIGHWAY_HALF && z <= -400 && z >= -1530) return 'KYOTO · SHRINE & OLD TOWN';
+  if (x > HIGHWAY_HALF && z <= -780 && z >= -3640) return 'HAKONE · MOUNTAIN PASS';
+  if (x < -HIGHWAY_HALF && z <= -4620 && z >= -5890) return 'OSAKA · COASTAL LOOP';
+  if (x > HIGHWAY_HALF && z <= -5940 && z >= -7700) return 'NORTHERN FOREST · CIRCUIT';
+  // Core expressway latitude bands
+  if (z > -640) return 'TOKYO · CITY RING';
+  if (z > -1550) return 'YOKOHAMA · WATERFRONT';
+  if (z > -3400) return 'HAKONE · APPROACH HIGHWAY';
+  if (z > -4450) return 'MT. FUJI · SKYLINE ROUTE';
+  if (z > -5950) return 'OSAKA · BAYSIDE HIGHWAY';
+  if (z <= -7200) return 'NORTHERN FOREST · CIRCUIT';
   return 'JAPAN · OPEN HIGHWAY';
 }
-let mapOpen = false;
-let mapZoom=1,mapLastDraw=0,miniMapLastDraw=0;
-const MAP_CELL=8;
-let mapBase=null;
-function buildMapBase(){
-  const c=document.createElement('canvas');c.width=Math.ceil((EAST_X-WEST_X)/MAP_CELL);c.height=Math.ceil((NORTH_Z-SOUTH_Z)/MAP_CELL);
-  const ctx=c.getContext('2d'),img=ctx.createImageData(c.width,c.height);
-  for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){
-    const x=WEST_X+(i+.5)*MAP_CELL,z=NORTH_Z-(j+.5)*MAP_CELL,h=groundAt(x,z),shade=Math.max(-22,Math.min(22,(h-groundAt(x+MAP_CELL*2,z+MAP_CELL*2))*1.1));
-    let rgb=h<-1.1?[33,86,108]:h>145||(x>CORE_E&&snowAmount(x,z)>.5)?[206,216,222]:h>100?[126,124,118]:h>35?[56,88,62]:[82,112,72];
-    if(h>=-1.1)rgb=rgb.map(v=>v+shade);
-    const k=(j*c.width+i)*4;img.data[k]=rgb[0];img.data[k+1]=rgb[1];img.data[k+2]=rgb[2];img.data[k+3]=255;
+
+// =========================================================================
+// STAGE 9: TRUE-SCALE 1:1 WORLD MAP, CACHED TERRAIN, 18-ROAD GPS & POIs
+// =========================================================================
+const MAP_WORLD = { xMin: WEST_X, xMax: EAST_X, zMin: SOUTH_Z, zMax: NORTH_Z, w: EAST_X - WEST_X, h: NORTH_Z - SOUTH_Z };
+
+const mapPOIs = [];
+const pushPOI = p => mapPOIs.push({ discoverDist: 75, ...p });
+pushPOI({ id: 'tokyo-bay', kind: 'city', name: 'Tokyo Bay Gate', x: 0, z: -170, info: 'Downtown Tokyo Bay skyscrapers and southern expressway starting zone.', color: '#f4e6c3' });
+pushPOI({ id: 'yokohama-wf', kind: 'city', name: 'Yokohama Waterfront', x: 0, z: -690, info: 'Port cranes, bay shoreline and expressway entrance toward Hakone.', color: '#f4e6c3' });
+{
+  const kp = kyotoRouteSamples[Math.floor(kyotoRouteSamples.length * 0.5)];
+  pushPOI({ id: 'kyoto-old-town', kind: 'city', name: 'Kyoto Old Town', x: kp.x, z: kp.z, info: 'Historic western shrine loop with vermilion torii gates & gentle hills.', color: '#ffc3ad' });
+  const op = osakaRouteSamples[Math.floor(osakaRouteSamples.length * 0.5)];
+  pushPOI({ id: 'osaka-coast', kind: 'city', name: 'Osaka Coastal Loop', x: op.x, z: op.z, info: 'Seaside curved loop overlooking Osaka bay, seawall tetrapods and lighthouse.', color: '#93e8db' });
+  const fp = forestRouteSamples[Math.floor(forestRouteSamples.length * 0.55)];
+  pushPOI({ id: 'forest-view', kind: 'scenic', name: 'Northern Forest', x: fp.x, z: fp.z, info: 'Deep northern cedar and maple valley climbing past 10 m elevation.', color: '#d2c1f5' });
+  const mp = mountainRouteSamples[Math.floor(mountainRouteSamples.length * 0.52)];
+  pushPOI({ id: 'hakone-summit', kind: 'scenic', name: 'Hakone Switchbacks', x: mp.x, z: mp.z, info: 'High-elevation mountain climb up to 121 m overlooking the expressway.', color: '#ffe0a1' });
+}
+pushPOI({ id: 'skyline-view', kind: 'view', name: 'Fuji Skyline Overlook', x: 0, z: -3880, info: 'Central expressway viewpoint looking east toward the 430 m Mt. Fuji peak at (850, -4560).', color: '#f5f0df', discoverDist: 100 });
+pushPOI({ id: 'bay-bridge', kind: 'landmark', name: 'Tokyo Bay Bridge', x: -1180, z: -1200, info: 'Long cable-stayed sea crossing carrying the Western Skyway corridor across Tokyo Bay.', color: '#cfd8d2', discoverDist: 150 });
+pushPOI({ id: 'lake-biwa', kind: 'scenic', name: 'Lake Biwa', x: LAKE.x, z: LAKE.z, info: 'Large western freshwater lake circled by Biwa East & West Shore roads with its Great Torii gate.', color: '#68d2e8', discoverDist: 380, snapRoadX: -590, snapRoadZ: -2900 });
+pushPOI({ id: 'western-skyway', kind: 'scenic', name: 'Western Skyway', x: -1180, z: -5200, info: 'Elevated coastal bridge highway spanning the open western bay.', color: '#cfd8d2', discoverDist: 160 });
+pushPOI({ id: 'wind-moor', kind: 'scenic', name: 'Wind Moor Farm', x: -1100, z: -7350, info: 'North-west coastal moor featuring ' + mapWindTurbines.length + ' wind turbines along Northwest Coast Loop.', color: '#b9e3ff', discoverDist: 220, snapRoadX: -1280, snapRoadZ: -7450 });
+pushPOI({ id: 'satoyama', kind: 'city', name: 'Satoyama Valley', x: 900, z: -900, info: 'Eastern rice-paddy valley, bamboo groves and rural villages along Satoyama Valley Road.', color: '#c4e0a0', discoverDist: 160 });
+pushPOI({ id: 'japan-alps', kind: 'view', name: 'Japan Alps Pass', x: 1460, z: -3050, info: 'High-altitude alpine ridge bordered by 200+ m snow peaks along Japan Alps Road.', color: '#e6f0f5', discoverDist: 160 });
+pushPOI({ id: 'snow-country', kind: 'city', name: 'Snow Country', x: 1100, z: -7100, info: 'North-eastern snow-covered circuit looping beneath towering alpine ranges.', color: '#d8e8f8', discoverDist: 200, snapRoadX: 1440, snapRoadZ: -6900 });
+for (const lm of mapLandmarks) pushPOI(lm);
+for (const t of turnarounds) {
+  const isMtn = t.name.includes('HAKONE');
+  pushPOI({
+    id: isMtn ? 'hakone-turnaround' : 'forest-turnaround',
+    kind: 'turnaround',
+    name: isMtn ? 'Hakone Turnaround' : 'Forest Turnaround',
+    x: t.p.x, z: t.p.z,
+    info: '18 m-radius paved turnaround circle at the summit of ' + t.name + ' (elev. ' + Math.round(t.p.y) + ' m).',
+    color: isMtn ? '#edb86e' : '#c2a7ee',
+    discoverDist: 45
+  });
+}
+const JUNCTIONS = [
+  { id: 'j-kyoto-s', name: 'Kyoto South Junction', x: 0, z: kyotoRouteSamples[0].z, road: 'KYOTO SHRINE ROAD' },
+  { id: 'j-hakone',  name: 'Hakone Pass Entry',    x: 0, z: mountainRouteSamples[0].z, road: 'HAKONE MOUNTAIN PASS' },
+  { id: 'j-kyoto-n', name: 'Kyoto North Junction', x: 0, z: kyotoRouteSamples[kyotoRouteSamples.length - 1].z, road: 'KYOTO SHRINE ROAD' },
+  { id: 'j-osaka-s', name: 'Osaka South Junction', x: 0, z: osakaRouteSamples[0].z, road: 'OSAKA COASTAL LOOP' },
+  { id: 'j-osaka-n', name: 'Osaka North Junction', x: 0, z: osakaRouteSamples[osakaRouteSamples.length - 1].z, road: 'OSAKA COASTAL LOOP' },
+  { id: 'j-forest',  name: 'Forest Road Entry',    x: 0, z: forestRouteSamples[0].z, road: 'NORTHERN FOREST ROAD' },
+  { id: 'j-na', name: 'Biwa South Hub (NA)',   x: NA[0], z: NA[1], road: 'BIWA EAST / WEST SHORE' },
+  { id: 'j-nb', name: 'Biwa North Hub (NB)',   x: NB[0], z: NB[1], road: 'WESTERN SKYWAY / BIWA LINK' },
+  { id: 'j-nc', name: 'Northwest Hub (NC)',    x: NC[0], z: NC[1], road: 'NORTHWEST COAST LOOP' },
+  { id: 'j-ne', name: 'Alps South Hub (NE)',   x: NE[0], z: NE[1], road: 'SATOYAMA / JAPAN ALPS' },
+  { id: 'j-nf', name: 'Highland Hub (NF)',     x: NF[0], z: NF[1], road: 'HAKONE SKYLINE / MOMIJI' },
+  { id: 'j-ng', name: 'Snow Country Hub (NG)', x: NG[0], z: NG[1], road: 'SNOW COUNTRY LOOP' }
+];
+for (const j of JUNCTIONS) {
+  pushPOI({ id: j.id, kind: 'junction', name: j.name, x: j.x, z: j.z, info: 'Real interchange connecting ' + j.road + '.', color: '#a6c4d8', discoverDist: 55 });
+}
+const SHOP_MAP_GLYPH = { dealership:'D', bikes:'B', tuning:'T', paint:'P', wheels:'W', engine:'E', repair:'R', fuel:'F', wash:'C', marketplace:'M' };
+for (const s of SHOP_SITES) {
+  const meta = SHOP_TYPES[s.type];
+  pushPOI({
+    id: 'shop-' + s.id,
+    kind: 'shop',
+    shopId: s.id,
+    shopType: s.type,
+    name: s.name,
+    x: s.padX,
+    z: s.z,
+    snapX: s.side * 12,
+    snapZ: s.z,
+    info: meta.label + ' (' + s.district + ') · ' + s.jp + '. Pull into the lit bay and press E.',
+    color: meta.color,
+    discoverDist: 60
+  });
+}
+
+const discoveredPOIs = new Set();
+try {
+  const savedEx = JSON.parse(localStorage.getItem('vdrive-explore') || 'null');
+  if (savedEx && Array.isArray(savedEx.found)) savedEx.found.forEach(id => discoveredPOIs.add(id));
+} catch (e) {}
+function saveExplore() {
+  try { localStorage.setItem('vdrive-explore', JSON.stringify({ found: [...discoveredPOIs] })); } catch (e) {}
+}
+
+// True 1:1 world <-> screen projection (uniform pxPerM on BOTH axes, zero distortion)
+function worldToScreen(wx, wz, view) {
+  const dx = (wx - view.cx) * view.pxPerM;
+  const dz = (wz - view.cz) * view.pxPerM; // -Z is North (screen UP when rot = 0)
+  const cos = Math.cos(view.rot), sin = Math.sin(view.rot);
+  return { x: view.w * 0.5 + dx * cos - dz * sin, y: view.h * 0.5 + dx * sin + dz * cos };
+}
+function screenToWorld(sx, sy, view) {
+  const rx = sx - view.w * 0.5, ry = sy - view.h * 0.5;
+  const cos = Math.cos(view.rot), sin = Math.sin(view.rot);
+  const inv = 1 / view.pxPerM;
+  return { x: view.cx + (rx * cos + ry * sin) * inv, z: view.cz + (-rx * sin + ry * cos) * inv };
+}
+
+// Cached offscreen terrain, ocean, Lake Biwa & mountain base layer (16 m/px uniform square grid)
+let mapBase = null, mapBaseStats = { baseLayerMs: 0, miniDrawMs: 0, fullDrawMs: 0 };
+function buildMapBaseLayer() {
+  if (mapBase) return mapBase;
+  const t0 = performance.now();
+  const cell = 16;
+  const bw = Math.ceil(MAP_WORLD.w / cell);
+  const bh = Math.ceil(MAP_WORLD.h / cell);
+  const cv = document.createElement('canvas');
+  cv.width = bw; cv.height = bh;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(bw, bh);
+  const d = img.data;
+  const hBuf = new Float32Array(bw * bh);
+  // North is -Z (zMin = -8304 at py = 0); South is +Z (zMax = +96 at py = bh - 1)
+  for (let py = 0; py < bh; py++) {
+    const z = MAP_WORLD.zMin + (py / (bh - 1)) * MAP_WORLD.h;
+    const row = py * bw;
+    for (let px = 0; px < bw; px++) {
+      const x = MAP_WORLD.xMin + (px / (bw - 1)) * MAP_WORLD.w;
+      hBuf[row + px] = groundAt(x, z);
+    }
   }
-  ctx.putImageData(img,0,0);return c;
+  for (let py = 0; py < bh; py++) {
+    const z = MAP_WORLD.zMin + (py / (bh - 1)) * MAP_WORLD.h;
+    const row = py * bw;
+    const pyN = py > 0 ? row - bw : row;
+    const isForestZ = z < -5940, isUrbanZ = z > -1550;
+    for (let px = 0; px < bw; px++) {
+      const x = MAP_WORLD.xMin + (px / (bw - 1)) * MAP_WORLD.w;
+      const k = row + px, i = k * 4, h = hBuf[k];
+      if (h < -1.1) {
+        const depth = Math.min(1, (-1.1 - h) / 4.2);
+        d[i]     = Math.round(34 - depth * 18);
+        d[i + 1] = Math.round(92 - depth * 40);
+        d[i + 2] = Math.round(116 - depth * 36);
+        d[i + 3] = 255;
+        continue;
+      }
+      const gx = (px < bw - 1 ? hBuf[k + 1] : h) - h;
+      const gz = hBuf[pyN + px] - h;
+      const shade = Math.max(0.70, Math.min(1.24, 0.97 - gx * 0.025 + gz * 0.022));
+      let r, g, b;
+      if (h > 145 || (x > CORE_E && snowAmount(x, z) > 0.45)) { r = 212; g = 222; b = 230; }
+      else if (h > 85) { r = 126; g = 122; b = 114; }
+      else if (h > 28) { r = 68; g = 100; b = 70; }
+      else if (isUrbanZ && x > -180 && x < 180) { r = 64; g = 74; b = 82; }
+      else if (isForestZ && x > -100 && x < 300) { r = 42; g = 86; b = 64; }
+      else if (x > CORE_E && z > -1900) { r = 92; g = 116; b = 72; }
+      else { r = 66; g = 102; b = 68; }
+      const contour = (h > 10 && Math.abs((h % 25) - 12.5) > 11.4) ? 0.86 : 1.0;
+      d[i]     = Math.min(255, Math.max(0, Math.round(r * shade * contour)));
+      d[i + 1] = Math.min(255, Math.max(0, Math.round(g * shade * contour)));
+      d[i + 2] = Math.min(255, Math.max(0, Math.round(b * shade * contour)));
+      d[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  for (const m of mapMountains) {
+    const mx = ((m.x - MAP_WORLD.xMin) / MAP_WORLD.w) * bw;
+    const my = ((m.z - MAP_WORLD.zMin) / MAP_WORLD.h) * bh;
+    const mr = Math.max(2, (m.radius / MAP_WORLD.w) * bw);
+    const grd = ctx.createRadialGradient(mx, my, mr * 0.12, mx, my, mr);
+    if (m.snowy) { grd.addColorStop(0, 'rgba(242,247,252,0.88)'); grd.addColorStop(0.38, 'rgba(162,166,170,0.58)'); grd.addColorStop(1, 'rgba(72,92,76,0)'); }
+    else { grd.addColorStop(0, 'rgba(128,120,108,0.48)'); grd.addColorStop(1, 'rgba(56,80,62,0)'); }
+    ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+  }
+  mapBase = cv;
+  mapBaseStats.baseLayerMs = +(performance.now() - t0).toFixed(2);
+  window.__VDRIVE_MAP_STATS = mapBaseStats;
+  return cv;
 }
-function drawWorldMap(canvasId='worldMap'){
- const canvas=$(canvasId);if(!canvas)return;
- const mini=canvasId==='miniMap';
- // Match the backing store to the element so nothing is stretched.
- const dpr=Math.min(2,window.devicePixelRatio||1),cw=Math.round(canvas.clientWidth*dpr),ch=Math.round(canvas.clientHeight*dpr);
- if(cw>20&&ch>20&&(canvas.width!==cw||canvas.height!==ch)){canvas.width=cw;canvas.height=ch;}
- const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,u=w/(canvas.clientWidth||w);
- if(!mapBase)mapBase=buildMapBase();
- ctx.fillStyle='#10242d';ctx.fillRect(0,0,w,h);
- const worldW=EAST_X-WEST_X,worldH=NORTH_Z-SOUTH_Z,fit=Math.min(w/worldW,h/worldH)*.97;
- const scale=mini?w/1500:fit*mapZoom;
- let cx=(WEST_X+EAST_X)/2,cz=(NORTH_Z+SOUTH_Z)/2;
- if(mini){cx=car.position.x;cz=car.position.z;}
- else{
-  // When zoomed in, follow the car without leaving the world.
-  const hw=w/2/scale,hh=h/2/scale;
-  if(worldW>2*hw)cx=Math.max(WEST_X+hw,Math.min(EAST_X-hw,car.position.x));
-  if(worldH>2*hh)cz=Math.max(SOUTH_Z+hh,Math.min(NORTH_Z-hh,car.position.z));
- }
- const project=p=>({x:w/2+(p.x-cx)*scale,y:h/2-(p.z-cz)*scale});
- const o=project({x:WEST_X,z:NORTH_Z});
- ctx.imageSmoothingEnabled=true;ctx.drawImage(mapBase,o.x,o.y,worldW*scale,worldH*scale);
- const strokeRoute=(pts,color,width)=>{
-  ctx.beginPath();pts.forEach((p,i)=>{const q=project(p);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);});
-  ctx.strokeStyle=color;ctx.lineWidth=width*u;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
- };
- const zk=mini?1:Math.min(1.8,Math.sqrt(mapZoom));
- const highway=[{x:0,z:40},{x:0,z:WORLD_END_Z}];
- strokeRoute(highway,'#d8d4c2',5*zk);strokeRoute(highway,'#4e5961',3*zk);
- const joined=(pts,both)=>[{x:0,z:pts[0].z+25},...pts,...(both?[{x:0,z:pts[pts.length-1].z-25}]:[])];
- strokeRoute(joined(mountainRouteSamples,false),'#edb86e',3*zk);strokeRoute(joined(kyotoRouteSamples,true),'#df8276',3*zk);
- strokeRoute(joined(osakaRouteSamples,true),'#6dd6c5',3*zk);strokeRoute(joined(forestRouteSamples,false),'#c2a7ee',3*zk);
- for(const road of newRoads)strokeRoute(road.samples,road.tint,2.6*zk);
- if(!mini){
-  const places=[
-   {x:0,z:-170,n:'TOKYO'},{x:0,z:-690,n:'YOKOHAMA'},{x:-30,z:-980,n:'KYOTO'},{x:120,z:-1800,n:'HAKONE'},{x:-60,z:-5250,n:'OSAKA'},{x:60,z:-6900,n:'FOREST'},
-   {x:-1180,z:-1200,n:'BAY BRIDGE'},{x:-950,z:-2900,n:'LAKE BIWA'},{x:-1180,z:-5200,n:'WESTERN SKYWAY'},{x:-1000,z:-7300,n:'WIND MOOR'},
-   {x:900,z:-900,n:'SATOYAMA'},{x:1300,z:-2900,n:'JAPAN ALPS'},{x:850,z:-4560,n:'MT. FUJI'},{x:1100,z:-7100,n:'SNOW COUNTRY'}
-  ];
-  ctx.font='bold '+Math.round(11*u)+'px system-ui';ctx.textAlign='center';ctx.lineWidth=3*u;ctx.strokeStyle='#071319';
-  for(const p of places){const q=project(p);ctx.fillStyle='#f4efdd';ctx.beginPath();ctx.arc(q.x,q.y,3*u,0,Math.PI*2);ctx.fill();ctx.strokeText(p.n,q.x,q.y-7*u);ctx.fillText(p.n,q.x,q.y-7*u);}
- }
- const player=project(car.position),m=(mini?7:9)*u;ctx.save();ctx.translate(player.x,player.y);ctx.rotate(-heading);ctx.fillStyle='#d8ff69';ctx.strokeStyle='#071319';ctx.lineWidth=2*u;
- ctx.beginPath();ctx.moveTo(0,-m);ctx.lineTo(m*.75,m*.8);ctx.lineTo(0,m*.45);ctx.lineTo(-m*.75,m*.8);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
- if(!mini){
-  ctx.textAlign='left';ctx.fillStyle='rgba(240,247,239,.9)';ctx.font='bold '+Math.round(13*u)+'px system-ui';ctx.fillText('N ▲',w-48*u,24*u);
-  ctx.fillRect(20*u,h-22*u,1000*scale,3*u);ctx.fillText('1 KM',20*u,h-30*u);
-  $('mapLocation').textContent=regionName(car.position.x,car.position.z)+' · '+Math.round(Math.abs(car.position.z))+' M FROM NORTH GATE';
- }
+
+// =========================================================================
+// ROAD-GRAPH GPS NAVIGATION ENGINE (ALL 18 REAL ROADS)
+// =========================================================================
+const gpsNodes = [], gpsAdj = [];
+function addGpsNode(x, z, road) {
+  const idx = gpsNodes.length;
+  gpsNodes.push({ x, z, road });
+  gpsAdj.push([]);
+  return idx;
 }
-function toggleMap(){
- mapOpen=!mapOpen;$('mapOverlay').classList.toggle('open',mapOpen);$('mapBtn').classList.toggle('active',mapOpen);
- if(mapOpen){drawWorldMap('worldMap');mapLastDraw=performance.now();}
+function linkGpsNodes(a, b, road) {
+  if (a === b) return;
+  const cost = Math.hypot(gpsNodes[b].x - gpsNodes[a].x, gpsNodes[b].z - gpsNodes[a].z);
+  gpsAdj[a].push({ to: b, cost, road });
+  gpsAdj[b].push({ to: a, cost, road });
 }
-$('mapBtn').onclick=toggleMap;$('mapClose').onclick=toggleMap;
-$('miniMapButton').onclick=()=>{if(!mapOpen)toggleMap();};
-$('mapZoomIn').onclick=()=>{mapZoom=Math.min(6,mapZoom*1.35);drawWorldMap('worldMap');};
-$('mapZoomOut').onclick=()=>{mapZoom=Math.max(1,mapZoom/1.35);drawWorldMap('worldMap');};
-$('mapZoomReset').onclick=()=>{mapZoom=1;drawWorldMap('worldMap');};
+{
+  const spineZs = new Set([40, 8, WORLD_END_Z]);
+  for (let z = 0; z > WORLD_END_Z; z -= 80) spineZs.add(z);
+  for (const j of JUNCTIONS) if (Math.abs(j.x) < 2) spineZs.add(Math.round(j.z));
+  spineZs.add(-3965); spineZs.add(-6055); spineZs.add(-5610);
+  const sortedZ = [...spineZs].sort((a, b) => b - a);
+  let prev = -1;
+  for (const z of sortedZ) {
+    const id = addGpsNode(0, z, 'JAPAN EXPRESSWAY');
+    if (prev >= 0) linkGpsNodes(prev, id, 'JAPAN EXPRESSWAY');
+    prev = id;
+  }
+  const roadEndIds = [];
+  const addRoadToGraph = (road, stride) => {
+    const s = road.samples;
+    let firstId = -1, prevId = -1;
+    for (let i = 0; i < s.length; i++) {
+      if (i > 0 && i < s.length - 1 && i % stride !== 0) continue;
+      const id = addGpsNode(s[i].x, s[i].z, road.name);
+      if (firstId < 0) firstId = id;
+      if (prevId >= 0) linkGpsNodes(prevId, id, road.name);
+      prevId = id;
+    }
+    roadEndIds.push({ id: firstId, road: road.name });
+    roadEndIds.push({ id: prevId, road: road.name });
+  };
+  for (const road of driveRoads) addRoadToGraph(road, road.isNew ? 12 : 8);
+  for (const ep of roadEndIds) {
+    const p = gpsNodes[ep.id];
+    let best = -1, bd = 48;
+    for (let i = 0; i < gpsNodes.length; i++) {
+      if (i === ep.id || gpsNodes[i].road === ep.road) continue;
+      const d = Math.hypot(gpsNodes[i].x - p.x, gpsNodes[i].z - p.z);
+      if (d < bd) { bd = d; best = i; }
+    }
+    if (best >= 0) linkGpsNodes(ep.id, best, ep.road);
+  }
+  const hubs = [NA, NB, NC, NE, NF, NG, [mountainRoad.samples[mountainRoad.samples.length - 1].x, mountainRoad.samples[mountainRoad.samples.length - 1].z]];
+  for (const [hx, hz] of hubs) {
+    const close = [];
+    for (let i = 0; i < gpsNodes.length; i++) {
+      if (Math.hypot(gpsNodes[i].x - hx, gpsNodes[i].z - hz) < 42) close.push(i);
+    }
+    for (let i = 1; i < close.length; i++) linkGpsNodes(close[0], close[i], 'JUNCTION');
+  }
+}
+function nearestGpsNode(x, z) {
+  let best = 0, bd = Infinity;
+  for (let i = 0; i < gpsNodes.length; i++) {
+    const dx = gpsNodes[i].x - x, dz = gpsNodes[i].z - z, d2 = dx * dx + dz * dz;
+    if (d2 < bd) { bd = d2; best = i; }
+  }
+  return best;
+}
+function findGpsPath(fx, fz, tx, tz) {
+  const start = nearestGpsNode(fx, fz), goal = nearestGpsNode(tx, tz);
+  const n = gpsNodes.length;
+  const gScore = new Float32Array(n).fill(1e12);
+  const fScore = new Float32Array(n).fill(1e12);
+  const came = new Int32Array(n).fill(-1);
+  const cameRoad = new Array(n).fill('');
+  const closed = new Uint8Array(n);
+  const open = [start];
+  const hGoal = i => Math.hypot(gpsNodes[goal].x - gpsNodes[i].x, gpsNodes[goal].z - gpsNodes[i].z);
+  gScore[start] = 0; fScore[start] = hGoal(start);
+  while (open.length) {
+    let bestIdx = 0;
+    for (let i = 1; i < open.length; i++) if (fScore[open[i]] < fScore[open[bestIdx]]) bestIdx = i;
+    const cur = open.splice(bestIdx, 1)[0];
+    if (cur === goal) {
+      const pts = [];
+      let c = cur;
+      while (c !== -1) {
+        pts.push({ x: gpsNodes[c].x, z: gpsNodes[c].z, road: cameRoad[c] || gpsNodes[c].road });
+        c = came[c];
+      }
+      pts.reverse();
+      return pts;
+    }
+    if (closed[cur]) continue;
+    closed[cur] = 1;
+    for (const e of gpsAdj[cur]) {
+      if (closed[e.to]) continue;
+      const ng = gScore[cur] + e.cost;
+      if (ng < gScore[e.to]) {
+        came[e.to] = cur; cameRoad[e.to] = e.road;
+        gScore[e.to] = ng; fScore[e.to] = ng + hGoal(e.to);
+        open.push(e.to);
+      }
+    }
+  }
+  return [];
+}
+
+let gpsRoute = null, selectedPOI = null, toastTimer = 0;
+function showGpsToast(msg) {
+  const el = $('gpsToast'); if (!el) return;
+  el.textContent = msg; el.classList.add('show');
+  toastTimer = 3.2;
+}
+function setGpsDestination(tx, tz, destName, poiId = null) {
+  const poi = poiId ? mapPOIs.find(p => p.id === poiId) : null;
+  const rx = poi && poi.snapX !== undefined ? poi.snapX : (poi && poi.snapRoadX !== undefined ? poi.snapRoadX : tx);
+  const rz = poi && poi.snapZ !== undefined ? poi.snapZ : (poi && poi.snapRoadZ !== undefined ? poi.snapRoadZ : tz);
+  const dn = gpsNodes[nearestGpsNode(rx, rz)];
+  const pts = findGpsPath(car.position.x, car.position.z, dn.x, dn.z);
+  if (!pts.length) return null;
+  gpsRoute = { destName: destName || 'Waypoint', poiId, targetX: tx, targetZ: tz, roadX: dn.x, roadZ: dn.z, pts, distM: 0, etaSec: 0, nextTurn: 'FOLLOW ROUTE', arrow: '↑', arrived: false };
+  updateGpsNavigation(true);
+  if (mapOpen) drawWorldMap('worldMap');
+  drawWorldMap('miniMap');
+  return gpsRoute;
+}
+function clearGpsRoute() {
+  gpsRoute = null;
+  const hud = $('gpsHud'); if (hud) hud.classList.remove('show');
+  $('gpsStatusTag').textContent = 'IDLE';
+  $('gpsPanelText').textContent = 'Select any landmark or click a road on the map to route across all 18 real roads.';
+  $('mapGpsClearBtn').style.display = 'none';
+  if (mapOpen) drawWorldMap('worldMap');
+  drawWorldMap('miniMap');
+}
+function updateGpsNavigation(force = false) {
+  for (const p of mapPOIs) {
+    if (discoveredPOIs.has(p.id)) continue;
+    if (Math.hypot(car.position.x - p.x, car.position.z - p.z) < p.discoverDist) {
+      discoveredPOIs.add(p.id);
+      saveExplore();
+      if (typeof earnCredits === 'function') earnCredits(p.kind === 'shop' ? 500 : 2500);
+      showGpsToast('DISCOVERED · ' + p.name.toUpperCase() + (p.kind === 'shop' ? ' (+¥500)' : ' (+¥2,500)'));
+      renderPoiList();
+    }
+  }
+  if (!gpsRoute || !gpsRoute.pts.length) return;
+  const px = car.position.x, pz = car.position.z;
+  let bestI = 0, bestD = Infinity;
+  for (let i = 0; i < gpsRoute.pts.length; i++) {
+    const d = Math.hypot(gpsRoute.pts[i].x - px, gpsRoute.pts[i].z - pz);
+    if (d < bestD) { bestD = d; bestI = i; }
+  }
+  if (!force && bestD > 55) {
+    setGpsDestination(gpsRoute.targetX, gpsRoute.targetZ, gpsRoute.destName, gpsRoute.poiId);
+    showGpsToast('GPS RECALCULATING');
+    return;
+  }
+  if (bestI > 0) gpsRoute.pts.splice(0, bestI);
+  let total = Math.hypot(gpsRoute.pts[0].x - px, gpsRoute.pts[0].z - pz);
+  for (let i = 0; i < gpsRoute.pts.length - 1; i++) {
+    total += Math.hypot(gpsRoute.pts[i + 1].x - gpsRoute.pts[i].x, gpsRoute.pts[i + 1].z - gpsRoute.pts[i].z);
+  }
+  gpsRoute.distM = Math.round(total);
+  const avgSpd = Math.max(18, Math.min(48, Math.abs(speed) * 0.55 + 22));
+  gpsRoute.etaSec = Math.max(0, Math.round(total / avgSpd));
+  if (Math.hypot(gpsRoute.roadX - px, gpsRoute.roadZ - pz) < 28 || Math.hypot(gpsRoute.targetX - px, gpsRoute.targetZ - pz) < 28 || gpsRoute.distM < 22) {
+    showGpsToast('ARRIVED · ' + gpsRoute.destName.toUpperCase());
+    if (typeof SFX === 'object' && SFX.select) SFX.select();
+    clearGpsRoute();
+    return;
+  }
+  let turnMsg = 'CONTINUE TO ' + gpsRoute.destName.toUpperCase(), arrow = '↑';
+  let acc = Math.hypot(gpsRoute.pts[0].x - px, gpsRoute.pts[0].z - pz);
+  const curRoad = gpsRoute.pts[0].road;
+  for (let i = 1; i < gpsRoute.pts.length - 1; i++) {
+    const a = gpsRoute.pts[i - 1], b = gpsRoute.pts[i], c = gpsRoute.pts[i + 1];
+    acc += Math.hypot(b.x - a.x, b.z - a.z);
+    if (acc > 700) break;
+    const h1 = Math.atan2(-(b.x - a.x), -(b.z - a.z));
+    const h2 = Math.atan2(-(c.x - b.x), -(c.z - b.z));
+    let da = h2 - h1;
+    while (da > Math.PI) da -= Math.PI * 2;
+    while (da < -Math.PI) da += Math.PI * 2;
+    if ((c.road !== curRoad && c.road !== 'JUNCTION') || Math.abs(da) > 0.44) {
+      const distStr = acc < 1000 ? Math.round(acc) + ' M' : (acc / 1000).toFixed(1) + ' KM';
+      if (Math.abs(da) > 2.3) { arrow = '↺'; turnMsg = 'U-TURN IN ' + distStr; }
+      else if (da > 0.22) { arrow = '↰'; turnMsg = 'TURN LEFT · ' + (c.road || 'EXIT') + ' (' + distStr + ')'; }
+      else if (da < -0.22) { arrow = '↱'; turnMsg = 'TURN RIGHT · ' + (c.road || 'EXIT') + ' (' + distStr + ')'; }
+      else { arrow = '↑'; turnMsg = 'MERGE · ' + c.road + ' (' + distStr + ')'; }
+      break;
+    }
+  }
+  gpsRoute.nextTurn = turnMsg; gpsRoute.arrow = arrow;
+  const distTxt = gpsRoute.distM < 1000 ? gpsRoute.distM + ' M' : (gpsRoute.distM / 1000).toFixed(2) + ' KM';
+  const mm = Math.floor(gpsRoute.etaSec / 60), ss = String(gpsRoute.etaSec % 60).padStart(2, '0');
+  const metaTxt = distTxt + ' · ETA ' + mm + ':' + ss + ' · ' + gpsRoute.destName.toUpperCase();
+  $('gpsHud').classList.add('show');
+  $('gpsArrow').textContent = arrow;
+  $('gpsText').textContent = turnMsg;
+  $('gpsMeta').textContent = metaTxt;
+  $('gpsStatusTag').textContent = distTxt;
+  $('gpsPanelText').textContent = turnMsg + ' — ' + metaTxt;
+  $('mapGpsClearBtn').style.display = 'inline-block';
+}
+
+// =========================================================================
+// INTERACTIVE FULL MAP STATE & LOCAL RADAR MINIMAP
+// =========================================================================
+let mapOpen = false;
+let mapCx = 0, mapCz = -4100, mapPxPerM = 0.11, mapRotMode = 'north', mapFollow = true;
+let miniRotMode = 'heading', miniZoomIdx = 1;
+const MINI_ZOOMS = [0.40, 0.78, 1.35];
+let mapLastDraw = 0, miniMapLastDraw = 0, gpsLastTick = 0;
+
+function fitWorldView() {
+  const cv = $('worldMap');
+  const w = cv ? cv.width : 1600, h = cv ? cv.height : 1000;
+  mapCx = (MAP_WORLD.xMin + MAP_WORLD.xMax) * 0.5;
+  mapCz = (MAP_WORLD.zMin + MAP_WORLD.zMax) * 0.5;
+  mapPxPerM = Math.min((w - 60) / MAP_WORLD.w, (h - 60) / MAP_WORLD.h);
+  mapFollow = false;
+  syncMapButtons();
+}
+function syncMapButtons() {
+  const rb = $('mapRotBtn'), fb = $('mapFollowBtn'), mrb = $('miniRotBtn'), mzb = $('miniZoomBtn');
+  if (rb) { rb.textContent = mapRotMode === 'heading' ? 'HEADING UP' : 'NORTH UP'; rb.classList.toggle('active', mapRotMode === 'heading'); }
+  if (fb) fb.classList.toggle('active', mapFollow);
+  if (mrb) { mrb.textContent = miniRotMode === 'heading' ? 'H-UP' : 'N-UP'; mrb.classList.toggle('active', miniRotMode === 'heading'); }
+  if (mzb) mzb.textContent = ['0.5×', '1×', '1.7×'][miniZoomIdx];
+  const mt = $('miniTitle');
+  if (mt) mt.textContent = 'RADAR · 1:1 · ' + Math.round(260 / MINI_ZOOMS[miniZoomIdx]) + 'M';
+}
+
+function drawRoadPolyline(ctx, pts, color, worldWidth, view, dashed = false) {
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    const q = worldToScreen(pts[i].x, pts[i].z, view);
+    if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(dashed ? 1 : 1.4, worldWidth * view.pxPerM);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (dashed) ctx.setLineDash([Math.max(4, 14 * view.pxPerM), Math.max(4, 12 * view.pxPerM)]);
+  ctx.stroke();
+  if (dashed) ctx.setLineDash([]);
+}
+
+const ROAD_COLORS = { 'HAKONE MOUNTAIN PASS': '#edb86e', 'KYOTO SHRINE ROAD': '#df8276', 'OSAKA COASTAL LOOP': '#6dd6c5', 'NORTHERN FOREST ROAD': '#c2a7ee' };
+const SCENIC_MAP_STYLE = driveRoads.map(rd => {
+  const pts = rd.samples;
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  }
+  return { pts, wd: rd.half * 2, col: ROAD_COLORS[rd.name] || rd.tint || '#cfd8d2', minX, maxX, minZ, maxZ };
+});
+
+function drawWorldMap(canvasId = 'worldMap') {
+  const canvas = $(canvasId); if (!canvas) return;
+  const tStart = performance.now();
+  const mini = canvasId === 'miniMap';
+  const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+  const base = buildMapBaseLayer();
+  const view = mini
+    ? { cx: car.position.x, cz: car.position.z, pxPerM: MINI_ZOOMS[miniZoomIdx], rot: miniRotMode === 'heading' ? heading : 0, w, h }
+    : { cx: mapFollow ? car.position.x : mapCx, cz: mapFollow ? car.position.z : mapCz, pxPerM: mapPxPerM, rot: mapRotMode === 'heading' ? heading : 0, w, h };
+
+  ctx.fillStyle = '#0d2530';
+  ctx.fillRect(0, 0, w, h);
+  ctx.save();
+  ctx.translate(w * 0.5, h * 0.5);
+  ctx.rotate(view.rot);
+  ctx.drawImage(base, (MAP_WORLD.xMin - view.cx) * view.pxPerM, (MAP_WORLD.zMin - view.cz) * view.pxPerM, MAP_WORLD.w * view.pxPerM, MAP_WORLD.h * view.pxPerM);
+  ctx.restore();
+
+  const drawCoastLine = tbl => drawRoadPolyline(ctx, tbl.map(([z, x]) => ({ x: x + 10, z })), 'rgba(130,224,230,0.5)', 4, view);
+  drawCoastLine(YOKOHAMA_COAST);
+  drawCoastLine(OSAKA_COAST);
+
+  if (view.pxPerM >= 0.40) {
+    ctx.fillStyle = 'rgba(22,32,42,0.72)';
+    for (let i = 0; i < obstacles.length; i++) {
+      const o = obstacles[i];
+      const p = worldToScreen(o.x, o.z, view);
+      if (p.x < -80 || p.x > w + 80 || p.y < -80 || p.y > h + 80) continue;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(view.rot);
+      ctx.fillRect(-o.w * 0.5 * view.pxPerM, -o.d * 0.5 * view.pxPerM, Math.max(2, o.w * view.pxPerM), Math.max(2, o.d * view.pxPerM));
+      ctx.restore();
+    }
+  }
+
+  const hwPts = [{ x: 0, z: 40 }, { x: 0, z: WORLD_END_Z }];
+  drawRoadPolyline(ctx, hwPts, '#cfd5d8', HIGHWAY_HALF * 2 + 4, view);
+  drawRoadPolyline(ctx, hwPts, '#3a4650', HIGHWAY_HALF * 2, view);
+  drawRoadPolyline(ctx, hwPts, 'rgba(244,242,226,0.72)', 2.4, view, true);
+
+  const viewHalfR = Math.hypot(w, h) * 0.5 / view.pxPerM + 40;
+  for (let si = 0; si < SCENIC_MAP_STYLE.length; si++) {
+    const rd = SCENIC_MAP_STYLE[si];
+    if (view.cx + viewHalfR < rd.minX || view.cx - viewHalfR > rd.maxX || view.cz + viewHalfR < rd.minZ || view.cz - viewHalfR > rd.maxZ) continue;
+    drawRoadPolyline(ctx, rd.pts, rd.col, rd.wd, view);
+    if (view.pxPerM >= 0.45) drawRoadPolyline(ctx, rd.pts, '#2f3941', rd.wd - 3.5, view);
+  }
+  for (const t of turnarounds) {
+    const q = worldToScreen(t.p.x, t.p.z, view);
+    if (q.x < -40 || q.x > w + 40 || q.y < -40 || q.y > h + 40) continue;
+    const rr = Math.max(mini ? 3 : 4, t.half * view.pxPerM);
+    ctx.beginPath(); ctx.arc(q.x, q.y, rr, 0, Math.PI * 2);
+    ctx.fillStyle = t.name.includes('HAKONE') ? '#edb86e' : '#c2a7ee'; ctx.fill();
+    if (rr > 6) { ctx.beginPath(); ctx.arc(q.x, q.y, rr * 0.72, 0, Math.PI * 2); ctx.fillStyle = '#2f3941'; ctx.fill(); }
+  }
+  {
+    const lx = coastAt(-5300) - 55, qp = worldToScreen(lx + 31, -5300, view);
+    if (qp.x > -100 && qp.x < w + 100 && qp.y > -100 && qp.y < h + 100) {
+      ctx.save(); ctx.translate(qp.x, qp.y); ctx.rotate(view.rot);
+      ctx.fillStyle = '#d4c9b2';
+      ctx.fillRect(-33 * view.pxPerM, -3.5 * view.pxPerM, Math.max(3, 66 * view.pxPerM), Math.max(2, 7 * view.pxPerM));
+      ctx.restore();
+    }
+  }
+  if (gpsRoute && gpsRoute.pts.length > 1) {
+    drawRoadPolyline(ctx, gpsRoute.pts, 'rgba(101,244,237,0.34)', Math.max(12, 26), view);
+    drawRoadPolyline(ctx, gpsRoute.pts, '#65f4ed', Math.max(4, 11), view);
+    const dest = worldToScreen(gpsRoute.targetX, gpsRoute.targetZ, view);
+    ctx.beginPath(); ctx.arc(dest.x, dest.y, mini ? 6 : 11, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff5a6e'; ctx.strokeStyle = '#fff'; ctx.lineWidth = mini ? 1.5 : 2.5;
+    ctx.fill(); ctx.stroke();
+  }
+  if (view.pxPerM >= 0.35) {
+    ctx.fillStyle = 'rgba(255,212,130,0.82)';
+    for (let i = 0; i < traffic.length; i++) {
+      const v = traffic[i]; if (!v.visible) continue;
+      const q = worldToScreen(v.position.x, v.position.z, view);
+      if (q.x < -6 || q.x > w + 6 || q.y < -6 || q.y > h + 6) continue;
+      ctx.beginPath(); ctx.arc(q.x, q.y, mini ? 2.2 : 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  for (let i = 0; i < mapPOIs.length; i++) {
+    const p = mapPOIs[i];
+    if (mini && p.kind === 'junction') continue;
+    if (!mini && view.pxPerM < 0.28 && (p.kind === 'lookout' || p.kind === 'junction')) continue;
+    const q = worldToScreen(p.x, p.z, view);
+    if (q.x < -20 || q.x > w + 20 || q.y < -20 || q.y > h + 20) continue;
+    const isSel = selectedPOI && selectedPOI.id === p.id;
+    if (p.kind === 'shop') {
+      const s = isSel ? 16 : (mini ? 12 : (view.pxPerM >= 0.35 ? 14 : 9));
+      ctx.fillStyle = p.color;
+      ctx.strokeStyle = isSel ? '#ffffff' : '#08141e';
+      ctx.lineWidth = isSel ? 2.4 : 1.6;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(q.x - s * 0.5, q.y - s * 0.5, s, s, 3);
+      else ctx.rect(q.x - s * 0.5, q.y - s * 0.5, s, s);
+      ctx.fill(); ctx.stroke();
+      if (s >= 11) {
+        ctx.font = 'bold ' + (mini ? 8 : 9) + 'px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#07121b';
+        ctx.fillText(SHOP_MAP_GLYPH[p.shopType] || 'S', q.x, q.y + (mini ? 3 : 3.2));
+      }
+      if (!mini && (view.pxPerM >= 0.25 || isSel)) {
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#07121b'; ctx.fillText(p.name, q.x + s * 0.5 + 5, q.y + 4);
+        ctx.fillStyle = isSel ? '#ffffff' : p.color; ctx.fillText(p.name, q.x + s * 0.5 + 4, q.y + 3);
+      }
+      continue;
+    }
+    const rad = isSel ? 9 : (mini ? 3.5 : (p.kind === 'city' || p.kind === 'view' ? 7 : 4.5));
+    ctx.beginPath(); ctx.arc(q.x, q.y, rad, 0, Math.PI * 2);
+    ctx.fillStyle = discoveredPOIs.has(p.id) ? '#d8ff69' : p.color;
+    ctx.fill();
+    if (isSel || (!mini && p.kind !== 'junction')) {
+      ctx.strokeStyle = isSel ? '#fff' : '#08141e'; ctx.lineWidth = isSel ? 2.4 : 1.4; ctx.stroke();
+    }
+    if (!mini && (view.pxPerM >= 0.40 || p.kind === 'city' || p.kind === 'view' || p.kind === 'landmark')) {
+      ctx.font = (p.kind === 'city' || p.kind === 'view' ? 'bold 13px' : 'bold 10px') + ' system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#07121b'; ctx.fillText(p.name, q.x + rad + 5, q.y + 5);
+      ctx.fillStyle = isSel ? '#ffffff' : p.color; ctx.fillText(p.name, q.x + rad + 4, q.y + 4);
+    }
+  }
+  const pq = worldToScreen(car.position.x, car.position.z, view);
+  ctx.save(); ctx.translate(pq.x, pq.y); ctx.rotate(view.rot - heading);
+  const sz = mini ? 8 : 13;
+  ctx.fillStyle = '#d8ff69'; ctx.strokeStyle = '#071319'; ctx.lineWidth = mini ? 1.8 : 2.6;
+  ctx.beginPath(); ctx.moveTo(0, -sz); ctx.lineTo(sz * 0.78, sz * 0.85); ctx.lineTo(0, sz * 0.42); ctx.lineTo(-sz * 0.78, sz * 0.85); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  const rawMeters = (mini ? 72 : 120) / view.pxPerM;
+  const niceSteps = [25, 50, 100, 200, 500, 1000, 2000];
+  let barM = niceSteps[niceSteps.length - 1];
+  for (const s of niceSteps) { if (s >= rawMeters * 0.55) { barM = s; break; } }
+  const barPx = barM * view.pxPerM, bx0 = mini ? 10 : 24, by0 = mini ? h - 12 : h - 22;
+  ctx.fillStyle = 'rgba(240,247,245,0.85)';
+  ctx.fillRect(bx0, by0, barPx, 3); ctx.fillRect(bx0, by0 - 4, 2, 10); ctx.fillRect(bx0 + barPx - 2, by0 - 4, 2, 10);
+  ctx.font = (mini ? 'bold 9px' : 'bold 12px') + ' system-ui'; ctx.textAlign = 'left';
+  ctx.fillText(barM >= 1000 ? (barM / 1000) + ' KM' : barM + ' M', bx0, by0 - 7);
+
+  const nx = w - (mini ? 18 : 38), ny = mini ? 20 : 38;
+  ctx.save(); ctx.translate(nx, ny); ctx.rotate(view.rot);
+  ctx.fillStyle = '#d8ff69'; ctx.beginPath(); ctx.moveTo(0, mini ? -9 : -14); ctx.lineTo(mini ? 5 : 8, mini ? 5 : 8); ctx.lineTo(0, mini ? 2 : 3); ctx.lineTo(mini ? -5 : -8, mini ? 5 : 8); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.font = (mini ? 'bold 9px' : 'bold 11px') + ' system-ui'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#eef8f6'; ctx.fillText('N', nx, ny + (mini ? 15 : 22));
+
+  if (!mini) {
+    $('mapLocation').textContent = regionName(car.position.x, car.position.z) + ' · ' + Math.round(car.position.x) + 'E, ' + Math.round(-car.position.z) + 'N · ' + view.pxPerM.toFixed(2) + ' PX/M (1:1)';
+    mapBaseStats.fullDrawMs = +(performance.now() - tStart).toFixed(2);
+  } else {
+    mapBaseStats.miniDrawMs = +(performance.now() - tStart).toFixed(2);
+  }
+}
+
+let poiFilter = 'all';
+function renderPoiList() {
+  const list = $('poiList'); if (!list) return;
+  list.innerHTML = '';
+  for (const p of mapPOIs) {
+    if (poiFilter === 'shops' && p.kind !== 'shop') continue;
+    if (poiFilter === 'pois' && p.kind === 'shop') continue;
+    const found = discoveredPOIs.has(p.id);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'poiRow' + (selectedPOI && selectedPOI.id === p.id ? ' sel' : '');
+    const dist = Math.round(Math.hypot(car.position.x - p.x, car.position.z - p.z));
+    const dStr = dist < 1000 ? dist + ' m' : (dist / 1000).toFixed(1) + ' km';
+    const subTag = p.kind === 'shop' ? SHOP_TYPES[p.shopType].label : p.kind.toUpperCase();
+    btn.innerHTML = '<div><b>' + (p.kind === 'shop' ? (SHOP_TYPES[p.shopType].icon + ' ') : '') + p.name + '</b><span>' + subTag + ' · ' + dStr + '</span></div><span class="poiTag' + (found ? ' found' : '') + '">' + (found ? 'FOUND' : (p.kind === 'shop' ? 'GPS' : 'ROUTE')) + '</span>';
+    btn.onclick = () => selectPOI(p);
+    list.appendChild(btn);
+  }
+  const cnt = $('poiDiscCount');
+  if (cnt) cnt.textContent = discoveredPOIs.size + ' / ' + mapPOIs.length;
+}
+for (const [id, mode] of [['poiFilterAll','all'],['poiFilterShops','shops'],['poiFilterLandmarks','pois']]) {
+  const b = $(id);
+  if (b) b.onclick = () => {
+    poiFilter = mode;
+    document.querySelectorAll('.poiFilterBtn').forEach(el => el.classList.remove('active'));
+    b.classList.add('active');
+    renderPoiList();
+  };
+}
+function selectPOI(p) {
+  selectedPOI = p;
+  $('poiDetailCard').style.display = 'flex';
+  $('poiDetailName').textContent = p.name.toUpperCase();
+  $('poiDetailBadge').textContent = discoveredPOIs.has(p.id) ? 'FOUND' : p.kind.toUpperCase();
+  $('poiDetailBadge').className = 'poiTag' + (discoveredPOIs.has(p.id) ? ' found' : '');
+  $('poiDetailInfo').textContent = p.info + ' (' + Math.round(p.x) + 'E, ' + Math.round(-p.z) + 'N)';
+  $('poiRouteBtn').style.display = 'inline-block';
+  mapCx = p.x; mapCz = p.z;
+  mapFollow = false;
+  if (mapPxPerM < 0.45) mapPxPerM = 0.65;
+  syncMapButtons();
+  renderPoiList();
+  drawWorldMap('worldMap');
+}
+$('poiRouteBtn').onclick = () => { if (selectedPOI) setGpsDestination(selectedPOI.x, selectedPOI.z, selectedPOI.name, selectedPOI.id); };
+$('mapGpsClearBtn').onclick = clearGpsRoute;
+$('gpsHudClear').onclick = clearGpsRoute;
+
+function toggleMap() {
+  mapOpen = !mapOpen;
+  $('mapOverlay').classList.toggle('open', mapOpen);
+  $('mapBtn').classList.toggle('active', mapOpen);
+  if (mapOpen) { renderPoiList(); syncMapButtons(); drawWorldMap('worldMap'); mapLastDraw = performance.now(); }
+}
+$('mapBtn').onclick = toggleMap;
+$('mapClose').onclick = toggleMap;
+$('miniMapButton').addEventListener('click', e => { if (e.target.closest('.miniBtns')) return; if (!mapOpen) toggleMap(); });
+$('miniRotBtn').onclick = e => { e.stopPropagation(); miniRotMode = miniRotMode === 'heading' ? 'north' : 'heading'; syncMapButtons(); drawWorldMap('miniMap'); };
+$('miniZoomBtn').onclick = e => { e.stopPropagation(); miniZoomIdx = (miniZoomIdx + 1) % MINI_ZOOMS.length; syncMapButtons(); drawWorldMap('miniMap'); };
+
+function zoomMapAround(factor, sx, sy) {
+  const cv = $('worldMap');
+  const view = { cx: mapFollow ? car.position.x : mapCx, cz: mapFollow ? car.position.z : mapCz, pxPerM: mapPxPerM, rot: mapRotMode === 'heading' ? heading : 0, w: cv.width, h: cv.height };
+  const anchor = screenToWorld(sx, sy, view);
+  mapPxPerM = Math.min(4.5, Math.max(0.04, mapPxPerM * factor));
+  const after = screenToWorld(sx, sy, { ...view, pxPerM: mapPxPerM });
+  mapCx = view.cx + (anchor.x - after.x);
+  mapCz = view.cz + (anchor.z - after.z);
+  mapFollow = false;
+  syncMapButtons();
+  drawWorldMap('worldMap');
+}
+$('mapZoomIn').onclick = () => zoomMapAround(1.4, $('worldMap').width * 0.5, $('worldMap').height * 0.5);
+$('mapZoomOut').onclick = () => zoomMapAround(1 / 1.4, $('worldMap').width * 0.5, $('worldMap').height * 0.5);
+$('mapZoomReset').onclick = () => { fitWorldView(); drawWorldMap('worldMap'); };
+$('mapCenterBtn').onclick = () => { mapFollow = true; mapCx = car.position.x; mapCz = car.position.z; mapPxPerM = 0.65; syncMapButtons(); drawWorldMap('worldMap'); };
+$('mapRotBtn').onclick = () => { mapRotMode = mapRotMode === 'heading' ? 'north' : 'heading'; syncMapButtons(); drawWorldMap('worldMap'); };
+$('mapFollowBtn').onclick = () => { mapFollow = !mapFollow; if (mapFollow) { mapCx = car.position.x; mapCz = car.position.z; } syncMapButtons(); drawWorldMap('worldMap'); };
+
+{
+  const cv = $('worldMap'), wrap = $('mapCanvasWrap');
+  let dragging = false, moved = false, lx = 0, ly = 0;
+  const toCanvas = e => {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) };
+  };
+  cv.addEventListener('pointerdown', e => { dragging = true; moved = false; lx = e.clientX; ly = e.clientY; wrap.classList.add('dragging'); });
+  addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    if (Math.hypot(dx, dy) > 2) moved = true;
+    lx = e.clientX; ly = e.clientY;
+    const r = cv.getBoundingClientRect();
+    const sdx = dx * (cv.width / r.width), sdy = dy * (cv.height / r.height);
+    const rot = mapRotMode === 'heading' ? heading : 0;
+    const cos = Math.cos(rot), sin = Math.sin(rot);
+    if (mapFollow) { mapCx = car.position.x; mapCz = car.position.z; mapFollow = false; syncMapButtons(); }
+    mapCx -= (sdx * cos + sdy * sin) / mapPxPerM;
+    mapCz -= (-sdx * sin + sdy * cos) / mapPxPerM;
+    drawWorldMap('worldMap');
+  });
+  addEventListener('pointerup', e => {
+    if (!dragging) return;
+    dragging = false; wrap.classList.remove('dragging');
+    if (!moved && mapOpen && e.target === cv) {
+      const pt = toCanvas(e);
+      const view = { cx: mapFollow ? car.position.x : mapCx, cz: mapFollow ? car.position.z : mapCz, pxPerM: mapPxPerM, rot: mapRotMode === 'heading' ? heading : 0, w: cv.width, h: cv.height };
+      const wp = screenToWorld(pt.x, pt.y, view);
+      let near = null, nd = 22;
+      for (const p of mapPOIs) {
+        const sp = worldToScreen(p.x, p.z, view);
+        const d = Math.hypot(sp.x - pt.x, sp.y - pt.y);
+        if (d < nd) { nd = d; near = p; }
+      }
+      if (near) selectPOI(near);
+      else setGpsDestination(wp.x, wp.z, 'Road Waypoint');
+    }
+  });
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    const pt = toCanvas(e);
+    zoomMapAround(e.deltaY < 0 ? 1.22 : 1 / 1.22, pt.x, pt.y);
+  }, { passive: false });
+}
+fitWorldView();
+syncMapButtons();
+renderPoiList();
 
 $('camera').onclick = changeCamera;
 $('reset').onclick = () => { car.position.set(2.1, 0.04, 12); car.rotation.set(0,0,0); updatePlayerShadow(2.1, 0, 12, 0, car.userData.bodyW, car.userData.bodyL); steer = 0; nitroCharge = 100; heading = 0; speed = 0; lateralVelocity = 0; yawRate = 0; currentDriftCombo = 0; };
@@ -4077,6 +4922,11 @@ $('nitroBtn').addEventListener('pointerdown',e=>{e.preventDefault();keys.add('sh
 addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
   const k = e.key.toLowerCase();
+  if (typeof shopOpen !== 'undefined' && shopOpen) {
+    if (k === 'escape' || k === 'e') closeShop();
+    return;
+  }
+  if (k === 'e' && typeof tryOpenNearbyShop === 'function' && tryOpenNearbyShop()) return;
   down(k === ' ' ? ' ' : k);
   if (k === 'c') changeCamera();
   if (k === 'r') $('reset').click();
@@ -4113,6 +4963,939 @@ function worstPoint(x,z,h){
   }
   return worst;
 }
+// =========================================================================
+// AUTOMOTIVE CITY ENGINE: ECONOMY, SAVES, BIKES, 3D SHOPS & 10 WORKING UIs
+// Persistent under isolated key 'vdrive-shops' (never touches audio/gfx/etc)
+// =========================================================================
+const BIKES = [
+  { id:'bike-kaze',  name:'KAZE 1000R', type:'bike', color:0xe62e42, top:312, accel:52, grip:1.18, pitch:1.45, price:88000,  desc:'312 KM/H · SUPERBIKE' },
+  { id:'bike-akira', name:'AKIRA Z900', type:'bike', color:0x32d8b4, top:284, accel:46, grip:1.14, pitch:1.26, price:58000,  desc:'284 KM/H · NAKED SPORT' }
+];
+const CAR_PRICES = {
+  'NOVA GT':    0,
+  'HAYATE S':   0,
+  'MIZU EV':    45000,
+  'HAKURO R':   62000,
+  'TITAN 4X4':  78000,
+  'MONARCH X':  95000,
+  'KITSUNE RX': 115000,
+  'VORTEX R':   175000,
+  'SORA GT-R':  285000,
+  'APEX ONE':   420000
+};
+const PAINT_COLORS = [
+  { name:'Champ White',    hex:0xf0efe8 },
+  { name:'Midnight Purple',hex:0x3d2166 },
+  { name:'Bayside Blue',   hex:0x1b66c9 },
+  { name:'Wangan Red',     hex:0xc82333 },
+  { name:'Racing Yellow',  hex:0xf2c200 },
+  { name:'British Green',  hex:0x1f5940 },
+  { name:'Gunmetal',       hex:0x4b5563 },
+  { name:'Satin Silver',   hex:0xcbd2d9 },
+  { name:'Sunset Orange',  hex:0xf05a00 },
+  { name:'Sakura Pink',    hex:0xe88ab0 },
+  { name:'Jade Cyan',      hex:0x1db8c4 },
+  { name:'Obsidian Black', hex:0x141922 },
+  { name:'Electric Lime',  hex:0x95df1b },
+  { name:'Champagne Gold', hex:0xc9a86b }
+];
+const PAINT_FINISHES = [
+  { id:'metallic', name:'Metallic Gloss', price:4500,  metal:0.72, rough:0.20, cc:0.96, ccr:0.08, env:0.98 },
+  { id:'pearl',    name:'Pearl Clearcoat',price:7500,  metal:0.54, rough:0.15, cc:1.00, ccr:0.05, env:1.08 },
+  { id:'matte',    name:'Satin Matte',    price:6000,  metal:0.22, rough:0.58, cc:0.10, ccr:0.55, env:0.42 },
+  { id:'chrome',   name:'Chrome Mirror',  price:14000, metal:0.98, rough:0.06, cc:1.00, ccr:0.03, env:1.30 }
+];
+const PAINT_WRAPS = [
+  { id:'solid',   name:'Solid Coat',     price:0 },
+  { id:'stripes', name:'Racing Stripes', price:5500 },
+  { id:'twotone', name:'Two-Tone GT',    price:8200 },
+  { id:'carbon',  name:'Aero Carbon',    price:11500 }
+];
+const RIM_DESIGNS = [
+  { id:'5s',  name:'5-Spoke Blade',  pairs:5,  price:4200 },
+  { id:'6s',  name:'6-Spoke TE',     pairs:6,  price:5800 },
+  { id:'7s',  name:'7-Spoke GT',     pairs:7,  price:6800 },
+  { id:'8s',  name:'8-Spoke Mesh',   pairs:8,  price:8400 },
+  { id:'10s', name:'10-Spoke Track', pairs:10, price:11000 }
+];
+const RIM_FINISHES = [
+  { id:'alloy',  name:'Brushed Alloy', color:0xc8d2da, metal:0.90, rough:0.22, price:1500 },
+  { id:'black',  name:'Gloss Black',   color:0x1a1f28, metal:0.75, rough:0.18, price:2200 },
+  { id:'bronze', name:'Bronze Gold',   color:0xb99155, metal:0.86, rough:0.24, price:3400 },
+  { id:'gun',    name:'Gunmetal',      color:0x525c68, metal:0.88, rough:0.22, price:2600 },
+  { id:'white',  name:'Rally White',   color:0xe8eaec, metal:0.22, rough:0.30, price:2400 },
+  { id:'cyan',   name:'Anodized Cyan', color:0x30d4d8, metal:0.92, rough:0.18, price:4200 }
+];
+const CALIPER_COLORS = [
+  { id:'red',    name:'Track Red',     color:0xc93535, price:1200 },
+  { id:'yellow', name:'GT Yellow',     color:0xe8b61e, price:1200 },
+  { id:'lime',   name:'Acid Lime',     color:0xa2e622, price:1500 },
+  { id:'blue',   name:'Titanium Blue', color:0x2b7de9, price:1500 },
+  { id:'orange', name:'Burnt Orange',  color:0xe85a1a, price:1400 },
+  { id:'dark',   name:'Obsidian',      color:0x222831, price:900 }
+];
+const TUNING_TRACKS = [
+  { id:'tires',  name:'Tires & Grip',      desc:'Semi-slick compound & wider contact patch', max:4, baseCost:6500, step:5200, stat:'+7% GRIP / LV' },
+  { id:'weight', name:'Weight Reduction',  desc:'Carbon panels & stripped subframes',        max:4, baseCost:7200, step:6000, stat:'+6% ACCEL / LV' },
+  { id:'aero',   name:'Aero & Brakes',     desc:'Carbon splitter, diffuser & 6-pot rotors',  max:4, baseCost:6800, step:5400, stat:'+8% BRAKE / LV' },
+  { id:'nitro',  name:'Nitro System',      desc:'High-flow tank & rapid pressure recharge',  max:4, baseCost:7800, step:6500, stat:'+12% N₂O / LV' }
+];
+const ENGINE_TRACKS = [
+  { id:'turbo',  name:'Twin Turbo / Motor', desc:'Forced induction & higher peak boost',      max:4, baseCost:9500, step:8200, stat:'+14 KM/H / LV' },
+  { id:'ecu',    name:'ECU Race Tune',      desc:'Aggressive fuel/ignition map',              max:4, baseCost:6800, step:5600, stat:'+8% ACCEL / LV' },
+  { id:'trans',  name:'Sport Transmission', desc:'Close-ratio sequential gearing',            max:4, baseCost:8200, step:7000, stat:'+8 KM/H / LV' },
+  { id:'exhaust',name:'Titanium Exhaust',   desc:'Full straight-pipe free-flow system',       max:4, baseCost:5800, step:4800, stat:'+6 KM/H / LV' }
+];
+
+const SHOP_SAVE_KEY = 'vdrive-shops';
+const DEFAULT_SHOP_STATE = () => ({
+  balance: 125000,
+  ownedCars: ['NOVA GT', 'HAYATE S'],
+  ownedBikes: [],
+  activeBike: -1,
+  vehicleState: {}, // per-vehicle name: { fuel, health, dirt, ceramic, highOctane, upgrades:{}, paint:{hex,finish,wrap}, wheel:{design,finish,caliper} }
+  earnedDistBucket: 0
+});
+let shopState = DEFAULT_SHOP_STATE();
+try {
+  const raw = JSON.parse(localStorage.getItem(SHOP_SAVE_KEY) || 'null');
+  if (raw && typeof raw === 'object') {
+    if (Number.isFinite(raw.balance) && raw.balance >= 0) shopState.balance = Math.round(raw.balance);
+    if (Array.isArray(raw.ownedCars) && raw.ownedCars.length) shopState.ownedCars = raw.ownedCars.filter(n => typeof n === 'string');
+    if (Array.isArray(raw.ownedBikes)) shopState.ownedBikes = raw.ownedBikes.filter(n => typeof n === 'string');
+    if (Number.isInteger(raw.activeBike) && raw.activeBike >= -1 && raw.activeBike < BIKES.length) shopState.activeBike = raw.activeBike;
+    if (raw.vehicleState && typeof raw.vehicleState === 'object') shopState.vehicleState = raw.vehicleState;
+  }
+} catch (e) {}
+if (!shopState.ownedCars.length && !shopState.ownedBikes.length) shopState.ownedCars.push('NOVA GT');
+let activeBikeIdx = shopState.activeBike;
+if (activeBikeIdx >= 0 && !shopState.ownedBikes.includes(BIKES[activeBikeIdx].name)) activeBikeIdx = -1;
+
+function saveShopState() {
+  shopState.activeBike = activeBikeIdx;
+  try { localStorage.setItem(SHOP_SAVE_KEY, JSON.stringify(shopState)); } catch (e) {}
+  updateEconomyHud();
+}
+function fmtYen(n) { return '¥ ' + Math.round(Math.max(0, n)).toLocaleString(); }
+function getActiveVehicleName() { return activeBikeIdx >= 0 ? BIKES[activeBikeIdx].name : cars[selected].name; }
+function getVehicleBase(name) {
+  const c = cars.find(v => v.name === name);
+  if (c) return { ...c, isBike: false, price: CAR_PRICES[c.name] || 0 };
+  const b = BIKES.find(v => v.name === name);
+  if (b) return { ...b, isBike: true, price: b.price };
+  return { ...cars[0], isBike: false, price: 0 };
+}
+function getVState(name = getActiveVehicleName()) {
+  if (!shopState.vehicleState[name]) {
+    const base = getVehicleBase(name);
+    shopState.vehicleState[name] = {
+      fuel: 100, health: 100, dirt: 0, ceramic: 0, highOctane: 0,
+      upgrades: { tires:0, weight:0, aero:0, nitro:0, turbo:0, ecu:0, trans:0, exhaust:0 },
+      paint: { hex: base.color, finish: 'metallic', wrap: 'solid' },
+      wheel: { design: '7s', finish: 'alloy', caliper: 'red' }
+    };
+  }
+  const vs = shopState.vehicleState[name];
+  if (!vs.upgrades) vs.upgrades = { tires:0, weight:0, aero:0, nitro:0, turbo:0, ecu:0, trans:0, exhaust:0 };
+  if (!vs.paint) vs.paint = { hex: getVehicleBase(name).color, finish: 'metallic', wrap: 'solid' };
+  if (!vs.wheel) vs.wheel = { design: '7s', finish: 'alloy', caliper: 'red' };
+  return vs;
+}
+function upgradeSpent(name) {
+  const vs = getVState(name), up = vs.upgrades;
+  let sum = 0;
+  for (const t of [...TUNING_TRACKS, ...ENGINE_TRACKS]) {
+    const lv = up[t.id] || 0;
+    for (let i = 0; i < lv; i++) sum += t.baseCost + i * t.step;
+  }
+  return sum;
+}
+function getActiveVehicleSpec() {
+  const base = getVehicleBase(getActiveVehicleName());
+  const vs = getVState(base.name), up = vs.upgrades;
+  const octMult = vs.highOctane > 0 ? 1.05 : 1.0;
+  const healthMult = vs.health <= 15 ? 0.76 : (vs.health <= 45 ? 0.89 : 1.0);
+  const fuelCap = vs.fuel <= 0.1 ? 24 : 999; // Limp mode at empty tank so player is never stranded
+  const topRaw = (base.top + (up.turbo || 0) * 14 + (up.trans || 0) * 8 + (up.exhaust || 0) * 6) * octMult * healthMult;
+  return {
+    ...base,
+    top: Math.min(fuelCap, Math.round(topRaw)),
+    accel: base.accel * (1 + (up.weight || 0) * 0.06 + (up.ecu || 0) * 0.08) * octMult * healthMult,
+    grip: base.grip * (1 + (up.tires || 0) * 0.07),
+    brakeMult: 1 + (up.aero || 0) * 0.08,
+    nitroMult: 1 + (up.nitro || 0) * 0.12
+  };
+}
+function earnCredits(amount) {
+  if (!Number.isFinite(amount) || amount <= 0) return;
+  shopState.balance = Math.round(shopState.balance + amount);
+  saveShopState();
+}
+function spendCredits(amount) {
+  if (!Number.isFinite(amount) || amount < 0 || shopState.balance < amount) return false;
+  shopState.balance = Math.round(shopState.balance - amount);
+  saveShopState();
+  return true;
+}
+function updateEconomyHud() {
+  const bp = $('balancePill'); if (bp) bp.textContent = fmtYen(shopState.balance);
+  const sb = $('shopBalance'); if (sb) sb.textContent = fmtYen(shopState.balance);
+  const vs = getVState();
+  const ft = $('fuelText'), ff = $('fuelFill');
+  if (ft && ff) {
+    const f = Math.round(vs.fuel);
+    ft.textContent = f + '%';
+    ft.style.color = f < 18 ? '#ff7b54' : (vs.highOctane > 0 ? '#65f4ed' : '#fff');
+    ff.style.width = Math.max(0, Math.min(100, vs.fuel)) + '%';
+    ff.style.background = f < 18 ? 'linear-gradient(90deg,#ff4d6d,#ff9e3d)' : (vs.highOctane > 0 ? 'linear-gradient(90deg,#65f4ed,#d8ff69)' : 'linear-gradient(90deg,#ff9f43,#d8ff69)');
+  }
+  const ht = $('healthText'), hf = $('healthFill');
+  if (ht && hf) {
+    const h = Math.round(vs.health);
+    ht.textContent = h + '%';
+    ht.style.color = h < 35 ? '#ff5a6e' : '#fff';
+    hf.style.width = Math.max(0, Math.min(100, vs.health)) + '%';
+  }
+}
+
+// Wrap texture cache (tiny 128x128 CanvasTexture per wrap+hex combo)
+const wrapTexCache = new Map();
+function getWrapTexture(wrapId, baseHex) {
+  if (wrapId === 'solid') return null;
+  const k = wrapId + '_' + baseHex.toString(16);
+  if (wrapTexCache.has(k)) return wrapTexCache.get(k);
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  const colStr = '#' + baseHex.toString(16).padStart(6, '0');
+  ctx.fillStyle = colStr; ctx.fillRect(0, 0, 128, 128);
+  if (wrapId === 'stripes') {
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.fillRect(46, 0, 14, 128); ctx.fillRect(68, 0, 14, 128);
+    ctx.fillStyle = 'rgba(255,90,110,0.65)';
+    ctx.fillRect(42, 0, 2, 128); ctx.fillRect(84, 0, 2, 128);
+  } else if (wrapId === 'twotone') {
+    ctx.fillStyle = '#141a24';
+    ctx.fillRect(0, 0, 128, 42); ctx.fillRect(0, 96, 128, 32);
+    ctx.fillStyle = 'rgba(101,244,237,0.85)';
+    ctx.fillRect(0, 42, 128, 3); ctx.fillRect(0, 94, 128, 2);
+  } else if (wrapId === 'carbon') {
+    ctx.fillStyle = 'rgba(10,14,20,0.58)';
+    for (let y = 0; y < 128; y += 8) for (let x = 0; x < 128; x += 8) if (((x + y) / 8) % 2 === 0) ctx.fillRect(x, y, 8, 8);
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    for (let y = 0; y < 128; y += 16) ctx.fillRect(0, y, 128, 2);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1, 1);
+  wrapTexCache.set(k, t);
+  return t;
+}
+
+const _dirtCol = new THREE.Color(0x5c4f3d);
+const _paintCol = new THREE.Color();
+function applyVehicleCustom(root, previewOverride = null) {
+  if (!root || !root.userData) return;
+  const name = getActiveVehicleName();
+  const vs = getVState(name);
+  const paintCfg = (previewOverride && previewOverride.paint) || vs.paint;
+  const wheelCfg = (previewOverride && previewOverride.wheel) || vs.wheel;
+  const fin = PAINT_FINISHES.find(f => f.id === paintCfg.finish) || PAINT_FINISHES[0];
+  const pm = root.userData.paintMat;
+  if (pm) {
+    const dirtFactor = Math.max(0, Math.min(1, (vs.dirt || 0) / 100));
+    _paintCol.setHex(paintCfg.hex).lerp(_dirtCol, dirtFactor * 0.28);
+    const wrapTex = getWrapTexture(paintCfg.wrap, paintCfg.hex);
+    pm.map = wrapTex;
+    pm.color.copy(wrapTex ? _paintCol.setHex(0xffffff).lerp(_dirtCol, dirtFactor * 0.28) : _paintCol);
+    pm.metalness = fin.metal * (1 - dirtFactor * 0.45);
+    pm.roughness = Math.min(0.88, fin.rough + dirtFactor * 0.36);
+    pm.clearcoat = (vs.ceramic > 0 ? Math.max(0.95, fin.cc) : fin.cc) * (1 - dirtFactor * 0.55);
+    pm.clearcoatRoughness = Math.min(0.75, (vs.ceramic > 0 ? 0.03 : fin.ccr) + dirtFactor * 0.28);
+    pm.envMapIntensity = (vs.ceramic > 0 ? fin.env * 1.15 : fin.env) * (1 - dirtFactor * 0.35);
+    pm.userData.baseClearcoat = fin.cc;
+    pm.userData.baseCCRough = fin.ccr;
+    pm.userData.baseEnv = fin.env;
+    pm.needsUpdate = true;
+  }
+  const rd = RIM_DESIGNS.find(r => r.id === wheelCfg.design) || RIM_DESIGNS[2];
+  const rf = RIM_FINISHES.find(r => r.id === wheelCfg.finish) || RIM_FINISHES[0];
+  const cc = CALIPER_COLORS.find(c => c.id === wheelCfg.caliper) || CALIPER_COLORS[0];
+  if (root.userData.wheels) {
+    const rimMat = CAR_SHARED.getRimMat({ rimColor: rf.color, rimMetal: rf.metal, rimRough: rf.rough });
+    const calMat = CAR_SHARED.getCaliperMat({ caliperColor: cc.color });
+    root.userData.wheels.forEach((w, i) => {
+      if (w.userData && w.userData.alloyMesh) {
+        const sideSign = w.userData.sideSign || -1;
+        w.userData.alloyMesh.geometry = CAR_SHARED.getAlloyGeo(sideSign, rd.pairs);
+        w.userData.alloyMesh.material = rimMat;
+      } else if (w.children && w.children[1] && !root.userData.isBike) {
+        const sideSign = i < 2 ? 1 : -1;
+        w.children[1].geometry = CAR_SHARED.getAlloyGeo(sideSign, rd.pairs);
+        w.children[1].material = rimMat;
+      }
+      if (w.parent && w.parent.children) {
+        for (const ch of w.parent.children) {
+          if (ch !== w && ch.isMesh && !root.userData.isBike) ch.material = calMat;
+        }
+      }
+    });
+  }
+}
+
+// =========================================================================
+// RIDEABLE 3D SUPERBIKES (detailed motorcycle geometry, shared materials)
+// =========================================================================
+const bikeTyreGeo = new THREE.TorusGeometry(0.32, 0.085, 8, 20); bikeTyreGeo.rotateY(Math.PI / 2);
+const bikeRimGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.09, 14); bikeRimGeo.rotateZ(Math.PI / 2);
+const bikeFrameGeo = new THREE.BoxGeometry(0.26, 0.34, 1.15);
+const bikeForkGeo = new THREE.CylinderGeometry(0.025, 0.022, 0.68, 6);
+function createBikeMesh(spec, isPlayer = false) {
+  const root = new THREE.Group();
+  const paint = new THREE.MeshPhysicalMaterial({ color: spec.color, metalness: 0.68, roughness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.06, envMapIntensity: 1.05 });
+  const dark = CAR_SHARED.blackTrimMat, metal = chrome, glassM = CAR_SHARED.carGlassMat;
+  // Sculpted chassis, tank, fairing, seat & tail
+  box(root, 0.32, 0.30, 1.12, dark, 0, 0.56, 0.0, isPlayer);
+  box(root, 0.42, 0.28, 0.64, paint, 0, 0.88, -0.18, isPlayer); // fuel tank
+  box(root, 0.48, 0.42, 0.56, paint, 0, 0.78, -0.62, isPlayer); // front aero fairing
+  const screen = new THREE.Mesh(unitBoxGeo, glassM); screen.scale.set(0.38, 0.22, 0.36); screen.position.set(0, 1.07, -0.66); screen.rotation.x = -0.58; root.add(screen);
+  box(root, 0.28, 0.12, 0.52, dark, 0, 0.76, 0.36, false); // saddle
+  box(root, 0.30, 0.18, 0.58, paint, 0, 0.86, 0.72, isPlayer); // sharp tail cowl
+  box(root, 0.58, 0.04, 0.05, metal, 0, 0.96, -0.50, false); // clip-on handlebars
+  const exhaust = new THREE.Mesh(CAR_SHARED.exhaustGeo, CAR_SHARED.exhaustMat);
+  exhaust.scale.set(1.1, 1.1, 2.8); exhaust.position.set(0.24, 0.44, 0.60); exhaust.rotation.x = 0.22; root.add(exhaust);
+  // Rider silhouette for believable road presence
+  if (isPlayer) {
+    box(root, 0.36, 0.48, 0.28, dark, 0, 1.12, 0.12, true);
+    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), paint); helm.position.set(0, 1.48, -0.02); helm.castShadow = true; root.add(helm);
+    const visor = new THREE.Mesh(unitBoxGeo, glassM); visor.scale.set(0.24, 0.10, 0.12); visor.position.set(0, 1.48, -0.14); root.add(visor);
+  }
+  const wheelMeshes = [], frontPivots = [];
+  for (const [z, isFront] of [[-0.78, true], [0.76, false]]) {
+    const pv = new THREE.Group(); pv.position.set(0, 0.38, z); root.add(pv);
+    const wh = new THREE.Group();
+    const tyre = new THREE.Mesh(bikeTyreGeo, CAR_SHARED.tireMat); tyre.castShadow = isPlayer;
+    const rim = new THREE.Mesh(bikeRimGeo, CAR_SHARED.getRimMat({ rimColor: 0xcbd2d9, rimMetal: 0.9, rimRough: 0.22 }));
+    wh.add(tyre, rim);
+    pv.add(wh);
+    if (isFront) {
+      for (const sx of [-0.11, 0.11]) {
+        const fk = new THREE.Mesh(bikeForkGeo, metal); fk.position.set(sx, 0.24, 0.12); fk.rotation.x = -0.34; pv.add(fk);
+      }
+      frontPivots.push(pv);
+    } else {
+      for (const sx of [-0.13, 0.13]) box(pv, 0.05, 0.09, 0.62, metal, sx, 0.02, -0.26, false); // swingarm
+    }
+    wheelMeshes.push(wh);
+  }
+  const head = new THREE.MeshStandardMaterial({ color: 0xf4fbff, emissive: 0xffe8b5, emissiveIntensity: 1.8, roughness: 0.12 });
+  const tail = new THREE.MeshStandardMaterial({ color: 0xe62936, emissive: 0xc0091a, emissiveIntensity: 1.5, roughness: 0.18 });
+  const indLMat = new THREE.MeshStandardMaterial({ color: 0x6e4208, emissive: 0x221000, emissiveIntensity: 0.08 });
+  const indRMat = new THREE.MeshStandardMaterial({ color: 0x6e4208, emissive: 0x221000, emissiveIntensity: 0.08 });
+  const indGL = new THREE.MeshBasicMaterial({ map: CAR_SHARED.lampGlowTex, color: 0xffaa00, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  const indGR = new THREE.MeshBasicMaterial({ map: CAR_SHARED.lampGlowTex, color: 0xffaa00, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  box(root, 0.24, 0.10, 0.06, head, 0, 0.80, -0.92, false);
+  box(root, 0.20, 0.06, 0.05, tail, 0, 0.86, 1.02, false);
+  const headGlows = [], brakeGlows = [], leftIndGlows = [], rightIndGlows = [];
+  let headBeamLow = null, headBeamHigh = null, headBeamHaze = null;
+  if (isPlayer) {
+    headBeamLow = new THREE.Mesh(CAR_SHARED.headBeamLowGeo, CAR_SHARED.headBeamLowMat); headBeamLow.position.set(0, 0, -1.0); headBeamLow.visible = false;
+    headBeamHigh = new THREE.Mesh(CAR_SHARED.headBeamHighGeo, CAR_SHARED.headBeamHighMat); headBeamHigh.position.set(0, 0, -1.0); headBeamHigh.visible = false;
+    headBeamHaze = new THREE.Mesh(CAR_SHARED.headBeamHazeLowGeo, CAR_SHARED.headBeamHazeMat); headBeamHaze.position.set(0, 0, -1.0); headBeamHaze.visible = false;
+    root.add(headBeamLow, headBeamHigh, headBeamHaze);
+  }
+  root.userData = {
+    isBike: true, wheels: wheelMeshes, frontPivots, tailMat: tail, headMat: head,
+    brakeGlowMat: CAR_SHARED.playerBrakeGlowMat, brakeGlows, headGlows,
+    headBeam: headBeamLow, headBeamLow, headBeamHigh, headBeamHaze,
+    leftIndMat: indLMat, rightIndMat: indRMat, leftIndGlowMat: indGL, rightIndGlowMat: indGR,
+    leftIndGlows, rightIndGlows, leftIndMeshes: [], rightIndMeshes: [],
+    paintMat: paint, bodyW: 0.72, bodyL: 2.15, spec, nitroFlames: []
+  };
+  syncCarAtmosphere(root);
+  return root;
+}
+
+// =========================================================================
+// 3D JAPANESE AUTOMOTIVE SHOPS (10 UNIQUE ARCHITECTURAL DESIGNS, 0 POINTLIGHTS)
+// =========================================================================
+const shopSignMats = [], shopGlowMats = [], shopGlassMats = [], shopBeaconMats = [];
+const shopWallWhite = mat(0xdde2e7, 0.72, 0.08);
+const shopWallDark  = mat(0x28323e, 0.62, 0.35);
+const shopWallSteel = mat(0x4b5563, 0.48, 0.62);
+const shopRoofMat   = mat(0x1f2733, 0.78, 0.25);
+const shopPadMat    = new THREE.MeshStandardMaterial({ color: 0x303842, roughness: 0.88, metalness: 0.05 });
+const shopStripeMat = new THREE.MeshBasicMaterial({ color: 0xf4f6f8 });
+const shopTrimGlass = new THREE.MeshPhysicalMaterial({ color: 0x1e3548, emissive: 0x355470, emissiveIntensity: 0.38, metalness: 0.25, roughness: 0.08, clearcoat: 0.9, transparent: true, opacity: 0.72 });
+const shopDoorMat   = mat(0x3a4654, 0.52, 0.55);
+shopGlassMats.push(shopTrimGlass);
+
+function makeShopSignTex(name, jp, accentHex) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0c1520'; ctx.fillRect(0, 0, 512, 128);
+  ctx.fillStyle = accentHex; ctx.fillRect(0, 0, 512, 14); ctx.fillRect(0, 118, 512, 10);
+  ctx.fillStyle = '#f8fcff'; ctx.font = 'bold 38px system-ui,sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(name.toUpperCase(), 256, 62);
+  ctx.fillStyle = accentHex; ctx.font = 'bold 26px system-ui,sans-serif';
+  ctx.fillText(jp, 256, 102);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const shopGroups = [];
+function buildAllShops() {
+  const glowTex = CAR_SHARED.lampGlowTex;
+  for (const s of SHOP_SITES) {
+    const meta = SHOP_TYPES[s.type];
+    const g = new THREE.Group();
+    const face = -s.side; // faces toward the expressway centerline (x=0)
+    const bx = s.bldgX, bz = s.z, px = s.padX;
+
+    // Flush concrete/asphalt parking pad (y=0.03) + painted stall markings + glowing entry zone
+    box(g, 26, 0.08, 30, shopPadMat, s.side * 34, -0.01, bz, false);
+    for (const dz of [-10, -3.5, 3.5, 10]) {
+      box(g, 7.2, 0.03, 0.22, shopStripeMat, s.side * 29.5, 0.04, bz + dz, false);
+    }
+    const beaconMat = new THREE.MeshBasicMaterial({ map: glowTex, color: meta.accent, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    shopBeaconMats.push(beaconMat);
+    const zoneGlow = new THREE.Mesh(CAR_SHARED.shadowPlaneGeo, beaconMat);
+    zoneGlow.scale.set(10, 1, 12); zoneGlow.position.set(px, 0.08, bz); g.add(zoneGlow);
+
+    const accentMat = new THREE.MeshStandardMaterial({ color: meta.accent, emissive: meta.accent, emissiveIntensity: 0.65, roughness: 0.25 });
+    shopGlowMats.push(accentMat);
+    const signTex = makeShopSignTex(s.name, s.jp, meta.color);
+    const signMat = new THREE.MeshStandardMaterial({ map: signTex, emissiveMap: signTex, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.25 });
+    shopSignMats.push(signMat);
+
+    // Distinct architectural silhouettes by shop type (zero plain colored cubes)
+    if (s.type === 'fuel') {
+      // Modern Japanese illuminated canopy + 4 fuel pumps + recessed store behind
+      const canX = s.side * 34;
+      box(g, 13, 0.85, 22, shopWallWhite, canX, 5.4, bz, true);
+      box(g, 13.4, 0.34, 22.4, accentMat, canX, 5.8, bz, false);
+      for (const cxOff of [-4.2, 4.2]) for (const czOff of [-7, 7]) {
+        cylinder(g, 0.36, 0.40, 5.4, shopWallWhite, canX + cxOff, 2.7, bz + czOff, 8);
+      }
+      for (const pz of [-5.5, 0, 5.5]) {
+        box(g, 1.1, 0.22, 2.4, shopWallDark, canX, 0.14, bz + pz, false);
+        box(g, 0.72, 1.85, 1.05, shopWallWhite, canX, 1.1, bz + pz, true);
+        box(g, 0.76, 0.45, 0.85, accentMat, canX, 1.62, bz + pz, false);
+      }
+      // Convenience store building behind canopy
+      box(g, 9.5, 4.6, 18, shopWallWhite, bx + s.side * 3, 2.3, bz, true);
+      box(g, 0.35, 3.2, 15.6, shopTrimGlass, bx + s.side * 3 + face * 4.75, 1.75, bz, false);
+      box(g, 10.1, 0.5, 18.6, shopRoofMat, bx + s.side * 3, 4.85, bz, false);
+      // Canopy sign facing highway
+      const sign = new THREE.Mesh(unitBoxGeo, signMat);
+      sign.scale.set(0.32, 1.7, 13.5); sign.position.set(canX + face * 6.65, 5.65, bz); g.add(sign);
+      addObstacle(bx + s.side * 3, bz, 10.5, 18.8);
+    } else if (s.type === 'wash') {
+      // Drive-through glass car wash tunnel with glowing blue LED arches
+      box(g, 12, 0.22, 22, shopWallDark, bx - s.side * 2, 0.12, bz, false);
+      box(g, 12.6, 0.7, 22.8, shopWallWhite, bx - s.side * 2, 5.2, bz, true);
+      box(g, 13.0, 0.32, 23.2, accentMat, bx - s.side * 2, 5.55, bz, false);
+      // Glass side curtain walls & steel ribs
+      box(g, 11.4, 4.8, 0.32, shopTrimGlass, bx - s.side * 2, 2.5, bz - 10.8, false);
+      box(g, 11.4, 4.8, 0.32, shopTrimGlass, bx - s.side * 2, 2.5, bz + 10.8, false);
+      box(g, 0.36, 4.8, 21.8, shopTrimGlass, bx - s.side * 2 + face * 5.7, 2.5, bz, false);
+      for (const rz of [-8, -2.5, 2.5, 8]) {
+        box(g, 12.2, 5.0, 0.45, shopWallSteel, bx - s.side * 2, 2.5, bz + rz, false);
+        box(g, 11.8, 0.22, 0.55, accentMat, bx - s.side * 2, 4.8, bz + rz, false);
+      }
+      const sign = new THREE.Mesh(unitBoxGeo, signMat);
+      sign.scale.set(0.32, 1.9, 14.5); sign.position.set(bx - s.side * 2 + face * 6.45, 5.95, bz); g.add(sign);
+      addObstacle(bx - s.side * 2, bz, 12.5, 22.5);
+    } else if (s.type === 'dealership' || s.type === 'bikes' || s.type === 'marketplace') {
+      // Panoramic glass showroom pavilion with visible display vehicles inside!
+      const w = 13.5, d = 24, h = s.type === 'dealership' ? 7.8 : 6.4;
+      box(g, w, h, d, shopWallDark, bx, h * 0.5, bz, true);
+      box(g, 0.36, h - 1.8, d - 1.8, shopTrimGlass, bx + face * (w * 0.5 + 0.05), (h - 0.8) * 0.5, bz, false);
+      box(g, w + 1.8, 0.7, d + 1.6, shopRoofMat, bx + face * 0.8, h + 0.35, bz, false);
+      box(g, w + 2.1, 0.28, d + 1.9, accentMat, bx + face * 0.8, h + 0.72, bz, false);
+      // Warm interior ceiling strip + steel mullions
+      for (const mz of [-8, 0, 8]) box(g, 0.38, h - 1.5, 0.35, shopWallSteel, bx + face * (w * 0.5 + 0.14), (h - 0.6) * 0.5, bz + mz, false);
+      box(g, 1.2, 0.18, d - 4, accentMat, bx + face * 2.2, h - 0.45, bz, false);
+      // Visible showroom display vehicles (reusing lightweight meshes!)
+      const dispBaseX = bx + face * 2.8;
+      if (s.type === 'bikes') {
+        for (let i = 0; i < 3; i++) {
+          const bSpec = BIKES[i % BIKES.length];
+          const dm = createBikeMesh(bSpec, false);
+          dm.position.set(dispBaseX, 0.15, bz + (i - 1) * 5.2);
+          dm.rotation.y = face > 0 ? -Math.PI * 0.38 : Math.PI * 0.38;
+          g.add(dm);
+        }
+      } else {
+        const idxOff = s.id === 'dealership-osaka' ? 4 : (s.type === 'marketplace' ? 6 : 0);
+        for (let i = 0; i < 2; i++) {
+          const cSpec = cars[(idxOff + i * 2) % cars.length];
+          const dc = createCar(cSpec, false);
+          dc.scale.setScalar(0.92);
+          dc.position.set(dispBaseX, 0.18, bz + (i === 0 ? -5.5 : 5.5));
+          dc.rotation.y = face > 0 ? -Math.PI * 0.36 : Math.PI * 0.36;
+          g.add(dc);
+        }
+      }
+      const sign = new THREE.Mesh(unitBoxGeo, signMat);
+      sign.scale.set(0.35, 2.2, 16); sign.position.set(bx + face * (w * 0.5 + 1.55), h + 0.1, bz); g.add(sign);
+      // Rooftop AC units for realism
+      box(g, 2.6, 1.0, 2.6, shopWallSteel, bx - face * 2, h + 1.15, bz - 5, false);
+      box(g, 2.6, 1.0, 2.6, shopWallSteel, bx - face * 2, h + 1.15, bz + 5, false);
+      addObstacle(bx, bz, w + 1.2, d + 0.8);
+    } else {
+      // Tuning / Engine / Repair / Paint / Wheels modern Japanese garage workshop
+      const w = 13, d = 23, h = 6.2;
+      box(g, w, h, d, s.type === 'paint' || s.type === 'wheels' ? shopWallWhite : shopWallSteel, bx, h * 0.5, bz, true);
+      box(g, w + 1.2, 0.65, d + 1.2, shopRoofMat, bx + face * 0.6, h + 0.3, bz, false);
+      box(g, w + 1.5, 0.28, d + 1.5, accentMat, bx + face * 0.6, h + 0.68, bz, false);
+      // 3 recessed service bays with shutters/glass
+      for (let bi = -1; bi <= 1; bi++) {
+        const bayZ = bz + bi * 6.8;
+        const isGlassBay = s.type === 'paint' || s.type === 'wheels' || bi === 0;
+        box(g, 0.38, 4.1, 5.2, isGlassBay ? shopTrimGlass : shopDoorMat, bx + face * (w * 0.5 + 0.08), 2.1, bayZ, false);
+        box(g, 0.55, 0.18, 5.6, accentMat, bx + face * (w * 0.5 + 0.16), 4.25, bayZ, false);
+      }
+      // Corner glass reception window on front overhang
+      box(g, 2.2, 0.9, 1.8, shopWallDark, bx - face * 2, h + 1.05, bz + 6, false);
+      const sign = new THREE.Mesh(unitBoxGeo, signMat);
+      sign.scale.set(0.35, 2.0, 15.5); sign.position.set(bx + face * (w * 0.5 + 1.15), h + 0.05, bz); g.add(sign);
+      addObstacle(bx, bz, w + 1.0, d + 0.8);
+    }
+
+    // Highway-edge pylon sign so players spot every shop from afar
+    const pylonX = s.side * 22.8, pylonZ = bz - 15;
+    cylinder(g, 0.28, 0.32, 7.6, shopWallDark, pylonX, 3.8, pylonZ, 8);
+    const pylonBox = new THREE.Mesh(unitBoxGeo, accentMat);
+    pylonBox.scale.set(0.65, 2.6, 2.6); pylonBox.position.set(pylonX, 7.8, pylonZ); g.add(pylonBox);
+
+    addChunked(g, bz + 28, bz - 28, Math.min(s.padX, bx) - 20, Math.max(s.padX, bx) + 20, 1100);
+    shopGroups.push(g);
+  }
+}
+function syncShopAtmosphere() {
+  const sEm = isNight ? 1.65 : (isSunset ? 1.15 : 0.45);
+  const gEm = isNight ? 2.40 : (isSunset ? 1.60 : 0.60);
+  const wEm = isNight ? 1.35 : (isSunset ? 0.92 : 0.32);
+  const bOp = isNight ? 0.65 : (isSunset ? 0.52 : 0.32);
+  shopSignMats.forEach(m => { m.emissiveIntensity = sEm; });
+  shopGlowMats.forEach(m => { m.emissiveIntensity = gEm; });
+  shopGlassMats.forEach(m => { m.emissiveIntensity = wEm; });
+  shopBeaconMats.forEach(m => { m.opacity = bOp; });
+}
+buildAllShops();
+syncShopAtmosphere();
+
+// Visible 3D Car Wash Spray Effect (zero PointLights, reuses additive planes)
+let washFxTimer = 0;
+const washGroup = new THREE.Group();
+const washCurtainMat = new THREE.MeshBasicMaterial({ color: 0x62ecff, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const washCurtainGeo = new THREE.PlaneGeometry(3.8, 2.4);
+const washArcL = new THREE.Mesh(washCurtainGeo, washCurtainMat); washArcL.position.set(-1.5, 1.25, 0); washArcL.rotation.y = Math.PI * 0.5;
+const washArcR = new THREE.Mesh(washCurtainGeo, washCurtainMat); washArcR.position.set(1.5, 1.25, 0); washArcR.rotation.y = Math.PI * 0.5;
+const washTop = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.4), washCurtainMat); washTop.position.set(0, 2.15, 0); washTop.rotation.x = Math.PI * 0.5;
+washGroup.add(washArcL, washArcR, washTop);
+washGroup.visible = false;
+scene.add(washGroup);
+function triggerWashFx() { washFxTimer = 2.8; washGroup.visible = true; }
+
+// =========================================================================
+// SHOP INTERACTION & 10 FULLY FUNCTIONAL SHOP UIs
+// =========================================================================
+let nearbyShop = null, activeShop = null, shopOpen = false;
+let shopDraft = {};
+function setShopMsg(text, cls = '') {
+  const el = $('shopMsg'); if (!el) return;
+  el.textContent = text;
+  el.className = 'shopMsg' + (cls ? ' ' + cls : '');
+}
+function clearActionSlot() { const sl = $('shopActionSlot'); if (sl) sl.innerHTML = ''; }
+function makeBtn(label, cls, onclick, disabled = false) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'sBtn ' + (cls || ''); b.textContent = label; b.disabled = !!disabled;
+  b.onclick = onclick;
+  return b;
+}
+function vehSvg(hex, isBike) {
+  const col = '#' + hex.toString(16).padStart(6, '0');
+  if (isBike) {
+    return '<svg viewBox="0 0 120 52" width="112" height="48"><circle cx="24" cy="36" r="11" fill="none" stroke="#9ab" stroke-width="4"/><circle cx="94" cy="36" r="11" fill="none" stroke="#9ab" stroke-width="4"/><path d="M24 36 L44 20 L74 18 L94 36 M48 20 L62 12 L80 18" stroke="' + col + '" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="52" y="13" width="24" height="8" rx="4" fill="' + col + '"/></svg>';
+  }
+  return '<svg viewBox="0 0 120 52" width="116" height="48"><path d="M12 34 L18 22 L42 14 L76 14 L98 22 L110 28 L108 36 L12 36 Z" fill="' + col + '" stroke="#08121c" stroke-width="2"/><path d="M40 16 L72 16 L84 24 L30 24 Z" fill="#182b3f" opacity="0.88"/><circle cx="28" cy="36" r="9" fill="#141922" stroke="#b9c6d4" stroke-width="3"/><circle cx="92" cy="36" r="9" fill="#141922" stroke="#b9c6d4" stroke-width="3"/></svg>';
+}
+function renderShopStatusBar() {
+  const bar = $('shopStatusBar'); if (!bar) return;
+  const spec = getActiveVehicleSpec(), vs = getVState();
+  bar.innerHTML =
+    '<div class="shopStatChip">ACTIVE <b>' + spec.name + '</b></div>' +
+    '<div class="shopStatChip">TOP <b>' + spec.top + ' KM/H</b></div>' +
+    '<div class="shopStatChip">GRIP <b>' + spec.grip.toFixed(2) + '</b></div>' +
+    '<div class="shopStatChip">FUEL <b>' + Math.round(vs.fuel) + '%</b>' + (vs.highOctane > 0 ? ' (100★)' : '') + '</div>' +
+    '<div class="shopStatChip">BODY <b>' + Math.round(vs.health) + '%</b></div>' +
+    '<div class="shopStatChip">CLEAN <b>' + Math.round(100 - (vs.dirt || 0)) + '%</b>' + (vs.ceramic > 0 ? ' (CERAMIC)' : '') + '</div>';
+}
+function tryOpenNearbyShop() {
+  if (!started || mapOpen || shopOpen || !nearbyShop) return false;
+  openShop(nearbyShop);
+  return true;
+}
+function openShop(site) {
+  activeShop = site; shopOpen = true; shopDraft = {};
+  keys.clear(); speed = 0; lateralVelocity = 0; yawRate = 0;
+  const meta = SHOP_TYPES[site.type];
+  $('shopIcon').textContent = meta.icon;
+  $('shopDistrict').textContent = site.district + ' · ' + meta.label;
+  $('shopTitle').textContent = site.name.toUpperCase();
+  $('shopSub').textContent = site.jp;
+  $('shopBalance').textContent = fmtYen(shopState.balance);
+  $('shopPrompt').classList.remove('show');
+  $('shopOverlay').classList.add('open');
+  clearActionSlot();
+  setShopMsg('Welcome to ' + site.name + '.');
+  renderShopContent();
+}
+function closeShop() {
+  if (shopDraft && shopDraft.dirtyPreview) applyVehicleCustom(car);
+  shopOpen = false; activeShop = null; shopDraft = {};
+  $('shopOverlay').classList.remove('open');
+  updateEconomyHud();
+}
+$('shopCloseBtn').onclick = closeShop;
+$('shopPrompt').onclick = () => tryOpenNearbyShop();
+
+function renderShopContent() {
+  if (!activeShop) return;
+  updateEconomyHud();
+  renderShopStatusBar();
+  clearActionSlot();
+  const body = $('shopBody'); body.innerHTML = '';
+  const t = activeShop.type;
+  if (t === 'dealership' || t === 'bikes' || t === 'marketplace') renderVehicleShop(body, t);
+  else if (t === 'tuning') renderUpgradeShop(body, TUNING_TRACKS, 'PERFORMANCE TUNING');
+  else if (t === 'engine') renderUpgradeShop(body, ENGINE_TRACKS, 'ENGINE & POWERTRAIN WORKSHOP');
+  else if (t === 'paint') renderPaintShop(body);
+  else if (t === 'wheels') renderWheelShop(body);
+  else if (t === 'fuel') renderFuelShop(body);
+  else if (t === 'repair') renderRepairShop(body);
+  else if (t === 'wash') renderWashShop(body);
+}
+
+function renderVehicleShop(body, mode) {
+  const list = mode === 'bikes'
+    ? BIKES.map((b, i) => ({ ...b, isBike: true, idx: i, price: b.price }))
+    : (mode === 'marketplace'
+      ? [...cars.map((c, i) => ({ ...c, isBike: false, idx: i, price: CAR_PRICES[c.name] || 0 })), ...BIKES.map((b, i) => ({ ...b, isBike: true, idx: i, price: b.price }))]
+      : cars.map((c, i) => ({ ...c, isBike: false, idx: i, price: CAR_PRICES[c.name] || 0 })));
+  const totalOwned = shopState.ownedCars.length + shopState.ownedBikes.length;
+  const grid = document.createElement('div'); grid.className = 'shopGrid';
+  for (const v of list) {
+    const owned = v.isBike ? shopState.ownedBikes.includes(v.name) : shopState.ownedCars.includes(v.name);
+    const active = v.isBike ? (activeBikeIdx === v.idx) : (activeBikeIdx === -1 && selected === v.idx);
+    const card = document.createElement('div');
+    card.className = 'shopCard' + (active ? ' activeVeh' : (owned ? ' owned' : ''));
+    const topPct = Math.min(100, Math.round(v.top / 380 * 100));
+    const accPct = Math.min(100, Math.round(v.accel / 58 * 100));
+    const grpPct = Math.min(100, Math.round(v.grip / 1.3 * 100));
+    card.innerHTML =
+      '<div class="shopCardTop"><b>' + v.name + '</b><span class="shopBadge ' + (active ? 'act' : (owned ? 'own' : '')) + '">' + (active ? 'ACTIVE' : (owned ? 'OWNED' : (v.isBike ? 'BIKE' : 'CAR'))) + '</span></div>' +
+      '<div class="vehPreview">' + vehSvg(v.color, v.isBike) + '</div>' +
+      '<div class="vehBars">' +
+        '<div class="vehBarRow"><span>SPEED</span><div class="vehBarTrack"><div class="vehBarFill" style="width:' + topPct + '%"></div></div><b>' + v.top + '</b></div>' +
+        '<div class="vehBarRow"><span>ACCEL</span><div class="vehBarTrack"><div class="vehBarFill" style="width:' + accPct + '%"></div></div><b>' + Math.round(v.accel) + '</b></div>' +
+        '<div class="vehBarRow"><span>GRIP</span><div class="vehBarTrack"><div class="vehBarFill" style="width:' + grpPct + '%"></div></div><b>' + v.grip.toFixed(2) + '</b></div>' +
+      '</div>' +
+      '<div class="shopPrice">' + (owned ? (mode === 'marketplace' ? ('SELL: ' + fmtYen(Math.round(v.price * 0.7 + upgradeSpent(v.name) * 0.5))) : 'UNLOCKED') : fmtYen(v.price)) + '</div>';
+    const row = document.createElement('div'); row.className = 'shopBtnRow';
+    if (!owned) {
+      row.appendChild(makeBtn('BUY · ' + fmtYen(v.price), 'primary', () => {
+        if (shopState.balance < v.price) { setShopMsg('Not enough credits for ' + v.name + '.', 'err'); return; }
+        clearActionSlot();
+        setShopMsg('Confirm purchase of ' + v.name + ' for ' + fmtYen(v.price) + '?');
+        $('shopActionSlot').appendChild(makeBtn('CONFIRM BUY', 'primary', () => {
+          if (!spendCredits(v.price)) return;
+          if (v.isBike) { shopState.ownedBikes.push(v.name); activeBikeIdx = v.idx; }
+          else { shopState.ownedCars.push(v.name); activeBikeIdx = -1; selected = v.idx; }
+          saveShopState(); rebuildCar(true);
+          if (typeof SFX === 'object' && SFX.select) SFX.select();
+          setShopMsg('Purchased ' + v.name + '! Ready outside.', 'ok');
+          renderShopContent();
+        }));
+      }, shopState.balance < v.price));
+    } else {
+      row.appendChild(makeBtn(active ? 'CURRENT' : (v.isBike ? 'RIDE' : 'DRIVE'), 'cyan', () => {
+        if (v.isBike) activeBikeIdx = v.idx;
+        else { activeBikeIdx = -1; selected = v.idx; }
+        saveShopState(); rebuildCar(true);
+        if (typeof SFX === 'object' && SFX.select) SFX.select();
+        setShopMsg('Switched to ' + v.name + '.', 'ok');
+        renderShopContent();
+      }, active));
+      if (mode === 'marketplace' && totalOwned > 1 && v.price > 0) {
+        const sellVal = Math.round(v.price * 0.7 + upgradeSpent(v.name) * 0.5);
+        row.appendChild(makeBtn('SELL', 'danger', () => {
+          clearActionSlot();
+          setShopMsg('Sell ' + v.name + ' for ' + fmtYen(sellVal) + '?');
+          $('shopActionSlot').appendChild(makeBtn('CONFIRM SELL', 'danger', () => {
+            if (v.isBike) shopState.ownedBikes = shopState.ownedBikes.filter(n => n !== v.name);
+            else shopState.ownedCars = shopState.ownedCars.filter(n => n !== v.name);
+            if (active) {
+              if (shopState.ownedCars.length) { activeBikeIdx = -1; selected = Math.max(0, cars.findIndex(c => c.name === shopState.ownedCars[0])); }
+              else { activeBikeIdx = Math.max(0, BIKES.findIndex(b => b.name === shopState.ownedBikes[0])); }
+              rebuildCar(true);
+            }
+            earnCredits(sellVal);
+            setShopMsg('Sold ' + v.name + ' for ' + fmtYen(sellVal) + '.', 'ok');
+            renderShopContent();
+          }));
+        }));
+      }
+    }
+    card.appendChild(row); grid.appendChild(card);
+  }
+  body.appendChild(grid);
+  if (mode === 'bikes' && activeBikeIdx >= 0 && shopState.ownedCars.length) {
+    $('shopActionSlot').appendChild(makeBtn('SWITCH TO CAR', 'cyan', () => {
+      activeBikeIdx = -1; selected = Math.max(0, cars.findIndex(c => c.name === shopState.ownedCars[0]));
+      saveShopState(); rebuildCar(true);
+      setShopMsg('Switched back to ' + getActiveVehicleName() + '.', 'ok');
+      renderShopContent();
+    }));
+  }
+}
+
+function renderUpgradeShop(body, tracks, headingTxt) {
+  const title = document.createElement('div'); title.className = 'shopSectionTitle'; title.textContent = headingTxt + ' · ' + getActiveVehicleName();
+  body.appendChild(title);
+  const vs = getVState();
+  const grid = document.createElement('div'); grid.className = 'shopGrid';
+  for (const t of tracks) {
+    const lv = vs.upgrades[t.id] || 0;
+    const isMax = lv >= t.max;
+    const cost = t.baseCost + lv * t.step;
+    const card = document.createElement('div'); card.className = 'shopCard' + (isMax ? ' owned' : '');
+    card.innerHTML =
+      '<div class="shopCardTop"><b>' + t.name + '</b><span class="shopBadge ' + (isMax ? 'own' : 'act') + '">LV ' + lv + ' / ' + t.max + '</span></div>' +
+      '<div style="font-size:10px;color:#9eb5c8;line-height:1.45">' + t.desc + '</div>' +
+      '<div class="vehBarTrack" style="height:7px"><div class="vehBarFill" style="width:' + Math.round((lv / t.max) * 100) + '%"></div></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:9px;color:#65f4ed;font-weight:800">' + t.stat + '</span><span class="shopPrice">' + (isMax ? 'MAXED' : fmtYen(cost)) + '</span></div>';
+    const row = document.createElement('div'); row.className = 'shopBtnRow';
+    row.appendChild(makeBtn(isMax ? 'MAX LEVEL' : 'UPGRADE', isMax ? '' : 'primary', () => {
+      if (!spendCredits(cost)) { setShopMsg('Need ' + fmtYen(cost) + ' for ' + t.name + '.', 'err'); return; }
+      vs.upgrades[t.id] = lv + 1;
+      saveShopState();
+      if (typeof SFX === 'object' && SFX.select) SFX.select();
+      setShopMsg(t.name + ' upgraded to Level ' + (lv + 1) + '!', 'ok');
+      renderShopContent();
+    }, isMax || shopState.balance < cost));
+    card.appendChild(row); grid.appendChild(card);
+  }
+  body.appendChild(grid);
+}
+
+function renderPaintShop(body) {
+  const vs = getVState();
+  if (!shopDraft.paint) shopDraft.paint = { ...vs.paint };
+  const cur = shopDraft.paint;
+  const cost = (cur.hex !== vs.paint.hex ? 2800 : 0)
+    + (cur.finish !== vs.paint.finish ? (PAINT_FINISHES.find(f => f.id === cur.finish)?.price || 0) : 0)
+    + (cur.wrap !== vs.paint.wrap ? (PAINT_WRAPS.find(w => w.id === cur.wrap)?.price || 0) : 0);
+
+  const s1 = document.createElement('div'); s1.className = 'shopSectionTitle'; s1.textContent = '1. BODY COLOUR (LIVE 3D PREVIEW)'; body.appendChild(s1);
+  const sg = document.createElement('div'); sg.className = 'swatchGrid';
+  for (const c of PAINT_COLORS) {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'paintSwatch' + (cur.hex === c.hex ? ' sel' : '');
+    b.innerHTML = '<div class="paintChip" style="background:#' + c.hex.toString(16).padStart(6, '0') + '"></div><span>' + c.name + '</span>';
+    b.onclick = () => { cur.hex = c.hex; shopDraft.dirtyPreview = true; applyVehicleCustom(car, { paint: cur, wheel: vs.wheel }); renderShopContent(); };
+    sg.appendChild(b);
+  }
+  body.appendChild(sg);
+
+  const s2 = document.createElement('div'); s2.className = 'shopSectionTitle'; s2.textContent = '2. PAINT FINISH'; body.appendChild(s2);
+  const r2 = document.createElement('div'); r2.className = 'optRow';
+  for (const f of PAINT_FINISHES) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'optChip' + (cur.finish === f.id ? ' sel' : '');
+    b.textContent = f.name + (f.id === vs.paint.finish ? ' (OWNED)' : ' · ' + fmtYen(f.price));
+    b.onclick = () => { cur.finish = f.id; shopDraft.dirtyPreview = true; applyVehicleCustom(car, { paint: cur, wheel: vs.wheel }); renderShopContent(); };
+    r2.appendChild(b);
+  }
+  body.appendChild(r2);
+
+  const s3 = document.createElement('div'); s3.className = 'shopSectionTitle'; s3.textContent = '3. BODY WRAP'; body.appendChild(s3);
+  const r3 = document.createElement('div'); r3.className = 'optRow';
+  for (const w of PAINT_WRAPS) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'optChip' + (cur.wrap === w.id ? ' sel' : '');
+    b.textContent = w.name + (w.id === vs.paint.wrap ? ' (OWNED)' : (w.price ? ' · ' + fmtYen(w.price) : ' · FREE'));
+    b.onclick = () => { cur.wrap = w.id; shopDraft.dirtyPreview = true; applyVehicleCustom(car, { paint: cur, wheel: vs.wheel }); renderShopContent(); };
+    r3.appendChild(b);
+  }
+  body.appendChild(r3);
+
+  $('shopActionSlot').appendChild(makeBtn('RESET', '', () => { shopDraft.paint = { ...vs.paint }; shopDraft.dirtyPreview = false; applyVehicleCustom(car); renderShopContent(); }));
+  $('shopActionSlot').appendChild(makeBtn(cost > 0 ? ('APPLY · ' + fmtYen(cost)) : 'APPLIED', 'primary', () => {
+    if (!spendCredits(cost)) { setShopMsg('Need ' + fmtYen(cost) + ' for this paint job.', 'err'); return; }
+    vs.paint = { ...cur }; shopDraft.dirtyPreview = false; applyVehicleCustom(car); saveShopState();
+    if (typeof SFX === 'object' && SFX.select) SFX.select();
+    setShopMsg('New paint & wrap applied!', 'ok');
+    renderShopContent();
+  }, cost === 0 || shopState.balance < cost));
+}
+
+function renderWheelShop(body) {
+  const vs = getVState();
+  if (!shopDraft.wheel) shopDraft.wheel = { ...vs.wheel };
+  const cur = shopDraft.wheel;
+  const cost = (cur.design !== vs.wheel.design ? (RIM_DESIGNS.find(r => r.id === cur.design)?.price || 0) : 0)
+    + (cur.finish !== vs.wheel.finish ? (RIM_FINISHES.find(f => f.id === cur.finish)?.price || 0) : 0)
+    + (cur.caliper !== vs.wheel.caliper ? (CALIPER_COLORS.find(c => c.id === cur.caliper)?.price || 0) : 0);
+
+  const s1 = document.createElement('div'); s1.className = 'shopSectionTitle'; s1.textContent = '1. RIM DESIGN (LIVE 3D WHEELS)'; body.appendChild(s1);
+  const r1 = document.createElement('div'); r1.className = 'optRow';
+  for (const d of RIM_DESIGNS) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'optChip' + (cur.design === d.id ? ' sel' : '');
+    b.textContent = d.name + (d.id === vs.wheel.design ? ' (INSTALLED)' : ' · ' + fmtYen(d.price));
+    b.onclick = () => { cur.design = d.id; shopDraft.dirtyPreview = true; applyVehicleCustom(car, { paint: vs.paint, wheel: cur }); renderShopContent(); };
+    r1.appendChild(b);
+  }
+  body.appendChild(r1);
+
+  const s2 = document.createElement('div'); s2.className = 'shopSectionTitle'; s2.textContent = '2. RIM FINISH'; body.appendChild(s2);
+  const sg = document.createElement('div'); sg.className = 'swatchGrid';
+  for (const f of RIM_FINISHES) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'paintSwatch' + (cur.finish === f.id ? ' sel' : '');
+    b.innerHTML = '<div class="paintChip" style="background:#' + f.color.toString(16).padStart(6, '0') + '"></div><span>' + f.name + '</span>';
+    b.onclick = () => { cur.finish = f.id; shopDraft.dirtyPreview = true; applyVehicleCustom(car, { paint: vs.paint, wheel: cur }); renderShopContent(); };
+    sg.appendChild(b);
+  }
+  body.appendChild(sg);
+
+  const s3 = document.createElement('div'); s3.className = 'shopSectionTitle'; s3.textContent = '3. BRAKE CALIPERS'; body.appendChild(s3);
+  const sc = document.createElement('div'); sc.className = 'swatchGrid';
+  for (const c of CALIPER_COLORS) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'paintSwatch' + (cur.caliper === c.id ? ' sel' : '');
+    b.innerHTML = '<div class="paintChip" style="background:#' + c.color.toString(16).padStart(6, '0') + '"></div><span>' + c.name + '</span>';
+    b.onclick = () => { cur.caliper = c.id; shopDraft.dirtyPreview = true; applyVehicleCustom(car, { paint: vs.paint, wheel: cur }); renderShopContent(); };
+    sc.appendChild(b);
+  }
+  body.appendChild(sc);
+
+  $('shopActionSlot').appendChild(makeBtn('RESET', '', () => { shopDraft.wheel = { ...vs.wheel }; shopDraft.dirtyPreview = false; applyVehicleCustom(car); renderShopContent(); }));
+  $('shopActionSlot').appendChild(makeBtn(cost > 0 ? ('INSTALL · ' + fmtYen(cost)) : 'INSTALLED', 'primary', () => {
+    if (!spendCredits(cost)) { setShopMsg('Need ' + fmtYen(cost) + ' for these wheels.', 'err'); return; }
+    vs.wheel = { ...cur }; shopDraft.dirtyPreview = false; applyVehicleCustom(car); saveShopState();
+    if (typeof SFX === 'object' && SFX.select) SFX.select();
+    setShopMsg('New wheels & calipers fitted!', 'ok');
+    renderShopContent();
+  }, cost === 0 || shopState.balance < cost));
+}
+
+function renderFuelShop(body) {
+  const vs = getVState();
+  if (!shopDraft.grade) shopDraft.grade = 'regular';
+  const rate = shopDraft.grade === 'octane' ? 62 : 45;
+  const need = Math.max(0, 100 - vs.fuel);
+  const gRow = document.createElement('div'); gRow.className = 'optRow';
+  for (const [id, lbl] of [['regular', 'REGULAR 95 · ¥45 / L'], ['octane', 'HIGH-OCTANE 100 (+5% POWER) · ¥62 / L']]) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'optChip' + (shopDraft.grade === id ? ' sel' : '');
+    b.textContent = lbl;
+    b.onclick = () => { shopDraft.grade = id; renderShopContent(); };
+    gRow.appendChild(b);
+  }
+  body.appendChild(gRow);
+  const grid = document.createElement('div'); grid.className = 'shopGrid';
+  for (const [lbl, addPct] of [['QUICK TOP-UP (+25%)', 25], ['HALF TANK (+50%)', 50], ['FILL FULL TANK (100%)', Math.ceil(need)]]) {
+    const actual = Math.min(need, addPct);
+    const cost = Math.round(actual * rate * 0.65);
+    const card = document.createElement('div'); card.className = 'shopCard';
+    card.innerHTML = '<div class="shopCardTop"><b>' + lbl + '</b><span class="shopBadge act">' + Math.round(actual) + '%</span></div><div class="shopPrice">' + (actual > 0 ? fmtYen(cost) : 'TANK FULL') + '</div>';
+    card.appendChild(makeBtn(actual > 0 ? 'REFUEL' : 'FULL', actual > 0 ? 'primary' : '', () => {
+      if (!spendCredits(cost)) { setShopMsg('Need ' + fmtYen(cost) + ' to refuel.', 'err'); return; }
+      vs.fuel = Math.min(100, vs.fuel + actual);
+      if (shopDraft.grade === 'octane') vs.highOctane = 240;
+      saveShopState();
+      if (typeof SFX === 'object' && SFX.select) SFX.select();
+      setShopMsg('Refueled to ' + Math.round(vs.fuel) + '%' + (shopDraft.grade === 'octane' ? ' with High-Octane 100!' : '!'), 'ok');
+      renderShopContent();
+    }, actual <= 0 || shopState.balance < cost));
+    grid.appendChild(card);
+  }
+  body.appendChild(grid);
+}
+
+function renderRepairShop(body) {
+  const vs = getVState();
+  const dmg = Math.max(0, 100 - vs.health);
+  const zones = [['Body & Panels', Math.max(10, Math.round(vs.health))], ['Suspension & Alignment', Math.min(100, Math.round(vs.health * 1.04))], ['Engine Bay', Math.min(100, Math.round(vs.health * 1.08))], ['Glass & Lights', Math.min(100, Math.round(vs.health * 1.02))]];
+  const zWrap = document.createElement('div'); zWrap.className = 'shopCard';
+  zWrap.innerHTML = '<div class="shopSectionTitle"><span>DIAGNOSTIC REPORT</span><span>CONDITION ' + Math.round(vs.health) + '%</span></div>' +
+    zones.map(([n, pct]) => '<div class="vehBarRow" style="grid-template-columns:150px 1fr 48px;font-size:10px;margin:5px 0"><span>' + n + '</span><div class="vehBarTrack" style="height:7px"><div class="vehBarFill" style="width:' + pct + '%;background:' + (pct < 45 ? '#ff5a6e' : 'linear-gradient(90deg,#5ebeff,#d8ff69)') + '"></div></div><b>' + pct + '%</b></div>').join('');
+  body.appendChild(zWrap);
+  const grid = document.createElement('div'); grid.className = 'shopGrid';
+  for (const [lbl, addPct, per] of [['PATCH BODYWORK (+35%)', Math.min(dmg, 35), 90], ['FULL RESTORATION (100%)', Math.ceil(dmg), 115]]) {
+    const cost = Math.round(addPct * per);
+    const card = document.createElement('div'); card.className = 'shopCard';
+    card.innerHTML = '<div class="shopCardTop"><b>' + lbl + '</b></div><div class="shopPrice">' + (addPct > 0 ? fmtYen(cost) : 'PERFECT') + '</div>';
+    card.appendChild(makeBtn(addPct > 0 ? 'REPAIR NOW' : 'MINT', addPct > 0 ? 'primary' : '', () => {
+      if (!spendCredits(cost)) { setShopMsg('Need ' + fmtYen(cost) + ' for repair.', 'err'); return; }
+      vs.health = Math.min(100, vs.health + addPct);
+      saveShopState();
+      if (typeof SFX === 'object' && SFX.select) SFX.select();
+      setShopMsg('Vehicle restored to ' + Math.round(vs.health) + '% integrity!', 'ok');
+      renderShopContent();
+    }, addPct <= 0 || shopState.balance < cost));
+    grid.appendChild(card);
+  }
+  body.appendChild(grid);
+}
+
+function renderWashShop(body) {
+  const vs = getVState();
+  const grid = document.createElement('div'); grid.className = 'shopGrid';
+  const pkgs = [
+    ['QUICK RINSE',    'High-pressure spray removes dust & mud.',         600,  false],
+    ['FOAM DELUXE',    'Snow foam bath + underbody rinse + shine.',       1400, false],
+    ['CERAMIC DETAIL', 'Full wash + lasting hydrophobic ceramic gloss.',  3200, true]
+  ];
+  for (const [name, desc, cost, isCer] of pkgs) {
+    const card = document.createElement('div'); card.className = 'shopCard';
+    card.innerHTML = '<div class="shopCardTop"><b>' + name + '</b><span class="shopBadge act">' + (isCer ? 'SHIELD' : 'WASH') + '</span></div><div style="font-size:10px;color:#9eb5c8;line-height:1.45">' + desc + '</div><div class="shopPrice">' + fmtYen(cost) + '</div>';
+    card.appendChild(makeBtn('START WASH', 'primary', () => {
+      if (!spendCredits(cost)) { setShopMsg('Need ' + fmtYen(cost) + ' for wash.', 'err'); return; }
+      vs.dirt = 0;
+      if (isCer) vs.ceramic = 300;
+      applyVehicleCustom(car); saveShopState(); triggerWashFx();
+      if (typeof SFX === 'object' && SFX.select) SFX.select();
+      setShopMsg(name + ' started! Look at your vehicle outside.', 'ok');
+      renderShopContent();
+    }, shopState.balance < cost));
+    grid.appendChild(card);
+  }
+  body.appendChild(grid);
+}
+
+function updateNearbyShop() {
+  if (!started || mapOpen || shopOpen) { $('shopPrompt').classList.remove('show'); return; }
+  const px = car.position.x, pz = car.position.z;
+  let best = null, bestD = 18;
+  for (let i = 0; i < SHOP_SITES.length; i++) {
+    const s = SHOP_SITES[i];
+    const d = Math.hypot(px - s.padX, pz - s.z);
+    if (d < bestD) { bestD = d; best = s; }
+  }
+  nearbyShop = best;
+  const pr = $('shopPrompt');
+  if (best) {
+    const m = SHOP_TYPES[best.type];
+    $('shopPromptTitle').textContent = 'PRESS E · ' + best.name.toUpperCase();
+    $('shopPromptSub').textContent = m.icon + ' ' + m.label + ' · ' + m.jp + ' · TAP TO ENTER';
+    pr.classList.add('show');
+  } else {
+    pr.classList.remove('show');
+  }
+}
+updateEconomyHud();
+
 // Broad-phase Z-bucket spatial index over static obstacles (original obstacles array untouched)
 const OBST_BUCKET = 200;
 const obstaclesByZ = new Map();
@@ -4168,6 +5951,7 @@ function driveTo(nx,nz){
       SFX.hit(Math.max(0.18,impact),'metal');
       spawnSparks((nx+v.position.x)*0.5,hy,(nz+v.position.z)*0.5,Math.round(5+impact*9),impact);
       addCamShake(0.12+impact*0.24);
+      if (typeof getVState === 'function') { const vs = getVState(); vs.health = Math.max(0, vs.health - Math.max(2, impact * 10)); updateEconomyHud(); }
       speed*=-0.16;
       lateralVelocity*=0.35;
       lateralVelocity+=hit.nx*Math.min(3.5,impact*4.0);
@@ -4175,6 +5959,7 @@ function driveTo(nx,nz){
       SFX.hit(Math.max(0.16,impact),'solid');
       spawnDust(nx,hy,nz,Math.round(5+impact*7),impact);
       addCamShake(0.14+impact*0.26);
+      if (typeof getVState === 'function') { const vs = getVState(); vs.health = Math.max(0, vs.health - Math.max(2.5, impact * 13)); updateEconomyHud(); }
       car.position.x+=hit.nx*0.18;
       car.position.z+=hit.nz*0.18;
       speed*=-0.18;
@@ -4192,6 +5977,7 @@ function driveTo(nx,nz){
   const fx=-Math.sin(heading),fz=-Math.cos(heading),into=Math.max(0,-(fx*gx+fz*gz)*Math.sign(speed||1));
   const railStrength=into*Math.abs(speed)/30;
   SFX.hit(railStrength,'rail');
+  if (railStrength > 0.08 && typeof getVState === 'function') { const vs = getVState(); vs.health = Math.max(0, vs.health - railStrength * 4.5); updateEconomyHud(); }
   if(railStrength>0.07){
     const ry=routeHeightAt(w.px,w.pz);
     spawnSparks(w.px,ry,w.pz,Math.round(3+railStrength*7),railStrength);
@@ -4230,17 +6016,18 @@ function animate() {
     fpsLastTime = now;
   }
 
-  if (started) {
+  if (started && !shopOpen) {
     const forward = keys.has('w') || keys.has('arrowup');
     const back = keys.has('s') || keys.has('arrowdown');
     const left = keys.has('a') || keys.has('arrowleft');
     const right = keys.has('d') || keys.has('arrowright');
     const hand = keys.has(' ');
 
-    const spec = cars[selected];
-    const nitroActive=keys.has('shift')&&speed>0&&nitroCharge>0;
+    const spec = getActiveVehicleSpec();
+    const vsNow = getVState();
+    const nitroActive=keys.has('shift')&&speed>0&&nitroCharge>0&&vsNow.fuel>0;
     const max = maxSpeed()*(nitroActive?1.35:1);
-    nitroCharge=THREE.MathUtils.clamp(nitroCharge+(nitroActive?-42:13)*dt,0,100);
+    nitroCharge=THREE.MathUtils.clamp(nitroCharge+(nitroActive?-42/spec.nitroMult:13*spec.nitroMult)*dt,0,100);
     $('nitroText').textContent=Math.round(nitroCharge)+'%';
     $('nitroFill').style.width=nitroCharge+'%';
     $('nitroBtn').classList.toggle('active',nitroActive);
@@ -4250,7 +6037,7 @@ function animate() {
     // Longitudinal dynamics: engine force, service braking, rolling resistance and aero drag.
     if (throttle) speed = Math.min(max, speed + spec.accel * (nitroActive?1.9:1) * dt);
     if (braking) {
-      if (speed > 0.8) speed = Math.max(0, speed - 34 * dt);
+      if (speed > 0.8) speed = Math.max(0, speed - 34 * spec.brakeMult * dt);
       else speed = Math.max(-9, speed - 13 * dt);
     }
     if (!throttle && !braking) {
@@ -4286,7 +6073,18 @@ function animate() {
     const nz = car.position.z + worldVZ * dt;
 
     const px0=car.position.x,pz0=car.position.z;
-    if(driveTo(nx,nz))distanceMeters+=Math.hypot(car.position.x-px0,car.position.z-pz0);
+    if(driveTo(nx,nz)){
+      const moved=Math.hypot(car.position.x-px0,car.position.z-pz0);
+      distanceMeters+=moved;
+      // Live fuel consumption, dirt buildup & distance earnings
+      vsNow.fuel = Math.max(0, vsNow.fuel - (moved * 0.0022 * (nitroActive ? 1.8 : 1) + (throttle ? 0.04 * dt : 0)));
+      const dirtRate = (weatherRainAmt > 0.2 ? 0.009 : 0.003) * (vsNow.ceramic > 0 ? 0.25 : 1);
+      vsNow.dirt = Math.min(100, (vsNow.dirt || 0) + moved * dirtRate);
+      if (vsNow.ceramic > 0) vsNow.ceramic = Math.max(0, vsNow.ceramic - dt);
+      if (vsNow.highOctane > 0) vsNow.highOctane = Math.max(0, vsNow.highOctane - dt);
+      const bucket = Math.floor(distanceMeters / 100);
+      if (bucket > shopState.earnedDistBucket) { shopState.earnedDistBucket = bucket; earnCredits(15); }
+    }
     else currentDriftCombo=0;
 
     if (isDrifting) {
@@ -4304,6 +6102,7 @@ function animate() {
     } else {
       if (currentDriftCombo > 0) {
         totalDriftScore += currentDriftCombo;
+        earnCredits(currentDriftCombo);
         $('driftScore').textContent = totalDriftScore.toLocaleString() + ' PTS';
         currentDriftCombo = 0;
       }
@@ -4320,7 +6119,7 @@ function animate() {
     }
 
     // Visible chassis response: body roll, acceleration pitch and subtle suspension travel.
-    const targetRoll = THREE.MathUtils.clamp(-yawRate * 0.075 - slipAngle * 0.22, -0.13, 0.13);
+    const targetRoll = THREE.MathUtils.clamp(-yawRate * (car.userData.isBike ? 0.36 : 0.075) - slipAngle * 0.22, car.userData.isBike ? -0.46 : -0.13, car.userData.isBike ? 0.46 : 0.13);
     const grade=Math.atan2(routeHeightAt(car.position.x-Math.sin(heading)*2,car.position.z-Math.cos(heading)*2)-routeHeightAt(car.position.x+Math.sin(heading)*2,car.position.z+Math.cos(heading)*2),4);
     const targetPitch = THREE.MathUtils.clamp(grade+(throttle ? -0.025 : 0) + (braking ? 0.055 : 0), -0.2, 0.2);
     car.rotation.order='YXZ';
@@ -4633,8 +6432,18 @@ function animate() {
 
   skyDome.position.copy(camera.position);skyDome.scale.setScalar(Math.max(100,Math.min(600,camera.far-12)));
   updateWeather(dt, now);
-  if(mapOpen&&now-mapLastDraw>160){drawWorldMap('worldMap');mapLastDraw=now;}
-  if(now-miniMapLastDraw>320){drawWorldMap('miniMap');miniMapLastDraw=now;}
+  if (washFxTimer > 0) {
+    washFxTimer -= dt;
+    washGroup.position.set(car.position.x, car.position.y, car.position.z + Math.sin(now * 0.012) * 1.4);
+    washGroup.rotation.y = heading;
+    washCurtainMat.opacity = 0.28 + Math.sin(now * 0.025) * 0.14;
+    if (Math.random() > 0.3) spawnTireSmoke(car.position.x + (Math.random() - 0.5) * 2.2, car.position.z + (Math.random() - 0.5) * 3.0);
+    if (washFxTimer <= 0) washGroup.visible = false;
+  }
+  if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('gpsToast').classList.remove('show'); }
+  if (now - gpsLastTick > 220) { updateGpsNavigation(); updateNearbyShop(); updateEconomyHud(); gpsLastTick = now; }
+  if (mapOpen && now - mapLastDraw > 110) { drawWorldMap('worldMap'); mapLastDraw = now; }
+  if (now - miniMapLastDraw > 140) { drawWorldMap('miniMap'); miniMapLastDraw = now; }
   $('regionPill').textContent = regionName(car.position.x, car.position.z);
   const target = new THREE.Vector3(car.position.x, car.position.y + 1.1, car.position.z);
   let desired;
