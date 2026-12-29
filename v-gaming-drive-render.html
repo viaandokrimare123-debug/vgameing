@@ -267,7 +267,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <div class="cars" id="cars"></div>
     <button class="start" id="start">START YOUR DRIVE &nbsp;→</button>
     <p id="startupStatus" class="footnote">ENGINE CHECK · READY</p>
-    <p class="footnote">V-GAMING RENDER EDITION · JAPAN OPEN WORLD · 10 VEHICLES · LIVE GRAPHICS · BUILD 2026.12.29-EXPANSION</p>
+    <p class="footnote">V-GAMING RENDER EDITION · JAPAN OPEN WORLD · 10 VEHICLES · LIVE GRAPHICS · BUILD 2026.12.29-ROADS</p>
   </div>
 </div>
 
@@ -771,43 +771,182 @@ function cylinder(parent, r1, r2, h, material, x, y, z, segments = 10, cast = fa
   return m;
 }
 
-function roadTexture() {
-  const c=document.createElement('canvas');c.width=512;c.height=512;
-  const x=c.getContext('2d');
-  const base=x.createLinearGradient(0,0,512,0);base.addColorStop(0,'#30383e');base.addColorStop(.5,'#3a4248');base.addColorStop(1,'#30383e');
-  x.fillStyle=base;x.fillRect(0,0,512,512);
-  for(let i=0;i<14500;i++){
-    const a=Math.random()*512,b=Math.random()*512,alpha=.025+Math.random()*.07;
-    x.fillStyle=Math.random()>.48?'rgba(220,226,226,'+alpha+')':'rgba(5,10,15,'+(alpha*1.4)+')';
-    const s=.4+Math.random()*1.7;x.fillRect(a,b,s,s);
+// ---------------- ASPHALT PBR SET: colour, normal and roughness maps built in code ----------------
+// UVs on every road are in metres: x across the carriageway, y along it.
+const roadUniforms={uCrack:{value:null},uWet:{value:0},uLamp:{value:0},uCarPos:{value:new THREE.Vector3()},uCarBack:{value:new THREE.Vector2(0,1)},uTail:{value:0},uEnvBoost:{value:1}};
+function makeAsphaltMaps(){
+  const N=512,h=new Float32Array(N*N),tone=new Float32Array(N*N);
+  let s=4242;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<N*N;i++){h[i]=r()*.18;tone[i]=(r()-.5)*.16;}
+  // Aggregate stones, wrapped at the edges so the tile has no seam.
+  for(let k=0;k<5200;k++){
+    const cx=r()*N,cy=r()*N,rad=1.2+r()*r()*4.2,top=.35+r()*.65,c=(r()-.45)*.55;
+    for(let y=Math.floor(cy-rad);y<=cy+rad;y++)for(let x=Math.floor(cx-rad);x<=cx+rad;x++){
+      const d=Math.hypot(x-cx,y-cy)/rad;if(d>=1)continue;
+      const i=((y+N)%N)*N+((x+N)%N),v=top*Math.sqrt(1-d*d);
+      if(v>h[i]){h[i]=v;tone[i]=c;}
+    }
   }
-  // Repeated, very subtle tire-wear bands and repaired asphalt patches.
-  for(const px of [112,398]){
-    const wear=x.createLinearGradient(px-18,0,px+18,0);
-    wear.addColorStop(0,'rgba(0,0,0,0)');wear.addColorStop(.5,'rgba(5,9,12,.13)');wear.addColorStop(1,'rgba(0,0,0,0)');
-    x.fillStyle=wear;x.fillRect(px-18,0,36,512);
+  const alb=new Uint8Array(N*N*4),nor=new Uint8Array(N*N*4),rgh=new Uint8Array(N*N*4);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const i=y*N+x,k=i*4,v=Math.max(30,Math.min(190,92+tone[i]*120+h[i]*16));
+    alb[k]=v;alb[k+1]=v+2;alb[k+2]=v+5;alb[k+3]=255;
+    const dx=(h[y*N+(x+1)%N]-h[y*N+(x+N-1)%N])*1.5,dy=(h[((y+1)%N)*N+x]-h[((y+N-1)%N)*N+x])*1.5,l=Math.hypot(dx,dy,1);
+    nor[k]=(-dx/l*.5+.5)*255;nor[k+1]=(-dy/l*.5+.5)*255;nor[k+2]=(1/l*.5+.5)*255;nor[k+3]=255;
+    rgh[k]=rgh[k+1]=rgh[k+2]=Math.max(0,Math.min(255,(.96-h[i]*.2)*255));rgh[k+3]=255;
   }
-  for(let i=0;i<34;i++){
-    const px=24+Math.random()*464,py=Math.random()*512,w=18+Math.random()*66,h=5+Math.random()*15;
-    x.fillStyle=Math.random()>.5?'rgba(18,25,30,.12)':'rgba(145,151,151,.045)';
-    x.fillRect(px,py,w,h);
+  // Cracks: branching random walks. R,G hold the groove normal, B the crack mask.
+  const M=1024,mask=new Float32Array(M*M);
+  const stamp=(x,y,w,a)=>{for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const v=a*Math.max(0,1-Math.max(0,Math.hypot(i,j)-w*.5));if(v<=0)continue;const p=((Math.round(y)+j+M)%M)*M+((Math.round(x)+i+M)%M);if(v>mask[p])mask[p]=v;}};
+  const walk=(x,y,ang,len,w)=>{for(let t=0;t<len;t++){ang+=(r()-.5)*.55;x+=Math.cos(ang);y+=Math.sin(ang);stamp(x,y,w*(1-.6*t/len),1);if(w>1.2&&r()<.012)walk(x,y,ang+(r()<.5?-1:1)*(.7+r()*.7),len*.4,w*.6);}};
+  for(let k=0;k<16;k++)walk(r()*M,r()*M,r()<.6?Math.PI/2+(r()-.5)*.6:r()*6.3,140+r()*360,1.6+r()*1.8);
+  const crk=new Uint8Array(M*M*4);
+  for(let y=0;y<M;y++)for(let x=0;x<M;x++){
+    const i=y*M+x,k=i*4,dx=-(mask[y*M+(x+1)%M]-mask[y*M+(x+M-1)%M]),dy=-(mask[((y+1)%M)*M+x]-mask[((y+M-1)%M)*M+x]),l=Math.hypot(dx,dy,1);
+    crk[k]=(-dx/l*.5+.5)*255;crk[k+1]=(-dy/l*.5+.5)*255;crk[k+2]=mask[i]*255;crk[k+3]=255;
   }
-  x.lineWidth=1;
-  for(let i=0;i<70;i++){
-    const px=Math.random()*512,py=Math.random()*512;
-    x.strokeStyle='rgba(8,14,18,'+(.10+Math.random()*.12)+')';
-    x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.random()*22-11,py+4+Math.random()*24);x.stroke();
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(3, 30);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-  return t;
+  const tex=(data,size,srgb)=>{
+    const t=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;
+    if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.repeat.set(1/3.7,1/3.7);t.needsUpdate=true;return t;
+  };
+  return {map:tex(alb,N,true),normalMap:tex(nor,N),roughnessMap:tex(rgh,N),crack:tex(crk,M)};
 }
-asphalt.map = roadTexture();
-asphalt.map.repeat.set(3, 120);
-asphalt.needsUpdate = true;
+const asphaltMaps=makeAsphaltMaps();
+roadUniforms.uCrack.value=asphaltMaps.crack;
+const ROAD_NOISE=`
+float rHash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float rNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(rHash(i),rHash(i+vec2(1,0)),f.x),mix(rHash(i+vec2(0,1)),rHash(i+vec2(1,1)),f.x),f.y);}
+`;
+// World position for any road mesh, including instanced paint.
+function roadWorldVertex(shader){
+  shader.vertexShader='varying vec3 vRoadW;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+  { vec4 rw=vec4(transformed,1.0);
+    #ifdef USE_INSTANCING
+      rw=instanceMatrix*rw;
+    #endif
+    vRoadW=(modelMatrix*rw).xyz; }`);
+}
+function dressAsphalt(material,expressway){
+  material.map=asphaltMaps.map;material.normalMap=asphaltMaps.normalMap;material.roughnessMap=asphaltMaps.roughnessMap;
+  material.normalScale=new THREE.Vector2(1,1);material.roughness=1;
+  material.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,roadUniforms);
+    roadWorldVertex(shader);
+    shader.vertexShader='attribute float aLane;\nvarying float vLane;\nvarying vec2 vRoadUv;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n  vRoadUv=uv; vLane=aLane;');
+    shader.fragmentShader=`#define EXPRESSWAY ${expressway?1:0}
+uniform sampler2D uCrack;
+uniform float uWet,uLamp,uTail,uEnvBoost;
+uniform vec3 uCarPos;
+uniform vec2 uCarBack;
+varying vec3 vRoadW;
+varying vec2 vRoadUv;
+varying float vLane;
+float gWet,gDamp,gTrack,gRough;
+vec3 gNormal;
+${ROAD_NOISE}
+// Reflection of one lamp in still water: narrow sideways, stretched vertically.
+float lampStreak(vec3 R,vec3 P){
+  vec3 L=normalize(P-vRoadW);
+  float side=1.0-dot(normalize(R.xz),normalize(L.xz)),up=R.y-L.y;
+  return exp(-side*5200.0)*exp(-up*up*90.0);
+}
+`+shader.fragmentShader
+    .replace('#include <map_fragment>',`
+  {
+    vec2 wp=vRoadW.xz,uv=vRoadUv;
+    // Two grain samples at different scale and angle, swapped by noise, so no tile can be picked out.
+    vec2 g1=uv/3.7, g2=mat2(0.8,0.6,-0.6,0.8)*uv/5.3+vec2(0.37,0.71);
+    float sel=smoothstep(0.38,0.62,rNoise(wp/6.0));
+    vec3 alb=mix(texture2D(map,g1).rgb,texture2D(map,g2).rgb,sel);
+    vec2 n2=texture2D(normalMap,g2).xy*2.0-1.0;
+    n2=mat2(0.8,-0.6,0.6,0.8)*n2;
+    vec2 nxy=mix(texture2D(normalMap,g1).xy*2.0-1.0,n2,sel);
+    gRough=mix(texture2D(roughnessMap,g1).g,texture2D(roughnessMap,g2).g,sel);
+    alb*=0.72+0.42*rNoise(wp/27.0)+0.18*rNoise(wp/4.3+19.0);
+    // Darker repair patches, placed per road cell.
+    vec2 cell=floor(uv/vec2(4.4,17.0)),f=fract(uv/vec2(4.4,17.0));
+    float patchHere=step(0.91,rHash(cell+3.1))*step(0.08,f.x)*step(f.x,0.92)*step(0.12,f.y)*step(f.y,0.2+0.6*rHash(cell));
+    alb*=1.0-patchHere*0.34;
+    // Cracks, warped and gated so they come in clusters.
+    vec3 ck=texture2D(uCrack,uv/11.0+vec2(rNoise(wp/17.0),rNoise(wp/17.0+7.0))*0.35).rgb;
+    float crackAmt=smoothstep(0.34,0.62,rNoise(wp/12.0+41.0))*(1.0-patchHere);
+    alb*=1.0-ck.b*crackAmt*0.68;
+    nxy+=(ck.rg*2.0-1.0)*crackAmt*1.6;
+    gRough=mix(gRough,1.0,ck.b*crackAmt);
+    // Wheel tracks in each lane.
+#if EXPRESSWAY
+    float au=abs(uv.x);
+    float lane=au<4.2?2.2:(au<8.4?6.4:10.4);
+#else
+    float au=abs(uv.x);
+    float lane=vLane;
+#endif
+    float off=abs(au-lane);
+    gTrack=lane>0.1?exp(-pow((off-0.85)/0.3,2.0)):0.0;
+    float wear=gTrack*(0.45+0.75*rNoise(vec2(au*0.7,uv.y/11.0)));
+    alb*=1.0-wear*0.3;
+    // Skid marks: occasional curved twin streaks of rubber.
+    float seg=floor(uv.y/43.0),sd=step(0.0,uv.x),h=rHash(vec2(seg,sd+2.0));
+    if(lane>0.1&&h<0.5){
+      float start=rHash(vec2(seg,sd+5.0))*18.0,len=9.0+rHash(vec2(seg,sd+9.0))*15.0;
+      float t=(fract(uv.y/43.0)*43.0-start)/len;
+      if(t>0.0&&t<1.0){
+        float bend=(rHash(vec2(seg,sd+13.0))-0.5)*1.9*t*t;
+        float d=abs(abs(au-lane-bend)-0.82);
+        float mark=(1.0-smoothstep(0.08,0.17,d))*smoothstep(0.0,0.12,t)*(1.0-smoothstep(0.55,1.0,t));
+        mark*=0.65+0.35*rNoise(uv*vec2(38.0,1.3));
+        alb*=1.0-mark*0.78;
+        gRough=mix(gRough,0.62,mark);
+      }
+    }
+    // Standing water: a few patches when dry, many in rain, collecting in the wheel ruts.
+    float w=rNoise(wp/7.5+3.0)*0.68+rNoise(wp/2.3)*0.32+gTrack*0.06*(0.4+uWet);
+    float level=mix(0.735,0.5,uWet);
+    gWet=smoothstep(level,level+0.045,w);
+    gDamp=smoothstep(level-0.11,level+0.01,w);
+    alb*=1.0-0.38*gDamp-0.2*gWet;
+    gRough=mix(gRough-wear*0.14,0.42,gDamp*0.7);
+    gRough=mix(gRough,0.04,gWet);
+    gNormal=normalize(vec3(nxy*(1.0-gWet*0.97),1.0));
+    diffuseColor.rgb*=alb;
+  }`)
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor = clamp(gRough, 0.04, 1.0);')
+    .replace('#include <normal_fragment_maps>','normal = normalize( tbn * gNormal );')
+    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  if(gWet>0.01){
+    vec3 V=normalize(cameraPosition-vRoadW);
+    vec3 ripple=vec3(rNoise(vRoadW.xz*3.1)-0.5,0.0,rNoise(vRoadW.xz*3.1+11.0)-0.5)*0.018;
+    vec3 R=reflect(-V,normalize(vec3(0.0,1.0,0.0)+ripple));
+    float fres=0.16+0.84*pow(1.0-clamp(V.y,0.0,1.0),4.0);
+    vec3 glint=vec3(0.0);
+#if EXPRESSWAY
+    if(uLamp>0.0){
+      float first=floor((-vRoadW.z-18.0)/58.0),dir=R.z<0.0?1.0:-1.0;
+      for(int i=0;i<6;i++){
+        float k=first+dir*float(i);
+        if(k<0.0||k>137.0) continue;
+        float lz=-18.0-58.0*k;
+        glint+=vec3(1.0,0.72,0.36)*(lampStreak(R,vec3(-21.3,7.0,lz))+lampStreak(R,vec3(21.3,7.0,lz)))*uLamp*3.2;
+      }
+    }
+#endif
+    if(uTail>0.0&&distance(vRoadW.xz,uCarPos.xz)<18.0){
+      vec3 back=uCarPos+vec3(uCarBack.x,0.0,uCarBack.y)*2.15+vec3(0.0,0.72,0.0);
+      vec3 across=vec3(uCarBack.y,0.0,-uCarBack.x)*0.72;
+      glint+=vec3(1.0,0.06,0.03)*(lampStreak(R,back+across)+lampStreak(R,back-across))*uTail;
+    }
+    totalEmissiveRadiance+=glint*fres*gWet;
+  }`)
+    .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
+  #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
+    radiance*=mix(1.0,uEnvBoost,gWet);
+  #endif`);
+  };
+  material.customProgramCacheKey=()=>'vdrive-asphalt-'+(expressway?'x':'r');
+  return material;
+}
+dressAsphalt(asphalt,true);
 
 function hexToRgb(hex){
   const v=parseInt(hex.slice(1),16);
@@ -1476,23 +1615,42 @@ function addObstacle(x, z, w, d) { obstacles.push({ x, z, w, d }); }
 
 // ---------------- ASPHALT, VERGES AND MARKINGS ----------------
 const flat=(m,offset)=>{m.polygonOffset=true;m.polygonOffsetFactor=-offset;m.polygonOffsetUnits=-offset*2;return m;};
-const roadMat=flat(asphalt.clone(),2);roadMat.map=asphalt.map.clone();roadMat.map.repeat.set(1,1);roadMat.map.needsUpdate=true;roadMat.side=THREE.DoubleSide;
+const roadMat=dressAsphalt(flat(asphalt.clone(),2),false);roadMat.side=THREE.DoubleSide;
 const gravelMat=flat(mat(0x77746a,.98),1);gravelMat.side=THREE.DoubleSide;
 const shoulderMat=mat(0x8f918c,.9);
 const lineWhite=flat(mat(0xeeeee2,.6),4),lineYellow=flat(mat(0xf1c85a,.5),4);lineWhite.side=lineYellow.side=THREE.DoubleSide;
-asphalt.map.repeat.set(3,120*.5);
-const mainRoadMesh=box(scene,26,.16,ROAD_LEN+40,asphalt,0,-.08,ROAD_CENTER_Z,false);mainRoadMesh.receiveShadow=true;
+const paintWhite=mat(0xe9e9dc,.6),paintYellow=mat(0xf1c85a,.5);
+for(const [i,m] of [lineWhite,lineYellow,paintWhite,paintYellow].entries()){
+  m.transparent=true;m.depthWrite=false;
+  m.onBeforeCompile=shader=>{
+    roadWorldVertex(shader);
+    shader.fragmentShader='varying vec3 vRoadW;\n'+ROAD_NOISE+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  { vec2 wp=vRoadW.xz;
+    float chips=rNoise(wp*vec2(17.0,9.0))*0.55+rNoise(wp*vec2(5.0,1.7))*0.45;
+    float age=rNoise(wp/vec2(9.0,23.0)+5.0);
+    float worn=smoothstep(0.67-age*0.3,0.8-age*0.27,chips);
+    diffuseColor.rgb*=0.62+0.38*rNoise(wp*vec2(2.0,0.6));
+    diffuseColor.a*=1.0-worn*0.85; }`);
+  };
+  m.customProgramCacheKey=()=>'vdrive-worn-paint';
+}
+// Expressway carriageway, in 200 m pieces with UVs in metres.
+for(let z=ROAD_CENTER_Z+(ROAD_LEN+40)/2,end=ROAD_CENTER_Z-(ROAD_LEN+40)/2;z>end;z-=200){
+  const len=Math.min(200,z-end),g=new THREE.PlaneGeometry(26,len);g.rotateX(-Math.PI/2);g.translate(0,0,z-len/2);
+  const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i),-p.getZ(i));
+  const m=new THREE.Mesh(g,asphalt);m.receiveShadow=true;addChunked(m,z,z-len);
+}
 for(const x of [-16.85,16.85])box(scene,7.7,.3,ROAD_LEN+40,shoulderMat,x,-.162,ROAD_CENTER_Z,false);
-const highwayDashes=new THREE.InstancedMesh(unitBoxGeo,white,1100),dashDummy=new THREE.Object3D();let dashI=0;
+const highwayDashes=new THREE.InstancedMesh(unitBoxGeo,paintWhite,1100),dashDummy=new THREE.Object3D();let dashI=0;
 for(const x of [-4.2,4.2])for(let z=-8100;z<30;z+=16){dashDummy.position.set(x,.008,z);dashDummy.scale.set(.18,.02,7.5);dashDummy.updateMatrix();highwayDashes.setMatrixAt(dashI++,dashDummy.matrix);}
 highwayDashes.count=dashI;scene.add(highwayDashes);
-for(const x of [-.22,.22])box(scene,.16,.02,ROAD_LEN,yellow,x,.008,ROAD_CENTER_Z,false);
+for(const x of [-.22,.22])box(scene,.16,.02,ROAD_LEN,paintYellow,x,.008,ROAD_CENTER_Z,false);
 // Expressway edge line: solid, turning dashed across every junction mouth.
 for(const side of [-1,1]){
   const mouthZs=driveRoads.flatMap(r=>r.samples.filter(p=>Math.sign(p.x)===side&&Math.abs(p.x)<19).map(p=>p.z));
   const items=[];
   for(let z=30;z>-8100;z-=6){const open=mouthZs.some(mz=>Math.abs(mz-z)<9);items.push([z,open?2.2:6.05]);}
-  const m=new THREE.InstancedMesh(unitBoxGeo,yellow,items.length);
+  const m=new THREE.InstancedMesh(unitBoxGeo,paintYellow,items.length);
   items.forEach(([z,len],i)=>{dashDummy.position.set(side*12.6,.008,z);dashDummy.scale.set(.26,.02,len);dashDummy.updateMatrix();m.setMatrixAt(i,dashDummy.matrix);});
   scene.add(m);
 }
@@ -1503,21 +1661,22 @@ const frames=samples=>samples.map((p,i)=>{
 });
 // Ribbon between two lateral offsets. Where it meets the expressway it is trimmed to the
 // carriageway edge, so asphalt never overlaps asphalt.
-function ribbon(fr,o0,o1,y,material,{clip=12.9,every=1,len=1,skirt=0}={}){
-  const pos=[],uv=[],idx=[];let dist=0,n=0;
+function ribbon(fr,o0,o1,y,material,{clip=12.9,every=1,len=1,skirt=0,start=0,lane=0}={}){
+  const pos=[],uv=[],idx=[],lanes=[];let dist=0,n=0;
   const pt=(f,o)=>{let x=f.p.x+f.sx*o,z=f.p.z+f.sz*o;const side=Math.sign(f.p.x)||1;if(x*side<clip)x=side*clip;return [x,z];};
   for(let i=0;i<fr.length-1;i++){
     const a=fr[i],b=fr[i+1],seg=a.p.distanceTo(b.p),d0=dist;dist+=seg;
     if(i%every>=len)continue;
     if(Math.abs(a.p.x)<=clip-Math.max(Math.abs(o0),Math.abs(o1))&&Math.abs(b.p.x)<=clip-Math.max(Math.abs(o0),Math.abs(o1)))continue;
     const [ax,az]=pt(a,o0),[bx,bz]=pt(a,o1),[cx,cz]=pt(b,o0),[dx,dz]=pt(b,o1);
-    pos.push(ax,a.p.y+y,az,bx,a.p.y+y,bz,cx,b.p.y+y,cz,dx,b.p.y+y,dz);uv.push(0,d0/14,1,d0/14,0,dist/14,1,dist/14);
-    idx.push(n,n+1,n+2,n+1,n+3,n+2);n+=4;
+    pos.push(ax,a.p.y+y,az,bx,a.p.y+y,bz,cx,b.p.y+y,cz,dx,b.p.y+y,dz);uv.push(o0,start+d0,o1,start+d0,o0,start+dist,o1,start+dist);lanes.push(lane,lane,lane,lane);
+    // Wound so the face points up, whichever way round the two offsets were given.
+    if(o0>o1)idx.push(n,n+2,n+1,n+1,n+2,n+3);else idx.push(n,n+1,n+2,n+1,n+3,n+2);n+=4;
     if(skirt)for(const [px,pz,qx,qz] of [[ax,az,cx,cz],[bx,bz,dx,dz]]){
-      pos.push(px,a.p.y+y,pz,qx,b.p.y+y,qz,px,a.p.y+y-skirt,pz,qx,b.p.y+y-skirt,qz);uv.push(0,0,0,1,1,0,1,1);idx.push(n,n+1,n+2,n+1,n+3,n+2);n+=4;
+      pos.push(px,a.p.y+y,pz,qx,b.p.y+y,qz,px,a.p.y+y-skirt,pz,qx,b.p.y+y-skirt,qz);uv.push(0,0,0,1,1,0,1,1);lanes.push(0,0,0,0);idx.push(n,n+1,n+2,n+1,n+3,n+2);n+=4;
     }
   }
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('aLane',new THREE.Float32BufferAttribute(lanes,1));g.setIndex(idx);g.computeVertexNormals();
   // Ribbons are double sided; keep lighting normals pointing up.
   const nr=g.attributes.normal;for(let i=0;i<nr.count;i++)if(nr.getY(i)<0)nr.setXYZ(i,-nr.getX(i),-nr.getY(i),-nr.getZ(i));
   const m=new THREE.Mesh(g,material);m.receiveShadow=true;scene.add(m);return m;
@@ -1527,7 +1686,7 @@ for(const road of driveRoads){
   for(let i=0;i<all.length-1;i+=60){
     const fr=all.slice(i,i+61),zs=fr.map(f=>f.p.z),xs=fr.map(f=>f.p.x),parts=[
       ribbon(fr,road.half+.2,-road.half-.2,.006,gravelMat,{skirt:road.isNew?2.8:.9}),
-      ribbon(fr,w,-w,.016,roadMat),
+      ribbon(fr,w,-w,.016,roadMat,{start:i*3,lane:road.width*.25}),
       ribbon(fr,w-.25,w-.45,.03,lineWhite,{clip:14}),
       ribbon(fr,-w+.45,-w+.25,.03,lineWhite,{clip:14}),
       ribbon(fr,.09,-.09,.03,lineYellow,{clip:16,every:4,len:2})];
@@ -1535,7 +1694,8 @@ for(const road of driveRoads){
   }
 }
 for(const t of turnarounds){
-  const disc=new THREE.Mesh(new THREE.CircleGeometry(t.half-.6,48),roadMat);disc.rotation.x=-Math.PI/2;disc.position.set(t.p.x,t.p.y+.022,t.p.z);scene.add(disc);
+  const discGeo=new THREE.CircleGeometry(t.half-.6,48);{const p=discGeo.attributes.position,uv=discGeo.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i),p.getY(i));}
+  const disc=new THREE.Mesh(discGeo,roadMat);disc.rotation.x=-Math.PI/2;disc.position.set(t.p.x,t.p.y+.022,t.p.z);scene.add(disc);
   const ring=new THREE.Mesh(new THREE.RingGeometry(5.5,6,48),lineWhite);ring.rotation.x=-Math.PI/2;ring.position.set(t.p.x,t.p.y+.04,t.p.z);scene.add(ring);
 }
 
@@ -3486,76 +3646,6 @@ const cloudLayer = new THREE.Mesh(new THREE.SphereGeometry(0.96, 28, 16, 0, Math
 cloudLayer.frustumCulled = false; cloudLayer.renderOrder = -950;
 scene.add(cloudLayer);
 
-// 2. Wet asphalt linear roughness map & subtle puddle patch texture
-function createWetRoughnessMap() {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-  const x = c.getContext('2d');
-  x.fillStyle = '#c8c8c8'; x.fillRect(0, 0, 512, 512);
-  let seed = 8821;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  // Subtle damp tire channels
-  for (const px of [112, 398]) {
-    const g = x.createLinearGradient(px - 28, 0, px + 28, 0);
-    g.addColorStop(0, 'rgba(200,200,200,0)'); g.addColorStop(0.5, 'rgba(72,72,72,0.55)'); g.addColorStop(1, 'rgba(200,200,200,0)');
-    x.fillStyle = g; x.fillRect(px - 28, 0, 56, 512);
-  }
-  // Organic puddle streaks
-  for (let i = 0; i < 42; i++) {
-    const px = rnd() * 512, py = rnd() * 512, rx = 18 + rnd() * 44, ry = 22 + rnd() * 68;
-    const g = x.createRadialGradient(px, py, 2, px, py, Math.max(rx, ry));
-    g.addColorStop(0, 'rgba(30,30,30,0.85)'); g.addColorStop(1, 'rgba(200,200,200,0)');
-    x.save(); x.translate(px, py); x.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry));
-    x.fillStyle = g; x.beginPath(); x.arc(0, 0, Math.max(rx, ry), 0, Math.PI * 2); x.fill(); x.restore();
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(3, 60);
-  // Roughness map stays in linear color space
-  return t;
-}
-function createPuddleTexture() {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
-  const x = c.getContext('2d');
-  x.clearRect(0, 0, 128, 128);
-  const g = x.createRadialGradient(64, 64, 6, 64, 64, 58);
-  g.addColorStop(0, 'rgba(215,232,248,0.65)');
-  g.addColorStop(0.62, 'rgba(180,205,230,0.34)');
-  g.addColorStop(1, 'rgba(180,205,230,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-const wetRoughMap = createWetRoughnessMap();
-const roadWetRoughMap = wetRoughMap.clone(); roadWetRoughMap.repeat.set(1, 1); roadWetRoughMap.needsUpdate = true;
-const puddleTex = createPuddleTexture();
-const puddleMat = new THREE.MeshStandardMaterial({
-  map: puddleTex, color: 0xaec8e0, roughness: 0.08, metalness: 0.72, envMapIntensity: 1.25,
-  transparent: true, opacity: 0, depthWrite: false,
-  polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 // beneath lane markings (-4)
-});
-const puddleMesh = (() => {
-  const items = [], mouthZs = driveRoads.flatMap(r => r.samples.filter(p => Math.abs(p.x) < 22).map(p => p.z));
-  let seed = 3191;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let z = -40; z > -7900; z -= 145) {
-    if (mouthZs.some(mz => Math.abs(mz - z) < 28)) continue;
-    const side = rnd() < 0.5 ? -1 : 1;
-    items.push([side * (7.2 + rnd() * 2.8), z - rnd() * 45, 2.2 + rnd() * 2.0, 6.0 + rnd() * 7.5, rnd() * 0.25]);
-  }
-  const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
-  const mesh = new THREE.InstancedMesh(geo, puddleMat, items.length);
-  const d = new THREE.Object3D();
-  items.forEach(([x, z, w, l, rot], i) => {
-    d.position.set(x, 0.015, z); d.rotation.set(0, rot, 0); d.scale.set(w, 1, l); d.updateMatrix();
-    mesh.setMatrixAt(i, d.matrix);
-  });
-  mesh.receiveShadow = false; mesh.castShadow = false;
-  mesh.visible = false;
-  scene.add(mesh);
-  return mesh;
-})();
-
 // 3. Pooled rain streaks (1 LineSegments draw call, zero per-frame allocations)
 const MAX_RAIN = 900;
 const rainPositions = new Float32Array(MAX_RAIN * 6);
@@ -3655,7 +3745,6 @@ function syncWeatherAtmosphere() {
     cloudLayerMat.color.copy(weatherCur.cloudSunset);
     rainMat.color.setHex(0xc8b8d4);
     splashMat.color.setHex(0xd4bfd6);
-    puddleMat.color.setHex(0xa88fb0);
   } else if (isNight) {
     scene.fog.color.copy(weatherCur.fogNight);
     hemiLight.color.setHex(0x2c4778).lerp(_wTmpCol.setHex(0x3a4860), Math.max(weatherCur.clouds * 0.25, weatherCur.rain * 0.35));
@@ -3667,7 +3756,6 @@ function syncWeatherAtmosphere() {
     cloudLayerMat.color.copy(weatherCur.cloudNight);
     rainMat.color.setHex(0x9fb8db);
     splashMat.color.setHex(0xaec4e0);
-    puddleMat.color.setHex(0x6e8cb4);
   } else {
     // Always natural cool blue/neutral sky & fog in Golden Day — zero yellow leakage!
     scene.fog.color.copy(weatherCur.fogDay);
@@ -3680,7 +3768,6 @@ function syncWeatherAtmosphere() {
     cloudLayerMat.color.copy(weatherCur.cloudDay);
     rainMat.color.setHex(0xd8e8f8);
     splashMat.color.setHex(0xdcebf8);
-    puddleMat.color.setHex(0xaec8e0);
   }
   scene.fog.density = (1.25 / live.dist) * weatherCur.fogMult;
   cloudLayerMat.opacity = Math.min(0.92, weatherCur.clouds * (isNight ? 0.65 : (isSunset ? 0.80 : 0.88)));
@@ -3698,22 +3785,12 @@ function syncWeatherAtmosphere() {
   const reflScale = live.refl === 0 ? 0.0 : (live.refl === 1 ? 0.82 : 1.05);
   asphalt.color.copy(_wDryAsphalt).lerp(_wWetAsphalt, w * 0.92);
   roadMat.color.copy(asphalt.color);
-  const dryRough = 0.92, wetRough = 0.26;
-  const wantRoughMap = w > 0.14 && live.refl > 0;
-  if ((asphalt.roughnessMap !== null) !== wantRoughMap) {
-    asphalt.roughnessMap = wantRoughMap ? wetRoughMap : null;
-    roadMat.roughnessMap = wantRoughMap ? roadWetRoughMap : null;
-    asphalt.needsUpdate = true;
-    roadMat.needsUpdate = true;
-  }
-  asphalt.roughness = wantRoughMap ? (0.94 - w * 0.40) : (dryRough - w * (dryRough - wetRough));
-  roadMat.roughness = asphalt.roughness;
-  asphalt.envMapIntensity = (0.20 + w * 0.92) * reflScale * (isNight ? 1.15 : 1.0);
+  asphalt.envMapIntensity = (0.22 + w * 0.5) * reflScale * (isNight ? 1.15 : 1.0);
   roadMat.envMapIntensity = asphalt.envMapIntensity;
-
-  puddleMat.opacity = Math.max(0, (w - 0.14) / 0.86) * 0.36 * reflScale;
-  puddleMat.envMapIntensity = 1.25 * reflScale;
-  puddleMesh.visible = puddleMat.opacity > 0.015;
+  roadUniforms.uWet.value = w;
+  roadUniforms.uLamp.value = darkLamp;
+  // Water mirrors the sky at full strength, whatever the dry asphalt does.
+  roadUniforms.uEnvBoost.value = 1.15 * reflScale / Math.max(0.01, asphalt.envMapIntensity);
 
   // Keep subtle sky pill label accurate for Day/Sunset/Night + active weather (cached to avoid DOM churn)
   const timeLabel = isNight ? 'NIGHT' : (isSunset ? 'SUNSET DUSK' : 'GOLDEN DAY');
@@ -4650,6 +4727,9 @@ function animate() {
   }
   if (dustDirty) dustMesh.instanceMatrix.needsUpdate = true;
 
+  roadUniforms.uCarPos.value.copy(car.position);
+  roadUniforms.uCarBack.value.set(Math.sin(heading),Math.cos(heading));
+  roadUniforms.uTail.value=car.userData.tailMat.emissiveIntensity*(isNight?0.9:0.35);
   updateAudio(Math.min(Math.abs(speed) / maxSpeed(), 1), isDrifting);
 
   // Dynamic Speed FOV anchored to user's Base FOV slider
