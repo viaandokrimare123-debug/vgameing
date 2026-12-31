@@ -207,7 +207,7 @@
   #navLinks .vg-home-side-brand small{font-size:9px;letter-spacing:.2em;color:#00f3ff}
   #navLinks .nav-btn{display:flex!important;align-items:center;justify-content:flex-start;text-align:left;width:100%;min-height:42px;padding:10px 12px!important;border:1px solid transparent!important;border-radius:11px!important;color:#a9b8cd!important;background:transparent!important;white-space:normal;line-height:1.25;transition:background .18s,border-color .18s,color .18s}
   #navLinks .nav-btn:hover{background:#102338!important;border-color:#23445a!important;color:#eafaff!important}
-  #navLinks .nav-btn[data-tab="home"]{background:#102d3b!important;border-color:#176477!important;color:#66f4ff!important;box-shadow:inset 3px 0 #00f3ff}
+  #navLinks .nav-btn[data-tab].text-neon-cyan{background:#102d3b!important;border-color:#176477!important;color:#66f4ff!important;box-shadow:inset 3px 0 #00f3ff}
   #navLinks .vg-home-side-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:36px;margin:0 0 10px;padding:7px;border:1px solid #24445b;border-radius:10px;background:#101a29;color:#8eefff;font-weight:800;cursor:pointer}
   #navLinks .vg-home-side-toggle:hover{background:#143047}
   body.vg-home-sidebar-collapsed{padding-left:78px!important}
@@ -359,6 +359,30 @@
   #vgTemporaryChannelUploads{display:none!important}
 }
 </style>
+<style id="vg-nav-groups-styles">
+.vg-nav-group{display:flex;flex-direction:column;align-items:stretch;flex:0 0 auto;width:100%}
+.vg-group-btn{display:flex;align-items:center;width:100%;min-height:42px;padding:10px 12px;border:1px solid transparent;border-radius:11px;color:#dbe7f7;text-transform:uppercase;font-weight:900;text-align:left}
+.vg-group-btn:hover,.vg-group-btn:focus-visible{background:#102338;border-color:#23445a}
+.vg-group-btn .vg-side-icon{display:inline-flex;justify-content:center;flex:0 0 22px;margin-right:10px;font-size:16px}
+.vg-group-arrow{margin-left:auto;transition:transform .2s}
+.vg-group-items{display:none;flex-direction:column;gap:4px;margin:4px 0 4px 14px;padding-left:8px;border-left:1px solid rgba(0,243,255,.2)}
+.vg-nav-group.open>.vg-group-items{display:flex}
+.vg-nav-group.open>.vg-group-btn .vg-group-arrow{transform:rotate(180deg)}
+.vg-profile-btn{font-size:18px;line-height:1;padding:4px 6px;border:1px solid rgba(0,243,255,.3);border-radius:9px}
+@media(min-width:768px){
+  body.vg-home-sidebar-collapsed .vg-group-label,body.vg-home-sidebar-collapsed .vg-group-arrow{display:none}
+  body.vg-home-sidebar-collapsed .vg-group-btn{justify-content:center;padding:8px 3px}
+  body.vg-home-sidebar-collapsed .vg-group-btn .vg-side-icon{margin:0}
+  body.vg-home-sidebar-collapsed .vg-group-items{margin-left:0;padding-left:0;border-left:0}
+}
+@media(max-width:767px){
+  #navLinks{align-items:stretch!important}
+  #navLinks>.nav-btn{display:flex;align-items:center;width:100%;min-height:42px}
+  #navLinks .vg-side-icon{display:inline-flex;justify-content:center;flex:0 0 22px;margin-right:10px}
+  #vgTaskbar{gap:0;padding-left:3px;padding-right:3px}
+  #vgTaskbar .vg-task-btn{font-size:7.5px;letter-spacing:0;white-space:nowrap;padding-left:0;padding-right:0}
+}
+</style>
 </head>
 <body class="bg-neon-dark text-gray-100 font-sans min-h-screen flex flex-col justify-between selection:bg-neon-cyan selection:text-black">
     <!-- Google OAuth is the single sign-in method; the modal opens only on user action. -->
@@ -371,28 +395,36 @@
                         <span class="inline-flex items-center gap-2"><img src="assets/vgameing-logo.svg" alt="V-Gaming Hub logo" class="h-10 w-10 rounded-xl object-contain border border-purple-400/40 shadow-[0_0_18px_rgba(168,85,247,.35)]"><span class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan to-neon-pink neon-text-glow">V-GAMING</span></span>
                     </div>
                 </div>
-                <button onclick="toggleMobileMenu()" class="md:hidden text-neon-cyan focus:outline-none text-xl">☰</button>
+                <div class="flex items-center gap-4 md:hidden"><button type="button" class="vg-profile-btn" onclick="switchTab('settings')" aria-label="Profile and settings" title="Profile and settings">👤</button><button onclick="toggleMobileMenu()" class="text-neon-cyan focus:outline-none text-xl" aria-label="Open menu">☰</button></div>
             </div>
             
             <nav id="navLinks" aria-label="Main navigation" class="hidden md:flex flex-wrap items-center justify-center gap-1 sm:gap-2 text-xs font-bold uppercase tracking-wider">
                 <div class="vg-home-side-brand"><img src="assets/vgameing-logo.svg" alt="" /> <span>V-GAMEING</span><small>GAMING HUB</small></div>
                 <button type="button" class="vg-home-side-toggle" onclick="toggleHomeSidebar()" aria-label="Collapse navigation" aria-expanded="true" title="Collapse sidebar">‹ <span>Collapse</span></button>
                 <button onclick="switchTab('home')" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan bg-neon-cyan/10 border border-neon-cyan/30" data-tab="home">Home</button>
-                <button onclick="switchTab('challenges')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="challenges">Challenges</button>
-                <button onclick="switchTab('quiz')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="quiz">Daily Quiz</button>
-                <button onclick="switchTab('arcade')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="arcade">Arcade</button>
-                <button onclick="switchTab('boss-fight')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="boss-fight">Boss Fight</button>
-                <button onclick="switchTab('seeds')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="seeds">Seeds</button>
-                <button onclick="switchTab('community')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="community">Community+</button>
-                <a href="./creator-tools/" class="nav-btn px-3 py-1.5 rounded transition text-neon-green hover:text-white border border-neon-green/30" data-tab="creator-tools" title="Open V-GAMING Creator Studio">✦ Creator Studio ↗</a>
-                <button onclick="switchTab('friends')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="friends">Friends</button> <a href="./friends.html" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan hover:text-white border border-neon-cyan/30" title="Open the connected Friends Network">👥 Friends Hub ↗</a>
-                <a href="python-lab.html" class="nav-btn px-3 py-1.5 rounded transition text-neon-green hover:text-white border border-neon-green/20">Python Lab</a>
-                <a href="./minecraft-skin-maker/" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan hover:text-white border border-neon-cyan/30" title="Open Minecraft Skin Maker">🎨 Skin Maker ↗</a>
-                <button onclick="switchTab('tools')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="tools">Tools</button>
-                <button onclick="switchTab('leaderboard')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="leaderboard">Leaderboard</button>
-                <button onclick="switchTab('youtube')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="youtube">Videos</button>
-                <button onclick="switchTab('shorts')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="shorts">Shorts</button>
-                <button onclick="switchTab('settings')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="settings">Settings</button>
+                <div class="vg-nav-group" data-group="play"><button type="button" class="vg-group-btn" aria-expanded="false" title="Play" onclick="vgToggleNavGroup('play')"><span class="vg-side-icon" aria-hidden="true">🎮</span><span class="vg-group-label">Play</span><span class="vg-group-arrow" aria-hidden="true">▾</span></button><div class="vg-group-items">
+                    <button onclick="switchTab('arcade')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="arcade">Arcade</button>
+                    <button onclick="switchTab('challenges')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="challenges">Challenges</button>
+                    <button onclick="switchTab('quiz')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="quiz">Daily Quiz</button>
+                    <button onclick="switchTab('boss-fight')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="boss-fight">Boss Fight</button>
+                    <button onclick="switchTab('leaderboard')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="leaderboard">Leaderboard</button>
+                </div></div>
+                <div class="vg-nav-group" data-group="friends"><button type="button" class="vg-group-btn" aria-expanded="false" title="Friends" onclick="vgToggleNavGroup('friends')"><span class="vg-side-icon" aria-hidden="true">👥</span><span class="vg-group-label">Friends</span><span class="vg-group-arrow" aria-hidden="true">▾</span></button><div class="vg-group-items">
+                    <a href="./friends.html" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan hover:text-white border border-neon-cyan/30" title="Open the connected Friends Network">Friends Hub ↗</a>
+                    <button onclick="switchTab('friends')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="friends">My Friends</button>
+                    <button onclick="switchTab('community')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="community">Community+</button>
+                </div></div>
+                <div class="vg-nav-group" data-group="create"><button type="button" class="vg-group-btn" aria-expanded="false" title="Create" onclick="vgToggleNavGroup('create')"><span class="vg-side-icon" aria-hidden="true">✦</span><span class="vg-group-label">Create</span><span class="vg-group-arrow" aria-hidden="true">▾</span></button><div class="vg-group-items">
+                    <a href="./creator-tools/" class="nav-btn px-3 py-1.5 rounded transition text-neon-green hover:text-white border border-neon-green/30" data-tab="creator-tools" title="Open V-GAMING Creator Studio">Creator Studio ↗</a>
+                    <a href="./minecraft-skin-maker/" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan hover:text-white border border-neon-cyan/30" title="Open Minecraft Skin Maker">Skin Maker ↗</a>
+                    <a href="python-lab.html" class="nav-btn px-3 py-1.5 rounded transition text-neon-green hover:text-white border border-neon-green/20">Python Lab</a>
+                    <button onclick="switchTab('youtube')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="youtube">Videos</button>
+                    <button onclick="switchTab('shorts')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="shorts">Shorts</button>
+                </div></div>
+                <div class="vg-nav-group" data-group="minecraft"><button type="button" class="vg-group-btn" aria-expanded="false" title="Minecraft" onclick="vgToggleNavGroup('minecraft')"><span class="vg-side-icon" aria-hidden="true">⛏</span><span class="vg-group-label">Minecraft</span><span class="vg-group-arrow" aria-hidden="true">▾</span></button><div class="vg-group-items">
+                    <button onclick="switchTab('seeds')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="seeds">Seeds</button>
+                    <button onclick="switchTab('tools')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="tools">Tools</button>
+                </div></div>
             </nav>
 
             <div id="vgAuthBadge" class="hidden md:flex items-center gap-3 vg-glass px-3 py-1.5 rounded-xl shadow-lg">
@@ -401,6 +433,7 @@
                 <span id="vgVerifiedBadge" title="Verified V-Gaming account" aria-label="Verified V-Gaming account" class="hidden vg-verified-tick">✓</span>
                 <button id="vgLoginButton" onclick="openLogin()" class="text-[10px] text-neon-green hover:text-white transition ml-1">[Login]</button>
                 <button id="vgSignOutButton" onclick="signOut()" class="hidden text-[10px] text-gray-400 hover:text-neon-pink transition ml-1">[Sign Out]</button>
+                <button type="button" class="vg-profile-btn" onclick="switchTab('settings')" aria-label="Profile and settings" title="Profile and settings">👤</button>
             </div>
         </div>
     </header>
@@ -419,6 +452,13 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',prepareHomeSidebar,{once:true});else prepareHomeSidebar();
 })();
+function vgToggleNavGroup(key){
+  document.querySelectorAll('#navLinks .vg-nav-group').forEach(group=>{
+    const open=group.dataset.group===key&&!group.classList.contains('open');
+    group.classList.toggle('open',open);
+    group.querySelector('.vg-group-btn').setAttribute('aria-expanded',String(open));
+  });
+}
 function toggleHomeSidebar(){
   const collapsed=document.body.classList.toggle('vg-home-sidebar-collapsed');
   const button=document.querySelector('#navLinks .vg-home-side-toggle');
@@ -1672,6 +1712,9 @@ function toggleHomeSidebar(){
                     button.className = 'nav-btn px-3 py-1.5 rounded transition text-neon-cyan bg-neon-cyan/10 border border-neon-cyan/30';
                 }
             });
+
+            const activeGroup = document.querySelector('#navLinks .nav-btn[data-tab="' + tabId + '"]')?.closest('.vg-nav-group');
+            if (activeGroup && !activeGroup.classList.contains('open')) vgToggleNavGroup(activeGroup.dataset.group);
 
             const navLinks = document.getElementById('navLinks');
             if (navLinks) navLinks.classList.add('hidden');
@@ -3606,17 +3649,15 @@ function renderMobTable() {
   @media(hover:none) and (pointer:coarse){button,a{ -webkit-tap-highlight-color:transparent }button{touch-action:manipulation}}
 </style>
 <nav id="vgTaskbar" aria-label="V-Gaming quick navigation">
-  <button class="vg-task-btn" data-mobile-primary="true" onclick="switchTab('home')"><span>🏠</span>Home</button>
-  <button class="vg-task-btn" onclick="switchTab('challenges')"><span>🎲</span>Challenges</button>
-  <button class="vg-task-btn" onclick="switchTab('quiz')"><span>🧠</span>Quiz</button>
-  <button class="vg-task-btn" data-mobile-primary="true" onclick="switchTab('arcade')"><span>🎮</span>Arcade</button>
-  <button class="vg-task-btn" data-mobile-primary="true" onclick="switchTab('seeds')"><span>🌱</span>Seeds</button>
-  <button class="vg-task-btn" onclick="switchTab('community')"><span>🧩</span>Community</button>
-  <button class="vg-task-btn" onclick="switchTab('leaderboard')"><span>🏆</span>Ranks</button>
+  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="switchTab('home')"><span>🏠</span>Home</button>
+  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="switchTab('arcade')"><span>🎮</span>Play</button>
+  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="location.href='./friends.html'"><span>👥</span>Friends</button>
+  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="location.href='./creator-tools/'"><span>✦</span>Create</button>
+  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="switchTab('seeds')"><span>⛏️</span>Minecraft</button>
   <div class="vg-task-divider"></div>
   <button class="vg-task-btn" type="button" onclick="vgToggleMusicPanel()"><span>⚙️</span>Settings</button>
   <button class="vg-task-btn vg-ai-task" type="button" onclick="document.getElementById('vgChatButton').click()"><span>🤖</span>AI</button>
-  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="document.getElementById('vgEliteBtn')?.click()"><span>✦</span>V-CORE</button>
+  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="document.getElementById('vgEliteBtn')?.click()"><span>💠</span>V-CORE</button>
 </nav>
 <!-- ================= END V-GAMING GAMING TASKBAR ================= -->
 
