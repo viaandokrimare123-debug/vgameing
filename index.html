@@ -591,8 +591,8 @@ function toggleHomeSidebar(){
                         <h1>YOUR NEXT<br><span>LEVEL STARTS HERE.</span></h1>
                         <p>Play skill games, explore rare Minecraft worlds, build your own creations, and join a growing gaming community — all in one hub.</p>
                         <div class="vg-home-actions">
-                            <button type="button" onclick="switchTab('arcade')" class="vg-home-primary">⚡ EXPLORE THE ARCADE <span>↗</span></button>
-                            <button type="button" onclick="switchTab('seeds')" class="vg-home-secondary">🌱 OPEN SEED VAULT</button>
+                            <button type="button" onclick="switchTab('arcade')" class="vg-home-primary">▶ PLAY NOW <span>↗</span></button>
+                            <button type="button" onclick="switchTab('tools');setTimeout(()=>document.getElementById('vgMissionProgress').scrollIntoView({block:'center'}),400)" class="vg-home-secondary">🎯 TODAY'S MISSIONS</button>
                             <button type="button" onclick="window.openVgTutorial&&window.openVgTutorial()" class="vg-home-tour">TAKE THE QUICK TOUR</button>
                             <button id="vgInstallAppBtn" type="button" class="hidden vg-home-install">⬇ INSTALL V-GAMEING</button>
                         </div>
@@ -607,21 +607,18 @@ function toggleHomeSidebar(){
                         <div class="vg-home-spark vg-spark-a">✦</div><div class="vg-home-spark vg-spark-b">✧</div><div class="vg-home-spark vg-spark-c">·</div>
                     </div>
                 </div>
-                <div class="vg-home-bottomline"><span><b>01</b> / DISCOVER</span><span>ONE HUB. ENDLESS WAYS TO PLAY.</span><span class="vg-home-scroll">SCROLL TO EXPLORE ↓</span></div>
+                <div class="vg-home-bottomline"><span><b>01</b> / DISCOVER</span><span>ONE HUB. ENDLESS WAYS TO PLAY.</span></div>
             </div>
 
-            <section class="vg-home-quick" aria-label="Quick access tools">
-                <div class="vg-home-section-head"><div><span class="vg-home-section-kicker">YOUR TOOLKIT</span><h2>Jump into the action<span>.</span></h2></div><span class="vg-home-section-side">QUICK ACCESS <b>✦</b></span></div>
-                <div class="vg-home-quick-grid">
-                    <a href="./creator-tools/" class="vg-home-quick-card vg-quick-purple"><span class="vg-quick-top"><span class="vg-quick-icon">✦</span><span class="vg-quick-arrow">↗</span></span><strong>Creator Studio</strong><span>Plan videos & create packs</span><i>CREATE SOMETHING NEW</i></a>
-                    <a href="./python-lab.html" class="vg-home-quick-card vg-quick-blue"><span class="vg-quick-top"><span class="vg-quick-icon">🐍</span><span class="vg-quick-arrow">↗</span></span><strong>Python Lab</strong><span>Write & run real Python</span><i>BUILD WITH CODE</i></a>
-                    <a href="./minecraft-skin-maker/" class="vg-home-quick-card vg-quick-pink"><span class="vg-quick-top"><span class="vg-quick-icon">🎨</span><span class="vg-quick-arrow">↗</span></span><strong>Skin Maker</strong><span>Design a Minecraft skin</span><i>MAKE IT YOURS</i></a>
-                    <button type="button" onclick="switchTab('seeds')" class="vg-home-quick-card vg-quick-green"><span class="vg-quick-top"><span class="vg-quick-icon">🌱</span><span class="vg-quick-arrow">↗</span></span><strong>Seed Vault</strong><span>Explore Minecraft worlds</span><i>FIND YOUR NEXT WORLD</i></button>
-                    <button type="button" onclick="switchTab('boss-fight')" class="vg-home-quick-card vg-quick-orange"><span class="vg-quick-top"><span class="vg-quick-icon">🐉</span><span class="vg-quick-arrow">↗</span></span><strong>World Boss</strong><span>Join the shared dragon raid</span><i>FIGHT TOGETHER</i></button>
-                </div>
-            </section>
+            
 
             
+            
+
+        </section>
+
+        <!-- 2. CHALLENGES TAB -->
+        <section id="tab-challenges" class="hidden space-y-8 max-w-2xl mx-auto text-center">
             <!-- V-GAMEING NEW SEASON FEATURE -->
             <section class="vg-season-launch" aria-labelledby="vgSeasonTitle">
                 <div class="vg-season-noise" aria-hidden="true"></div>
@@ -634,7 +631,7 @@ function toggleHomeSidebar(){
                     <h2 id="vgSeasonTitle">THE CREATOR'S<br><span>QUEST BEGINS.</span></h2>
                     <p class="vg-season-description">Pilot a virtual rescue drone, solve circuit puzzles and turn STEM logic into playable missions.</p>
                     <div class="vg-season-actions">
-                        <button type="button" onclick="switchTab('challenges')" class="vg-season-primary">EXPLORE CREATOR QUESTS <span>↗</span></button>
+                        <button type="button" onclick="document.querySelector('#tab-challenges .vg-season-launch').nextElementSibling.scrollIntoView({behavior:'smooth'})" class="vg-season-primary">EXPLORE CREATOR QUESTS <span>↗</span></button>
                         <button type="button" onclick="switchTab('arcade')" class="vg-season-secondary">PLAY THE ARCADE</button>
                     </div>
                     <div class="vg-season-foot"><span>IMAGINE</span><b></b><span>BUILD • TEST • IMPROVE</span></div>
@@ -649,11 +646,6 @@ function toggleHomeSidebar(){
                     <div class="vg-season-float vg-season-float-c">💡 <span>INVENT</span></div>
                 </div>
             </section>
-
-        </section>
-
-        <!-- 2. CHALLENGES TAB -->
-        <section id="tab-challenges" class="hidden space-y-8 max-w-2xl mx-auto text-center">
             <div class="space-y-2">
                 <h2 class="text-3xl font-black text-neon-cyan">🎲 Challenge Generator</h2>
                 <p class="text-xs sm:text-sm text-gray-400">Stuck in a gaming rut? Generate a random gameplay challenge instantly.</p>
