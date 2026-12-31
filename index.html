@@ -397,6 +397,18 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rw-tab]');
   document.querySelectorAll('[data-rw]').forEach(c=>c.hidden=c.dataset.rw!==t.dataset.rwTab);
 });
 </script>
+<style id="vg-start-styles">
+.vg-start{max-width:860px;margin:0 auto;text-align:center;padding:16px 0}
+.vg-start h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.15;color:#fff}
+.vg-start>p{margin:10px 0 22px;font-size:15px;color:#a9b8cc}
+.vg-start-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vg-start-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 10px;border:1px solid rgba(0,243,255,.25);border-radius:18px;background:#10182a;transition:border-color .2s,transform .2s}
+.vg-start-card:hover{border-color:#00f3ff;transform:translateY(-3px)}
+.vg-start-card span{font-size:36px}.vg-start-card b{font-size:19px;color:#fff}.vg-start-card small{font-size:13px;color:#9fb0c6}
+.vg-start-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
+.vg-start-actions button:not(.hidden){padding:13px 22px;border-radius:12px;font-size:13px;font-weight:900;border:1px solid #00f3ff66;color:#dffcff}
+.vg-start-actions .vg-home-primary{background:#00f3ff;color:#05050a}
+</style>
 </head>
 <body class="bg-neon-dark text-gray-100 font-sans min-h-screen flex flex-col justify-between selection:bg-neon-cyan selection:text-black">
     <!-- Google OAuth is the single sign-in method; the modal opens only on user action. -->
@@ -598,36 +610,21 @@ function toggleHomeSidebar(){
 
         <!-- 1. HOME TAB -->
         <section id="tab-home" class="space-y-12">
-            <div class="vg-home-hero">
-                <div class="vg-home-hero-grid">
-                    <div class="vg-home-copy">
-                        <div class="vg-home-kicker"><span class="vg-home-live-dot"></span> THE OFFICIAL V-GAMEING UNIVERSE</div>
-                        <h1>YOUR NEXT<br><span>LEVEL STARTS HERE.</span></h1>
-                        <p>Play skill games, explore rare Minecraft worlds, build your own creations, and join a growing gaming community — all in one hub.</p>
-                        <div class="vg-home-actions">
-                            <button type="button" onclick="switchTab('arcade')" class="vg-home-primary">▶ PLAY NOW <span>↗</span></button>
-                            <button type="button" onclick="switchTab('tools');setTimeout(()=>document.getElementById('vgMissionProgress').scrollIntoView({block:'center'}),400)" class="vg-home-secondary">🎯 TODAY'S MISSIONS</button>
-                            <button type="button" onclick="window.openVgTutorial&&window.openVgTutorial()" class="vg-home-tour">TAKE THE QUICK TOUR</button>
-                            <button id="vgInstallAppBtn" type="button" class="hidden vg-home-install">⬇ INSTALL V-GAMEING</button>
-                        </div>
-                        <div class="vg-home-proof"><span>✦ PLAY</span><i></i><span>✦ CREATE</span><i></i><span>✦ COMPETE</span></div>
-                    </div>
-                    <div class="vg-home-showcase" aria-label="Featured V-GAMEING features">
-                        <div class="vg-home-orbit vg-home-orbit-one"></div><div class="vg-home-orbit vg-home-orbit-two"></div><div class="vg-home-glow"></div>
-                        <div class="vg-home-core"><div class="vg-home-core-icon">⚡</div><div class="vg-home-core-name">V-GAMEING</div><div class="vg-home-core-sub">YOUR GAMING WORLD</div></div>
-                        <button type="button" class="vg-float-card vg-float-arcade" onclick="switchTab('arcade')"><span class="vg-float-icon">🎮</span><span><b>ARCADE</b><small>Play & beat records</small></span><em>↗</em></button>
-                        <button type="button" class="vg-float-card vg-float-seeds" onclick="switchTab('seeds')"><span class="vg-float-icon">🌍</span><span><b>SEED VAULT</b><small>Discover new worlds</small></span><em>↗</em></button>
-                        <button type="button" class="vg-float-card vg-float-quiz" onclick="switchTab('quiz')"><span class="vg-float-icon">🧠</span><span><b>QUIZ ARENA</b><small>Test your knowledge</small></span><em>↗</em></button>
-                        <div class="vg-home-spark vg-spark-a">✦</div><div class="vg-home-spark vg-spark-b">✧</div><div class="vg-home-spark vg-spark-c">·</div>
-                    </div>
+            <div class="vg-start">
+                <h1>Play games, chat with friends and make Minecraft skins.</h1>
+                <p>Pick where you want to go.</p>
+                <div class="vg-start-grid">
+                    <button type="button" class="vg-start-card" onclick="switchTab('arcade')"><span>🎮</span><b>Play</b><small>Games and quizzes</small></button>
+                    <button type="button" class="vg-start-card" onclick="location.href='./friends.html'"><span>👥</span><b>Friends</b><small>Chat and play together</small></button>
+                    <button type="button" class="vg-start-card" onclick="location.href='./creator-tools/'"><span>✦</span><b>Create</b><small>Make skins, videos and code</small></button>
+                    <button type="button" class="vg-start-card" onclick="switchTab('seeds')"><span>⛏️</span><b>Minecraft</b><small>Find seeds and use tools</small></button>
                 </div>
-                <div class="vg-home-bottomline"><span><b>01</b> / DISCOVER</span><span>ONE HUB. ENDLESS WAYS TO PLAY.</span></div>
+                <div class="vg-start-actions">
+                    <button type="button" onclick="switchTab('arcade')" class="vg-home-primary">▶ PLAY NOW <span>↗</span></button>
+                    <button type="button" onclick="switchTab('tools');setTimeout(()=>document.getElementById('vgMissionProgress').scrollIntoView({block:'center'}),400)" class="vg-home-secondary">🎯 TODAY'S MISSIONS</button>
+                    <button id="vgInstallAppBtn" type="button" class="hidden vg-home-install">⬇ INSTALL V-GAMEING</button>
+                </div>
             </div>
-
-            
-
-            
-            
 
         </section>
 
