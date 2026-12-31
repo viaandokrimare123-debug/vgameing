@@ -383,6 +383,20 @@
   #vgTaskbar .vg-task-btn{font-size:7.5px;letter-spacing:0;white-space:nowrap;padding-left:0;padding-right:0}
 }
 </style>
+<style id="vg-rewards-styles">
+.vg-rw-tabs{display:flex;gap:8px;margin-bottom:14px}
+.vg-rw-tabs button{flex:1;padding:11px 6px;border:1px solid #34304b;border-radius:10px;font-size:13px;font-weight:900;color:#cbd5e1}
+.vg-rw-tabs button[aria-selected="true"]{background:#00f3ff;border-color:#00f3ff;color:#05050a}
+#vgElitePanel .vg-elite-wrap{max-width:520px}
+#vgElitePanel .vg-elite-grid{display:block}
+#vgElitePanel #vgBootMessage{display:none!important}
+</style>
+<script>
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rw-tab]');if(!t)return;
+  document.querySelectorAll('[data-rw-tab]').forEach(b=>b.setAttribute('aria-selected',String(b===t)));
+  document.querySelectorAll('[data-rw]').forEach(c=>c.hidden=c.dataset.rw!==t.dataset.rwTab);
+});
+</script>
 </head>
 <body class="bg-neon-dark text-gray-100 font-sans min-h-screen flex flex-col justify-between selection:bg-neon-cyan selection:text-black">
     <!-- Google OAuth is the single sign-in method; the modal opens only on user action. -->
@@ -781,6 +795,10 @@ function toggleHomeSidebar(){
 
         <!-- 6. MINECRAFT TOOLS + DAILY MISSIONS -->
         <section id="tab-tools" class="hidden space-y-8 max-w-6xl mx-auto">
+<div class="vg-elite-grid" id="vgMinecraftExtras">
+<section class="vg-elite-card"><h3>🔴 REDSTONE MINI SANDBOX</h3><p style="font-size:11px;color:#9ca3af;margin-bottom:10px">Tap a cell to cycle: empty → lever → dust → lamp. Place a lever beside dust and a lamp to test a simple line.</p><div id="vgRedGrid"></div><p id="vgRedStatus" style="font-size:11px;margin-top:10px;color:#fca5a5">Place components to begin.</p><div style="display:flex;gap:7px;margin-top:9px"><button id="vgRedReset" class="vg-elite-btn" style="position:static">RESET GRID</button><button id="vgRedDemo" class="vg-elite-btn" style="position:static">LOAD DEMO</button></div></section>
+<section class="vg-elite-card"><h3>🌱 SEED INTEL PREVIEW</h3><p style="font-size:11px;color:#9ca3af;margin-bottom:10px">Click any seed card on the Seed Vault to open its preview. Or try this sample preview.</p><button id="vgDemoSeed" class="vg-elite-btn">OPEN SAMPLE SEED PREVIEW</button><div style="margin-top:10px;color:#9ca3af;font-size:10px">Sample biome/structure art is illustrative unless supplied by a verified seed record.</div></section>
+</div>
           <div class="text-center space-y-2">
             <h2 class="text-3xl font-black text-neon-cyan">🧰 Minecraft Tools</h2>
             <p class="text-sm text-gray-400">Useful calculators for builders, survival players, and redstone nerds.</p>
@@ -4395,18 +4413,23 @@ function renderMobTable() {
 @media(max-width:600px){#vgEliteBtn{right:10px;bottom:10px;padding:10px 12px}#vgElitePanel{padding:8px}.vg-elite-wrap{margin:18px auto;padding:13px}}
 </style>
 <div id="vgBossBanner">🐉 GLOBAL BOSS RAID <span id="vgBossText">ENDER DRAGON EVENT</span> <span id="vgBossTrack"><span id="vgBossFill"></span></span><span id="vgBossCount">0 / 100,000 actions</span><span style="opacity:.65"> · This browser's contribution</span></div>
-<button id="vgEliteBtn" type="button">✦ V-CORE</button>
+<button id="vgEliteBtn" type="button">🏅 My Rewards</button>
 <div id="vgElitePanel" aria-modal="true" role="dialog" aria-label="V-Gaming Elite Player Center">
  <div class="vg-elite-wrap">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px"><div><div style="color:#00f3ff;font-size:10px;letter-spacing:.2em;font-weight:900">V-GAMING // TACTICAL OS</div><h2 style="font-size:24px;font-weight:1000">PLAYER CORE <span style="color:#7000ff">✦</span></h2><p style="font-size:11px;color:#9ca3af">Badges · Seed Intel · Redstone Lab · Identity Card · Themes</p></div><button id="vgEliteClose" class="vg-elite-btn">✕ CLOSE</button></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px"><div><h2 style="font-size:24px;font-weight:1000">🏅 My Rewards</h2><p style="font-size:12px;color:#9ca3af">Your trophies, player card and shop</p></div><button id="vgEliteClose" class="vg-elite-btn">✕ CLOSE</button></div>
   <div id="vgBootMessage" style="display:none;border:1px solid #00f3ff55;border-radius:12px;padding:12px;margin-bottom:14px;color:#a5f3fc;font:12px monospace"></div>
+  <div class="vg-rw-tabs" role="tablist"><button type="button" role="tab" data-rw-tab="trophies" aria-selected="true">Trophies</button><button type="button" role="tab" data-rw-tab="card" aria-selected="false">My card</button><button type="button" role="tab" data-rw-tab="shop" aria-selected="false">Shop</button></div>
   <div class="vg-elite-grid">
-   <section class="vg-elite-card"><h3>🏆 TROPHY CASE</h3><p id="vgProfileLine" style="font-size:12px;color:#d1d5db;margin-bottom:10px">Player profile · local showcase</p><div id="vgTrophyGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px"></div><p style="font-size:10px;color:#9ca3af;margin-top:10px">Milestones unlock as you use this browser. Account-wide trophies need server-side profile storage.</p></section>
-   <section class="vg-elite-card"><h3>🪪 GAMER ID GENERATOR</h3><label style="display:block;font-size:11px;color:#9ca3af;margin:8px 0 4px">GAMER TAG</label><input id="vgCardName" maxlength="18" placeholder="Your gamer tag" style="width:100%;background:#080812;border:1px solid #39344e;border-radius:8px;padding:9px;color:white"><label style="display:block;font-size:11px;color:#9ca3af;margin:8px 0 4px">FAVOURITE EDITION</label><select id="vgEdition" style="width:100%;background:#080812;border:1px solid #39344e;border-radius:8px;padding:9px;color:white"><option>Java Edition</option><option>Bedrock Edition</option><option>Both Editions</option></select><canvas id="vgCardCanvas" width="880" height="500" style="margin-top:10px"></canvas><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="vgMakeCard" class="vg-elite-btn" style="position:static">⚡ GENERATE</button><button id="vgDownloadCard" class="vg-elite-btn" style="position:static">⬇ DOWNLOAD PNG</button></div></section>
-   <section class="vg-elite-card"><h3>🔴 REDSTONE MINI SANDBOX</h3><p style="font-size:11px;color:#9ca3af;margin-bottom:10px">Tap a cell to cycle: empty → lever → dust → lamp. Place a lever beside dust and a lamp to test a simple line.</p><div id="vgRedGrid"></div><p id="vgRedStatus" style="font-size:11px;margin-top:10px;color:#fca5a5">Place components to begin.</p><div style="display:flex;gap:7px;margin-top:9px"><button id="vgRedReset" class="vg-elite-btn" style="position:static">RESET GRID</button><button id="vgRedDemo" class="vg-elite-btn" style="position:static">LOAD DEMO</button></div></section>
-   <section class="vg-elite-card"><h3>🎨 ACCOUNT THEME STORE</h3><p style="font-size:11px;color:#9ca3af;margin-bottom:10px">Official V-Coins and V-Core purchases are account-bound. Open the V-COINS launcher to see your balance, buy themes and manage your inventory.</p><button id="vgOpenAccountShop" class="vg-elite-btn" type="button" style="position:static">OPEN ACCOUNT V-COIN SHOP</button></section>
-   <section class="vg-elite-card"><h3>🛰️ AGENT STATUS</h3><div style="font-size:12px;color:#d1d5db;line-height:1.8">Verified status: <b id="vgAgentStatus" style="color:#fbbf24">UNCONFIRMED</b><br>Clearance: <b id="vgClearance" style="color:#00f3ff">GUEST-01</b><br>Local actions: <b id="vgActionCount">0</b><br>Rank: <b id="vgAgentRank" style="color:#c4b5fd">ROOKIE</b></div><button id="vgVerifyFx" class="vg-elite-btn" style="margin-top:10px">RUN TERMINAL SEQUENCE</button><p style="font-size:10px;color:#9ca3af;margin-top:8px">Visual effect only; it does not grant verified status or authenticate an account.</p></section>
-   <section class="vg-elite-card"><h3>🌱 SEED INTEL PREVIEW</h3><p style="font-size:11px;color:#9ca3af;margin-bottom:10px">Click any seed card on the Seed Vault to open its preview. Or try this sample preview.</p><button id="vgDemoSeed" class="vg-elite-btn">OPEN SAMPLE SEED PREVIEW</button><div style="margin-top:10px;color:#9ca3af;font-size:10px">Sample biome/structure art is illustrative unless supplied by a verified seed record.</div></section>
+   <section class="vg-elite-card" data-rw="trophies"><h3>🏆 My trophies</h3><p id="vgProfileLine" style="font-size:12px;color:#d1d5db;margin-bottom:10px">Player profile · local showcase</p><div id="vgTrophyGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px"></div><p style="font-size:10px;color:#9ca3af;margin-top:10px">Trophies are saved on this device only.</p></section>
+<section class="vg-elite-card" data-rw="card" hidden><h3>🪪 My player card</h3><label style="display:block;font-size:11px;color:#9ca3af;margin:8px 0 4px">Your name</label><input id="vgCardName" maxlength="18" placeholder="Your gamer tag" style="width:100%;background:#080812;border:1px solid #39344e;border-radius:8px;padding:9px;color:white"><label style="display:block;font-size:11px;color:#9ca3af;margin:8px 0 4px">Minecraft edition</label><select id="vgEdition" style="width:100%;background:#080812;border:1px solid #39344e;border-radius:8px;padding:9px;color:white"><option>Java Edition</option><option>Bedrock Edition</option><option>Both Editions</option></select><canvas id="vgCardCanvas" width="880" height="500" style="margin-top:10px"></canvas><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="vgMakeCard" class="vg-elite-btn" style="position:static">Update card</button><button id="vgDownloadCard" class="vg-elite-btn" style="position:static">⬇ Save picture</button></div></section>
+<section class="vg-elite-card" data-rw="shop" hidden><h3>🛒 Shop</h3><p style="font-size:12px;color:#9ca3af;margin-bottom:10px">Spend your V-Coins on themes and items.</p><button id="vgOpenAccountShop" class="vg-elite-btn" type="button" style="position:static">Open shop</button></section>
+<section class="vg-elite-card" hidden style="display:none"><h3>🛰️ AGENT STATUS</h3><div style="font-size:12px;color:#d1d5db;line-height:1.8">Verified status: <b id="vgAgentStatus" style="color:#fbbf24">UNCONFIRMED</b><br>Clearance: <b id="vgClearance" style="color:#00f3ff">GUEST-01</b><br>Local actions: <b id="vgActionCount">0</b><br>Rank: <b id="vgAgentRank" style="color:#c4b5fd">ROOKIE</b></div><button id="vgVerifyFx" class="vg-elite-btn" style="margin-top:10px">RUN TERMINAL SEQUENCE</button><p style="font-size:10px;color:#9ca3af;margin-top:8px">Visual effect only; it does not grant verified status or authenticate an account.</p></section>
+   
+   
+   
+   
+   
+   
   </div>
  </div>
 </div>
@@ -4419,7 +4442,7 @@ function renderMobTable() {
  function toast(msg){if(typeof window.vgShowToast==='function')window.vgShowToast(msg);else{let n=document.createElement('div');n.textContent=msg;n.style.cssText='position:fixed;z-index:2147483600;bottom:75px;left:50%;transform:translateX(-50%);background:#10101c;border:1px solid #00f3ff;padding:12px 16px;border-radius:12px;color:white;font:12px sans-serif';document.body.appendChild(n);setTimeout(()=>n.remove(),2400)}}
  function award(id){if(!unlocked.includes(id)){unlocked.push(id);save('badges',unlocked);toast('🏆 Trophy unlocked: '+badges.find(b=>b[0]===id)[1])}renderBadges()}
  const badges=[['first','🎮','First Login','Open the player core'],['clicks','⚡','100 Actions','Use the hub 100 times'],['explorer','🌱','Seed Explorer','Preview a seed'],['builder','🔴','Redstone Builder','Use the sandbox'],['collector','🎨','Style Collector','Own 3 themes'],['veteran','🛰️','Active Agent','Return and keep playing']];
- function renderBadges(){$('vgTrophyGrid').innerHTML=badges.map(b=>'<div class="vg-trophy '+(unlocked.includes(b[0])?'unlocked':'')+'"><span class="ico">'+b[1]+'</span><b>'+b[2]+'</b><div style="font-size:9px;color:#9ca3af;margin-top:4px">'+b[3]+'</div></div>').join('');$('vgProfileLine').textContent=userTag()+' · '+unlocked.length+'/'+badges.length+' trophies';}
+ function renderBadges(){$('vgTrophyGrid').innerHTML=badges.map(b=>'<div class="vg-trophy '+(unlocked.includes(b[0])?'unlocked':'')+'"><span class="ico">'+b[1]+'</span><b>'+b[2]+'</b><div style="font-size:9px;color:#9ca3af;margin-top:4px">'+b[3]+'</div></div>').join('');$('vgProfileLine').textContent=userTag()+' · '+unlocked.length+' of '+badges.length+' trophies · '+(badges.length-unlocked.length)+' left to unlock';}
  function renderStats(){$('vgActionCount').textContent=actions;$('vgAgentRank').textContent=actions>=1000?'ELITE':actions>=100?'OPERATIVE':'ROOKIE';$('vgAgentStatus').textContent=(read('verified',false)?'VERIFIED':'UNCONFIRMED');$('vgClearance').textContent=read('verified',false)?'VGA-'+Math.random().toString(36).slice(2,6).toUpperCase():'GUEST-01';}
  function countAction(){actions++;save('actions',actions);if(actions===1)award('first');if(actions>=100)award('clicks');renderStats()}
  const panel=$('vgElitePanel');$('vgEliteBtn').addEventListener('click',()=>{panel.classList.add('open');renderBadges();renderStats();drawCard();countAction()});$('vgEliteClose').addEventListener('click',()=>panel.classList.remove('open'));panel.addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('open')});const accountShopButton=$('vgOpenAccountShop');if(accountShopButton)accountShopButton.addEventListener('click',()=>{$('vgElitePanel').classList.remove('open');$('vgCoinLauncher')?.click();});
@@ -4475,7 +4498,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#vgElitePanel,#vgSeed
   <div class="vg-tour-step active" data-tour-step="0"><div class="vg-tour-icon">⚡</div><h2 id="vgTourHeading" class="vg-tour-title">Welcome to V-Gaming.</h2><p class="vg-tour-copy">Your Minecraft gaming hub starts here. Explore challenges, test your knowledge, play mini-games and build your player profile. Let's get you mission-ready.</p></div>
   <div class="vg-tour-step" data-tour-step="1"><div class="vg-tour-icon">🌱</div><h2 class="vg-tour-title">Explore the Seed Vault.</h2><p class="vg-tour-copy">Open <b style="color:#a5f3fc">Seeds</b> from the navigation, browse seed cards, inspect available details and copy a seed code to try in your Minecraft world. Always check the edition and version.</p></div>
   <div class="vg-tour-step" data-tour-step="2"><div class="vg-tour-icon">🎮</div><h2 class="vg-tour-title">Enter the Arcade.</h2><p class="vg-tour-copy">Try the mini-games, beat your scores, complete challenges and test your Minecraft knowledge in the Quiz. Your best runs are your next mission.</p></div>
-  <div class="vg-tour-step" data-tour-step="3"><div class="vg-tour-icon">🔴</div><h2 class="vg-tour-title">Build, customise, level up.</h2><p class="vg-tour-copy">Open <b style="color:#a5f3fc">V-CORE</b> for the Redstone Sandbox, trophy case, gamer ID card and theme store. You're all set, agent. Have fun!</p></div>
+  <div class="vg-tour-step" data-tour-step="3"><div class="vg-tour-icon">🔴</div><h2 class="vg-tour-title">Build, customise, level up.</h2><p class="vg-tour-copy">Open <b style="color:#a5f3fc">My Rewards</b> from your profile for trophies, your player card and the shop. You're all set, agent. Have fun!</p></div>
   <div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px"><button id="vgTourSkip" class="vg-tour-btn secondary">SKIP TUTORIAL</button><div style="display:flex;gap:8px"><button id="vgTourBack" class="vg-tour-btn secondary" style="display:none">← BACK</button><button id="vgTourNext" class="vg-tour-btn">NEXT →</button></div></div>
   <p style="position:relative;font-size:10px;color:#6b7280;margin-top:14px">FIRST-VISIT GUIDE · Your choice is remembered on this browser.</p>
  </div>
