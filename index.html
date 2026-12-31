@@ -409,6 +409,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rw-tab]');
 .vg-start-actions button:not(.hidden){padding:13px 22px;border-radius:12px;font-size:13px;font-weight:900;border:1px solid #00f3ff66;color:#dffcff}
 .vg-start-actions .vg-home-primary{background:#00f3ff;color:#05050a}
 </style>
+<style id="vg-declutter-styles">
+#vgEliteBtn,#vgCoinLauncher,#vgBossBanner{display:none!important}
+#vgProfileActions{display:flex;flex-wrap:wrap;gap:10px}
+#vgProfileActions .vg-elite-btn{flex:1;min-width:150px;padding:14px;font-size:13px}
+#tab-tools #vgQuestWidget{position:static!important;width:100%!important;transform:none!important}
+</style>
 </head>
 <body class="bg-neon-dark text-gray-100 font-sans min-h-screen flex flex-col justify-between selection:bg-neon-cyan selection:text-black">
     <!-- Google OAuth is the single sign-in method; the modal opens only on user action. -->
@@ -520,6 +526,7 @@ function toggleHomeSidebar(){
 
         <!-- SETTINGS TAB -->
         <section id="tab-settings" class="hidden space-y-6">
+          <div id="vgProfileActions"><button type="button" class="vg-elite-btn" onclick="event.stopPropagation();document.getElementById('vgEliteBtn').click()">🏅 My Rewards</button><button type="button" class="vg-elite-btn" onclick="event.stopPropagation();document.getElementById('vgCoinLauncher').click()">🪙 V-Coins and shop</button><button type="button" class="vg-elite-btn" onclick="event.stopPropagation();vgToggleMusicPanel()">🎵 Music</button><button type="button" class="vg-elite-btn" onclick="event.stopPropagation();openVgTutorial()">❓ Quick tour</button></div>
           <div class="vg-settings-hero rounded-2xl border border-neon-cyan/30 bg-neon-card p-6 sm:p-8 neon-glow-cyan overflow-hidden">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div><div class="flex items-center gap-3"><div class="text-4xl">⚙️</div><div><h2 class="text-3xl font-black text-white">V-Gaming Settings</h2><p class="text-xs text-gray-400 mt-1">Gaming control panel • Your preferences are saved on this device.</p></div></div></div>
@@ -792,6 +799,16 @@ function toggleHomeSidebar(){
 
         <!-- 6. MINECRAFT TOOLS + DAILY MISSIONS -->
         <section id="tab-tools" class="hidden space-y-8 max-w-6xl mx-auto">
+<aside id="vgQuestWidget" aria-label="New player quests">
+ <div class="vgq-shell">
+  <div class="vgq-head"><div><div class="vgq-title">✦ NEW PLAYER QUESTS</div><div style="font-size:10px;color:#9ca3af">Starter missions · V-Coins</div></div><button id="vgQuestToggle" class="vgq-toggle" type="button" aria-expanded="false">+ SHOW</button></div>
+  <div id="vgQuestBody" class="vgq-body" style="display:none">
+   <div class="vgq-row"><span>🌱</span><span>Visit the Seed Vault <small style="display:block;color:#9ca3af">Reward: 40 V-Coins</small></span><button type="button" data-vg-quest="seed_explorer">START</button></div>
+   <div class="vgq-row"><span>🎮</span><span>Open the Arcade <small style="display:block;color:#9ca3af">Reward: 50 V-Coins</small></span><button type="button" data-vg-quest="arcade_player">START</button></div>
+   <div id="vgQuestStatus" class="vgq-status">Choose a mission to get started. Rewards require login.</div>
+  </div>
+ </div>
+</aside>
 <div class="vg-elite-grid" id="vgMinecraftExtras">
 <section class="vg-elite-card"><h3>🔴 REDSTONE MINI SANDBOX</h3><p style="font-size:11px;color:#9ca3af;margin-bottom:10px">Tap a cell to cycle: empty → lever → dust → lamp. Place a lever beside dust and a lamp to test a simple line.</p><div id="vgRedGrid"></div><p id="vgRedStatus" style="font-size:11px;margin-top:10px;color:#fca5a5">Place components to begin.</p><div style="display:flex;gap:7px;margin-top:9px"><button id="vgRedReset" class="vg-elite-btn" style="position:static">RESET GRID</button><button id="vgRedDemo" class="vg-elite-btn" style="position:static">LOAD DEMO</button></div></section>
 <section class="vg-elite-card"><h3>🌱 SEED INTEL PREVIEW</h3><p style="font-size:11px;color:#9ca3af;margin-bottom:10px">Click any seed card on the Seed Vault to open its preview. Or try this sample preview.</p><button id="vgDemoSeed" class="vg-elite-btn">OPEN SAMPLE SEED PREVIEW</button><div style="margin-top:10px;color:#9ca3af;font-size:10px">Sample biome/structure art is illustrative unless supplied by a verified seed record.</div></section>
@@ -3661,10 +3678,6 @@ function renderMobTable() {
   <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="location.href='./friends.html'"><span>👥</span>Friends</button>
   <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="location.href='./creator-tools/'"><span>✦</span>Create</button>
   <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="switchTab('seeds')"><span>⛏️</span>Minecraft</button>
-  <div class="vg-task-divider"></div>
-  <button class="vg-task-btn" type="button" onclick="vgToggleMusicPanel()"><span>⚙️</span>Settings</button>
-  <button class="vg-task-btn vg-ai-task" type="button" onclick="document.getElementById('vgChatButton').click()"><span>🤖</span>AI</button>
-  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="document.getElementById('vgEliteBtn')?.click()"><span>💠</span>V-CORE</button>
 </nav>
 <!-- ================= END V-GAMING GAMING TASKBAR ================= -->
 
@@ -4999,16 +5012,7 @@ if ("serviceWorker" in navigator) {
 #vgQuestWidget .vgq-status{font-size:10px;color:#9ca3af;margin-top:7px}
 @media(prefers-reduced-motion:reduce){#vgQuestWidget .vgq-pulse{animation:none}}
 </style>
-<aside id="vgQuestWidget" aria-label="New player quests">
- <div class="vgq-shell">
-  <div class="vgq-head"><div><div class="vgq-title">✦ NEW PLAYER QUESTS</div><div style="font-size:10px;color:#9ca3af">Starter missions · V-Coins</div></div><button id="vgQuestToggle" class="vgq-toggle" type="button" aria-expanded="false">+ SHOW</button></div>
-  <div id="vgQuestBody" class="vgq-body" style="display:none">
-   <div class="vgq-row"><span>🌱</span><span>Visit the Seed Vault <small style="display:block;color:#9ca3af">Reward: 40 V-Coins</small></span><button type="button" data-vg-quest="seed_explorer">START</button></div>
-   <div class="vgq-row"><span>🎮</span><span>Open the Arcade <small style="display:block;color:#9ca3af">Reward: 50 V-Coins</small></span><button type="button" data-vg-quest="arcade_player">START</button></div>
-   <div id="vgQuestStatus" class="vgq-status">Choose a mission to get started. Rewards require login.</div>
-  </div>
- </div>
-</aside>
+
 <script>
 (function(){
  const widget=document.getElementById('vgQuestWidget');if(!widget)return;
