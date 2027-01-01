@@ -15,7 +15,10 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>V-Gaming Hub | OFFICIAL AGENT NETWORK</title>
+    <title>V-Gaming Hub | Home of V-GAMEING DRIVE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <!-- Tailwind CSS with Neon Theme Configuration -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -255,7 +258,6 @@
   #navLinks .nav-btn{min-height:36px!important;padding-top:7px!important;padding-bottom:7px!important}
   #navLinks .vg-home-side-brand{padding-bottom:10px!important;margin-bottom:5px!important}
 }
-
 @media(max-width:767px){#navLinks .vg-home-side-brand,#navLinks .vg-home-side-toggle{display:none!important}}
 
 /* Desktop sidebar viewport anchoring + usable content width */
@@ -288,10 +290,7 @@
   }
   body.vg-home-sidebar-collapsed>main{width:100%!important}
 }
-
 @media(prefers-reduced-motion:reduce){body,#navLinks{transition:none!important}}
-
-
 
 /* GDIOT-inspired Creator Quest season */
 .vg-season-disclaimer{margin-top:12px;color:#71849e;font-size:9px;line-height:1.5}
@@ -357,6 +356,511 @@
   #vgTemporaryChannelPromo,
   #vgYoutubeMilestoneCard,
   #vgTemporaryChannelUploads{display:none!important}
+}
+</style>
+<style id="vdrive-flagship-styles">
+#tab-home{
+  --vdf-bg:#090b10;
+  --vdf-surface:#11151d;
+  --vdf-line:rgba(255,255,255,.09);
+  --vdf-line-strong:rgba(255,255,255,.18);
+  --vdf-text:#f4f6f9;
+  --vdf-muted:#a3adbd;
+  --vdf-accent:#f59e0b;
+  --vdf-accent-hover:#fbbf24;
+  --vdf-accent-ink:#0b0d12;
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  color:var(--vdf-text);
+}
+#tab-home .vdf-display{
+  font-family:'Barlow Condensed','Plus Jakarta Sans',system-ui,sans-serif;
+  letter-spacing:-.01em;
+  text-wrap:balance;
+}
+#tab-home .vdf-hero{
+  position:relative;
+  overflow:hidden;
+  border-radius:20px;
+  min-height:clamp(540px,74vh,700px);
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  border:1px solid var(--vdf-line);
+  background:radial-gradient(circle at 75% 30%,rgba(245,158,11,.14),transparent 45%),linear-gradient(145deg,#171c26,#090b10);
+}
+#tab-home .vdf-hero-bg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 58%;
+  transform:scale(1.01);
+  transition:transform 200ms cubic-bezier(.16,1,.3,1);
+}
+#tab-home .vdf-hero:hover .vdf-hero-bg{
+  transform:scale(1.025);
+}
+#tab-home .vdf-hero-scrim{
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(90deg,rgba(9,11,16,.93) 0%,rgba(9,11,16,.76) 44%,rgba(9,11,16,.24) 100%),
+    linear-gradient(180deg,rgba(9,11,16,.26) 0%,rgba(9,11,16,.12) 40%,rgba(9,11,16,.94) 100%);
+  pointer-events:none;
+}
+#tab-home .vdf-hero-inner{
+  position:relative;
+  z-index:2;
+  padding:clamp(28px,5vw,60px);
+  display:flex;
+  flex-direction:column;
+  gap:28px;
+}
+#tab-home .vdf-hero-copy{
+  max-width:660px;
+}
+#tab-home .vdf-meta{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  font-weight:600;
+  color:#d7dde6;
+  margin-bottom:14px;
+}
+#tab-home .vdf-meta-sep{color:rgba(255,255,255,.35)}
+#tab-home .vdf-hero h1{
+  font-family:'Barlow Condensed','Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:clamp(3.25rem,7vw,5.75rem);
+  font-weight:700;
+  line-height:.92;
+  letter-spacing:.005em;
+  color:#ffffff;
+  margin:0;
+  text-wrap:balance;
+}
+#tab-home .vdf-hero h1 span{color:var(--vdf-accent)}
+#tab-home .vdf-hero-lead{
+  margin:18px 0 0;
+  max-width:56ch;
+  font-size:clamp(15px,1.5vw,18px);
+  line-height:1.6;
+  color:#d2dae5;
+}
+#tab-home .vdf-cta-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px;
+  margin-top:26px;
+}
+#tab-home .vdf-btn-primary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:52px;
+  padding:14px 32px;
+  border-radius:10px;
+  background:var(--vdf-accent);
+  color:var(--vdf-accent-ink);
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:.04em;
+  white-space:nowrap;
+  flex-shrink:0;
+  text-decoration:none;
+  transition:transform 160ms cubic-bezier(.16,1,.3,1),background-color 160ms cubic-bezier(.16,1,.3,1);
+}
+#tab-home .vdf-btn-primary:hover{
+  background:var(--vdf-accent-hover);
+  transform:translateY(-2px);
+}
+#tab-home .vdf-btn-secondary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:52px;
+  padding:14px 26px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.26);
+  background:rgba(9,11,16,.55);
+  color:#f4f6f9;
+  font-size:14px;
+  font-weight:600;
+  white-space:nowrap;
+  flex-shrink:0;
+  text-decoration:none;
+  transition:border-color 160ms ease,background-color 160ms ease,transform 160ms cubic-bezier(.16,1,.3,1);
+}
+#tab-home .vdf-btn-secondary:hover{
+  border-color:rgba(255,255,255,.5);
+  background:rgba(17,21,29,.82);
+  transform:translateY(-1px);
+}
+#tab-home .vdf-btn-primary:focus-visible,
+#tab-home .vdf-btn-secondary:focus-visible,
+#tab-home .vdf-thumb:focus-visible,
+#tab-home .vdf-game-tile:focus-visible,
+#tab-home .vdf-util-link:focus-visible{
+  outline:2px solid var(--vdf-accent);
+  outline-offset:3px;
+}
+#tab-home .vdf-spec-strip{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:20px;
+  padding-top:22px;
+  border-top:1px solid rgba(255,255,255,.16);
+}
+#tab-home .vdf-spec-item strong{
+  display:block;
+  font-family:'Barlow Condensed','Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:clamp(24px,2.8vw,34px);
+  font-weight:700;
+  line-height:1.05;
+  color:#ffffff;
+  font-variant-numeric:tabular-nums;
+}
+#tab-home .vdf-spec-item span{
+  display:block;
+  margin-top:4px;
+  font-size:13px;
+  color:#bcc5d4;
+}
+#tab-home .vdf-section{
+  padding-top:20px;
+}
+#tab-home .vdf-section-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:26px;
+}
+#tab-home .vdf-section-kicker{
+  font-size:13px;
+  font-weight:600;
+  color:var(--vdf-accent);
+  margin-bottom:6px;
+}
+#tab-home .vdf-section-head h2{
+  font-family:'Barlow Condensed','Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:clamp(2rem,3.6vw,3rem);
+  font-weight:700;
+  line-height:1.02;
+  color:#ffffff;
+  margin:0;
+  text-wrap:balance;
+}
+#tab-home .vdf-section-sub{
+  max-width:46ch;
+  font-size:14px;
+  line-height:1.55;
+  color:var(--vdf-muted);
+  margin:0;
+}
+#tab-home .vdf-gallery{
+  display:grid;
+  grid-template-columns:minmax(0,1.65fr) minmax(0,.85fr);
+  gap:20px;
+  align-items:stretch;
+}
+#tab-home .vdf-stage{
+  position:relative;
+  overflow:hidden;
+  border-radius:16px;
+  border:1px solid var(--vdf-line);
+  background:radial-gradient(circle at 20% 20%,#1b2230,#0c0f15);
+  min-height:360px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+}
+#tab-home .vdf-stage-img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:opacity 180ms ease,transform 200ms cubic-bezier(.16,1,.3,1);
+}
+#tab-home .vdf-stage-img.is-swapping{
+  opacity:.35;
+  transform:scale(1.015);
+}
+#tab-home .vdf-stage-scrim{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,rgba(9,11,16,.05) 35%,rgba(9,11,16,.92) 100%);
+  pointer-events:none;
+}
+#tab-home .vdf-stage-caption{
+  position:relative;
+  z-index:2;
+  padding:24px;
+}
+#tab-home .vdf-stage-caption h3{
+  font-family:'Barlow Condensed','Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:clamp(24px,2.8vw,34px);
+  font-weight:700;
+  color:#ffffff;
+  margin:0 0 6px;
+  line-height:1.05;
+}
+#tab-home .vdf-stage-caption p{
+  font-size:14px;
+  line-height:1.55;
+  color:#d2dae5;
+  margin:0;
+  max-width:54ch;
+}
+#tab-home .vdf-thumb-list{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+}
+#tab-home .vdf-thumb{
+  display:grid;
+  grid-template-columns:116px minmax(0,1fr);
+  gap:14px;
+  align-items:center;
+  width:100%;
+  min-height:86px;
+  padding:10px;
+  border-radius:12px;
+  border:1px solid var(--vdf-line);
+  background:var(--vdf-surface);
+  color:var(--vdf-text);
+  text-align:left;
+  cursor:pointer;
+  transition:border-color 160ms ease,background-color 160ms ease,transform 160ms cubic-bezier(.16,1,.3,1);
+}
+#tab-home .vdf-thumb:hover{
+  border-color:var(--vdf-line-strong);
+  background:#161b25;
+}
+#tab-home .vdf-thumb.is-active{
+  border-color:rgba(245,158,11,.72);
+  background:#181a21;
+}
+#tab-home .vdf-thumb-media{
+  width:116px;
+  aspect-ratio:16/10;
+  border-radius:7px;
+  overflow:hidden;
+  background:linear-gradient(135deg,#1d2432,#0e1118);
+  flex-shrink:0;
+}
+#tab-home .vdf-thumb-media img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+#tab-home .vdf-thumb-title{
+  display:block;
+  font-size:14px;
+  font-weight:700;
+  color:#f4f6f9;
+  line-height:1.3;
+}
+#tab-home .vdf-thumb-meta{
+  display:block;
+  margin-top:3px;
+  font-size:12px;
+  color:var(--vdf-muted);
+}
+#tab-home .vdf-features{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:28px 32px;
+  margin-top:36px;
+  padding-top:32px;
+  border-top:1px solid var(--vdf-line);
+}
+#tab-home .vdf-feature{
+  padding-top:18px;
+  border-top:1px solid rgba(255,255,255,.11);
+}
+#tab-home .vdf-feature-num{
+  font-size:12px;
+  font-weight:600;
+  color:var(--vdf-accent);
+  font-variant-numeric:tabular-nums;
+  margin-bottom:8px;
+}
+#tab-home .vdf-feature h3{
+  font-size:17px;
+  font-weight:700;
+  color:#ffffff;
+  margin:0 0 8px;
+  line-height:1.3;
+}
+#tab-home .vdf-feature p{
+  font-size:14px;
+  line-height:1.6;
+  color:var(--vdf-muted);
+  margin:0;
+}
+#tab-home .vdf-fleet-strip{
+  margin-top:32px;
+  padding:20px 24px;
+  border-radius:14px;
+  border:1px solid var(--vdf-line);
+  background:var(--vdf-surface);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+#tab-home .vdf-fleet-copy strong{
+  display:block;
+  font-size:16px;
+  font-weight:700;
+  color:#ffffff;
+}
+#tab-home .vdf-fleet-copy span{
+  display:block;
+  margin-top:4px;
+  font-size:13px;
+  color:var(--vdf-muted);
+  line-height:1.5;
+}
+#tab-home .vdf-featured-games{
+  padding-top:28px;
+  border-top:1px solid var(--vdf-line);
+}
+#tab-home .vdf-featured-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:18px;
+}
+#tab-home .vdf-featured-head h2{
+  font-family:'Barlow Condensed','Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:clamp(1.5rem,2.4vw,2rem);
+  font-weight:700;
+  color:#eef2f7;
+  margin:0;
+}
+#tab-home .vdf-featured-head span{
+  font-size:13px;
+  color:var(--vdf-muted);
+}
+#tab-home .vdf-games-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+}
+#tab-home .vdf-game-tile{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  min-height:124px;
+  padding:18px;
+  border-radius:12px;
+  border:1px solid var(--vdf-line);
+  background:var(--vdf-surface);
+  color:var(--vdf-text);
+  text-align:left;
+  cursor:pointer;
+  transition:border-color 160ms ease,background-color 160ms ease,transform 160ms cubic-bezier(.16,1,.3,1);
+}
+#tab-home .vdf-game-tile:hover{
+  border-color:var(--vdf-line-strong);
+  background:#161b25;
+  transform:translateY(-2px);
+}
+#tab-home .vdf-game-tile strong{
+  display:block;
+  font-size:16px;
+  font-weight:700;
+  color:#ffffff;
+}
+#tab-home .vdf-game-tile p{
+  margin:6px 0 0;
+  font-size:13px;
+  line-height:1.45;
+  color:var(--vdf-muted);
+}
+#tab-home .vdf-game-action{
+  margin-top:14px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--vdf-accent);
+  white-space:nowrap;
+}
+#tab-home .vdf-utils{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px 24px;
+  padding-top:20px;
+  border-top:1px solid var(--vdf-line);
+}
+#tab-home .vdf-utils-label{
+  font-size:13px;
+  font-weight:600;
+  color:var(--vdf-muted);
+}
+#tab-home .vdf-utils-links{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 20px;
+}
+#tab-home .vdf-util-link{
+  font-size:13px;
+  font-weight:600;
+  color:#d2dae5;
+  text-decoration:none;
+  background:none;
+  border:0;
+  padding:6px 2px;
+  min-height:40px;
+  display:inline-flex;
+  align-items:center;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:color 150ms ease;
+}
+#tab-home .vdf-util-link:hover{
+  color:var(--vdf-accent);
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+@media(max-width:1080px){
+  #tab-home .vdf-gallery{grid-template-columns:1fr}
+  #tab-home .vdf-stage{min-height:320px}
+  #tab-home .vdf-thumb-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tab-home .vdf-features{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tab-home .vdf-games-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  #tab-home .vdf-hero{min-height:500px;border-radius:16px}
+  #tab-home .vdf-hero-inner{padding:24px 20px}
+  #tab-home .vdf-spec-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  #tab-home .vdf-thumb-list{grid-template-columns:1fr}
+  #tab-home .vdf-features{grid-template-columns:1fr;gap:20px}
+  #tab-home .vdf-games-grid{grid-template-columns:1fr}
+  #tab-home .vdf-btn-primary,#tab-home .vdf-btn-secondary{width:100%}
+  #tab-home .vdf-fleet-strip .vdf-btn-primary{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  #tab-home .vdf-hero-bg,
+  #tab-home .vdf-stage-img,
+  #tab-home .vdf-btn-primary,
+  #tab-home .vdf-btn-secondary,
+  #tab-home .vdf-thumb,
+  #tab-home .vdf-game-tile{transition:none!important}
 }
 </style>
 </head>
@@ -542,74 +1046,234 @@ function toggleHomeSidebar(){
           <div id="settingsStatus" class="text-center text-xs text-gray-500 min-h-[18px]"></div>
         </section>
 
-        <!-- 1. HOME TAB -->
+        <!-- 1. HOME TAB — V-GAMEING DRIVE FLAGSHIP -->
         <section id="tab-home" class="space-y-12">
-            <div class="vg-home-hero">
-                <div class="vg-home-hero-grid">
-                    <div class="vg-home-copy">
-                        <div class="vg-home-kicker"><span class="vg-home-live-dot"></span> THE OFFICIAL V-GAMEING UNIVERSE</div>
-                        <h1>YOUR NEXT<br><span>LEVEL STARTS HERE.</span></h1>
-                        <p>Play skill games, explore rare Minecraft worlds, build your own creations, and join a growing gaming community — all in one hub.</p>
-                        <div class="vg-home-actions">
-                            <button type="button" onclick="switchTab('arcade')" class="vg-home-primary">⚡ EXPLORE THE ARCADE <span>↗</span></button>
-                            <button type="button" onclick="switchTab('seeds')" class="vg-home-secondary">🌱 OPEN SEED VAULT</button>
-                            <button type="button" onclick="window.openVgTutorial&&window.openVgTutorial()" class="vg-home-tour">TAKE THE QUICK TOUR</button>
-                            <button id="vgInstallAppBtn" type="button" class="hidden vg-home-install">⬇ INSTALL V-GAMEING</button>
+            <!-- FLAGSHIP HERO -->
+            <div class="vdf-hero">
+                <img
+                    class="vdf-hero-bg"
+                    src="./src/assets/images/vdrive_hero_city_1798795670614.jpg"
+                    alt="Sleek silver sports car on a Tokyo-inspired open-world city boulevard at golden twilight with elevated expressway"
+                    referrerpolicy="no-referrer"
+                >
+                <div class="vdf-hero-scrim" aria-hidden="true"></div>
+                <div class="vdf-hero-inner">
+                    <div class="vdf-hero-copy">
+                        <div class="vdf-meta">
+                            <span>V-Gaming Exclusive</span>
+                            <span class="vdf-meta-sep" aria-hidden="true">·</span>
+                            <span>Open-World Driving Simulator</span>
+                            <span class="vdf-meta-sep" aria-hidden="true">·</span>
+                            <span>Japan Map</span>
                         </div>
-                        <div class="vg-home-proof"><span>✦ PLAY</span><i></i><span>✦ CREATE</span><i></i><span>✦ COMPETE</span></div>
+                        <h1>V-GAMEING <span>DRIVE</span></h1>
+                        <p class="vdf-hero-lead">Free-roam Tokyo avenues, coastal bay expressways, and misty mountain switchbacks in 10 unique cars and 2 superbikes with live AI traffic, dynamic weather, day and night cycles, and driving missions.</p>
+                        <div class="vdf-cta-row">
+                            <a href="./v-gaming-drive-render.html" class="vdf-btn-primary">PLAY V-DRIVE <span aria-hidden="true">→</span></a>
+                            <a href="#vdrive-showcase" class="vdf-btn-secondary">Explore Features</a>
+                            <button id="vgInstallAppBtn" type="button" class="hidden vdf-btn-secondary">Install App</button>
+                        </div>
                     </div>
-                    <div class="vg-home-showcase" aria-label="Featured V-GAMEING features">
-                        <div class="vg-home-orbit vg-home-orbit-one"></div><div class="vg-home-orbit vg-home-orbit-two"></div><div class="vg-home-glow"></div>
-                        <div class="vg-home-core"><div class="vg-home-core-icon">⚡</div><div class="vg-home-core-name">V-GAMEING</div><div class="vg-home-core-sub">YOUR GAMING WORLD</div></div>
-                        <button type="button" class="vg-float-card vg-float-arcade" onclick="switchTab('arcade')"><span class="vg-float-icon">🎮</span><span><b>ARCADE</b><small>Play & beat records</small></span><em>↗</em></button>
-                        <button type="button" class="vg-float-card vg-float-seeds" onclick="switchTab('seeds')"><span class="vg-float-icon">🌍</span><span><b>SEED VAULT</b><small>Discover new worlds</small></span><em>↗</em></button>
-                        <button type="button" class="vg-float-card vg-float-quiz" onclick="switchTab('quiz')"><span class="vg-float-icon">🧠</span><span><b>QUIZ ARENA</b><small>Test your knowledge</small></span><em>↗</em></button>
-                        <div class="vg-home-spark vg-spark-a">✦</div><div class="vg-home-spark vg-spark-b">✧</div><div class="vg-home-spark vg-spark-c">·</div>
+                    <div class="vdf-spec-strip" aria-label="V-GAMEING DRIVE highlights">
+                        <div class="vdf-spec-item"><strong>10</strong><span>Unique Cars</span></div>
+                        <div class="vdf-spec-item"><strong>2</strong><span>Superbikes</span></div>
+                        <div class="vdf-spec-item"><strong>4</strong><span>Weather States</span></div>
+                        <div class="vdf-spec-item"><strong>Day / Night</strong><span>Dynamic Cycle</span></div>
                     </div>
                 </div>
-                <div class="vg-home-bottomline"><span><b>01</b> / DISCOVER</span><span>ONE HUB. ENDLESS WAYS TO PLAY.</span><span class="vg-home-scroll">SCROLL TO EXPLORE ↓</span></div>
             </div>
 
-            <section class="vg-home-quick" aria-label="Quick access tools">
-                <div class="vg-home-section-head"><div><span class="vg-home-section-kicker">YOUR TOOLKIT</span><h2>Jump into the action<span>.</span></h2></div><span class="vg-home-section-side">QUICK ACCESS <b>✦</b></span></div>
-                <div class="vg-home-quick-grid">
-                    <a href="./creator-tools/" class="vg-home-quick-card vg-quick-purple"><span class="vg-quick-top"><span class="vg-quick-icon">✦</span><span class="vg-quick-arrow">↗</span></span><strong>Creator Studio</strong><span>Plan videos & create packs</span><i>CREATE SOMETHING NEW</i></a>
-                    <a href="./python-lab.html" class="vg-home-quick-card vg-quick-blue"><span class="vg-quick-top"><span class="vg-quick-icon">🐍</span><span class="vg-quick-arrow">↗</span></span><strong>Python Lab</strong><span>Write & run real Python</span><i>BUILD WITH CODE</i></a>
-                    <a href="./minecraft-skin-maker/" class="vg-home-quick-card vg-quick-pink"><span class="vg-quick-top"><span class="vg-quick-icon">🎨</span><span class="vg-quick-arrow">↗</span></span><strong>Skin Maker</strong><span>Design a Minecraft skin</span><i>MAKE IT YOURS</i></a>
-                    <button type="button" onclick="switchTab('seeds')" class="vg-home-quick-card vg-quick-green"><span class="vg-quick-top"><span class="vg-quick-icon">🌱</span><span class="vg-quick-arrow">↗</span></span><strong>Seed Vault</strong><span>Explore Minecraft worlds</span><i>FIND YOUR NEXT WORLD</i></button>
-                    <button type="button" onclick="switchTab('boss-fight')" class="vg-home-quick-card vg-quick-orange"><span class="vg-quick-top"><span class="vg-quick-icon">🐉</span><span class="vg-quick-arrow">↗</span></span><strong>World Boss</strong><span>Join the shared dragon raid</span><i>FIGHT TOGETHER</i></button>
+            <!-- DEDICATED V-DRIVE SHOWCASE -->
+            <section id="vdrive-showcase" class="vdf-section" aria-labelledby="vdriveShowcaseHeading">
+                <div class="vdf-section-head">
+                    <div>
+                        <div class="vdf-section-kicker">Flagship Showcase</div>
+                        <h2 id="vdriveShowcaseHeading">Built for open roads and night runs</h2>
+                    </div>
+                    <p class="vdf-section-sub">Switch scenes to preview the city streets, coastal highways, mountain touge roads, and custom garage included in V-GAMEING DRIVE.</p>
+                </div>
+
+                <div class="vdf-gallery">
+                    <div class="vdf-stage">
+                        <img
+                            id="vdfStageImage"
+                            class="vdf-stage-img"
+                            src="./src/assets/images/vdrive_rain_night_1798795671362.jpg"
+                            alt="Pearl-white sports coupe drifting through a rain-soaked Tokyo city street at night with AI traffic"
+                            referrerpolicy="no-referrer"
+                        >
+                        <div class="vdf-stage-scrim" aria-hidden="true"></div>
+                        <div class="vdf-stage-caption">
+                            <h3 id="vdfStageTitle">Night Rain and Street Drift</h3>
+                            <p id="vdfStageDesc">Carve through rain-slicked city intersections past moving AI traffic under dynamic street lighting and wet asphalt reflections.</p>
+                        </div>
+                    </div>
+
+                    <div class="vdf-thumb-list" role="tablist" aria-label="V-GAMEING DRIVE screenshots">
+                        <button type="button" class="vdf-thumb is-active" role="tab" aria-selected="true" onclick="selectVDriveScene(0, this)">
+                            <span class="vdf-thumb-media"><img src="./src/assets/images/vdrive_rain_night_1798795671362.jpg" alt="Night rain street drift preview" referrerpolicy="no-referrer"></span>
+                            <span><strong class="vdf-thumb-title">Night Rain &amp; Drift</strong><span class="vdf-thumb-meta">City · AI traffic</span></span>
+                        </button>
+                        <button type="button" class="vdf-thumb" role="tab" aria-selected="false" onclick="selectVDriveScene(1, this)">
+                            <span class="vdf-thumb-media"><img src="./src/assets/images/vdrive_coastal_highway_1798795671359.jpg" alt="Golden hour coastal expressway preview" referrerpolicy="no-referrer"></span>
+                            <span><strong class="vdf-thumb-title">Coastal Expressway</strong><span class="vdf-thumb-meta">Cars &amp; superbikes</span></span>
+                        </button>
+                        <button type="button" class="vdf-thumb" role="tab" aria-selected="false" onclick="selectVDriveScene(2, this)">
+                            <span class="vdf-thumb-media"><img src="./src/assets/images/vdrive_mountain_touge_1798795670794.jpg" alt="Misty mountain touge switchback preview" referrerpolicy="no-referrer"></span>
+                            <span><strong class="vdf-thumb-title">Mountain Touge</strong><span class="vdf-thumb-meta">Dawn · Fog &amp; hairpins</span></span>
+                        </button>
+                        <button type="button" class="vdf-thumb" role="tab" aria-selected="false" onclick="selectVDriveScene(3, this)">
+                            <span class="vdf-thumb-media"><img src="./src/assets/images/vdrive_garage_custom_1798795671091.jpg" alt="Minimalist tuning garage showroom preview" referrerpolicy="no-referrer"></span>
+                            <span><strong class="vdf-thumb-title">Custom Garage</strong><span class="vdf-thumb-meta">Paint · Finishes · Fleet</span></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="vdf-features">
+                    <article class="vdf-feature">
+                        <div class="vdf-feature-num">01</div>
+                        <h3>Open-World Exploration</h3>
+                        <p>Roam seamlessly between downtown Tokyo streets, Shibuya, Ginza, Wangan Expressway, coastal bay bridges, tunnels, industrial districts, and mountain touge passes.</p>
+                    </article>
+                    <article class="vdf-feature">
+                        <div class="vdf-feature-num">02</div>
+                        <h3>Realistic Cars &amp; Motorcycles</h3>
+                        <p>Choose from 10 distinct vehicles including NOVA GT, HAYATE S, MIZU EV, HAKURO R, TITAN 4X4, MONARCH X, KITSUNE RX, VORTEX R, SORA GT-R, and APEX ONE, plus the KAZE 1000R and AKIRA Z900 superbikes.</p>
+                    </article>
+                    <article class="vdf-feature">
+                        <div class="vdf-feature-num">03</div>
+                        <h3>AI Traffic System</h3>
+                        <p>Share multi-lane highways and city avenues with active AI traffic. Read lane openings, judge braking distances, and thread clean overtakes at speed.</p>
+                    </article>
+                    <article class="vdf-feature">
+                        <div class="vdf-feature-num">04</div>
+                        <h3>Missions &amp; Driving Challenges</h3>
+                        <p>Take on structured missions and precision driving challenges across the map, chain clean drifts, and earn progress toward unlocking higher-tier machines.</p>
+                    </article>
+                    <article class="vdf-feature">
+                        <div class="vdf-feature-num">05</div>
+                        <h3>Weather &amp; Day/Night Cycles</h3>
+                        <p>Experience clear afternoons, golden hour, sunset, dusk, and midnight runs across shifting weather conditions including rain, fog, and storms.</p>
+                    </article>
+                    <article class="vdf-feature">
+                        <div class="vdf-feature-num">06</div>
+                        <h3>Garage &amp; Customization</h3>
+                        <p>Keep your owned cars, bikes, and progress saved locally and style each build with Metallic Gloss, Pearl Clearcoat, Satin Matte, Chrome Mirror, Racing Stripes, Two-Tone GT, and Aero Carbon finishes.</p>
+                    </article>
+                </div>
+
+                <div class="vdf-fleet-strip">
+                    <div class="vdf-fleet-copy">
+                        <strong>Launch the full V-GAMEING DRIVE simulator</strong>
+                        <span>Preserves your existing garage, owned vehicles, customization, and driving progress directly in your browser.</span>
+                    </div>
+                    <a href="./v-gaming-drive-render.html" class="vdf-btn-primary">PLAY V-DRIVE <span aria-hidden="true">→</span></a>
                 </div>
             </section>
 
-            
-            <!-- V-GAMEING NEW SEASON FEATURE -->
-            <section class="vg-season-launch" aria-labelledby="vgSeasonTitle">
-                <div class="vg-season-noise" aria-hidden="true"></div>
-                <div class="vg-season-content">
-                    <div class="vg-season-topline">
-                        <span class="vg-season-live"><i></i> NOW LIVE</span>
-                        <span class="vg-season-label">V-GAMEING × GDIOT • CREATOR QUEST</span>
-                    </div>
-                    <p class="vg-season-eyebrow">SPECIAL STEM + GAMING SEASON</p>
-                    <h2 id="vgSeasonTitle">THE CREATOR'S<br><span>QUEST BEGINS.</span></h2>
-                    <p class="vg-season-description">Pilot a virtual rescue drone, solve circuit puzzles and turn STEM logic into playable missions.</p>
-                    <div class="vg-season-actions">
-                        <button type="button" onclick="switchTab('challenges')" class="vg-season-primary">EXPLORE CREATOR QUESTS <span>↗</span></button>
-                        <button type="button" onclick="switchTab('arcade')" class="vg-season-secondary">PLAY THE ARCADE</button>
-                    </div>
-                    <div class="vg-season-foot"><span>IMAGINE</span><b></b><span>BUILD • TEST • IMPROVE</span></div>
-                    <p class="vg-season-disclaimer">Community-made season concept inspired by GDIOT's publicly listed STEM themes; not an official GDIOT announcement.</p>
+            <!-- SUBORDINATE FEATURED GAMES -->
+            <section class="vdf-featured-games" aria-labelledby="vdfFeaturedGamesHeading">
+                <div class="vdf-featured-head">
+                    <h2 id="vdfFeaturedGamesHeading">Featured Games</h2>
+                    <span>More playable experiences across V-Gaming Hub</span>
                 </div>
-                <div class="vg-season-art" aria-hidden="true">
-                    <div class="vg-season-ring vg-season-ring-a"></div>
-                    <div class="vg-season-ring vg-season-ring-b"></div>
-                    <div class="vg-season-emblem"><span>🧠</span><small>V-GAMEING × GDIOT</small><strong>CREATOR QUEST</strong></div>
-                    <div class="vg-season-float vg-season-float-a">🚁 <span>SIMULATE</span></div>
-                    <div class="vg-season-float vg-season-float-b">💻 <span>CODE</span></div>
-                    <div class="vg-season-float vg-season-float-c">💡 <span>INVENT</span></div>
+                <div class="vdf-games-grid">
+                    <button type="button" onclick="switchTab('arcade')" class="vdf-game-tile">
+                        <div>
+                            <strong>Arcade Games</strong>
+                            <p>Fast score-chasing mini-games and Zombie Defense.</p>
+                        </div>
+                        <span class="vdf-game-action">Open Arcade →</span>
+                    </button>
+                    <button type="button" onclick="switchTab('boss-fight')" class="vdf-game-tile">
+                        <div>
+                            <strong>World Boss Raid</strong>
+                            <p>Join the shared dragon raid and deal damage together.</p>
+                        </div>
+                        <span class="vdf-game-action">Join Raid →</span>
+                    </button>
+                    <button type="button" onclick="switchTab('challenges')" class="vdf-game-tile">
+                        <div>
+                            <strong>Creator Quest</strong>
+                            <p>Play four STEM missions and roll daily game challenges.</p>
+                        </div>
+                        <span class="vdf-game-action">View Challenges →</span>
+                    </button>
+                    <button type="button" onclick="switchTab('seeds')" class="vdf-game-tile">
+                        <div>
+                            <strong>Seed Vault</strong>
+                            <p>Browse verified Minecraft seeds and world spawns.</p>
+                        </div>
+                        <span class="vdf-game-action">Browse Seeds →</span>
+                    </button>
                 </div>
             </section>
 
+            <!-- QUIET TOOLKIT LINKS -->
+            <nav class="vdf-utils" aria-label="Creator tools and community">
+                <span class="vdf-utils-label">Tools &amp; Community</span>
+                <div class="vdf-utils-links">
+                    <a href="./creator-tools/" class="vdf-util-link">Creator Studio</a>
+                    <a href="./python-lab.html" class="vdf-util-link">Python Lab</a>
+                    <a href="./minecraft-skin-maker/" class="vdf-util-link">Skin Maker</a>
+                    <a href="./friends.html" class="vdf-util-link">Friends Hub</a>
+                    <button type="button" onclick="switchTab('quiz')" class="vdf-util-link">Daily Quiz</button>
+                    <button type="button" onclick="window.openVgTutorial&&window.openVgTutorial()" class="vdf-util-link">Quick Tour</button>
+                </div>
+            </nav>
+
+            <script>
+            (function(){
+                const scenes = [
+                    {
+                        src: './src/assets/images/vdrive_rain_night_1798795671362.jpg',
+                        alt: 'Pearl-white sports coupe drifting through a rain-soaked Tokyo city street at night with AI traffic',
+                        title: 'Night Rain and Street Drift',
+                        desc: 'Carve through rain-slicked city intersections past moving AI traffic under dynamic street lighting and wet asphalt reflections.'
+                    },
+                    {
+                        src: './src/assets/images/vdrive_coastal_highway_1798795671359.jpg',
+                        alt: 'Crimson superbike and metallic slate grand tourer driving along a golden hour Japanese coastal expressway',
+                        title: 'Wangan Coastal Expressway',
+                        desc: 'Open up the throttle on sweeping bayfront highways and suspension bridges with both sports cars and seated-rider superbikes.'
+                    },
+                    {
+                        src: './src/assets/images/vdrive_mountain_touge_1798795670794.jpg',
+                        alt: 'Midnight-blue sports car curving along a misty Japanese mountain touge switchback at dawn',
+                        title: 'Mountain Touge at Dawn',
+                        desc: 'Thread tight cedar-lined hairpins in morning fog with warm headlight beams lighting the wet asphalt ahead.'
+                    },
+                    {
+                        src: './src/assets/images/vdrive_garage_custom_1798795671091.jpg',
+                        alt: 'Satin titanium supercar displayed inside a minimalist dark architectural tuning garage',
+                        title: 'Custom Garage Showroom',
+                        desc: 'Build and customize your fleet of 10 unique cars and 2 motorcycles with metallic, pearl, satin matte, chrome, stripe, and carbon finishes.'
+                    }
+                ];
+                window.selectVDriveScene = function(index, button){
+                    const scene = scenes[index];
+                    if(!scene) return;
+                    const img = document.getElementById('vdfStageImage');
+                    const title = document.getElementById('vdfStageTitle');
+                    const desc = document.getElementById('vdfStageDesc');
+                    if(img){
+                        img.classList.add('is-swapping');
+                        setTimeout(function(){
+                            img.src = scene.src;
+                            img.alt = scene.alt;
+                            img.classList.remove('is-swapping');
+                        }, 110);
+                    }
+                    if(title) title.textContent = scene.title;
+                    if(desc) desc.textContent = scene.desc;
+                    document.querySelectorAll('#tab-home .vdf-thumb').forEach(function(el){
+                        const active = el === button;
+                        el.classList.toggle('is-active', active);
+                        el.setAttribute('aria-selected', String(active));
+                    });
+                };
+            })();
+            </script>
         </section>
 
         <!-- 2. CHALLENGES TAB -->
@@ -678,7 +1342,7 @@ function toggleHomeSidebar(){
                         <div class="space-y-3"><div class="text-3xl">🏎️</div><h3 class="text-xl font-bold text-neon-green">V-GAMEING DRIVE</h3><p class="text-sm text-gray-400">Custom-render driving experience. Launch the original standalone game.</p></div>
                         <a href="./v-gaming-drive-render.html" target="_blank" rel="noopener noreferrer" class="mt-6 w-full py-2.5 rounded bg-neon-green text-black font-bold text-sm tracking-wide text-center hover:opacity-95 transition">PLAY DRIVE</a>
                     </div>
-                    </div>
+                </div>
             </div>
             <div id="gameplayContainer" class="hidden max-w-xl mx-auto bg-neon-card border border-gray-800 rounded-2xl p-6 text-center space-y-6">
                 <div class="flex justify-between items-center">
@@ -1174,7 +1838,7 @@ function toggleHomeSidebar(){
         function vgHandleCommunitySkinReturn(){
             try{
                 const target=sessionStorage.getItem("vg-community-return");
-                if(!target || !target.startsWith("/vgameing/minecraft-skin-maker/")) return;
+                if(!target || !(target.startsWith("/vgameing/minecraft-skin-maker/") || target.startsWith("/minecraft-skin-maker/"))) return;
                 sessionStorage.removeItem("vg-community-return");
                 window.location.replace(target);
             }catch(error){ console.warn("[V-Gaming] Could not return to skin maker:",error); }
@@ -4552,8 +5216,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#vgElitePanel,#vgSeed
    <section style="margin-top:16px"><h3 style="font-weight:1000;font-size:16px;margin-bottom:10px">🧬 PREMIUM SKIN LAB & GOD-TIER SEEDS</h3>
    <div class="vgce-grid">
     <div class="vgce-grid">
-
-    <div class="vgce-card"><div style="font-size:24px">🎨</div><b>Nether Editor Pack</b><p class="vgce-muted">Extra editor palette · 650 V-Coins</p><button class="vgce-btn" onclick="vgBuyItem('editor_pack_nether')">BUY PACK</button></div>
+     <div class="vgce-card"><div style="font-size:24px">🎨</div><b>Nether Editor Pack</b><p class="vgce-muted">Extra editor palette · 650 V-Coins</p><button class="vgce-btn" onclick="vgBuyItem('editor_pack_nether')">BUY PACK</button></div>
     <div class="vgce-card"><div style="font-size:24px">🏛️</div><b>Ancient City Rush Seed</b><p class="vgce-muted">Hidden until purchase · 1,500 V-Coins</p><button class="vgce-btn" onclick="vgBuyItem('seed_ancient_city')">UNLOCK SEED</button></div>
     <div class="vgce-card"><div style="font-size:24px">🌲</div><b>Woodland Mansion Run</b><p class="vgce-muted">Hidden until purchase · 1,750 V-Coins</p><button class="vgce-btn" onclick="vgBuyItem('seed_mansion_rush')">UNLOCK SEED</button></div>
    </div>   </div></section>
@@ -4561,8 +5224,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#vgElitePanel,#vgSeed
     <div class="vgce-grid">
      <div class="vgce-card"><div style="font-size:24px;color:#8b5cf6">✦</div><b>Void Spectrum Theme</b><p class="vgce-muted">1 V-Core</p><button class="vgce-btn" onclick="vgBuyCoreItem('core_theme_void')">UNLOCK</button></div>
      <div class="vgce-card"><div style="font-size:24px;color:#38bdf8">✧</div><b>Glacier Theme</b><p class="vgce-muted">2 V-Cores</p><button class="vgce-btn" onclick="vgBuyCoreItem('core_theme_glacier')">UNLOCK</button></div>
-
-      <div class="vgce-card"><div style="font-size:24px">🌌</div><b>Void Islands Seed</b><p class="vgce-muted">Hidden until purchase · 1 V-Core</p><button class="vgce-btn" onclick="vgBuyCoreItem('seed_void_islands')">UNLOCK SEED</button></div>
+       <div class="vgce-card"><div style="font-size:24px">🌌</div><b>Void Islands Seed</b><p class="vgce-muted">Hidden until purchase · 1 V-Core</p><button class="vgce-btn" onclick="vgBuyCoreItem('seed_void_islands')">UNLOCK SEED</button></div>
       <div class="vgce-card"><div style="font-size:24px">🎨</div><b>Void Editor Pack</b><p class="vgce-muted">Extra editor palette · 2 V-Cores</p><button class="vgce-btn" onclick="vgBuyCoreItem('editor_pack_void')">BUY PACK</button></div>
     </div>
    </section>

@@ -6,10 +6,6 @@
 <link rel="icon" href="./assets/vgameing-logo.svg">
 <link rel="manifest" href="./manifest.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./avatars.js"></script>
-<script src="./presence.js"></script>
-<script src="./calls.js"></script>
-<script src="./vg-sounds.js"></script>
 <style>
 :root{color-scheme:dark;--cyan:#00f3ff;--purple:#b000ff;--green:#00ff88;--bg:#080b14;--panel:#111725;--muted:#8b98aa}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#00f3ff14,transparent 35%),radial-gradient(ellipse at 90% 15%,#b000ff16,transparent 32%),linear-gradient(180deg,#080b14,#0b0c16 70%,#080b14);color:#edf5ff;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif}
@@ -24,7 +20,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 22px 70px}.hero{position:relati
 .tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.tab{padding:8px 11px;border-radius:9px;background:#0b1220;border:1px solid #2c3b50;color:#a9b6c8;font-size:10px;font-weight:900}.tab.active{color:var(--cyan);border-color:#00f3ff77;background:#00f3ff10}
 .notice{border:1px solid #00f3ff35;border-radius:14px;padding:13px;background:#00f3ff09;color:#9eb0c5;font-size:10px;line-height:1.6;margin-top:15px}
 .gate{max-width:520px;margin:40px auto;text-align:center;padding:30px;border:1px solid #00f3ff55;border-radius:22px;background:#101725}.gate h2{font-size:22px;margin:0 0 8px}.gate p{font-size:12px;color:#9ba9bc;line-height:1.7}.gate .btn{margin-top:12px}
-.overlay{position:fixed;inset:0;z-index:20;background:#02040bf2;display:none;align-items:center;justify-content:center;padding:16px}.overlay.show{display:flex}.dialog{position:relative;width:min(680px,100%);max-height:90vh;overflow:hidden;border:1px solid #00f3ff66;border-radius:20px;background:#0c1220;box-shadow:0 20px 80px #000b;display:flex;flex-direction:column}.dialog-head{padding:15px 18px;border-bottom:1px solid #29354a;display:flex;justify-content:space-between;align-items:center}.dialog-body{padding:15px;overflow:auto}.close{background:transparent;border:0;color:#9ba9bc;font-size:25px}.messages{height:min(45vh,390px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px}.bubble{max-width:82%;padding:10px 12px;border-radius:14px;background:#1a2639;color:#e8f0fa;font-size:12px;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#6e28a8}.bubble time{display:block;text-align:right;opacity:.55;font-size:9px;margin-top:5px}.video-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.video-grid video{width:100%;aspect-ratio:4/3;object-fit:cover;background:#05080f;border:1px solid #30415a;border-radius:13px}.call-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:13px}.call-status{text-align:center;color:#9eafc3;font-size:11px;padding:10px}.danger{background:#d22e55;color:white;border-color:#ff7390}
+.overlay{position:fixed;inset:0;z-index:20;background:#02040bdc;backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px}.overlay.show{display:flex}.dialog{width:min(680px,100%);max-height:90vh;overflow:hidden;border:1px solid #00f3ff66;border-radius:20px;background:#0c1220;box-shadow:0 20px 80px #000b;display:flex;flex-direction:column}.dialog-head{padding:15px 18px;border-bottom:1px solid #29354a;display:flex;justify-content:space-between;align-items:center}.dialog-body{padding:15px;overflow:auto}.close{background:transparent;border:0;color:#9ba9bc;font-size:25px}.messages{height:min(45vh,390px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px}.bubble{max-width:82%;padding:10px 12px;border-radius:14px;background:#1a2639;color:#e8f0fa;font-size:12px;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#6e28a8}.bubble time{display:block;text-align:right;opacity:.55;font-size:9px;margin-top:5px}.video-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.video-grid video{width:100%;aspect-ratio:4/3;object-fit:cover;background:#05080f;border:1px solid #30415a;border-radius:13px}.call-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:13px}.call-status{text-align:center;color:#9eafc3;font-size:11px;padding:10px}.danger{background:#d22e55;color:white;border-color:#ff7390}
 footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1px solid #ffffff12}
 .push-setup{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding:12px 14px;border:1px solid #00f3ff33;border-radius:13px;background:#07111c99}.push-setup span{color:#9aabc0;font-size:10px}.push-setup .btn{padding:9px 12px}
 .call-ring-indicator{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid #ff4b68;border-radius:13px;background:linear-gradient(90deg,#35101e,#170d18);box-shadow:0 0 24px #ff315522}.call-ring-indicator b{font-size:10px;letter-spacing:.1em;color:#ffd9e0}.call-ring-indicator span:not(.ring-dot){font-size:11px;color:#f4b8c5}.ring-dot{width:9px;height:9px;border-radius:50%;background:#ff365d;box-shadow:0 0 0 0 #ff365d88;animation:ringPulse 1.2s infinite}@keyframes ringPulse{70%{box-shadow:0 0 0 9px #ff365d00}100%{box-shadow:0 0 0 0 #ff365d00}}
@@ -58,31 +54,19 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
 .profile-modal-close{position:absolute;right:14px;top:14px;border:1px solid #4a365d;background:#171020;color:#fff;border-radius:9px;padding:7px 10px}
 .profile-modal-avatar{width:112px;height:112px;margin:8px auto 15px;border-radius:26px;display:grid;place-items:center;font-size:42px;font-weight:1000;background:radial-gradient(circle at 30% 20%,#d8b4fe,#7e22ce 48%,#160d22);border:1px solid #d8b4fe66;box-shadow:0 0 35px #a855f744}
 .profile-modal h3{text-align:center;font-size:23px;margin:0}.profile-modal p{text-align:center;color:#ad9cbe;font-size:11px;line-height:1.7}
-.friend-tools{margin-bottom:10px}.presence{display:flex;align-items:center;gap:5px;font-size:10px;color:#9eafc3;margin-top:4px}.presence i{width:8px;height:8px;border-radius:50%;flex:0 0 8px}.preview{font-size:11px;color:#a9b6c8;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.badge{display:inline-block;margin-left:7px;min-width:18px;padding:2px 6px;border-radius:999px;background:#ff365d;color:#fff;font-size:10px;text-align:center}
-.day{align-self:center;font-size:10px;color:#8493a7;padding:4px 10px}
-.quick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 9px}.quick button{background:#0b1220;border:1px solid #2c3b50;color:#cfe0f2;border-radius:999px;padding:7px 11px;font-size:11px}
 .directory-filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
 .directory-filter{border:1px solid #3b2b4d;background:#100c18;color:#bcaacb;border-radius:999px;padding:8px 11px;font-size:9px;font-weight:900}
 .directory-filter.active{background:#492069;border-color:#c084fc;color:#fff}
 
-
-#incomingCall{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#3b1469,#09040f 65%,#000);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
-.ring-face{display:inline-block;width:132px;height:132px;border-radius:34px;overflow:hidden;border:3px solid #b6ff3b;animation:ringFace 1.3s infinite}
-@keyframes ringFace{0%{box-shadow:0 0 0 0 #b6ff3b88}70%{box-shadow:0 0 0 24px #b6ff3b00}100%{box-shadow:0 0 0 0 #b6ff3b00}}
-.call-kind{color:#b6ff3b;font-weight:900;letter-spacing:.16em;font-size:11px;margin-top:26px}
-.btn.lime{background:#b6ff3b;border-color:#d8ff8a;color:#0b1400}.big{padding:16px 28px;font-size:13px}
-.video-grid.voice video{height:1px;aspect-ratio:auto;border:0;opacity:0}
-.setting{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;margin-bottom:11px}.setting select,.setting input[type=time]{width:auto}
 </style>
 </head>
 <body>
-<header class="top"><div class="topin"><a class="brand" href="./index.html"><img src="./assets/vgameing-logo.svg" alt=""><span>V-GAMEING</span></a><nav class="nav"><a href="./index.html">← HUB HOME</a><a href="./index.html#community-panel-lfg">FIND A SQUAD</a><a href="./friends-avatars.html">AVATAR VAULT</a><button type="button" data-vg-avatar-edit>MY PICTURE</button><button id="authBtn" type="button">SIGN IN</button></nav></div></header>
+<header class="top"><div class="topin"><a class="brand" href="./index.html"><img src="./assets/vgameing-logo.svg" alt=""><span>V-GAMEING</span></a><nav class="nav"><a href="./index.html">← HUB HOME</a><a href="./index.html#community-panel-lfg">FIND A SQUAD</a><a href="./friends-avatars.html">AVATAR VAULT</a><button id="authBtn" type="button">SIGN IN</button></nav></div></header>
 <main>
-<section class="hero"><div class="kicker">V-GAMEING // PLAYER NETWORK</div><h1>Your squad.<br><em>Your connection.</em></h1><p>Find your existing V-GAMEING friends, accept requests, chat in real time, and start private one-to-one video calls. Your Hub Gamer Tag and friend list are shared — no second account or duplicate friend system.</p><div class="stats"><div class="stat"><b id="friendTotal">—</b><small>FRIENDS</small></div><div class="stat"><b id="requestTotal">—</b><small>REQUESTS</small></div><div class="stat"><b id="myTag">—</b><small>YOUR GAMER TAG</small></div></div><div class="push-setup"><button class="btn secondary" id="enablePush" type="button">🔔 ENABLE FRIENDS ALERTS</button><span id="pushStatus" aria-live="polite">Friend requests, messages, squad requests and calls. Browser permission is remembered.</span></div><div class="push-setup" style="display:block" data-vg-sound-settings></div><div id="callRingIndicator" class="call-ring-indicator" hidden role="status" aria-live="assertive"><i class="ring-dot" aria-hidden="true"></i><b>INCOMING CALL</b><span id="callRingCaller">A V-GAMEING friend is calling</span><button class="btn" id="callRingOpen" type="button">OPEN CALL</button></div></section>
+<section class="hero"><div class="kicker">V-GAMEING // PLAYER NETWORK</div><h1>Your squad.<br><em>Your connection.</em></h1><p>Find your existing V-GAMEING friends, accept requests, chat in real time, and start private one-to-one video calls. Your Hub Gamer Tag and friend list are shared — no second account or duplicate friend system.</p><div class="stats"><div class="stat"><b id="friendTotal">—</b><small>FRIENDS</small></div><div class="stat"><b id="requestTotal">—</b><small>REQUESTS</small></div><div class="stat"><b id="myTag">—</b><small>YOUR GAMER TAG</small></div></div><div class="push-setup"><button class="btn secondary" id="enablePush" type="button">🔔 ENABLE FRIENDS ALERTS</button><button class="btn secondary" id="enableRingSound" type="button">🔊 ENABLE RING SOUND</button><span id="pushStatus" aria-live="polite">Friend requests, messages, squad requests and calls. Browser permission is remembered.</span><span id="ringSoundStatus" aria-live="polite">Ring sound is off until enabled on this device.</span></div><div id="callRingIndicator" class="call-ring-indicator" hidden role="status" aria-live="assertive"><i class="ring-dot" aria-hidden="true"></i><b>INCOMING CALL</b><span id="callRingCaller">A V-GAMEING friend is calling</span><button class="btn" id="callRingOpen" type="button">OPEN CALL</button></div></section>
 <section id="gate" class="gate"><div style="font-size:34px">🔐</div><h2>Sign in to your network</h2><p>Use the same Google account you use on V-GAMEING Hub. Your existing friends and messages will load automatically.</p><button class="btn" id="gateLogin">CONTINUE WITH GOOGLE</button><div class="status" id="gateStatus"></div></section>
 <section id="app" class="grid" hidden>
-<div class="panel"><h2>👥 Your Friends</h2><p class="sub">Your accepted V-GAMEING friendships, loaded directly from the Hub database.</p><input class="field friend-tools" id="friendSearch" maxlength="20" placeholder="Search your friends…" autocomplete="off" aria-label="Search your friends"><div id="friends" class="list"><div class="empty">Loading your friends…</div></div><div class="notice">🎥 Calls are one-to-one and only available between accepted friends. Your camera and microphone are requested only after you press Call or Accept. You can mute, disable video, or end a call at any time. Calls are not recorded by this page.</div></div>
+<div class="panel"><h2>👥 Your Friends</h2><p class="sub">Your accepted V-GAMEING friendships, loaded directly from the Hub database.</p><div id="friends" class="list"><div class="empty">Loading your friends…</div></div><div class="notice">🎥 Calls are one-to-one and only available between accepted friends. Your camera and microphone are requested only after you press Call or Accept. You can mute, disable video, or end a call at any time. Calls are not recorded by this page.</div></div>
 <aside class="panel"><h2>➕ Add a player</h2><p class="sub">Search by the exact Gamer Tag they already use on V-GAMEING.</p><form id="addForm" class="row"><input class="field" id="tagInput" maxlength="20" placeholder="Enter Gamer Tag" autocomplete="off"><button class="btn" type="submit">ADD</button></form><div id="addStatus" class="status" aria-live="polite"></div><hr style="border:0;border-top:1px solid #263247;margin:18px 0"><div class="tabs"><button class="tab active" data-tab="incoming">INCOMING <span id="incomingCount"></span></button><button class="tab" data-tab="outgoing">SENT</button></div><div id="incoming" class="list"><div class="empty">Loading requests…</div></div><div id="outgoing" class="list" hidden></div></aside>
 <section id="socialExtras" class="social-extras" hidden>
  <div class="panel">
@@ -93,7 +77,6 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
    <button class="social-tab" data-social-tab="profile" role="tab" aria-selected="false">🪪 MY PROFILE</button>
    <button class="social-tab" data-social-tab="notifications" role="tab" aria-selected="false">🔔 NOTIFICATIONS <span id="socialNotifCount"></span></button>
    <button class="social-tab" data-social-tab="lfg" role="tab" aria-selected="false">🎮 FIND A SQUAD</button>
-   <button class="social-tab" data-social-tab="calls" role="tab" aria-selected="false">📞 CALLS &amp; ALERTS</button>
   </div>
  </div>
  <section class="panel social-pane active" id="socialDiscover" role="tabpanel">
@@ -104,33 +87,19 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
   <div style="display:flex;justify-content:center;margin-top:13px"><button class="btn secondary" id="directoryMore" type="button" hidden>LOAD MORE PLAYERS</button></div>
  </section>
  <section class="panel social-pane" id="socialProfile" role="tabpanel">
-  <h2>🪪 My Profile</h2><div class="row" style="margin-bottom:13px"><span class="vg-av" id="myAvatar" style="width:72px;height:72px;border-radius:20px;overflow:hidden;display:inline-block"></span><button type="button" class="btn secondary" data-vg-avatar-edit>CHANGE PICTURE</button></div><p class="sub">Manage your private gaming preferences. Public player cards currently show only your Hub Gamer Tag.</p>
+  <h2>🪪 My Profile</h2><p class="sub">Manage your private gaming preferences. Public player cards currently show only your Hub Gamer Tag.</p>
   <div class="notice-soft" style="margin-bottom:13px">Your bio and favourite game genres are stored in your own account settings and are not shown to other players. Public profile fields need a safe schema upgrade before they can be shared.</div>
-  <label class="row" style="font-size:12px;margin-bottom:6px"><input type="checkbox" id="showStatus" checked> Show my online status to friends</label><div class="status" id="showStatusMsg" aria-live="polite" style="margin-bottom:10px"></div><h3 style="font-size:13px;margin:0 0 8px">🚫 Blocked players</h3><div id="blockedList" class="social-list" style="margin-bottom:14px"><div class="empty">Loading…</div></div>
   <form id="profilePrefsForm" class="social-form">
    <label for="profileBio">PRIVATE BIO / ABOUT ME</label><textarea class="field" id="profileBio" maxlength="240" placeholder="A short note for your own profile settings…"></textarea>
    <label for="profileGenres">FAVOURITE GAME GENRES (comma separated)</label><input class="field" id="profileGenres" maxlength="240" placeholder="Building, survival, racing…">
    <button class="btn" type="submit">SAVE MY PREFERENCES</button><div class="status" id="profilePrefsStatus" aria-live="polite"></div>
   </form>
-  <div class="notice" style="margin-top:14px">🎨 Your ready-made gamer avatar collection is available in the <a href="./friends-avatars.html" style="color:var(--cyan);font-weight:900">Avatar Vault</a>. Choose one there, or upload your own with CHANGE PICTURE.</div>
+  <div class="notice" style="margin-top:14px">🎨 Your ready-made gamer avatar collection is available in the <a href="./friends-avatars.html" style="color:var(--cyan);font-weight:900">Avatar Vault</a>. The current selection is saved on this device; account-wide avatar sync needs an additive database migration.</div>
  </section>
  <section class="panel social-pane" id="socialNotifications" role="tabpanel">
   <h2>🔔 Activity & Notifications</h2><p class="sub">Friend requests, unread messages, accepted squad requests and new LFG join requests.</p>
   <div class="social-list" id="socialNotificationsList"><div class="empty">Loading your activity…</div></div>
   <button class="btn secondary" id="refreshSocialNotifications" type="button" style="margin-top:12px">REFRESH ACTIVITY</button>
- </section>
- <section class="panel social-pane" id="socialCalls" role="tabpanel">
-  <h2>📞 Call &amp; Notification Settings</h2>
-  <label class="setting"><input type="checkbox" id="setRinging"> Ring for incoming calls</label>
-  <label class="setting">Voice call ringtone <select class="field" id="setVoice"><option value="premium">V-GAMEING Premium</option><option value="classic">Classic Tring Tring</option><option value="digital">Digital Gaming</option><option value="bell">Soft Bell</option><option value="cyber">Premium Cyber</option><option value="minimal">Minimal Notification</option></select><button type="button" class="btn secondary" data-preview="setVoice">▶ PREVIEW</button></label>
-  <label class="setting">Video call ringtone <select class="field" id="setVideo"><option value="premium">V-GAMEING Premium</option><option value="classic">Classic Tring Tring</option><option value="digital">Digital Gaming</option><option value="bell">Soft Bell</option><option value="cyber">Premium Cyber</option><option value="minimal">Minimal Notification</option></select><button type="button" class="btn secondary" data-preview="setVideo">▶ PREVIEW</button></label>
-  <div style="margin-bottom:12px"><div class="sub">Sound on/off and volume (saved on this device)</div><div data-vg-sound-settings></div></div>
-  <label class="setting"><input type="checkbox" id="setPush"> Background call alerts (push)</label>
-  <label class="setting"><input type="checkbox" id="setDnd"> Do Not Disturb (no ringing or call alerts)</label>
-  <div class="setting"><label><input type="checkbox" id="setQuiet"> Quiet hours</label> <input type="time" class="field" id="setQuietStart" aria-label="Quiet hours start"> to <input type="time" class="field" id="setQuietEnd" aria-label="Quiet hours end"></div>
-  <div class="setting"><button type="button" class="btn" id="setEnable">ENABLE NOTIFICATIONS ON THIS DEVICE</button><button type="button" class="btn secondary" id="setTest">TEST NOTIFICATION</button></div>
-  <div class="status" id="setStatus" aria-live="polite"></div>
-  <div class="notice">Alerts can arrive while you use other sites. They may not arrive if the browser is fully closed, your phone limits background activity, or notifications are blocked. The chosen ringtone plays only while Friends Hub is open; otherwise your device uses its own notification sound.</div>
  </section>
  <section class="panel social-pane" id="socialLfg" role="tabpanel">
  <h2>🎮 Looking For Group</h2>
@@ -158,14 +127,14 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
 
 </section>
 
-<div class="profile-modal-backdrop" id="playerProfileModal" role="dialog" aria-modal="true" aria-labelledby="playerProfileTitle"><div class="profile-modal"><button class="profile-modal-close" id="closePlayerProfile" type="button" aria-label="Close profile">✕</button><div class="profile-modal-avatar" id="playerProfileAvatar">P</div><h3 id="playerProfileTitle">Player</h3><p id="playerProfileMeta">V-GAMEING player</p><div style="display:flex;gap:9px;margin-top:18px"><button class="btn secondary" id="playerProfileMessage" type="button" style="flex:1" hidden>MESSAGE</button><button class="btn" id="playerProfileAdd" type="button" style="flex:1" hidden>ADD FRIEND</button></div><div style="display:flex;gap:9px;margin-top:9px"><button class="btn secondary" id="playerProfileRemove" type="button" style="flex:1" hidden>REMOVE FRIEND</button><button class="btn danger" id="playerProfileBlock" type="button" style="flex:1" hidden>BLOCK</button></div><p style="margin-top:13px">Tap an uploaded picture to view or report it. Only public Gamer Tag information is shown here. More profile details can be enabled after privacy controls are implemented.</p></div></div>
+<div class="profile-modal-backdrop" id="playerProfileModal" role="dialog" aria-modal="true" aria-labelledby="playerProfileTitle"><div class="profile-modal"><button class="profile-modal-close" id="closePlayerProfile" type="button" aria-label="Close profile">✕</button><div class="profile-modal-avatar" id="playerProfileAvatar">P</div><h3 id="playerProfileTitle">Player</h3><p id="playerProfileMeta">V-GAMEING player</p><div style="display:flex;gap:9px;margin-top:18px"><button class="btn secondary" id="playerProfileMessage" type="button" style="flex:1" hidden>MESSAGE</button><button class="btn" id="playerProfileAdd" type="button" style="flex:1" hidden>ADD FRIEND</button></div><p style="margin-top:13px">Only public Gamer Tag information is shown here. More profile details can be enabled after privacy controls are implemented.</p></div></div>
 </main>
 <footer>V-GAMEING Friends Network · Shared Hub identity · Secure participant-only call signalling</footer>
 
-<div class="overlay" id="chatOverlay" role="dialog" aria-modal="true" aria-label="Friend chat"><div class="dialog"><div class="dialog-head"><div><div class="kicker">PRIVATE FRIEND CHAT</div><span class="vg-av" id="chatAvatar" style="width:32px;height:32px;border-radius:9px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px"></span><b id="chatName">Player</b></div><button class="close" data-close="chatOverlay" aria-label="Close">×</button></div><div class="dialog-body"><div class="messages" id="messages"></div><div class="quick" id="quickReplies"><button type="button">GG 🎮</button><button type="button">Ready to play?</button><button type="button">Join my squad</button><button type="button">One minute ⏳</button></div><form id="messageForm" class="row"><input id="messageInput" class="field" maxlength="1000" autocomplete="off" placeholder="Write a message…"><button class="btn" type="submit">SEND</button></form><div id="messageStatus" class="status"></div></div></div></div>
-<div class="overlay" id="callOverlay" role="dialog" aria-modal="true" aria-label="Video call"><div class="dialog"><div class="dialog-head"><div><div class="kicker">V-GAMEING // PRIVATE CALL</div><span class="vg-av" id="callAvatar" style="width:32px;height:32px;border-radius:9px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px"></span><b id="callTitle">Video call</b></div><button class="close" id="callClose" aria-label="Close">×</button></div><div class="dialog-body">
-<div id="incomingCall" hidden role="alertdialog" aria-label="Incoming call"><div><span class="vg-av ring-face" id="incomingAvatar"></span><div class="call-kind" id="incomingKind">INCOMING CALL</div><h2 id="incomingName" style="font-size:28px;margin:8px 0 26px">Player</h2><div class="call-controls"><button class="btn lime big" id="acceptCall">✓ ACCEPT</button><button class="btn danger big" id="declineCall">✕ DECLINE</button></div></div></div>
-<div id="activeCall" hidden><div class="video-grid" id="videoGrid"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video></div><div class="call-status" id="callStatus">Connecting…</div><div class="call-status" id="callTimer"></div><div class="call-controls"><button class="btn secondary" id="speakerBtn" type="button">🔊 ENABLE SPEAKER</button><button class="btn secondary" id="muteBtn">🎙 MUTE</button><button class="btn secondary" id="cameraBtn">📷 CAMERA OFF</button><button class="btn danger" id="hangupBtn">END CALL</button></div></div>
+<div class="overlay" id="chatOverlay" role="dialog" aria-modal="true" aria-label="Friend chat"><div class="dialog"><div class="dialog-head"><div><div class="kicker">PRIVATE FRIEND CHAT</div><b id="chatName">Player</b></div><button class="close" data-close="chatOverlay" aria-label="Close">×</button></div><div class="dialog-body"><div class="messages" id="messages"></div><form id="messageForm" class="row"><input id="messageInput" class="field" maxlength="1000" autocomplete="off" placeholder="Write a message…"><button class="btn" type="submit">SEND</button></form><div id="messageStatus" class="status"></div></div></div></div>
+<div class="overlay" id="callOverlay" role="dialog" aria-modal="true" aria-label="Video call"><div class="dialog"><div class="dialog-head"><div><div class="kicker">V-GAMEING // PRIVATE CALL</div><b id="callTitle">Video call</b></div><button class="close" id="callClose" aria-label="Close">×</button></div><div class="dialog-body">
+<div id="incomingCall" hidden><div style="text-align:center;padding:20px"><div style="font-size:36px">📲</div><h2 id="incomingName">Incoming call</h2><p class="sub">A V-GAMEING friend is calling you.</p><div class="call-controls"><button class="btn" id="acceptCall">ACCEPT CALL</button><button class="btn danger" id="declineCall">DECLINE</button></div></div></div>
+<div id="activeCall" hidden><div class="video-grid"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video></div><div class="call-status" id="callStatus">Connecting…</div><div class="call-controls"><button class="btn secondary" id="speakerBtn" type="button">🔊 ENABLE SPEAKER</button><button class="btn secondary" id="muteBtn">🎙 MUTE</button><button class="btn secondary" id="cameraBtn">📷 CAMERA OFF</button><button class="btn danger" id="hangupBtn">END CALL</button></div></div>
 <div id="callIdle" class="call-status">Preparing secure connection…</div>
 </div></div></div>
 
@@ -175,8 +144,7 @@ footer{text-align:center;color:#69788d;font-size:10px;padding:20px;border-top:1p
 var URL='https://xtmjivldcwyajgyhmygk.supabase.co';
 var KEY='sb_publishable_LJYIhtSx9nbKbt9VjLXkeg_ubMt_KSI';
 var sb=window.supabase.createClient(URL,KEY);
-VGAvatar.init(sb);VGPresence.init(sb);VGSound.watch(sb);VGRing.init(sb);
-var user=null,profile=null,friends=[],blocked=[],activeFriend=null,chatChannel=null,refreshing=false;
+var user=null,profile=null,friends=[],activeFriend=null,chatChannel=null,refreshing=false;
 var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var cleanTag=function(s){var v=String(s||'').trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(v))return false;return !/(fuck|shit|bitch|asshole|bastard|dick|porn|nazi|nigger|nigga|cunt|whore|slut|rape|sex|suicide|kys)/i.test(v)};
@@ -279,8 +247,7 @@ async function ensureProfile(){
  return true;
 }
 async function boot(){
- $('gate').hidden=true;$('app').hidden=false;$('authBtn').textContent='SIGN OUT';VGAvatar.set($('myAvatar'),user.id);$('myTag').textContent=profile.gamer_tag;
- try{await VGRing.load(user.id)}catch(e){console.warn('Call settings:',e)}
+ $('gate').hidden=true;$('app').hidden=false;$('authBtn').textContent='SIGN OUT';$('myTag').textContent=profile.gamer_tag;
  connectCallInbox();
  await loadNetwork();
  await refreshPushStatus();
@@ -288,53 +255,6 @@ async function boot(){
  socialTab('discover');
  var deepSection=new URLSearchParams(location.search).get('social');if(deepSection==='lfg'||deepSection==='notifications')socialTab(deepSection);
 }
-function presenceLine(id){var p=VGPresence.get(id);return '<div class="presence"><i style="background:'+p.color+'"></i>'+esc(p.label)+'</div>'}
-VGPresence.onChange(function(){if(user)renderFriends()});
-function isBlocked(id){return blocked.some(function(b){return b.id===id})}
-async function loadBlocked(){
- var r=await sb.from('vg_blocks').select('blocked_id').order('created_at',{ascending:false});if(r.error){console.warn(r.error.message);return}
- var ids=(r.data||[]).map(function(x){return x.blocked_id}),names={};
- if(ids.length){var p=await sb.from('vg_profiles').select('user_id,gamer_tag').in('user_id',ids);(p.data||[]).forEach(function(x){names[x.user_id]=x.gamer_tag})}
- blocked=ids.map(function(id){return {id:id,tag:names[id]||'Player'}});
- $('blockedList').innerHTML=blocked.length?blocked.map(function(b){return '<div class="social-item"><b>'+esc(b.tag)+'</b><button class="btn secondary" type="button" data-unblock="'+b.id+'">UNBLOCK</button></div>'}).join(''):'<div class="empty">You have not blocked anyone.</div>';
-}
-function closeChat(){hide('chatOverlay');if(chatChannel){sb.removeChannel(chatChannel);chatChannel=null}activeFriend=null}
-async function afterFriendChange(){await loadNetwork();await VGPresence.refresh();loadDirectory(true);loadSocialNotifications()}
-async function endFriendship(id){
- var r=await sb.rpc('vg_end_friendship',{other_user:id});if(r.error){alert(r.error.message);return false}
- if(activeFriend&&activeFriend.id===id)closeChat();await afterFriendChange();return true;
-}
-async function blockPlayer(id,tag){
- if(!confirm('Block '+tag+'? They cannot send you requests, messages or calls, and you will no longer be friends.'))return false;
- if(currentCall&&(currentCall.caller_id===id||currentCall.callee_id===id))await endCall(true);
- var r=await sb.rpc('vg_block_user',{other_user:id});if(r.error){alert(r.error.message);return false}
- if(incomingCall&&incomingCall.caller_id===id){incomingCall=null;setCallRingIndicator('');hide('callOverlay')}
- if(activeFriend&&activeFriend.id===id)closeChat();await afterFriendChange();return true;
-}
-async function openProfile(id,tag){
- var friend=isFriend(id),self=id===user.id;selectedDirectoryPlayer={id:id,tag:tag};
- VGAvatar.set($('playerProfileAvatar'),id);
- $('playerProfileTitle').textContent=tag||'V-GAMEING Player';
- var meta=self?'YOUR PROFILE':friend?'✓ FRIEND · '+VGPresence.get(id).label:'V-GAMEING PLAYER';
- $('playerProfileMeta').textContent=meta;
- $('playerProfileMessage').hidden=!friend;$('playerProfileAdd').hidden=self||friend||isBlocked(id);
- $('playerProfileAdd').disabled=false;$('playerProfileAdd').textContent='ADD FRIEND';
- $('playerProfileRemove').hidden=!friend;$('playerProfileBlock').hidden=self||isBlocked(id);
- show('playerProfileModal');
- if(!self){var m=await sb.rpc('vg_mutual_friend_count',{other_user:id});if(!m.error&&selectedDirectoryPlayer&&selectedDirectoryPlayer.id===id)$('playerProfileMeta').textContent=meta+' · '+m.data+(m.data===1?' mutual friend':' mutual friends')}
-}
-function readAt(id){try{return localStorage.getItem('vg-friends-read-'+id)||''}catch(e){return ''}}
-function markRead(id){try{localStorage.setItem('vg-friends-read-'+id,new Date().toISOString())}catch(e){}var f=friends.find(function(x){return x.id===id});if(f&&f.unread){f.unread=0;renderFriends()}}
-function renderFriends(){
- var term=$('friendSearch').value.trim().toLowerCase();
- var shown=friends.filter(function(f){return f.tag.toLowerCase().indexOf(term)>=0}).sort(function(a,b){var p=VGPresence.get(a.id),q=VGPresence.get(b.id);return p.rank-q.rank||(p.rank===3?q.at-p.at:0)});
- $('friends').innerHTML=shown.length?shown.map(function(f){
-  var preview=f.last?(f.last.sender_id===user.id?'You: ':'')+f.last.message:'✓ Accepted friend';
-  return '<article class="person">'+VGAvatar.html(f.id,f.tag,42)+'<div class="person-main"><div class="person-name">'+esc(f.tag)+(f.unread?'<span class="badge" aria-label="'+f.unread+' unread">'+f.unread+'</span>':'')+'</div>'+presenceLine(f.id)+'<div class="preview">'+esc(preview)+'</div></div><div class="actions"><button class="btn secondary" data-chat="'+f.id+'">💬 MESSAGE</button><button class="btn" data-voice="'+f.id+'">📞 VOICE</button><button class="btn" data-call="'+f.id+'">📹 VIDEO</button><button class="btn secondary" data-profile="'+f.id+'" aria-label="More options for '+esc(f.tag)+'">⋯</button></div></article>';
- }).join(''):'<div class="empty">'+(friends.length?'No friend matches that search.':'No accepted friends yet. Add a player using their Gamer Tag.')+'</div>';
-}
-$('friendSearch').addEventListener('input',renderFriends);
-$('quickReplies').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$('messageInput').value=b.textContent;$('messageInput').focus()});
 async function loadNetwork(){
  if(!user||refreshing)return;refreshing=true;
  try{
@@ -345,45 +265,29 @@ async function loadNetwork(){
   if(ids.length){var p=await sb.from('vg_profiles').select('user_id,gamer_tag').in('user_id',ids);if(p.error)throw p.error;(p.data||[]).forEach(function(x){byId[x.user_id]=x.gamer_tag})}
   friends=accepted.map(function(x){var id=x.requester_id===user.id?x.addressee_id:x.requester_id;return {id:id,tag:byId[id]||'Player'}});
   $('friendTotal').textContent=friends.length;$('requestTotal').textContent=incoming.length;$('incomingCount').textContent=incoming.length?'('+incoming.length+')':'';
-  var recent=await sb.from('vg_friend_messages').select('sender_id,receiver_id,message,created_at').or('sender_id.eq.'+user.id+',receiver_id.eq.'+user.id).order('created_at',{ascending:false}).limit(200);
-  if(!recent.error){friends.forEach(function(f){var mine=(recent.data||[]).filter(function(m){return m.sender_id===f.id||m.receiver_id===f.id});var read=readAt(f.id);f.last=mine[0]||null;f.unread=mine.filter(function(m){return m.sender_id===f.id&&(!read||new Date(m.created_at)>new Date(read))}).length});}
-  friends.sort(function(a,b){var x=a.last?Date.parse(a.last.created_at):0,y=b.last?Date.parse(b.last.created_at):0;return y-x||a.tag.localeCompare(b.tag)});
-  await loadBlocked();
-  renderFriends();
-  $('incoming').innerHTML=incoming.length?incoming.map(function(x){return '<article class="person">'+VGAvatar.html(x.requester_id,byId[x.requester_id],42)+'<div class="person-main"><div class="person-name">'+esc(byId[x.requester_id]||'Player')+'</div><div class="person-meta">WANTS TO CONNECT</div></div><div class="actions"><button class="btn" data-respond="'+x.id+'" data-choice="accepted">ACCEPT</button><button class="btn secondary" data-respond="'+x.id+'" data-choice="declined">DECLINE</button><button class="btn danger" data-block="'+x.requester_id+'">BLOCK</button></div></article>'}).join(''):'<div class="empty">No incoming requests.</div>';
-  $('outgoing').innerHTML=outgoing.length?outgoing.map(function(x){return '<article class="person">'+VGAvatar.html(x.addressee_id,byId[x.addressee_id],42)+'<div class="person-main"><div class="person-name">'+esc(byId[x.addressee_id]||'Player')+'</div><div class="person-meta">REQUEST SENT · WAITING</div></div><div class="actions"><button class="btn secondary" data-cancel="'+x.addressee_id+'">CANCEL</button></div></article>'}).join(''):'<div class="empty">No sent requests waiting.</div>';
+  $('friends').innerHTML=friends.length?friends.map(function(f){return '<article class="person"><div class="avatar">'+esc((f.tag[0]||'P').toUpperCase())+'</div><div class="person-main"><div class="person-name">'+esc(f.tag)+'</div><div class="person-meta">✓ ACCEPTED FRIEND</div></div><div class="actions"><button class="btn secondary" data-chat="'+f.id+'">💬 MESSAGE</button><button class="btn" data-call="'+f.id+'">📹 CALL</button></div></article>'}).join(''):'<div class="empty">No accepted friends yet. Add a player using their Gamer Tag.</div>';
+  $('incoming').innerHTML=incoming.length?incoming.map(function(x){return '<article class="person"><div class="avatar">＋</div><div class="person-main"><div class="person-name">'+esc(byId[x.requester_id]||'Player')+'</div><div class="person-meta">WANTS TO CONNECT</div></div><div class="actions"><button class="btn" data-respond="'+x.id+'" data-choice="accepted">ACCEPT</button><button class="btn secondary" data-respond="'+x.id+'" data-choice="declined">DECLINE</button></div></article>'}).join(''):'<div class="empty">No incoming requests.</div>';
+  $('outgoing').innerHTML=outgoing.length?outgoing.map(function(x){return '<article class="person"><div class="avatar">↗</div><div class="person-main"><div class="person-name">'+esc(byId[x.addressee_id]||'Player')+'</div><div class="person-meta">REQUEST SENT · WAITING</div></div></article>'}).join(''):'<div class="empty">No sent requests waiting.</div>';
  }catch(e){console.error(e);$('friends').innerHTML='<div class="empty">Could not load network: '+esc(e.message)+'</div>'}
  finally{refreshing=false}
 }
 $('app').addEventListener('click',async function(e){
  var b=e.target.closest('button');if(!b)return;
- if(b.dataset.profile){var pf=friends.find(function(x){return x.id===b.dataset.profile});if(pf)openProfile(pf.id,pf.tag)}
- if(b.dataset.cancel)endFriendship(b.dataset.cancel);
- if(b.dataset.block)blockPlayer(b.dataset.block,'this player');
  if(b.dataset.chat){var f=friends.find(function(x){return x.id===b.dataset.chat});if(f)openChat(f)}
- if(b.dataset.call){var f=friends.find(function(x){return x.id===b.dataset.call});if(f)startCall(f.id,f.tag,'video')}
- if(b.dataset.voice){var f=friends.find(function(x){return x.id===b.dataset.voice});if(f)startCall(f.id,f.tag,'voice')}
+ if(b.dataset.call){var f=friends.find(function(x){return x.id===b.dataset.call});if(f)startCall(f.id,f.tag)}
  if(b.dataset.respond){var r=await sb.from('vg_friend_requests').update({status:b.dataset.choice,updated_at:new Date().toISOString()}).eq('id',b.dataset.respond).eq('addressee_id',user.id).select('id').single();if(r.error)alert(r.error.message);else{if(b.dataset.choice==='accepted')sendSocialPush('friend-accepted',r.data.id);loadNetwork();loadSocialNotifications()}}
 });
 $('addForm').addEventListener('submit',async function(e){e.preventDefault();var tag=$('tagInput').value.trim();if(!cleanTag(tag)){setStatus('addStatus','Use a valid 3–20 character Gamer Tag.');return}if(tag.toLowerCase()===profile.gamer_tag.toLowerCase()){setStatus('addStatus','You cannot add yourself.');return}setStatus('addStatus','Searching V-GAMEING players…');var p=await sb.from('vg_profiles').select('user_id,gamer_tag').ilike('gamer_tag',tag).maybeSingle();if(p.error){setStatus('addStatus',p.error.message);return}if(!p.data){setStatus('addStatus','No existing player found with that exact Gamer Tag.');return}var prior=await sb.from('vg_friend_requests').select('id,status,requester_id,addressee_id').or('and(requester_id.eq.'+user.id+',addressee_id.eq.'+p.data.user_id+'),and(requester_id.eq.'+p.data.user_id+',addressee_id.eq.'+user.id+')').in('status',['pending','accepted']).maybeSingle();if(prior.error){setStatus('addStatus',prior.error.message);return}if(prior.data){setStatus('addStatus',prior.data.status==='accepted'?'You are already friends.':'A request already exists.');return}var ins=await sb.from('vg_friend_requests').insert({requester_id:user.id,addressee_id:p.data.user_id,status:'pending'}).select('id').single();if(ins.error){setStatus('addStatus',ins.error.message);return}sendSocialPush('friend-request',ins.data.id);$('tagInput').value='';setStatus('addStatus','✓ Friend request sent to '+p.data.gamer_tag+'.');loadNetwork()});
 document.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('active',x===b)});$('incoming').hidden=b.dataset.tab!=='incoming';$('outgoing').hidden=b.dataset.tab!=='outgoing'})});
 async function openChat(f){
- activeFriend=f;$('chatName').textContent=f.tag;VGAvatar.set($('chatAvatar'),f.id);show('chatOverlay');$('messages').innerHTML='<div class="empty">Loading messages…</div>';
- var q=await sb.from('vg_friend_messages').select('id,sender_id,receiver_id,message,created_at').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+f.id+'),and(sender_id.eq.'+f.id+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:false}).limit(200);
- if(q.error){$('messages').textContent=q.error.message;return}renderMessages((q.data||[]).reverse());markRead(f.id);
+ activeFriend=f;$('chatName').textContent=f.tag;show('chatOverlay');$('messages').innerHTML='<div class="empty">Loading messages…</div>';
+ var q=await sb.from('vg_friend_messages').select('id,sender_id,receiver_id,message,created_at').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+f.id+'),and(sender_id.eq.'+f.id+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(200);
+ if(q.error){$('messages').textContent=q.error.message;return}renderMessages(q.data||[]);try{localStorage.setItem('vg-friends-read-'+f.id,new Date().toISOString())}catch(e){}
  if(chatChannel)sb.removeChannel(chatChannel);
  chatChannel=sb.channel('friend-chat-'+[user.id,f.id].sort().join('-')).on('postgres_changes',{event:'INSERT',schema:'public',table:'vg_friend_messages'},function(p){var m=p.new;if((m.sender_id===user.id&&m.receiver_id===activeFriend?.id)||(m.sender_id===activeFriend?.id&&m.receiver_id===user.id))reloadChat()}).subscribe();
 }
-async function reloadChat(){if(!activeFriend)return;var f=activeFriend;var q=await sb.from('vg_friend_messages').select('id,sender_id,receiver_id,message,created_at').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+f.id+'),and(sender_id.eq.'+f.id+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:false}).limit(200);if(!q.error&&activeFriend===f){renderMessages((q.data||[]).reverse());markRead(f.id)}}
-function renderMessages(rows){
- var lastDay='';
- $('messages').innerHTML=rows.length?rows.map(function(m){
-  var d=new Date(m.created_at),day=d.toDateString(),head='';
-  if(day!==lastDay){lastDay=day;head='<div class="day">'+esc(day===new Date().toDateString()?'Today':d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'}))+'</div>'}
-  return head+(m.sender_id===user.id?'':VGAvatar.html(m.sender_id,activeFriend&&activeFriend.tag,24))+'<div class="bubble '+(m.sender_id===user.id?'mine':'')+'">'+esc(m.message)+'<time>'+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</time></div>';
- }).join(''):'<div class="empty">No messages yet. Say hello 👋</div>';
- $('messages').scrollTop=$('messages').scrollHeight;
-}
+async function reloadChat(){if(!activeFriend)return;var f=activeFriend;var q=await sb.from('vg_friend_messages').select('id,sender_id,receiver_id,message,created_at').or('and(sender_id.eq.'+user.id+',receiver_id.eq.'+f.id+'),and(sender_id.eq.'+f.id+',receiver_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(200);if(!q.error)renderMessages(q.data||[])}
+function renderMessages(rows){$('messages').innerHTML=rows.length?rows.map(function(m){return '<div class="bubble '+(m.sender_id===user.id?'mine':'')+'">'+esc(m.message)+'<time>'+new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</time></div>'}).join(''):'<div class="empty">No messages yet. Say hello 👋</div>';$('messages').scrollTop=$('messages').scrollHeight}
 $('messageForm').addEventListener('submit',async function(e){e.preventDefault();var msg=$('messageInput').value.trim();if(!msg||!activeFriend)return;setStatus('messageStatus','Sending…');var r=await sb.from('vg_friend_messages').insert({sender_id:user.id,receiver_id:activeFriend.id,message:msg}).select('id').single();if(r.error){setStatus('messageStatus',r.error.message);return}sendSocialPush('friend-message',r.data.id);$('messageInput').value='';setStatus('messageStatus','');reloadChat()});
 document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){hide(b.dataset.close);if(chatChannel){sb.removeChannel(chatChannel);chatChannel=null}activeFriend=null}});
 $('chatOverlay').addEventListener('click',function(e){if(e.target===$('chatOverlay')){$('chatOverlay').classList.remove('show');if(chatChannel)sb.removeChannel(chatChannel);chatChannel=null;activeFriend=null}});
@@ -391,12 +295,12 @@ $('chatOverlay').addEventListener('click',function(e){if(e.target===$('chatOverl
 // One-to-one WebRTC. The database enforces that callers are accepted friends and
 // that only call participants can read/write the session and signalling rows.
 var pc=null,stream=null,remoteStream=null,currentCall=null,incomingCall=null,callInboxChannel=null,checkingIncoming=false,seen=new Set(),pendingIce=[],lastIncomingCheck=0,callBusy=false;
+var ringAudioContext=null,ringTimer=null,ringSoundEnabled=false;
 function callStatus(s){$('callStatus').textContent=s}
-function setCallType(type){$('videoGrid').classList.toggle('voice',type==='voice');$('cameraBtn').hidden=type==='voice'}
-async function media(type){
+async function media(){
  if(stream)return stream;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Camera and microphone require a supported browser on HTTPS.');
- stream=await navigator.mediaDevices.getUserMedia({video:type!=='voice',audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ stream=await navigator.mediaDevices.getUserMedia({video:true,audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
  var mic=stream.getAudioTracks()[0];
  if(!mic)throw new Error('No microphone was detected. Check the microphone selected in your browser.');
  mic.enabled=true;
@@ -452,9 +356,12 @@ function makePeer(){
  };
  pc.onconnectionstatechange=function(){
   if(!pc)return;
-  if(pc.connectionState==='connected'){callStatus('Connected');startTimer();clearTimeout(restartTimer)}
-  else if(pc.connectionState==='failed'){callStatus('Connection lost. Reconnecting…');restartIce()}
-  else if(pc.connectionState==='disconnected'){callStatus('Connection interrupted…');clearTimeout(restartTimer);restartTimer=setTimeout(restartIce,4000)}
+  if(pc.connectionState==='connected')callStatus('Connected · checking microphone audio…');
+  else if(pc.connectionState==='failed')callStatus('Connection failed. Check network and try again.');
+  else if(pc.connectionState==='disconnected')callStatus('Connection interrupted…');
+ };
+ pc.oniceconnectionstatechange=function(){
+  if(pc&&pc.iceConnectionState==='failed')callStatus('Network path failed. Try another network and reconnect.');
  };
  if(stream){
   stream.getAudioTracks().forEach(function(t){t.enabled=true});
@@ -469,13 +376,6 @@ $('speakerBtn').onclick=function(){
  var video=$('remoteVideo');video.muted=false;video.volume=1;
  playRemoteAudio();
 };
-var restartTimer=null,restarts=0,callClock=null,ringLimit=null;
-function startTimer(){if(callClock)return;var t=Date.now();callClock=setInterval(function(){var n=Math.floor((Date.now()-t)/1000);$('callTimer').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0')},1000)}
-async function restartIce(){
- if(!pc||!currentCall||currentCall.caller_id!==user.id||pc.connectionState==='connected'||pc.signalingState!=='stable')return;
- if(restarts++>=3){callStatus('Could not reconnect. End the call and try again, or switch network.');return}
- try{var o=await pc.createOffer({iceRestart:true});await pc.setLocalDescription(o);await signal('offer',{type:o.type,sdp:pc.localDescription.sdp})}catch(e){console.warn('Reconnect failed',e)}
-}
 async function signal(kind,payload){if(!currentCall)return;var r=await sb.from('vg_call_signals').insert({call_id:currentCall.id,sender_id:user.id,kind:kind,payload:payload});if(r.error)throw r.error}
 async function addIce(c){if(!pc)return;if(pc.remoteDescription&&pc.remoteDescription.type)await pc.addIceCandidate(c);else pendingIce.push(c)}
 async function flushIce(){var items=pendingIce.splice(0);for(var c of items){try{await pc.addIceCandidate(c)}catch(e){}}}
@@ -497,15 +397,80 @@ async function sendCallPushWithRetry(callId){
  }
  return {sent:0};
 }
-async function startCall(id,tag,type){
+async function startCall(id,tag){
  if(currentCall||incomingCall){alert('Finish your current call first.');return}
  if(!isFriend(id)){alert('Calls are only available with accepted V-GAMEING friends.');return}
- if(!confirm('Start a private '+type+' call with '+tag+'? Your browser will ask for '+(type==='voice'?'microphone':'camera and microphone')+' permission.'))return;
- try{$('callTitle').textContent='Calling '+tag;VGAvatar.set($('callAvatar'),id);$('callIdle').hidden=false;$('incomingCall').hidden=true;$('activeCall').hidden=true;show('callOverlay');callStatus('Waiting for camera and microphone permission…');setCallType(type);await media(type);makePeer();var s=await sb.from('vg_call_sessions').insert({caller_id:user.id,callee_id:id,status:'ringing',call_type:type}).select('id,caller_id,callee_id,call_type').single();if(s.error)throw s.error;currentCall=s.data;sendCallPushWithRetry(currentCall.id).then(function(result){console.info('Call alert delivery:',result)});var offer=await pc.createOffer();await pc.setLocalDescription(offer);if(!hasLocalMicrophone())throw new Error('Your laptop microphone is not active. Check browser microphone permission.');await signal('offer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp});showActive('Calling '+tag);callStatus('Ringing '+tag+'…');var ringingId=currentCall.id;ringLimit=setTimeout(async function(){if(!currentCall||currentCall.id!==ringingId)return;var q=await sb.from('vg_call_sessions').select('status').eq('id',ringingId).maybeSingle();if(q.data&&q.data.status==='ringing'){await endCall(true);alert(tag+' did not answer.')}},45000)}catch(e){console.error(e);alert('Could not start call: '+e.message);await endCall(true)}
+ if(!confirm('Start a private video call with '+tag+'? Your browser will ask for camera and microphone permission.'))return;
+ try{$('callTitle').textContent='Calling '+tag;$('callIdle').hidden=false;$('incomingCall').hidden=true;$('activeCall').hidden=true;show('callOverlay');callStatus('Waiting for camera and microphone permission…');await media();makePeer();var s=await sb.from('vg_call_sessions').insert({caller_id:user.id,callee_id:id,status:'ringing'}).select('id,caller_id,callee_id').single();if(s.error)throw s.error;currentCall=s.data;sendCallPushWithRetry(currentCall.id).then(function(result){console.info('Call alert delivery:',result)});var offer=await pc.createOffer();await pc.setLocalDescription(offer);if(!hasLocalMicrophone())throw new Error('Your laptop microphone is not active. Check browser microphone permission.');await signal('offer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp});showActive('Calling '+tag);callStatus('Ringing '+tag+'…')}catch(e){console.error(e);alert('Could not start call: '+e.message);await endCall(true)}
 }
-function startRingTone(){VGRing.ring(incomingCall&&incomingCall.call_type)}
-function stopRingTone(){VGRing.stop()}
-function closeCallAlert(id){if(!id||!navigator.serviceWorker)return;navigator.serviceWorker.getRegistration('./').then(function(reg){if(reg)return reg.getNotifications({tag:'vg-call-'+id}).then(function(l){l.forEach(function(n){n.close()})})}).catch(function(){})}
+function ringSoundPreference(){
+ try{return localStorage.getItem('vg-friends-ring-sound')==='on'}catch(e){return false}
+}
+ringSoundEnabled=ringSoundPreference();
+function getRingAudioContext(){
+ var AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)throw new Error('This browser does not support in-page ringtone audio.');
+ if(!ringAudioContext)ringAudioContext=new AudioContextClass();
+ return ringAudioContext;
+}
+function playRingToneOnce(){
+ if(!ringSoundEnabled)return;
+ var ctx=getRingAudioContext();
+ if(ctx.state==='suspended')ctx.resume().catch(function(error){console.warn('Ring audio needs a user tap:',error)});
+ function tone(freq,offset,duration){
+  var oscillator=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+offset,end=start+duration;
+  oscillator.type='sine';oscillator.frequency.setValueAtTime(freq,start);
+  gain.gain.setValueAtTime(0,start);
+  gain.gain.linearRampToValueAtTime(0.055,start+0.025);
+  gain.gain.setValueAtTime(0.055,end-0.045);
+  gain.gain.linearRampToValueAtTime(0,end);
+  oscillator.connect(gain);gain.connect(ctx.destination);
+  oscillator.start(start);oscillator.stop(end+0.02);
+ }
+ // Original, gentle two-note game-style ring. No downloaded music or copyrighted sound.
+ tone(880,0,0.22);tone(660,0.28,0.28);
+}
+function startRingTone(){
+ if(!ringSoundEnabled)return;
+ stopRingTone();
+ try{
+  var ctx=getRingAudioContext();
+  if(ctx.state==='suspended')ctx.resume().catch(function(error){
+   $('ringSoundStatus').textContent='Tap ENABLE RING SOUND to allow audio on this browser.';
+   $('enableRingSound').textContent='🔊 TAP TO ENABLE SOUND';
+   console.warn(error);
+  });
+  playRingToneOnce();
+  ringTimer=window.setInterval(function(){
+   if(incomingCall)playRingToneOnce();else stopRingTone();
+  },1800);
+ }catch(error){
+  $('ringSoundStatus').textContent='Ringtone unavailable: '+(error.message||'audio is not supported');
+ }
+}
+function stopRingTone(){
+ if(ringTimer){clearInterval(ringTimer);ringTimer=null}
+}
+async function enableRingSound(){
+ try{
+  ringSoundEnabled=true;
+  var ctx=getRingAudioContext();
+  await ctx.resume();
+  try{localStorage.setItem('vg-friends-ring-sound','on')}catch(e){}
+  $('ringSoundStatus').textContent='✓ Ring sound enabled on this device.';
+  $('enableRingSound').textContent='🔊 RING SOUND ON';
+  playRingToneOnce();
+ }catch(error){
+  ringSoundEnabled=false;
+  $('ringSoundStatus').textContent='Could not enable ringtone: '+(error.message||'browser blocked audio');
+ }
+}
+$('enableRingSound').addEventListener('click',enableRingSound);
+if(ringSoundEnabled){
+ $('enableRingSound').textContent='🔊 RING SOUND ON';
+ $('ringSoundStatus').textContent='Ring sound is enabled; browser may ask for a tap after reload.';
+}
+
 function setCallRingIndicator(tag){
  $('callRingCaller').textContent=(tag||'A V-GAMEING friend')+' is calling';
  $('callRingIndicator').hidden=!tag;
@@ -516,30 +481,28 @@ async function pollIncoming(){
  checkingIncoming=true;lastIncomingCheck=Date.now();
  try{
   if(incomingCall){
-   var state=await sb.from('vg_call_sessions').select('status,created_at').eq('id',incomingCall.id).maybeSingle();
+   var state=await sb.from('vg_call_sessions').select('status').eq('id',incomingCall.id).maybeSingle();
    if(state.error){console.warn('Incoming call state check failed:',state.error);return}
-   if(state.data&&(state.data.status!=='ringing'||Date.now()-new Date(state.data.created_at).getTime()>60000)){
-    closeCallAlert(incomingCall.id);incomingCall=null;setCallRingIndicator('');hide('callOverlay');
+   if(state.data&&state.data.status!=='ringing'){
+    incomingCall=null;setCallRingIndicator('');hide('callOverlay');
    }
    return;
   }
-  var q=await sb.from('vg_call_sessions').select('id,caller_id,created_at,call_type').eq('callee_id',user.id).eq('status','ringing').order('created_at',{ascending:false}).limit(1);
+  var q=await sb.from('vg_call_sessions').select('id,caller_id,created_at').eq('callee_id',user.id).eq('status','ringing').order('created_at',{ascending:false}).limit(1);
   if(q.error){console.warn('Incoming call poll failed; realtime and retry will continue:',q.error);return}
   if(!q.data||!q.data.length)return;
   var c=q.data[0];
-  if(Date.now()-new Date(c.created_at).getTime()>60000){
+  if(Date.now()-new Date(c.created_at).getTime()>120000){
    await sb.from('vg_call_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',c.id).eq('callee_id',user.id);
    return;
   }
   var friend=await sb.from('vg_profiles').select('gamer_tag').eq('user_id',c.caller_id).maybeSingle();
-  incomingCall={id:c.id,caller_id:c.caller_id,call_type:c.call_type,tag:friend.data?.gamer_tag||'V-GAMEING Player'};
+  incomingCall={id:c.id,caller_id:c.caller_id,tag:friend.data?.gamer_tag||'V-GAMEING Player'};
   setCallRingIndicator(incomingCall.tag);
-  $('incomingName').textContent=incomingCall.tag;VGAvatar.set($('callAvatar'),incomingCall.caller_id);VGAvatar.set($('incomingAvatar'),incomingCall.caller_id);
-  $('incomingKind').textContent=incomingCall.call_type==='voice'?'INCOMING VOICE CALL':'INCOMING VIDEO CALL';
-  $('callTitle').textContent='Incoming call';
+  $('incomingName').textContent=incomingCall.tag;
+  $('callTitle').textContent='Incoming video call';
   $('incomingCall').hidden=false;$('activeCall').hidden=true;$('callIdle').hidden=true;
   show('callOverlay');
-  handleCallLink();
  }catch(error){
   console.warn('Incoming call check failed; polling will retry:',error);
  }finally{
@@ -566,48 +529,29 @@ function connectCallInbox(){
    }
   });
 }
-var callLink=new URLSearchParams(location.search);
-function handleCallLink(){
- if(!incomingCall||callLink.get('incomingCall')!==incomingCall.id)return;
- var act=callLink.get('act');callLink=new URLSearchParams();history.replaceState(null,'',location.pathname);
- if(act==='answer')$('acceptCall').click();else if(act==='decline')$('declineCall').click();
-}
-if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||e.data.type!=='vg-call-action'||!incomingCall)return;if(e.data.action==='answer')$('acceptCall').click();else if(e.data.action==='decline')$('declineCall').click()});
 $('callRingOpen').onclick=function(){
  if(incomingCall){$('incomingCall').hidden=false;$('activeCall').hidden=true;show('callOverlay')}
 };
 $('acceptCall').onclick=async function(){
- if(!incomingCall||currentCall)return;try{var acceptedTag=incomingCall.tag;currentCall=incomingCall;incomingCall=null;setCallRingIndicator('');closeCallAlert(currentCall.id);setCallType(currentCall.call_type);showActive('Call with '+acceptedTag);callStatus('Waiting for permission…');await media(currentCall.call_type);makePeer();var offerRow=null;for(var attempt=0;attempt<10&&!offerRow;attempt++){var q=await sb.from('vg_call_signals').select('id,payload,kind').eq('call_id',currentCall.id).eq('kind','offer').order('id',{ascending:true}).limit(1);if(q.error)throw q.error;offerRow=q.data&&q.data[0]||null;if(!offerRow)await new Promise(function(resolve){setTimeout(resolve,300)})}if(!offerRow)throw new Error('The call offer was not found.');await pc.setRemoteDescription(offerRow.payload);await flushIce();var u=await sb.from('vg_call_sessions').update({status:'accepted'}).eq('id',currentCall.id).eq('callee_id',user.id);if(u.error)throw u.error;var answer=await pc.createAnswer();await pc.setLocalDescription(answer);if(!hasLocalMicrophone())throw new Error('Your phone microphone is not active. Check browser microphone permission.');await signal('answer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp});if(!pc||pc.connectionState!=='connected')callStatus('Connecting…')}catch(e){alert('Could not accept call: '+e.message);await endCall(true)}
+ if(!incomingCall||currentCall)return;try{var acceptedTag=incomingCall.tag;currentCall=incomingCall;incomingCall=null;setCallRingIndicator('');callStatus('Waiting for camera and microphone permission…');await media();makePeer();var offerRow=null;for(var attempt=0;attempt<10&&!offerRow;attempt++){var q=await sb.from('vg_call_signals').select('id,payload,kind').eq('call_id',currentCall.id).eq('kind','offer').order('id',{ascending:true}).limit(1);if(q.error)throw q.error;offerRow=q.data&&q.data[0]||null;if(!offerRow)await new Promise(function(resolve){setTimeout(resolve,300)})}if(!offerRow)throw new Error('The call offer was not found.');await pc.setRemoteDescription(offerRow.payload);await flushIce();var u=await sb.from('vg_call_sessions').update({status:'accepted'}).eq('id',currentCall.id).eq('callee_id',user.id);if(u.error)throw u.error;var answer=await pc.createAnswer();await pc.setLocalDescription(answer);if(!hasLocalMicrophone())throw new Error('Your phone microphone is not active. Check browser microphone permission.');await signal('answer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp});showActive('Video call with '+acceptedTag);callStatus('Connecting…')}catch(e){alert('Could not accept call: '+e.message);await endCall(true)}
 };
-$('declineCall').onclick=async function(){if(!incomingCall)return;var id=incomingCall.id;incomingCall=null;setCallRingIndicator('');closeCallAlert(id);await sb.from('vg_call_sessions').update({status:'declined',ended_at:new Date().toISOString()}).eq('id',id).eq('callee_id',user.id);hide('callOverlay')};
+$('declineCall').onclick=async function(){if(!incomingCall)return;var id=incomingCall.id;incomingCall=null;setCallRingIndicator('');await sb.from('vg_call_sessions').update({status:'declined',ended_at:new Date().toISOString()}).eq('id',id).eq('callee_id',user.id);hide('callOverlay')};
 async function processSignals(){
- if(!currentCall)return;var q=await sb.from('vg_call_signals').select('id,sender_id,kind,payload').eq('call_id',currentCall.id).order('id',{ascending:true}).limit(500);if(q.error)return;
- for(var s of q.data||[]){
-  if(s.sender_id===user.id||seen.has(s.id))continue;
-  if(s.kind!=='hangup'&&(!pc||(s.kind==='offer'&&!pc.remoteDescription)))continue;
-  seen.add(s.id);
-  try{
-   if(s.kind==='answer'&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription(s.payload);await flushIce();if(pc.connectionState!=='connected')callStatus('Connecting…')}
-   else if(s.kind==='offer'&&s.payload.sdp!==pc.remoteDescription.sdp){await pc.setRemoteDescription(s.payload);var a=await pc.createAnswer();await pc.setLocalDescription(a);await signal('answer',{type:a.type,sdp:pc.localDescription.sdp})}
-   else if(s.kind==='ice'){await addIce(s.payload)}
-   else if(s.kind==='hangup'){callStatus('The other player ended the call.');setTimeout(function(){endCall(false)},500)}
-  }catch(e){console.warn('Call signal error',e)}
- }
+ if(!currentCall)return;var q=await sb.from('vg_call_signals').select('id,sender_id,kind,payload').eq('call_id',currentCall.id).order('id',{ascending:true}).limit(100);if(q.error)return;
+ for(var s of q.data||[]){if(s.sender_id===user.id||seen.has(s.id))continue;seen.add(s.id);try{if(s.kind==='answer'&&pc&&!pc.remoteDescription?.type){await pc.setRemoteDescription(s.payload);await flushIce();callStatus('Connecting…')}else if(s.kind==='ice'){await addIce(s.payload)}else if(s.kind==='hangup'){callStatus('The other player ended the call.');setTimeout(function(){endCall(false)},500)}}catch(e){console.warn('Call signal error',e)}}
 }
 async function pollCallState(){if(!currentCall)return;var q=await sb.from('vg_call_sessions').select('status').eq('id',currentCall.id).maybeSingle();if(q.data&&['declined','ended'].includes(q.data.status)){callStatus(q.data.status==='declined'?'Call declined':'Call ended');setTimeout(function(){endCall(false)},500)}}
 async function endCall(notify){
- clearTimeout(ringLimit);clearTimeout(restartTimer);clearInterval(callClock);callClock=null;restarts=0;$('callTimer').textContent='';
- var id=currentCall?.id;if(id&&notify){var unanswered=false;if(currentCall.caller_id===user.id){var st=await sb.from('vg_call_sessions').select('status').eq('id',id).maybeSingle();unanswered=!!(st.data&&st.data.status==='ringing')}await sb.from('vg_call_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',id);try{await signal('hangup',{reason:'ended'})}catch(e){}if(unanswered)sb.functions.invoke('vg-call-push',{body:{action:'send-missed',callId:id}}).catch(console.warn)}
+ var id=currentCall?.id;if(id&&notify){await sb.from('vg_call_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',id);try{await signal('hangup',{reason:'ended'})}catch(e){}}
  if(pc){pc.close();pc=null}if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
  $('localVideo').srcObject=null;$('remoteVideo').srcObject=null;remoteStream=null;$('speakerBtn').textContent='🔊 ENABLE SPEAKER';currentCall=null;incomingCall=null;setCallRingIndicator('');pendingIce=[];seen.clear();$('incomingCall').hidden=true;$('activeCall').hidden=true;$('callIdle').hidden=false;hide('callOverlay');
 }
-$('hangupBtn').onclick=function(){endCall(true)};$('callClose').onclick=async function(){if(currentCall){await endCall(true)}else if(incomingCall){var id=incomingCall.id;incomingCall=null;VGSound.stopRing();setCallRingIndicator('');await sb.from('vg_call_sessions').update({status:'declined',ended_at:new Date().toISOString()}).eq('id',id).eq('callee_id',user.id);hide('callOverlay')}else hide('callOverlay')};
+$('hangupBtn').onclick=function(){endCall(true)};$('callClose').onclick=async function(){if(currentCall){await endCall(true)}else if(incomingCall){var id=incomingCall.id;incomingCall=null;stopRingTone();setCallRingIndicator('');await sb.from('vg_call_sessions').update({status:'declined',ended_at:new Date().toISOString()}).eq('id',id).eq('callee_id',user.id);hide('callOverlay')}else hide('callOverlay')};
 $('muteBtn').onclick=function(){var t=stream?.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('muteBtn').textContent=t.enabled?'🎙 MUTE':'🔇 UNMUTE'};
 $('cameraBtn').onclick=function(){var t=stream?.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$('cameraBtn').textContent=t.enabled?'📷 CAMERA OFF':'📷 CAMERA ON'};
 setInterval(async function(){if(callBusy||!user)return;callBusy=true;try{await pollIncoming();if(currentCall){await pollCallState();await processSignals()}}catch(e){console.warn(e)}finally{callBusy=false}},1200);
-window.addEventListener('beforeunload',function(){VGSound.stopRing();if(stream)stream.getTracks().forEach(function(t){t.stop()});if(pc)pc.close()});
-var authUserId;
-async function authChanged(u){var nextId=u?u.id:null;if(nextId===authUserId){user=u||null;return}authUserId=nextId;user=u||null;profile=null;friends=[];if(!user){if(callInboxChannel){sb.removeChannel(callInboxChannel);callInboxChannel=null}incomingCall=null;setCallRingIndicator('');$('gate').hidden=false;$('app').hidden=true;$('authBtn').textContent='SIGN IN';$('gate').querySelector('h2').textContent='Sign in to your network';$('gate').querySelector('p').textContent='Use the same Google account you use on V-GAMEING Hub. Your existing friends and messages will load automatically.';$('gateLogin').textContent='CONTINUE WITH GOOGLE';$('gateLogin').onclick=login;return}try{var ok=await ensureProfile();if(ok)await boot()}catch(e){setStatus('gateStatus','Could not load profile: '+e.message)}}
+window.addEventListener('beforeunload',function(){stopRingTone();if(stream)stream.getTracks().forEach(function(t){t.stop()});if(pc)pc.close()});
+async function authChanged(u){user=u||null;profile=null;friends=[];if(!user){if(callInboxChannel){sb.removeChannel(callInboxChannel);callInboxChannel=null}incomingCall=null;setCallRingIndicator('');$('gate').hidden=false;$('app').hidden=true;$('authBtn').textContent='SIGN IN';$('gate').querySelector('h2').textContent='Sign in to your network';$('gate').querySelector('p').textContent='Use the same Google account you use on V-GAMEING Hub. Your existing friends and messages will load automatically.';$('gateLogin').textContent='CONTINUE WITH GOOGLE';$('gateLogin').onclick=login;return}try{var ok=await ensureProfile();if(ok)await boot()}catch(e){setStatus('gateStatus','Could not load profile: '+e.message)}}
 sb.auth.getSession().then(function(r){authChanged(r.data?.session?.user||null)});
 sb.auth.onAuthStateChange(function(ev,session){authChanged(session?.user||null)});
 setInterval(function(){if(user)loadNetwork()},12000);
@@ -622,28 +566,14 @@ function socialTab(name){
  if(name==='profile')loadProfilePrefs();
  if(name==='notifications')loadSocialNotifications();
  if(name==='lfg')loadLfgRooms();
- if(name==='calls')fillSettings();
 }
 document.querySelectorAll('[data-social-tab]').forEach(function(b){b.addEventListener('click',function(){socialTab(b.dataset.socialTab)})});
-function toTime(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
-function fromTime(v,d){var p=String(v).split(':');return p.length<2?d:Number(p[0])*60+Number(p[1])}
-function fillSettings(){var c=VGRing.get();$('setRinging').checked=c.ringing;$('setVoice').value=c.voice_tone;$('setVideo').value=c.video_tone;$('setPush').checked=c.push_calls;$('setDnd').checked=c.dnd;$('setQuiet').checked=c.quiet_on;$('setQuietStart').value=toTime(c.quiet_start);$('setQuietEnd').value=toTime(c.quiet_end)}
-$('socialCalls').addEventListener('change',async function(){
- try{await VGRing.save({ringing:$('setRinging').checked,voice_tone:$('setVoice').value,video_tone:$('setVideo').value,push_calls:$('setPush').checked,dnd:$('setDnd').checked,quiet_on:$('setQuiet').checked,quiet_start:fromTime($('setQuietStart').value,1320),quiet_end:fromTime($('setQuietEnd').value,420)});
-  if(VGRing.quiet()||!$('setRinging').checked)VGRing.stop();setStatus('setStatus','✓ Saved to your account.')}catch(e){setStatus('setStatus','Could not save: '+e.message)}
-});
-$('socialCalls').addEventListener('click',function(e){var b=e.target.closest('[data-preview]');if(b){e.preventDefault();try{VGSound.previewRing($(b.dataset.preview).value)}catch(x){setStatus('setStatus',x.message)}}});
-$('setEnable').addEventListener('click',async function(){await enablePushNotifications();setStatus('setStatus',$('pushStatus').textContent)});
-$('setTest').addEventListener('click',async function(){
- try{if(!('Notification' in window))throw new Error('This browser has no notifications.');if(Notification.permission!=='granted')throw new Error('Enable notifications on this device first.');
-  var reg=await navigator.serviceWorker.register('./sw.js',{scope:'./'});await navigator.serviceWorker.ready;await reg.showNotification('V-GAMEING test',{body:'Notifications work on this device.',icon:'./assets/vgameing-logo.svg',tag:'vg-test'});VGSound.previewRing(VGRing.get().voice_tone);setStatus('setStatus','Test sent from this device. It does not test delivery from the server.')}catch(e){setStatus('setStatus',e.message)}
-});
 function safeTagSearch(v){return /^[A-Za-z0-9_]{1,20}$/.test(v)}
 function playerCard(p){
  var tag=esc(p.gamer_tag||'Player'),id=esc(p.user_id),friend=isFriend(p.user_id),self=p.user_id===user.id;
  if(directoryFilter==="friends"&&!friend&&!self)return "";
  if(directoryFilter==="new"&&(friend||self))return "";
- return '<article class="player-card">'+VGAvatar.html(p.user_id,p.gamer_tag,44)+'<div class="player-card-main"><div class="player-card-name">'+tag+'</div><div class="player-card-meta">'+(self?'YOUR PROFILE':friend?'✓ FRIEND':'V-GAMEING PLAYER')+'</div></div><button class="btn secondary" type="button" data-directory-profile="'+id+'" data-directory-tag="'+tag+'">VIEW</button></article>';
+ return '<article class="player-card"><div class="avatar">'+esc((p.gamer_tag||'P').slice(0,1).toUpperCase())+'</div><div class="player-card-main"><div class="player-card-name">'+tag+'</div><div class="player-card-meta">'+(self?'YOUR PROFILE':friend?'✓ FRIEND':'V-GAMEING PLAYER')+'</div></div><button class="btn secondary" type="button" data-directory-profile="'+id+'" data-directory-tag="'+tag+'">VIEW</button></article>';
 }
 async function loadDirectory(reset){
  if(!user||directoryBusy)return;
@@ -652,10 +582,9 @@ async function loadDirectory(reset){
  directoryBusy=true;$('directoryStatus').textContent='Loading player directory…';
  try{
   var query=sb.from('vg_profiles').select('user_id,gamer_tag').order('gamer_tag',{ascending:true}).range(directoryOffset,directoryOffset+11);
-  if(directoryFilter==='friends')query=query.in('user_id',friends.length?friends.map(function(f){return f.id}):[user.id]);
   if(directoryTerm)query=query.ilike('gamer_tag',directoryTerm+'%');
   var result=await query;if(result.error)throw result.error;
-  var rows=result.data||[],filtered=rows.filter(function(p){if(p.user_id===user.id||isBlocked(p.user_id))return false;if(directoryFilter==='friends')return isFriend(p.user_id);if(directoryFilter==='new')return !isFriend(p.user_id);return true});
+  var rows=result.data||[],filtered=rows.filter(function(p){return p.user_id!==user.id});
   if(reset)$('playerDirectory').innerHTML=filtered.length?filtered.map(playerCard).join(''):'<div class="empty">No players found. Try another Gamer Tag.</div>';
   else if(filtered.length)$('playerDirectory').insertAdjacentHTML('beforeend',filtered.map(playerCard).join(''));
   directoryOffset+=rows.length;$('directoryMore').hidden=rows.length<12;
@@ -680,13 +609,8 @@ $('playerDirectory').addEventListener('click',async function(e){
   b.textContent='REQUEST SENT';setStatus('directoryStatus','Friend request sent to '+tag+'.');loadNetwork();
  }catch(err){b.disabled=false;b.textContent='ADD';setStatus('directoryStatus','Could not send request: '+err.message)}
 });
-$('showStatus').addEventListener('change',async function(){var on=this.checked;try{await VGPresence.setHidden(!on);$('showStatusMsg').textContent=on?'Friends can see your status.':'Your status is hidden.'}catch(e){this.checked=!on;$('showStatusMsg').textContent='Could not save: '+e.message}});
-$('blockedList').addEventListener('click',async function(e){var b=e.target.closest('[data-unblock]');if(!b)return;b.disabled=true;var r=await sb.from('vg_blocks').delete().eq('blocker_id',user.id).eq('blocked_id',b.dataset.unblock);if(r.error){alert(r.error.message);b.disabled=false}else afterFriendChange()});
-$('playerProfileRemove').addEventListener('click',async function(){var p=selectedDirectoryPlayer;if(!p||!confirm('Remove '+p.tag+' from your friends?'))return;if(await endFriendship(p.id))closePlayerProfile()});
-$('playerProfileBlock').addEventListener('click',async function(){var p=selectedDirectoryPlayer;if(p&&await blockPlayer(p.id,p.tag))closePlayerProfile()});
 async function loadProfilePrefs(){
  if(!user)return;
- VGPresence.hidden().then(function(h){$('showStatus').checked=!h}).catch(function(e){$('showStatusMsg').textContent=e.message});
  $('profilePrefsStatus').textContent='Loading private settings…';
  var q=await sb.from('vg_user_settings').select('bio,favorite_genres').eq('user_id',user.id).maybeSingle();
  if(q.error){$('profilePrefsStatus').textContent='Could not load settings: '+q.error.message;return}
@@ -707,7 +631,16 @@ document.querySelectorAll('[data-directory-filter]').forEach(function(b){b.addEv
 function closePlayerProfile(){$('playerProfileModal').classList.remove('show');selectedDirectoryPlayer=null}
 $('closePlayerProfile').addEventListener('click',closePlayerProfile);
 $('playerProfileModal').addEventListener('click',function(e){if(e.target===$('playerProfileModal'))closePlayerProfile()});
-$('playerDirectory').addEventListener('click',function(e){var b=e.target.closest('[data-directory-profile]');if(b)openProfile(b.dataset.directoryProfile,b.dataset.directoryTag)});
+$('playerDirectory').addEventListener('click',async function(e){
+ var b=e.target.closest('[data-directory-profile]');if(!b)return;
+ var id=b.dataset.directoryProfile,tag=b.dataset.directoryTag,friend=friends.find(function(x){return x.id===id}),self=id===user.id;
+ selectedDirectoryPlayer={id:id,tag:tag};
+ $('playerProfileAvatar').textContent=(tag||'P').slice(0,1).toUpperCase();
+ $('playerProfileTitle').textContent=tag||'V-GAMEING Player';
+ $('playerProfileMeta').textContent=self?'YOUR PROFILE':friend?'✓ ACCEPTED FRIEND':'V-GAMEING PLAYER';
+ $('playerProfileMessage').hidden=!friend;$('playerProfileAdd').hidden=self||!!friend;
+ $('playerProfileModal').classList.add('show');
+});
 $('playerProfileMessage').addEventListener('click',function(){if(!selectedDirectoryPlayer)return;var f=friends.find(function(x){return x.id===selectedDirectoryPlayer.id});if(f){closePlayerProfile();openChat(f)}});
 $('playerProfileAdd').addEventListener('click',async function(){
  if(!selectedDirectoryPlayer)return;var id=selectedDirectoryPlayer.id,tag=selectedDirectoryPlayer.tag,b=$('playerProfileAdd');b.disabled=true;b.textContent='SENDING…';
@@ -739,9 +672,9 @@ async function loadSocialNotifications(){
   messages.forEach(function(m){var last='';try{last=localStorage.getItem('vg-friends-read-'+m.sender_id)||''}catch(e){}if(!last||new Date(m.created_at)>new Date(last))unread[m.sender_id]=(unread[m.sender_id]||0)+1});
   var roomMap={};ownedRooms.forEach(function(r){roomMap[r.id]=r.game_name});
   var items=[];
-  requests.forEach(function(r){items.push({sort:r.created_at,html:'<div class="social-item">'+VGAvatar.html(r.requester_id,names[r.requester_id],36)+'<div style="flex:1"><b>Friend request · '+esc(names[r.requester_id]||'Player')+'</b><small>Wants to connect with you</small></div><button class="btn secondary" type="button" data-social-open-requests>VIEW REQUEST</button></div>'})});
-  Object.keys(unread).forEach(function(id){var f=friends.find(x=>x.id===id);if(!f)return;items.push({sort:messages.find(m=>m.sender_id===id)?.created_at||'',html:'<div class="social-item">'+VGAvatar.html(id,f.tag,36)+'<div style="flex:1"><b>'+esc(f.tag)+' · '+unread[id]+' unread message(s)</b><small>New private chat activity</small></div><button class="btn secondary" type="button" data-social-chat="'+esc(id)+'">OPEN CHAT</button></div>'})});
-  incoming.forEach(function(r){items.push({sort:r.created_at,html:'<div class="social-item">'+VGAvatar.html(r.requester_id,names[r.requester_id],36)+'<div style="flex:1"><b>Squad join request · '+esc(names[r.requester_id]||'Player')+'</b><small>Wants to join your '+esc(roomMap[r.room_id]||'gaming')+' room</small></div><button class="btn secondary" type="button" data-social-open-lfg>REVIEW</button></div>'})});
+  requests.forEach(function(r){items.push({sort:r.created_at,html:'<div class="social-item"><div><b>Friend request · '+esc(names[r.requester_id]||'Player')+'</b><small>Wants to connect with you</small></div><button class="btn secondary" type="button" data-social-open-requests>VIEW REQUEST</button></div>'})});
+  Object.keys(unread).forEach(function(id){var f=friends.find(x=>x.id===id);if(!f)return;items.push({sort:messages.find(m=>m.sender_id===id)?.created_at||'',html:'<div class="social-item"><div><b>'+esc(f.tag)+' · '+unread[id]+' unread message(s)</b><small>New private chat activity</small></div><button class="btn secondary" type="button" data-social-chat="'+esc(id)+'">OPEN CHAT</button></div>'})});
+  incoming.forEach(function(r){items.push({sort:r.created_at,html:'<div class="social-item"><div><b>Squad join request · '+esc(names[r.requester_id]||'Player')+'</b><small>Wants to join your '+esc(roomMap[r.room_id]||'gaming')+' room</small></div><button class="btn secondary" type="button" data-social-open-lfg>REVIEW</button></div>'})});
   myJoinRequests.forEach(function(r){items.push({sort:r.created_at,html:'<div class="social-item"><div><b>Squad request '+esc(r.status)+'</b><small>Your join request was '+esc(r.status)+'.</small></div><button class="btn secondary" type="button" data-social-open-lfg>OPEN LFG</button></div>'})});
   items.sort(function(a,b){return new Date(b.sort)-new Date(a.sort)});
   $('socialNotifCount').textContent=items.length?'('+items.length+')':'';
@@ -775,12 +708,12 @@ async function loadLfgRooms(){
    var own=r.owner_id===user.id,req=mineByRoom[r.id],state=req?req.status:'';
    var action=own?'<span class="person-meta">YOUR ROOM</span>':state==='pending'?'<button class="btn secondary" data-lfg-cancel="'+esc(req.id)+'">CANCEL REQUEST</button>':state==='accepted'?'<span class="person-meta">✓ JOINED</span>':state==='declined'?'<span class="person-meta">REQUEST DECLINED</span>':state==='cancelled'?'<span class="person-meta">REQUEST CANCELLED</span>':'<button class="btn" data-lfg-join="'+esc(r.id)+'">REQUEST TO JOIN</button>';
    var report=own?'':'<button class="btn secondary" data-lfg-report="'+esc(r.id)+'">REPORT</button>';
-   return '<article class="lfg-card">'+VGAvatar.html(r.owner_id,tags[r.owner_id],36)+'<div><b>'+esc(r.game_name)+' · '+esc(r.game_mode)+'</b><small>Hosted by '+esc(tags[r.owner_id]||'V-GAMEING player')+' · '+esc(r.edition)+' · '+esc(r.region)+'</small></div><p>'+esc(r.details)+'</p><small>Squad limit: '+esc(r.player_limit)+' players · Expires '+esc(new Date(r.expires_at).toLocaleString())+'</small><div class="lfg-card-actions">'+action+report+'</div></article>';
+   return '<article class="lfg-card"><div><b>'+esc(r.game_name)+' · '+esc(r.game_mode)+'</b><small>Hosted by '+esc(tags[r.owner_id]||'V-GAMEING player')+' · '+esc(r.edition)+' · '+esc(r.region)+'</small></div><p>'+esc(r.details)+'</p><small>Squad limit: '+esc(r.player_limit)+' players · Expires '+esc(new Date(r.expires_at).toLocaleString())+'</small><div class="lfg-card-actions">'+action+report+'</div></article>';
   }).join(''):'<div class="empty">No open squad rooms yet. Create one above!</div>';
   var ownMarkup=owned.map(function(r){
    var pending=incoming.filter(function(x){return x.room_id===r.id});
    var controls=r.status==='open'?'<button class="btn secondary" data-lfg-close="'+esc(r.id)+'">CLOSE ROOM</button>':'<span class="person-meta">CLOSED</span>';
-   var pendingMarkup=pending.length?pending.map(function(x){return '<div class="social-item">'+VGAvatar.html(x.requester_id,tags[x.requester_id],32)+'<div style="flex:1"><b>'+esc(tags[x.requester_id]||'Player')+'</b><small>Wants to join your '+esc(r.game_name)+' squad</small></div><div class="lfg-card-actions"><button class="btn" data-lfg-accept="'+esc(x.id)+'">ACCEPT</button><button class="btn secondary" data-lfg-decline="'+esc(x.id)+'">DECLINE</button></div></div>'}).join(''):'<div class="empty">No pending join requests.</div>';
+   var pendingMarkup=pending.length?pending.map(function(x){return '<div class="social-item"><div><b>'+esc(tags[x.requester_id]||'Player')+'</b><small>Wants to join your '+esc(r.game_name)+' squad</small></div><div class="lfg-card-actions"><button class="btn" data-lfg-accept="'+esc(x.id)+'">ACCEPT</button><button class="btn secondary" data-lfg-decline="'+esc(x.id)+'">DECLINE</button></div></div>'}).join(''):'<div class="empty">No pending join requests.</div>';
    return '<article class="lfg-card"><div><b>'+esc(r.game_name)+' · '+esc(r.game_mode)+'</b><small>'+esc(r.status.toUpperCase())+' · '+esc(r.player_limit)+' players max</small></div><div class="lfg-card-actions">'+controls+'</div><div class="lfg-section-label">JOIN REQUESTS</div>'+pendingMarkup+'</article>';
   }).join('');
   var roomTitles={};openRows.concat(owned).forEach(function(r){roomTitles[r.id]=r.game_name});
