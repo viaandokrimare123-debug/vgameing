@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>REACH THE TOP — V-GAMEING</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;color:#fff;font-family:Arial,Helvetica,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#hud{position:fixed;z-index:5;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;gap:10px}
+.pill{background:#07111fe8;border:1px solid #36516b;border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px;box-shadow:0 5px 20px #0005}
+#menu{position:fixed;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#07111fe8,#07111fbb);padding:20px}
+.panel{width:min(440px,94vw);text-align:center;background:#101e31;border:1px solid #45617b;border-radius:24px;padding:30px 24px;box-shadow:0 20px 80px #0009}
+h1{font-size:clamp(30px,7vw,48px);line-height:1;margin:0 0 12px;letter-spacing:1px}h1 span{color:#8be9ff}
+p{color:#c5d4e5;line-height:1.5;font-size:14px}
+button{border:0;border-radius:13px;padding:15px 25px;background:linear-gradient(100deg,#00b7d9,#4be3c1);color:#06121d;font-weight:900;font-size:16px;cursor:pointer;min-width:190px;margin-top:12px}
+button:active{transform:scale(.98)}
+#help{position:fixed;z-index:5;bottom:14px;left:50%;transform:translateX(-50%);background:#07111fe8;border:1px solid #36516b;border-radius:12px;padding:9px 13px;color:#dceafa;font-size:12px;text-align:center;white-space:nowrap;pointer-events:none}
+#restart{position:fixed;z-index:6;right:14px;top:65px;min-width:0;padding:9px 12px;font-size:12px;display:none}
+#touch{position:fixed;z-index:7;bottom:65px;left:12px;right:12px;display:none;justify-content:space-between;pointer-events:none}
+.pad{display:flex;gap:8px}.pad button{pointer-events:auto;min-width:54px;width:54px;height:54px;padding:0;margin:0;border-radius:15px;background:#102a40dd;color:white;border:1px solid #6b91ad;font-size:19px;touch-action:none}
+@media(max-width:700px){#touch{display:flex}#help{bottom:128px;white-space:normal;width:90%}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><div class="pill">V-GAMEING · REACH THE TOP</div><div class="pill" id="progress">PLATFORM 1 / 9</div></div>
+<button id="restart" onclick="resetGame()">RESTART</button>
+<div id="help">WASD / ARROW KEYS: MOVE · SPACE: JUMP · DRAG: LOOK AROUND</div>
+<div id="touch">
+ <div class="pad"><button data-key="a">◀</button><button data-key="d">▶</button></div>
+ <div class="pad"><button data-key="w">▲</button><button data-key="s">▼</button><button data-key="space">⤒</button></div>
+</div>
+<div id="menu"><div class="panel">
+<h1>REACH <span>THE TOP</span></h1>
+<p>A 3D tower-climbing challenge. Jump across the floating platforms, reach the checkpoints and touch the finish beacon.</p>
+<p><b>Controls:</b> WASD / Arrow keys to move · Space to jump · Drag to rotate the camera.</p>
+<button id="startButton" type="button" onclick="startGame()">START CLIMBING</button>
+<p id="status" aria-live="polite">Ready when you are.</p>
+</div></div>
+<script>
+(function(){
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const menu=document.getElementById('menu'),status=document.getElementById('status'),progress=document.getElementById('progress'),restartBtn=document.getElementById('restart');
+let W=innerWidth,H=innerHeight,dpr=1;
+function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const platforms=[
+{x:0,y:0,z:0,w:6,d:6,checkpoint:true},
+{x:2,y:2.2,z:-7,w:4.4,d:4.2},
+{x:-1.7,y:4.4,z:-13,w:4,d:4},
+{x:-4,y:6.6,z:-19,w:4,d:4,checkpoint:true},
+{x:-1,y:8.8,z:-25,w:3.8,d:3.8},
+{x:3,y:11,z:-31,w:3.8,d:3.8},
+{x:5,y:13.2,z:-37,w:3.8,d:3.8,checkpoint:true},
+{x:1,y:15.4,z:-43,w:3.8,d:3.8},
+{x:-2,y:17.6,z:-49,w:5,d:5,finish:true}
+];
+let p={x:0,y:.05,z:1,vx:0,vy:0,vz:0},yaw=0,started=false,won=false,checkpoint=0,elapsed=0,last=0,keys={},jumpQueued=false,drag=false,lastX=0;
+const gravity=19,playerH=1.55;
+function startGame(){if(started)return;started=true;menu.style.display='none';restartBtn.style.display='block';status.textContent='Climb carefully!';last=performance.now();requestAnimationFrame(loop)}
+window.startGame=startGame;
+function resetGame(){p={x:platforms[checkpoint].x,y:platforms[checkpoint].y+.06,z:platforms[checkpoint].z+1,vx:0,vy:0,vz:0};won=false;started=true;menu.style.display='none';elapsed=0;last=performance.now();requestAnimationFrame(loop)}
+window.resetGame=resetGame;
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k===' '||k==='space'){jumpQueued=true;e.preventDefault()}if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(drag){yaw+=(e.clientX-lastX)*.006;lastX=e.clientX}});
+canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();if(k==='space')jumpQueued=true;else keys[k]=true};const up=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)});
+function camera(){const target={x:p.x,y:p.y+1.15,z:p.z};const dist=11,cam={x:target.x-Math.sin(yaw)*dist,y:target.y+5.3,z:target.z+Math.cos(yaw)*dist};let fx=target.x-cam.x,fy=target.y-cam.y,fz=target.z-cam.z;const fl=Math.hypot(fx,fy,fz);fx/=fl;fy/=fl;fz/=fl;let rx=fz,rz=-fx;const rl=Math.hypot(rx,rz);rx/=rl;rz/=rl;const ux=fy*rz,uy=fz*rx-fx*rz,uz=-fy*rx;return {cam,rx,rz,fx,fy,fz,ux,uy,uz}}
+function project(x,y,z,c){const dx=x-c.cam.x,dy=y-c.cam.y,dz=z-c.cam.z;const X=dx*c.rx+dz*c.rz,Y=dx*c.ux+dy*c.uy+dz*c.uz,Z=dx*c.fx+dy*c.fy+dz*c.fz;if(Z<.2)return null;const f=Math.min(W,H)*.92;return {x:W/2+X*f/Z,y:H*.48-Y*f/Z,z:Z}}
+function poly(points,fill,stroke){const pts=points.map(v=>project(v[0],v[1],v[2],camNow));if(pts.some(v=>!v))return;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.2;ctx.stroke()}}
+let camNow;
+function box(x,y,z,w,h,d,top,side){const x1=x-w/2,x2=x+w/2,z1=z-d/2,z2=z+d/2,y0=y;poly([[x1,y0,z1],[x2,y0,z1],[x2,y0,z2],[x1,y0,z2]],top,'#9cecff');poly([[x1,y0,z2],[x2,y0,z2],[x2,y0-h,z2],[x1,y0-h,z2]],side,'#163b55');poly([[x2,y0,z1],[x2,y0,z2],[x2,y0-h,z2],[x2,y0-h,z1]],'#17405b','#163b55')}
+function drawGrid(){ctx.fillStyle='#07111f';ctx.fillRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#102c48');g.addColorStop(.58,'#0a1b30');g.addColorStop(1,'#050b14');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.strokeStyle='#24415b55';ctx.lineWidth=1;for(let i=0;i<16;i++){const y=H*.55+i*i*1.7;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}for(let i=-8;i<=8;i++){ctx.beginPath();ctx.moveTo(W/2+i*W*.08,H*.5);ctx.lineTo(W/2+i*W*.3,H);ctx.stroke()}}
+function drawPlayer(){box(p.x,p.y+playerH/2,p.z,0.85,playerH,0.7,'#f3fbff','#1479a2');const head=project(p.x,p.y+playerH+.28,p.z,camNow);if(head){ctx.beginPath();ctx.arc(head.x,head.y,Math.max(3,Math.min(10,90/head.z)),0,Math.PI*2);ctx.fillStyle='#ffd18a';ctx.fill()}}
+function drawBeacon(){const f=platforms[platforms.length-1],a=project(f.x,f.y+4,f.z,camNow),b=project(f.x,f.y+.2,f.z,camNow);if(!a||!b)return;ctx.strokeStyle='#ffdc72';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.beginPath();ctx.arc(a.x,a.y,10,0,Math.PI*2);ctx.stroke()}
+function draw(){camNow=camera();drawGrid();const visible=platforms.map((v,i)=>({v,i,d:Math.hypot(v.x-p.x,v.z-p.z)})).filter(o=>o.d<90).sort((a,b)=>b.d-a.d);for(const o of visible){const v=o.v;box(v.x,v.y-.28,v.z,v.w,.55,v.d,v.finish?'#ffd56c':v.checkpoint?'#69e4ad':'#36a9d2', '#164663')}drawBeacon();drawPlayer();const idx=platforms.findIndex((v,i)=>i>checkpoint&&p.y<v.y);progress.textContent='PLATFORM '+Math.max(checkpoint+1,idx<0?9:idx)+' / 9'}
+function update(dt){const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),right=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let mx=Math.sin(yaw)*forward+Math.cos(yaw)*right,mz=-Math.cos(yaw)*forward+Math.sin(yaw)*right;const ml=Math.hypot(mx,mz)||1;mx/=ml;mz/=ml;const speed=8.2;p.vx=mx*speed;p.vz=mz*speed;p.x+=p.vx*dt;p.z+=p.vz*dt;p.vy-=gravity*dt;const oldY=p.y;p.y+=p.vy*dt;
+if(jumpQueued&&Math.abs(p.vy)<.001&&isOnPlatform()){p.vy=9.5}jumpQueued=false;
+for(let i=0;i<platforms.length;i++){const q=platforms[i],top=q.y;if(p.vy<=0&&oldY>=top-.01&&p.y<=top+.05&&Math.abs(p.x-q.x)<q.w/2+.35&&Math.abs(p.z-q.z)<q.d/2+.35){p.y=top;p.vy=0;if(q.checkpoint){checkpoint=i}if(q.finish){won=true;status.textContent='YOU REACHED THE TOP!';menu.style.display='flex';menu.querySelector('h1').innerHTML='YOU <span>MADE IT!</span>';menu.querySelector('p').textContent='Amazing climb! You reached the top of the tower.';menu.querySelector('#startButton').textContent='PLAY AGAIN';started=false;}}}
+if(p.y< -12){const q=platforms[checkpoint];p={x:q.x,y:q.y+.06,z:q.z+1,vx:0,vy:0,vz:0}}
+}
+function isOnPlatform(){return platforms.some(q=>Math.abs(p.y-q.y)<.08&&Math.abs(p.x-q.x)<q.w/2+.3&&Math.abs(p.z-q.z)<q.d/2+.3)}
+function loop(now){if(!started)return;const dt=Math.min((now-last)/1000,.033);last=now;elapsed+=dt;update(dt);draw();if(started)requestAnimationFrame(loop)}
+draw();
+})();
+</script>
+</body>
+</html>
