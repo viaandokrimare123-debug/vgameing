@@ -66,6 +66,8 @@ function platform(x,y,z,w=5,d=5,i=0){
   platforms.push({x,y,z,w,d,top:y+.4975});
   return core;
 }
+// Register the starting pad in the same platform list as every route platform.
+platform(0,0,0,5,5,0);
 // Ten progressively harder stages. Each stage has four solid landing platforms.
 const route=[];
 const stageEnds=[];
@@ -158,7 +160,7 @@ function hitPlatform(nx,ny,nz,oldY){
 function update(dt,now){if(!started||won)return;elapsed+=dt;hazards.forEach(h=>h.pivot.rotation.y+=dt*h.speed);orbs.forEach(o=>{if(!o.taken){o.mesh.rotation.y+=dt*1.8;o.mesh.position.y=o.baseY+Math.sin(now*.002+o.baseY)*.13}});const f=(keys.KeyW||keys.ArrowUp||keys.touch_forward?1:0)-(keys.KeyS||keys.ArrowDown||keys.touch_back?1:0),s=(keys.KeyD||keys.ArrowRight||keys.touch_right?1:0)-(keys.KeyA||keys.ArrowLeft||keys.touch_left?1:0);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=forward.multiplyScalar(f).add(right.multiplyScalar(s));if(move.lengthSq()>0){move.normalize();const speed=(keys.ShiftLeft?8:6);vel.x=THREE.MathUtils.damp(vel.x,move.x*speed,12,dt);vel.z=THREE.MathUtils.damp(vel.z,move.z*speed,12,dt);player.rotation.y=Math.atan2(-move.x,-move.z)}else{vel.x=THREE.MathUtils.damp(vel.x,0,10,dt);vel.z=THREE.MathUtils.damp(vel.z,0,10,dt)}
 const oldY=pos.y;if((keys.Space||keys.touch_jump)&&grounded){vel.y=11.5;grounded=false}vel.y-=22*dt;const nx=pos.x+vel.x*dt,ny=pos.y+vel.y*dt,nz=pos.z+vel.z*dt;const p=hitPlatform(nx,ny,nz,oldY);pos.x=nx;pos.z=nz;pos.y=ny;if(p){pos.y=p.top+.035;vel.y=0;grounded=true}else grounded=false;
 if(pos.y<checkpoint.y-18){reset();toast('TRY AGAIN — BACK TO CHECKPOINT')}
-if(pos.y>20&&checkpoint.y<20){checkpoint={x:-7,y:16.1+.5325,z:-11};toast('CHECKPOINT REACHED!')}
+
 const landed=platforms.findIndex(p=>Math.abs(pos.y-(p.top+.035))<.08&&Math.abs(pos.x-p.x)<p.w*.48&&Math.abs(pos.z-p.z)<p.d*.48);
 if(landed>=0){const stage=Math.min(10,Math.floor((landed-1)/4)+1);if(stage>currentLevel){currentLevel=stage;toast('LEVEL '+stage+' UNLOCKED!')}if(stage>1&&stage%1===0&&(landed-1)%4===3&&checkpoint.y<pos.y){checkpoint={x:pos.x,y:pos.y,z:pos.z};toast('LEVEL '+stage+' CHECKPOINT!')}}
 hazards.forEach(h=>{const dx=pos.x-h.x,dz=pos.z-h.z,a=h.pivot.rotation.y,along=dx*Math.cos(a)+dz*Math.sin(a),across=-dx*Math.sin(a)+dz*Math.cos(a);if(Math.abs(along)<h.length&&Math.abs(across)<.48&&Math.abs(pos.y-h.y)<.85){reset();toast('HAZARD HIT — CHECKPOINT RESTART')}});orbs.forEach(o=>{if(!o.taken&&Math.hypot(pos.x-o.mesh.position.x,pos.z-o.mesh.position.z)<.75&&Math.abs(pos.y-o.mesh.position.y)<1.25){o.taken=true;scene.remove(o.mesh);orbCount++;document.getElementById('orbs').textContent=orbCount;toast('+1 ENERGY ORB')}})
