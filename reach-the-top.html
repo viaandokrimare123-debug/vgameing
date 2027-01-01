@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>REACH THE TOP — V-GAMEING</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101522;color:#fff;font-family:Inter,system-ui,Segoe UI,sans-serif}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;top:18px;left:20px;font-weight:900;letter-spacing:2px;font-size:18px;text-shadow:0 2px 12px #0008}.brand span{color:#b7ff48}.panel{position:absolute;top:18px;right:20px;background:#101827c9;border:1px solid #ffffff25;border-radius:14px;padding:12px 16px;backdrop-filter:blur(12px);font-size:13px;line-height:1.7}.panel b{color:#b7ff48}.help{position:absolute;left:20px;bottom:20px;background:#101827bd;border:1px solid #ffffff25;border-radius:12px;padding:11px 14px;color:#dbe4f0;font-size:12px;line-height:1.7}.center{position:absolute;inset:0;display:grid;place-items:center;background:#050914a8;pointer-events:auto}.modal{width:min(440px,calc(100% - 32px));text-align:center;padding:30px 26px;background:linear-gradient(145deg,#1b2940,#101725);border:1px solid #ffffff2b;border-radius:22px;box-shadow:0 24px 90px #0009}.modal h1{margin:0 0 8px;font-size:clamp(28px,7vw,42px);letter-spacing:1px}.modal h1 span{color:#b7ff48}.modal p{color:#c5d0df;line-height:1.55;font-size:14px}.btn{border:0;border-radius:12px;background:#b7ff48;color:#14200b;font-weight:900;padding:13px 24px;font-size:14px;cursor:pointer;margin-top:10px}.small{font-size:11px;color:#9cabc0;margin-top:14px}.hidden{display:none!important}#toast{position:absolute;top:85px;left:50%;transform:translateX(-50%);background:#b7ff48;color:#14200b;padding:9px 16px;border-radius:30px;font-size:13px;font-weight:800;opacity:0;transition:opacity .2s}#touch{position:absolute;bottom:20px;right:18px;display:none;pointer-events:auto;gap:8px}#touch button{width:52px;height:52px;border:1px solid #ffffff55;border-radius:15px;background:#142033cc;color:white;font-size:20px}@media(max-width:700px){#touch{display:flex}.help{max-width:55%;font-size:10px}.panel{font-size:11px}.brand{font-size:14px}}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101522;color:#fff;font-family:Inter,system-ui,Segoe UI,sans-serif}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;top:18px;left:20px;font-weight:900;letter-spacing:2px;font-size:18px;text-shadow:0 2px 12px #0008}.brand span{color:#b7ff48}.panel{position:absolute;top:18px;right:20px;background:#101827c9;border:1px solid #ffffff25;border-radius:14px;padding:12px 16px;backdrop-filter:blur(12px);font-size:13px;line-height:1.7}.panel b{color:#b7ff48}.help{position:absolute;left:20px;bottom:20px;background:#101827bd;border:1px solid #ffffff25;border-radius:12px;padding:11px 14px;color:#dbe4f0;font-size:12px;line-height:1.7}.center{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#050914a8;pointer-events:auto}.center .modal,.center .btn{position:relative;z-index:101;pointer-events:auto}canvas{position:fixed;inset:0;z-index:0;display:block;pointer-events:auto}#hud{z-index:20}#touch{z-index:30}.modal{width:min(440px,calc(100% - 32px));text-align:center;padding:30px 26px;background:linear-gradient(145deg,#1b2940,#101725);border:1px solid #ffffff2b;border-radius:22px;box-shadow:0 24px 90px #0009}.modal h1{margin:0 0 8px;font-size:clamp(28px,7vw,42px);letter-spacing:1px}.modal h1 span{color:#b7ff48}.modal p{color:#c5d0df;line-height:1.55;font-size:14px}.btn{border:0;border-radius:12px;background:#b7ff48;color:#14200b;font-weight:900;padding:13px 24px;font-size:14px;cursor:pointer;margin-top:10px}.small{font-size:11px;color:#9cabc0;margin-top:14px}.hidden{display:none!important}#toast{position:absolute;top:85px;left:50%;transform:translateX(-50%);background:#b7ff48;color:#14200b;padding:9px 16px;border-radius:30px;font-size:13px;font-weight:800;opacity:0;transition:opacity .2s}#touch{position:absolute;bottom:20px;right:18px;display:none;pointer-events:auto;gap:8px}#touch button{width:52px;height:52px;border:1px solid #ffffff55;border-radius:15px;background:#142033cc;color:white;font-size:20px}@media(max-width:700px){#touch{display:flex}.help{max-width:55%;font-size:10px}.panel{font-size:11px}.brand{font-size:14px}}
 </style></head><body>
 <div id="hud"><div class="brand">V-GAMEING <span> / REACH THE TOP</span></div><div class="panel">HEIGHT <b id="height">0 m</b><br>CHECKPOINT <b id="checkpoint">START</b><br>TIME <b id="time">0:00</b></div><div class="help">WASD / ARROWS — MOVE<br>SPACE — JUMP<br>MOUSE — TURN CAMERA<br>R — RESTART FROM CHECKPOINT<br>Drag to look on touch screens</div><div id="toast">CHECKPOINT SAVED!</div></div>
 <div id="load-error" style="display:none;position:fixed;z-index:20;left:50%;top:12px;transform:translateX(-50%);max-width:90%;padding:12px 16px;border-radius:10px;background:#7b2020;color:white;font:13px system-ui"></div><div id="start" class="center"><div class="modal"><h1>REACH <span>THE TOP</span></h1><p>Climb the tower, jump across platforms and reach the glowing finish at the summit. Don't fall!</p><button class="btn" id="play">START CLIMBING</button><div class="small">A simple 3D obby prototype · V-GAMEING</div></div></div>
@@ -9,21 +9,22 @@
 <div id="touch"><button data-k="left">◀</button><button data-k="forward">▲</button><button data-k="back">▼</button><button data-k="right">▶</button><button data-k="jump">⬆</button></div>
 <script>
 window.__startRequested = false;
-document.addEventListener('DOMContentLoaded', () => {
-  const play = document.getElementById('play');
-  if (play) play.addEventListener('click', () => {
+const startButton = document.getElementById('play');
+const startOverlay = document.getElementById('start');
+if (startButton && startOverlay) {
+  startButton.addEventListener('click', () => {
     window.__startRequested = true;
-    document.getElementById('start')?.classList.add('hidden');
+    startOverlay.classList.add('hidden');
     window.dispatchEvent(new Event('vgame-start'));
   });
-  window.addEventListener('error', (event) => {
-    const box = document.getElementById('load-error');
-    if (box) { box.style.display = 'block'; box.textContent = '3D loading error: ' + (event.message || 'Could not load the game engine. Refresh and try again.'); }
-  });
-  window.addEventListener('unhandledrejection', (event) => {
-    const box = document.getElementById('load-error');
-    if (box) { box.style.display = 'block'; box.textContent = '3D loading error: ' + String(event.reason || 'Could not load the game engine.'); }
-  });
+}
+window.addEventListener('error', (event) => {
+  const box = document.getElementById('load-error');
+  if (box) { box.style.display = 'block'; box.textContent = '3D loading error: ' + (event.message || 'Could not load the game engine. Refresh and try again.'); }
+});
+window.addEventListener('unhandledrejection', (event) => {
+  const box = document.getElementById('load-error');
+  if (box) { box.style.display = 'block'; box.textContent = '3D loading error: ' + String(event.reason || 'Could not load the game engine.'); }
 });
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -60,8 +61,7 @@ function placePlayer(){player.position.copy(pos);player.rotation.y=yaw}
 function reset(){pos.set(checkpoint.x,checkpoint.y,checkpoint.z);vel.set(0,0,0);placePlayer()}
 function toast(s){const e=document.getElementById('toast');e.textContent=s;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1400)}
 function begin(){document.getElementById('start').classList.add('hidden');started=true;elapsed=0}
-window.addEventListener('vgame-start',begin);
-document.getElementById('play').onclick=begin;document.getElementById('again').onclick=()=>{document.getElementById('win').classList.add('hidden');checkpoint={x:0,y:.36,z:0};reset();elapsed=0;won=false;started=true};
+window.addEventListener('vgame-start',begin);document.getElementById('again').onclick=()=>{document.getElementById('win').classList.add('hidden');checkpoint={x:0,y:.36,z:0};reset();elapsed=0;won=false;started=true};
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')e.preventDefault();if(e.code==='KeyR'&&started)reset()});addEventListener('keyup',e=>keys[e.code]=false);
 renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.006;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastY)*.003,-.1,.8);lastX=e.clientX;lastY=e.clientY});
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();keys['touch_'+k]=true},off=e=>{e.preventDefault();keys['touch_'+k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
