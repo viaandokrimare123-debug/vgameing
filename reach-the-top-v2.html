@@ -3,89 +3,134 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>REACH THE TOP — V-GAMEING</title>
+<title>Reach the Top — V-GAMEING</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;color:#fff;font-family:Arial,Helvetica,sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
-#hud{position:fixed;z-index:5;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;gap:10px}
-.pill{background:#07111fe8;border:1px solid #36516b;border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px;box-shadow:0 5px 20px #0005}
-#menu{position:fixed;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#07111fe8,#07111fbb);padding:20px}
-.panel{width:min(440px,94vw);text-align:center;background:#101e31;border:1px solid #45617b;border-radius:24px;padding:30px 24px;box-shadow:0 20px 80px #0009}
-h1{font-size:clamp(30px,7vw,48px);line-height:1;margin:0 0 12px;letter-spacing:1px}h1 span{color:#8be9ff}
-p{color:#c5d4e5;line-height:1.5;font-size:14px}
-button{border:0;border-radius:13px;padding:15px 25px;background:linear-gradient(100deg,#00b7d9,#4be3c1);color:#06121d;font-weight:900;font-size:16px;cursor:pointer;min-width:190px;margin-top:12px}
-button:active{transform:scale(.98)}
-#help{position:fixed;z-index:5;bottom:14px;left:50%;transform:translateX(-50%);background:#07111fe8;border:1px solid #36516b;border-radius:12px;padding:9px 13px;color:#dceafa;font-size:12px;text-align:center;white-space:nowrap;pointer-events:none}
-#restart{position:fixed;z-index:6;right:14px;top:65px;min-width:0;padding:9px 12px;font-size:12px;display:none}
-#touch{position:fixed;z-index:7;bottom:65px;left:12px;right:12px;display:none;justify-content:space-between;pointer-events:none}
-.pad{display:flex;gap:8px}.pad button{pointer-events:auto;min-width:54px;width:54px;height:54px;padding:0;margin:0;border-radius:15px;background:#102a40dd;color:white;border:1px solid #6b91ad;font-size:19px;touch-action:none}
-@media(max-width:700px){#touch{display:flex}#help{bottom:128px;white-space:normal;width:90%}}
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d;color:#fff;font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:14px 14px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none;z-index:3}.chip{padding:10px 14px;border:1px solid #7bdcff55;border-radius:13px;background:#071522c9;backdrop-filter:blur(12px);font-size:12px;font-weight:800;letter-spacing:.8px;box-shadow:0 8px 30px #0005}
+#help{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;padding:10px 15px;border:1px solid #7bdcff44;border-radius:12px;background:#071522c9;color:#d6e8f4;font-size:12px;text-align:center;white-space:nowrap;backdrop-filter:blur(10px);pointer-events:none}
+#menu{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#06111bdc,#06111b88)}.panel{width:min(470px,94vw);padding:32px 26px;text-align:center;border:1px solid #78dfff66;border-radius:25px;background:linear-gradient(145deg,#142b40f5,#091725f5);box-shadow:0 25px 90px #000b,inset 0 1px #ffffff20}.eyebrow{color:#6ce5ff;font-size:11px;font-weight:900;letter-spacing:3px}h1{font-size:clamp(34px,8vw,54px);line-height:.98;margin:12px 0}h1 span{color:#65e6ff}p{color:#c3d7e6;font-size:14px;line-height:1.6}button{border:0;border-radius:13px;padding:15px 24px;background:linear-gradient(110deg,#50dcff,#6df3c4);color:#071522;font-weight:950;letter-spacing:.8px;font-size:14px;cursor:pointer;box-shadow:0 8px 28px #36c9e955}button:active{transform:translateY(1px)}#start{min-width:210px;margin-top:12px}#status{min-height:20px;color:#8deaff;font-size:12px}
+#restart{position:fixed;right:14px;top:66px;z-index:4;display:none;padding:10px 13px;font-size:11px}
+#touch{position:fixed;left:12px;right:12px;bottom:65px;z-index:4;display:none;justify-content:space-between;pointer-events:none}.pad{display:flex;gap:8px}.pad button{pointer-events:auto;touch-action:none;width:54px;height:54px;min-width:54px;padding:0;border:1px solid #a5e9ff66;border-radius:15px;background:#0b2439d9;color:#fff;font-size:20px}
+@media(max-width:700px){#touch{display:flex}#help{bottom:128px;white-space:normal;width:92%}.chip{font-size:10px;padding:9px}}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-<div id="hud"><div class="pill">V-GAMEING · REACH THE TOP</div><div class="pill" id="progress">PLATFORM 1 / 9</div></div>
-<button id="restart" onclick="resetGame()">RESTART</button>
-<div id="help">WASD / ARROW KEYS: MOVE · SPACE: JUMP · DRAG: LOOK AROUND</div>
-<div id="touch">
- <div class="pad"><button data-key="a">◀</button><button data-key="d">▶</button></div>
- <div class="pad"><button data-key="w">▲</button><button data-key="s">▼</button><button data-key="space">⤒</button></div>
-</div>
-<div id="menu"><div class="panel">
-<h1>REACH <span>THE TOP</span></h1>
-<p>A 3D tower-climbing challenge. Jump across the floating platforms, reach the checkpoints and touch the finish beacon.</p>
-<p><b>Controls:</b> WASD / Arrow keys to move · Space to jump · Drag to rotate the camera.</p>
-<button id="startButton" type="button" onclick="startGame()">START CLIMBING</button>
-<p id="status" aria-live="polite">Ready when you are.</p>
-</div></div>
+<div id="hud"><div class="chip">V-GAMEING&nbsp; / &nbsp;REACH THE TOP</div><div class="chip" id="progress">CHECKPOINT 1 / 3</div></div>
+<button id="restart" onclick="resetGame()">↻ RESTART</button>
+<div id="help">WASD / ARROWS MOVE · SPACE JUMP · DRAG TO ROTATE CAMERA</div>
+<div id="touch"><div class="pad"><button data-key="a">◀</button><button data-key="d">▶</button></div><div class="pad"><button data-key="w">▲</button><button data-key="s">▼</button><button data-key="space">↑</button></div></div>
+<div id="menu"><div class="panel"><div class="eyebrow">V-GAMEING ORIGINAL</div><h1>REACH<br><span>THE TOP</span></h1><p>Climb the sky tower. Make every jump count, reach glowing checkpoints and conquer the summit.</p><p><b>Move:</b> WASD / Arrow keys &nbsp; <b>Jump:</b> Space<br><b>Camera:</b> Drag your mouse or finger</p><button id="start" onclick="startGame()">START CLIMBING</button><div id="status">Ready for the challenge?</div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (function(){
 'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const menu=document.getElementById('menu'),status=document.getElementById('status'),progress=document.getElementById('progress'),restartBtn=document.getElementById('restart');
-let W=innerWidth,H=innerHeight,dpr=1;
-function resize(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
-addEventListener('resize',resize);resize();
-const platforms=[
-{x:0,y:0,z:0,w:6,d:6,checkpoint:true},
-{x:2,y:2.2,z:-7,w:4.4,d:4.2},
-{x:-1.7,y:4.4,z:-13,w:4,d:4},
-{x:-4,y:6.6,z:-19,w:4,d:4,checkpoint:true},
-{x:-1,y:8.8,z:-25,w:3.8,d:3.8},
-{x:3,y:11,z:-31,w:3.8,d:3.8},
-{x:5,y:13.2,z:-37,w:3.8,d:3.8,checkpoint:true},
-{x:1,y:15.4,z:-43,w:3.8,d:3.8},
-{x:-2,y:17.6,z:-49,w:5,d:5,finish:true}
+const statusEl=document.getElementById('status'),menu=document.getElementById('menu'),restartBtn=document.getElementById('restart'),progressEl=document.getElementById('progress');
+if(!window.THREE){statusEl.textContent='3D engine could not load. Check your internet connection and refresh.';return;}
+const THREE=window.THREE;
+let scene,camera,renderer,player,playerParts={},clock=new THREE.Clock(),started=false,won=false,checkpoint=0,jumpQueued=false,dragging=false,lastPointerX=0,yaw=0,pitch=.32;
+const keys=Object.create(null),platforms=[],decor=[],WORLD_UP=new THREE.Vector3(0,1,0);
+const PLAYER_HEIGHT=1.75,GRAVITY=23,moveSpeed=7.2;
+const startPoints=[
+{x:0,y:0,z:0,w:7,d:7,kind:'start'},
+{x:3,y:2.6,z:-7,w:4.8,d:4.6},
+{x:-1.5,y:5.2,z:-14,w:4.6,d:4.4},
+{x:-5,y:7.8,z:-21,w:5,d:4.5,kind:'checkpoint'},
+{x:-1,y:10.4,z:-28,w:4.4,d:4.2},
+{x:4,y:13,z:-35,w:4.4,d:4.2},
+{x:6,y:15.6,z:-42,w:5,d:4.6,kind:'checkpoint'},
+{x:1,y:18.2,z:-49,w:4.3,d:4.2},
+{x:-3,y:20.8,z:-56,w:4.5,d:4.5},
+{x:-1,y:23.4,z:-63,w:6,d:6,kind:'finish'}
 ];
-let p={x:0,y:.05,z:1,vx:0,vy:0,vz:0},yaw=0,started=false,won=false,checkpoint=0,elapsed=0,last=0,keys={},jumpQueued=false,drag=false,lastX=0;
-const gravity=19,playerH=1.55;
-function startGame(){if(started)return;started=true;menu.style.display='none';restartBtn.style.display='block';status.textContent='Climb carefully!';last=performance.now();requestAnimationFrame(loop)}
-window.startGame=startGame;
-function resetGame(){p={x:platforms[checkpoint].x,y:platforms[checkpoint].y+.06,z:platforms[checkpoint].z+1,vx:0,vy:0,vz:0};won=false;started=true;menu.style.display='none';elapsed=0;last=performance.now();requestAnimationFrame(loop)}
-window.resetGame=resetGame;
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k===' '||k==='space'){jumpQueued=true;e.preventDefault()}if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault()});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(drag){yaw+=(e.clientX-lastX)*.006;lastX=e.clientX}});
-canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
-document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();if(k==='space')jumpQueued=true;else keys[k]=true};const up=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)});
-function camera(){const target={x:p.x,y:p.y+1.15,z:p.z};const dist=11,cam={x:target.x-Math.sin(yaw)*dist,y:target.y+5.3,z:target.z+Math.cos(yaw)*dist};let fx=target.x-cam.x,fy=target.y-cam.y,fz=target.z-cam.z;const fl=Math.hypot(fx,fy,fz);fx/=fl;fy/=fl;fz/=fl;let rx=fz,rz=-fx;const rl=Math.hypot(rx,rz);rx/=rl;rz/=rl;const ux=fy*rz,uy=fz*rx-fx*rz,uz=-fy*rx;return {cam,rx,rz,fx,fy,fz,ux,uy,uz}}
-function project(x,y,z,c){const dx=x-c.cam.x,dy=y-c.cam.y,dz=z-c.cam.z;const X=dx*c.rx+dz*c.rz,Y=dx*c.ux+dy*c.uy+dz*c.uz,Z=dx*c.fx+dy*c.fy+dz*c.fz;if(Z<.2)return null;const f=Math.min(W,H)*.92;return {x:W/2+X*f/Z,y:H*.48-Y*f/Z,z:Z}}
-function poly(points,fill,stroke){const pts=points.map(v=>project(v[0],v[1],v[2],camNow));if(pts.some(v=>!v))return;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.2;ctx.stroke()}}
-let camNow;
-function box(x,y,z,w,h,d,top,side){const x1=x-w/2,x2=x+w/2,z1=z-d/2,z2=z+d/2,y0=y;poly([[x1,y0,z1],[x2,y0,z1],[x2,y0,z2],[x1,y0,z2]],top,'#9cecff');poly([[x1,y0,z2],[x2,y0,z2],[x2,y0-h,z2],[x1,y0-h,z2]],side,'#163b55');poly([[x2,y0,z1],[x2,y0,z2],[x2,y0-h,z2],[x2,y0-h,z1]],'#17405b','#163b55')}
-function drawGrid(){ctx.fillStyle='#07111f';ctx.fillRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#102c48');g.addColorStop(.58,'#0a1b30');g.addColorStop(1,'#050b14');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.strokeStyle='#24415b55';ctx.lineWidth=1;for(let i=0;i<16;i++){const y=H*.55+i*i*1.7;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}for(let i=-8;i<=8;i++){ctx.beginPath();ctx.moveTo(W/2+i*W*.08,H*.5);ctx.lineTo(W/2+i*W*.3,H);ctx.stroke()}}
-function drawPlayer(){box(p.x,p.y+playerH/2,p.z,0.85,playerH,0.7,'#f3fbff','#1479a2');const head=project(p.x,p.y+playerH+.28,p.z,camNow);if(head){ctx.beginPath();ctx.arc(head.x,head.y,Math.max(3,Math.min(10,90/head.z)),0,Math.PI*2);ctx.fillStyle='#ffd18a';ctx.fill()}}
-function drawBeacon(){const f=platforms[platforms.length-1],a=project(f.x,f.y+4,f.z,camNow),b=project(f.x,f.y+.2,f.z,camNow);if(!a||!b)return;ctx.strokeStyle='#ffdc72';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.beginPath();ctx.arc(a.x,a.y,10,0,Math.PI*2);ctx.stroke()}
-function draw(){camNow=camera();drawGrid();const visible=platforms.map((v,i)=>({v,i,d:Math.hypot(v.x-p.x,v.z-p.z)})).filter(o=>o.d<90).sort((a,b)=>b.d-a.d);for(const o of visible){const v=o.v;box(v.x,v.y-.28,v.z,v.w,.55,v.d,v.finish?'#ffd56c':v.checkpoint?'#69e4ad':'#36a9d2', '#164663')}drawBeacon();drawPlayer();const idx=platforms.findIndex((v,i)=>i>checkpoint&&p.y<v.y);progress.textContent='PLATFORM '+Math.max(checkpoint+1,idx<0?9:idx)+' / 9'}
-function update(dt){const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),right=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let mx=Math.sin(yaw)*forward+Math.cos(yaw)*right,mz=-Math.cos(yaw)*forward+Math.sin(yaw)*right;const ml=Math.hypot(mx,mz)||1;mx/=ml;mz/=ml;const speed=8.2;p.vx=mx*speed;p.vz=mz*speed;p.x+=p.vx*dt;p.z+=p.vz*dt;p.vy-=gravity*dt;const oldY=p.y;p.y+=p.vy*dt;
-if(jumpQueued&&Math.abs(p.vy)<.001&&isOnPlatform()){p.vy=9.5}jumpQueued=false;
-for(let i=0;i<platforms.length;i++){const q=platforms[i],top=q.y;if(p.vy<=0&&oldY>=top-.01&&p.y<=top+.05&&Math.abs(p.x-q.x)<q.w/2+.35&&Math.abs(p.z-q.z)<q.d/2+.35){p.y=top;p.vy=0;if(q.checkpoint){checkpoint=i}if(q.finish){won=true;status.textContent='YOU REACHED THE TOP!';menu.style.display='flex';menu.querySelector('h1').innerHTML='YOU <span>MADE IT!</span>';menu.querySelector('p').textContent='Amazing climb! You reached the top of the tower.';menu.querySelector('#startButton').textContent='PLAY AGAIN';started=false;}}}
-if(p.y< -12){const q=platforms[checkpoint];p={x:q.x,y:q.y+.06,z:q.z+1,vx:0,vy:0,vz:0}}
+function mat(color,roughness=.55,metalness=.15,extra={}){return new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});}
+function addBox(parent,w,h,d,material,x,y,z,bevel=false){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
+function makePlatform(data,i){
+ const group=new THREE.Group();group.position.set(data.x,data.y,data.z);scene.add(group);
+ const topColor=data.kind==='finish'?0xffd879:data.kind==='checkpoint'?0x53e6b1:0x238ebc;
+ const base=mat(0x102b43,.38,.55),top=mat(topColor,.34,.32,{emissive:topColor,emissiveIntensity:.11}),edge=mat(0x55dfff,.28,.5,{emissive:0x159dca,emissiveIntensity:.65});
+ addBox(group,data.w,.52,data.d,base,0,-.28,0);
+ addBox(group,data.w-.12,.12,data.d-.12,top,0,.035,0);
+ for(const [x,z,w,d] of [[0,-data.d/2+.07,data.w,.09],[0,data.d/2-.07,data.w,.09],[-data.w/2+.07,0,.09,data.d],[data.w/2-.07,0,.09,data.d]])addBox(group,w,.055,d,edge,x,.11,z);
+ // Small corner pylons and inset deck strips make the platforms read as designed structures.
+ const post=mat(0x8cecff,.3,.5,{emissive:0x167ba7,emissiveIntensity:.3});
+ for(const sx of [-1,1])for(const sz of [-1,1])addBox(group,.13,.3,.13,post,sx*(data.w/2-.2),.22,sz*(data.d/2-.2));
+ for(let k=-1;k<=1;k++)addBox(group,data.w*.52,.025,.035,mat(0x9bdff0,.5,.2),k*.0,.102,k*.48);
+ if(data.kind==='checkpoint'||data.kind==='finish'){
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(data.kind==='finish'?1.45:1.05,.09,10,36),mat(data.kind==='finish'?0xffd45c:0x5affc5,.24,.4,{emissive:data.kind==='finish'?0xffa91d:0x00d68a,emissiveIntensity:1.8}));
+   ring.position.set(0,data.kind==='finish'?2.2:1.3,0);ring.rotation.x=Math.PI/2;group.add(ring);
+   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.035,.09,data.kind==='finish'?4.5:2.5,10),new THREE.MeshBasicMaterial({color:data.kind==='finish'?0xffd45c:0x5affc5,transparent:true,opacity:.28}));beam.position.y=data.kind==='finish'?2.3:1.35;group.add(beam);
+ }
+ platforms.push({...data,group,topY:data.y+.1});
 }
-function isOnPlatform(){return platforms.some(q=>Math.abs(p.y-q.y)<.08&&Math.abs(p.x-q.x)<q.w/2+.3&&Math.abs(p.z-q.z)<q.d/2+.3)}
-function loop(now){if(!started)return;const dt=Math.min((now-last)/1000,.033);last=now;elapsed+=dt;update(dt);draw();if(started)requestAnimationFrame(loop)}
-draw();
+function makePerson(){
+ const g=new THREE.Group();scene.add(g);
+ const skin=mat(0xe8b58b,.65,0),suit=mat(0x137ea9,.34,.32),dark=mat(0x10283d,.42,.28),accent=mat(0x64eaff,.25,.5,{emissive:0x16a7d8,emissiveIntensity:.55}),shoe=mat(0x101b2b,.4,.2);
+ // Torso and waist
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,5,10),suit);torso.position.y=1.02;torso.castShadow=true;g.add(torso);
+ const chest=new THREE.Mesh(new THREE.BoxGeometry(.48,.2,.16),accent);chest.position.set(0,1.23,.28);g.add(chest);
+ const belt=new THREE.Mesh(new THREE.CylinderGeometry(.28,.29,.13,12),dark);belt.position.y=.66;g.add(belt);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.235,16,12),skin);head.position.y=1.68;head.castShadow=true;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.24,14,8,0,Math.PI*2,0,Math.PI*.52),dark);hair.position.set(0,1.76,-.015);g.add(hair);
+ const visor=new THREE.Mesh(new THREE.BoxGeometry(.28,.07,.035),mat(0x071522,.2,.2,{emissive:0x0c4d68,emissiveIntensity:.3}));visor.position.set(0,1.68,.215);g.add(visor);
+ function limb(name,r1,r2,len,material,x,y){const pivot=new THREE.Group();pivot.position.set(x,y,0);g.add(pivot);const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r1,len-r1*2,4,8),material);mesh.position.y=-len/2;mesh.castShadow=true;pivot.add(mesh);playerParts[name]=pivot;return pivot;}
+ limb('leftArm',.105,.09,.68,suit,-.43,1.34);limb('rightArm',.105,.09,.68,suit,.43,1.34);
+ limb('leftLeg',.14,.12,.76,dark,-.19,.58);limb('rightLeg',.14,.12,.76,dark,.19,.58);
+ for(const side of [-1,1]){const foot=new THREE.Mesh(new THREE.BoxGeometry(.25,.13,.4),shoe);foot.position.set(side*.19,.08,.09);foot.castShadow=true;g.add(foot);}
+ const backpack=addBox(g,.48,.55,.2,dark,0,1.04,-.34);const badge=addBox(g,.18,.08,.04,accent,0,1.1,-.45);
+ return g;
+}
+function makeWorld(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x91c9e5);scene.fog=new THREE.Fog(0x9bcde4,38,115);
+ camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ document.body.insertBefore(renderer.domElement,document.getElementById('hud'));
+ const hemi=new THREE.HemisphereLight(0xc9efff,0x17283d,2.0);scene.add(hemi);
+ const sun=new THREE.DirectionalLight(0xffedcf,3.2);sun.position.set(-18,35,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;sun.shadow.bias=-.0003;scene.add(sun);
+ const fill=new THREE.DirectionalLight(0x52bfff,1.25);fill.position.set(18,12,-25);scene.add(fill);
+ const glow=new THREE.PointLight(0x28cfff,38,55,2);glow.position.set(0,15,-28);scene.add(glow);
+ // Procedural sky dome and distant floating architecture give the tower a real sense of height.
+ const sky=new THREE.Mesh(new THREE.SphereGeometry(140,24,16),new THREE.MeshBasicMaterial({color:0x8fc8e7,side:THREE.BackSide}));scene.add(sky);
+ const cloudMat=new THREE.MeshStandardMaterial({color:0xe9f8ff,roughness:1,transparent:true,opacity:.7});
+ for(let i=0;i<16;i++){const cloud=new THREE.Group();const x=Math.sin(i*8.31)*42,y=8+(i%5)*6,z=-i*7-18;for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1.5+(j%2)*.5,10,8),cloudMat);puff.position.set(j*1.5,Math.sin(j)*.3,0);puff.scale.y=.55;cloud.add(puff);}cloud.position.set(x,y,z);scene.add(cloud);}
+ const towerMat=mat(0x193b57,.48,.45),towerGlow=mat(0x277c9d,.4,.5,{emissive:0x0c4260,emissiveIntensity:.3});
+ for(let i=0;i<9;i++){const x=Math.sin(i*2.4)*19,z=-i*8-8,h=7+(i%3)*4;addBox(scene,3,h,3,towerMat,x,h/2-1,z);for(let y=1;y<h;y+=2.3)addBox(scene,3.05,.055,3.05,towerGlow,x,y-1,z);}
+ startPoints.forEach(makePlatform);player=makePerson();player.position.set(0,.1,1);
+}
+function getGrounded(){for(const q of platforms){if(Math.abs(player.position.y-q.topY)<.13&&Math.abs(player.position.x-q.x)<q.w/2-.05&&Math.abs(player.position.z-q.z)<q.d/2-.05)return q;}return null;}
+function setCheckpoint(q,i){if(q.kind==='checkpoint'||q.kind==='start'){checkpoint=i;progressEl.textContent='CHECKPOINT '+(i===0?1:i===6?2:3)+' / 3';}}
+function respawn(){const q=platforms[checkpoint];player.position.set(q.x,q.topY+.02,q.z+Math.min(1,q.d*.2));velocity.set(0,0,0);}
+const velocity=new THREE.Vector3(),move=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3();
+function update(dt){
+ const forwardInput=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),sideInput=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+ // Screen-right is camera-right. This basis fixes the previous inverted left/right bug.
+ forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));
+ move.copy(forward).multiplyScalar(forwardInput).addScaledVector(right,sideInput);
+ if(move.lengthSq()>1)move.normalize();
+ const grounded=getGrounded();
+ if(jumpQueued&&grounded){velocity.y=10.4;jumpQueued=false;}else if(jumpQueued&&!grounded){jumpQueued=false;}
+ velocity.x=move.x*moveSpeed;velocity.z=move.z*moveSpeed;
+ const wasY=player.position.y;player.position.x+=velocity.x*dt;player.position.z+=velocity.z*dt;
+ velocity.y-=GRAVITY*dt;player.position.y+=velocity.y*dt;
+ if(velocity.y<=0){for(let i=0;i<platforms.length;i++){const q=platforms[i],within=Math.abs(player.position.x-q.x)<q.w/2-.28&&Math.abs(player.position.z-q.z)<q.d/2-.28;if(within&&wasY>=q.topY-.02&&player.position.y<=q.topY){player.position.y=q.topY;velocity.y=0;setCheckpoint(q,i);if(q.kind==='finish')finish();break;}}}
+ if(move.lengthSq()>.01){player.rotation.y=Math.atan2(move.x,move.z);const t=clock.elapsedTime*10;playerParts.leftArm.rotation.x=Math.sin(t)*.45;playerParts.rightArm.rotation.x=-Math.sin(t)*.45;playerParts.leftLeg.rotation.x=-Math.sin(t)*.5;playerParts.rightLeg.rotation.x=Math.sin(t)*.5;}else{for(const k of Object.keys(playerParts))playerParts[k].rotation.x*=.75;}
+ if(player.position.y< -15)respawn();
+}
+function updateCamera(){const target=player.position.clone().add(new THREE.Vector3(0,1.05,0));const dist=9.5;const horiz=Math.cos(pitch)*dist;camera.position.set(target.x+Math.sin(yaw)*horiz,target.y+Math.sin(pitch)*dist+2.2,target.z+Math.cos(yaw)*horiz);camera.lookAt(target);}
+function finish(){if(won)return;won=true;started=false;menu.style.display='grid';menu.querySelector('h1').innerHTML='YOU REACHED<br><span>THE TOP!</span>';menu.querySelector('.panel p').textContent='Summit conquered. You completed the tower climb!';document.getElementById('start').textContent='PLAY AGAIN';statusEl.textContent='V-GAMEING CHAMPION';}
+function startGame(){if(won){checkpoint=0;respawn();won=false;menu.querySelector('h1').innerHTML='REACH<br><span>THE TOP</span>';document.getElementById('start').textContent='START CLIMBING';}started=true;menu.style.display='none';restartBtn.style.display='block';clock.start();clock.getDelta();animate();}
+window.startGame=startGame;
+function resetGame(){checkpoint=0;respawn();won=false;started=true;menu.style.display='none';clock.start();animate();}
+window.resetGame=resetGame;
+function animate(){if(!started)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);update(dt);updateCamera();renderer.render(scene,camera);}
+function keyDown(e){const k=e.key.toLowerCase();keys[k]=true;if(k===' '){jumpQueued=true;e.preventDefault();}if(k.startsWith('arrow'))e.preventDefault();}
+function keyUp(e){keys[e.key.toLowerCase()]=false;}
+addEventListener('keydown',keyDown);addEventListener('keyup',keyUp);
+rendererDomEvents();
+function rendererDomEvents(){const el=renderer.domElement;el.addEventListener('pointerdown',e=>{dragging=true;lastPointerX=e.clientX;el.setPointerCapture(e.pointerId);});el.addEventListener('pointermove',e=>{if(!dragging)return;yaw-=(e.clientX-lastPointerX)*.006;lastPointerX=e.clientX;});el.addEventListener('pointerup',()=>dragging=false);el.addEventListener('pointercancel',()=>dragging=false);}
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key,down=e=>{e.preventDefault();if(k==='space')jumpQueued=true;else keys[k]=true;},up=e=>{e.preventDefault();keys[k]=false;};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));});
+try{makeWorld();updateCamera();renderer.render(scene,camera);}catch(err){statusEl.textContent='3D setup error: '+err.message;console.error(err);}
 })();
 </script>
 </body>
