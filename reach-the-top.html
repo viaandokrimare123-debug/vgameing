@@ -32,13 +32,40 @@ window.addEventListener('unhandledrejection', (event) => {
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8d5);scene.fog=new THREE.Fog(0x91b8d5,45,180);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
-let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});}catch(err){const box=document.getElementById('load-error');if(box){box.style.display='block';box.textContent='Your browser could not create a 3D graphics context (WebGL). Try updating Chrome or enabling hardware acceleration.';}throw err;}renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xddeeff,0x536071,1.6));const sun=new THREE.DirectionalLight(0xfff0d7,3.0);sun.position.set(24,38,18);sun.castShadow=false;scene.add(sun);
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});}catch(err){const box=document.getElementById('load-error');if(box){box.style.display='block';box.textContent='Your browser could not create a 3D graphics context (WebGL). Try updating Chrome or enabling hardware acceleration.';}throw err;}renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xddeeff,0x536071,1.6));const sun=new THREE.DirectionalLight(0xfff0d7,2.6);sun.position.set(24,38,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-35;sun.shadow.bias=-0.00025;scene.add(sun);
 const mat=(c,rough=.75,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
-const platformMat=[mat(0x4c83ad),mat(0x5c9a78),mat(0xc18a52),mat(0x7766b8),mat(0x3c9ca2)];
+const platformMat=[mat(0x477fa8,.58,.12),mat(0x548d70,.62,.08),mat(0xb27b48,.62,.08),mat(0x7563ad,.58,.12),mat(0x318c91,.55,.12)];
+const trimMat=mat(0x182b40,.42,.35),edgeMat=mat(0xc9e6f2,.38,.3),detailMat=mat(0x263e55,.6,.18);
 function box(x,y,z,w,h,d,m,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
 box(0,-1.1,0,200,1,200,mat(0x30485b));
-const platforms=[];function platform(x,y,z,w=5,d=5,i=0){const p=box(x,y,z,w,.65,d,platformMat[i%platformMat.length]);platforms.push({x,y,z,w,d,top:y+.325});return p}
+const platforms=[];
+function platform(x,y,z,w=5,d=5,i=0){
+  const base=platformMat[i%platformMat.length];
+  // A single uninterrupted solid core: the whole top is walkable, not a hollow frame.
+  const core=box(x,y,z,w,.82,d,base);
+  box(x,y+.425,z,w+.10,.08,d+.10,trimMat,false);
+  box(x,y+.475,z,w-.12,.045,d-.12,base,false);
+  // Bright perimeter strips make each platform's full solid footprint easy to read.
+  const strip=.105, topY=y+.505;
+  box(x,topY,z-d/2+strip/2,w-.18,strip,strip,edgeMat,false);
+  box(x,topY,z+d/2-strip/2,w-.18,strip,strip,edgeMat,false);
+  box(x-w/2+strip/2,topY,z,strip,strip,d-.18,edgeMat,false);
+  box(x+w/2-strip/2,topY,z,strip,strip,d-.18,edgeMat,false);
+  // Four compact corner caps and inset surface panels add depth without blocking the route.
+  for(const sx of [-1,1]) for(const sz of [-1,1]){
+    box(x+sx*(w/2-.24),y+.56,z+sz*(d/2-.24),.22,.12,.22,edgeMat,false);
+    const bolt=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.018,8),detailMat);
+    bolt.position.set(x+sx*(w/2-.24),y+.626,z+sz*(d/2-.24));scene.add(bolt);
+  }
+  box(x,y+.466,z,w*.42,.018,d*.12,detailMat,false);
+  box(x,y+.466,z,w*.28,.02,d*.055,edgeMat,false);
+  // Solid underside ribs give the blocks a substantial engineered look.
+  box(x,y-.48,z,w*.78,.12,.22,trimMat,false);
+  box(x,y-.48,z,w*.22,.12,d*.78,trimMat,false);
+  platforms.push({x,y,z,w,d,top:y+.41});
+  return core;
+}
 platform(0,0,0,9,9,0);
 // Ascending zig-zag tower route with broad starter pads and narrow jumps
 const route=[
