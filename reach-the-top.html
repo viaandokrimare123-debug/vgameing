@@ -151,9 +151,11 @@ function hitPlatform(nx,ny,nz,oldY){
   let best=null;
   for(const p of platforms){
     const inside=nx>p.x-p.w/2-.30&&nx<p.x+p.w/2+.30&&nz>p.z-p.d/2-.30&&nz<p.z+p.d/2+.30;
-    const crossedDown=vel.y<=0&&oldY>=p.top-.015&&ny<=p.top+.035;
-    // Keep the player supported if tiny frame-to-frame movement leaves the feet resting on the top.
-    const resting=grounded&&Math.abs(oldY-(p.top+.035))<.09&&ny<=p.top+.04;
+    // Generous swept landing test: tolerate a small amount of numerical/frame-step drift,
+    // but only land when descending onto the actual top surface.
+    const crossedDown=vel.y<=0&&oldY>=p.top-.22&&ny<=p.top+.06;
+    // Keep support stable across frames, even if grounded was briefly cleared at an edge.
+    const resting=vel.y<=0&&Math.abs(oldY-(p.top+.035))<.14&&ny<=p.top+.06;
     if(inside&&(crossedDown||resting)&&(!best||p.top>best.top))best=p;
   }
   return best;
