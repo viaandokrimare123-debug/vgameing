@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (play) play.addEventListener('click', () => {
     window.__startRequested = true;
     document.getElementById('start')?.classList.add('hidden');
+    window.dispatchEvent(new Event('vgame-start'));
   });
   window.addEventListener('error', (event) => {
     const box = document.getElementById('load-error');
@@ -61,6 +62,7 @@ function placePlayer(){player.position.copy(pos);player.rotation.y=yaw}
 function reset(){pos.set(checkpoint.x,checkpoint.y,checkpoint.z);vel.set(0,0,0);placePlayer()}
 function toast(s){const e=document.getElementById('toast');e.textContent=s;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1400)}
 function begin(){document.getElementById('start').classList.add('hidden');started=true;elapsed=0}
+window.addEventListener('vgame-start',begin);
 document.getElementById('play').onclick=begin;document.getElementById('again').onclick=()=>{document.getElementById('win').classList.add('hidden');checkpoint={x:0,y:.36,z:0};reset();elapsed=0;won=false;started=true};
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')e.preventDefault();if(e.code==='KeyR'&&started)reset()});addEventListener('keyup',e=>keys[e.code]=false);
 renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.006;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastY)*.003,-.1,.8);lastX=e.clientX;lastY=e.clientY});
