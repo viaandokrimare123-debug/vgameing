@@ -14,6 +14,54 @@
   let eventEndAt = 0;
   let stateRefreshBusy = false;
   let bossRealtimeChannel = null;
+  let syncFailures = 0;
+  let syncNextAllowedAt = 0;
+  let syncWarned = false;
+  const BOSS_CACHE_KEY = 'vg-boss-state-cache-v1';
+
+  function isTransientNetworkError(error) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+    const msg = String((error && (error.message || error.details || error)) || '');
+    return /failed to fetch|networkerror|load failed|fetch failed|err_network|err_internet_disconnected|aborted|timed?\s*out/i.test(msg);
+  }
+
+  function saveCachedState(state) {
+    try {
+      if (state && typeof state === 'object') {
+        sessionStorage.setItem(BOSS_CACHE_KEY, JSON.stringify(state));
+      }
+    } catch (_) {}
+  }
+
+  function loadCachedState() {
+    try {
+      const raw = sessionStorage.getItem(BOSS_CACHE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function fetchBossStateViaFallback() {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+    try {
+      const res = await fetch('./api/boss-state', {
+        method: 'GET',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+        signal: controller ? controller.signal : undefined
+      });
+      if (!res.ok) throw new Error('Fallback HTTP ' + res.status);
+      const data = await res.json();
+      if (!data || typeof data !== 'object' || data.error) {
+        throw new Error((data && data.error) || 'Invalid fallback state');
+      }
+      return data;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
 
   function client() {
     return window.vgSupabase || (typeof vgSupabase !== 'undefined' ? vgSupabase : null);
@@ -86,6 +134,7 @@
     const hadState = !!raidState;
     const wasDefeated = !!(raidState && raidState.defeated);
     raidState = state;
+    saveCachedState(state);
     eventEndAt = Date.parse(state.event_ends_at) || (Date.now() + DAY_MS);
     const count = Math.max(0, Math.min(Number(state.total_clicks) || 0, TARGET));
     const target = Number(state.target_clicks) || TARGET;
@@ -159,23 +208,77 @@
     const ss = String(remaining % 60).padStart(2, '0');
     node.textContent = hh + ':' + mm + ':' + ss;
     node.setAttribute('aria-label', hh + ' hours ' + mm + ' minutes ' + ss + ' seconds until global event reset');
-    if (remaining === 0) refreshState();
+    if (remaining === 0 && Date.now() >= syncNextAllowedAt) refreshState(false);
   }
 
-  async function refreshState() {
-    const sb = client();
-    if (!sb || stateRefreshBusy) {
-      if (!sb) setStatus('SERVER CONNECTION UNAVAILABLE — reload after the site connection is restored.', true);
+  async function refreshState(force) {
+    const isManual = force === true;
+    if (stateRefreshBusy) return;
+    if (!isManual && document.hidden) return;
+    if (!isManual && Date.now() < syncNextAllowedAt) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      if (!raidState) {
+        const cached = loadCachedState();
+        if (cached) paintState(cached);
+      }
+      setStatus('Offline — showing last saved raid state until connection returns.', true);
       return;
     }
+    const sb = client();
     stateRefreshBusy = true;
     try {
-      const result = await sb.rpc('vg_get_boss_state');
-      if (result.error) throw result.error;
-      paintState(result.data);
+      let nextState = null;
+      let directError = null;
+      if (sb) {
+        try {
+          const result = await sb.rpc('vg_get_boss_state');
+          if (result.error) throw result.error;
+          nextState = result.data;
+        } catch (err) {
+          directError = err;
+          if (!isTransientNetworkError(err)) throw err;
+          // Brief retry once on transient browser/iframe fetch blips
+          await new Promise(resolve => setTimeout(resolve, 450));
+          const retry = await sb.rpc('vg_get_boss_state').catch(e => ({ error: e }));
+          if (retry && !retry.error && retry.data) {
+            nextState = retry.data;
+            directError = null;
+          } else {
+            directError = (retry && retry.error) || directError;
+          }
+        }
+      }
+      if (!nextState) {
+        // Same-origin read-only fallback keeps the live counter synced if direct
+        // cross-origin requests to Supabase are blocked or transiently drop.
+        try {
+          nextState = await fetchBossStateViaFallback();
+        } catch (fallbackErr) {
+          throw directError || fallbackErr;
+        }
+      }
+      syncFailures = 0;
+      syncNextAllowedAt = 0;
+      syncWarned = false;
+      paintState(nextState);
     } catch (error) {
-      console.error('[Vgameing] Could not sync Ender Dragon raid:', error);
-      setStatus('Could not sync global raid. Check connection and retry.', true);
+      syncFailures = Math.min(syncFailures + 1, 5);
+      const backoffMs = Math.min(60000, 15000 * Math.pow(2, syncFailures - 1));
+      syncNextAllowedAt = Date.now() + backoffMs;
+      if (!raidState) {
+        const cached = loadCachedState();
+        if (cached) paintState(cached);
+      }
+      if (isTransientNetworkError(error)) {
+        if (!syncWarned || isManual) {
+          syncWarned = true;
+          console.warn('[Vgameing] Ender Dragon raid sync temporarily unreachable; retrying automatically.', error && error.message ? error.message : error);
+        }
+        setStatus(raidState ? 'Connection lost — showing last synced raid state. Retrying automatically…' : 'Could not sync global raid. Check connection and retry.', true);
+      } else {
+        console.error('[Vgameing] Could not sync Ender Dragon raid:', error);
+        setStatus('Could not sync global raid. Check connection and retry.', true);
+      }
     } finally {
       stateRefreshBusy = false;
     }
@@ -242,7 +345,7 @@
           '<div class="text-[9px] text-gray-500">raid damage points</div></div>';
       }).join("");
     } catch (error) {
-      console.warn("[V-Gaming] Faction scoreboard unavailable:", error);
+      if (!isTransientNetworkError(error)) console.warn("[V-Gaming] Faction scoreboard unavailable:", error);
       host.innerHTML = '<div class="rounded-xl border border-gray-800 bg-white/5 p-3 text-xs text-gray-500">Faction totals are temporarily unavailable.</div>';
     }
   }
@@ -277,7 +380,11 @@
       }
       if (raidState) await refreshFactionTotals(raidState);
     } catch (error) {
-      setFactionStatus("Could not load faction status. " + (error.message || ""), true);
+      if (isTransientNetworkError(error)) {
+        setFactionStatus("Faction status will sync once your connection returns.", false);
+      } else {
+        setFactionStatus("Could not load faction status. " + (error.message || ""), true);
+      }
     }
   }
 
@@ -394,10 +501,14 @@
       const attackBtn = $('bossAttackBtn');
       const refreshBtn = $('bossRefreshBtn');
       if (attackBtn) attackBtn.addEventListener('click', attack);
-      if (refreshBtn) refreshBtn.addEventListener('click', refreshState);
+      if (refreshBtn) refreshBtn.addEventListener('click', () => refreshState(true));
       initialized = true;
     }
-    refreshState();
+    if (!raidState) {
+      const cached = loadCachedState();
+      if (cached) paintState(cached);
+    }
+    refreshState(false);
     loadFactionStatus();
     setupRealtimeSync();
     paintCountdown();
@@ -405,10 +516,24 @@
 
   if (!window.__vgBossSystemsStarted) {
     window.__vgBossSystemsStarted = true;
+    window.addEventListener('online', () => {
+      syncFailures = 0;
+      syncNextAllowedAt = 0;
+      syncWarned = false;
+      setupRealtimeSync();
+      refreshState(true);
+      loadFactionStatus();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && Date.now() >= syncNextAllowedAt) {
+        refreshState(false);
+      }
+    });
     window.setInterval(paintCountdown, 1000);
     window.setInterval(() => {
+      if (document.hidden) return;
       setupRealtimeSync();
-      refreshState();
+      refreshState(false);
     }, 15000);
     window.setInterval(resetTemporaryClientState, CLIENT_CLEANUP_MS);
     if (document.readyState === 'loading') {

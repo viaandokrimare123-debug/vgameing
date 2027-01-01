@@ -59,6 +59,58 @@ app.get("/", (_req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
+// Read-only fallback for the public Ender Dragon raid counter when a browser
+// or preview frame transiently fails to reach Supabase directly.
+const BOSS_RPC_URL = `${process.env.SUPABASE_URL || "https://xtmjivldcwyajgyhmygk.supabase.co"}/rest/v1/rpc/vg_get_boss_state`;
+const BOSS_PUBLIC_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || "sb_publishable_LJYIhtSx9nbKbt9VjLXkeg_ubMt_KSI";
+let cachedBossState = null;
+let cachedBossStateAt = 0;
+let bossStateFetchPromise = null;
+
+app.get("/api/boss-state", async (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const now = Date.now();
+  if (cachedBossState && now - cachedBossStateAt < 3000) {
+    return res.json(cachedBossState);
+  }
+  if (!bossStateFetchPromise) {
+    bossStateFetchPromise = (async () => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000);
+      try {
+        const upstream = await fetch(BOSS_RPC_URL, {
+          method: "POST",
+          headers: {
+            apikey: BOSS_PUBLIC_KEY,
+            "Content-Type": "application/json"
+          },
+          body: "{}",
+          signal: controller.signal
+        });
+        if (!upstream.ok) {
+          throw new Error(`Upstream HTTP ${upstream.status}`);
+        }
+        const data = await upstream.json();
+        cachedBossState = data;
+        cachedBossStateAt = Date.now();
+        return data;
+      } finally {
+        clearTimeout(timeout);
+        bossStateFetchPromise = null;
+      }
+    })();
+  }
+  try {
+    const data = await bossStateFetchPromise;
+    return res.json(data);
+  } catch (err) {
+    if (cachedBossState) {
+      return res.json(cachedBossState);
+    }
+    return res.status(503).json({ error: "Boss raid state temporarily unavailable." });
+  }
+});
+
 app.use(
   express.static(__dirname, {
     dotfiles: "ignore",

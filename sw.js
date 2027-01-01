@@ -1,10 +1,11 @@
-const VERSION = "vgameing-pwa-v15-calls";
+const VERSION = "vgameing-pwa-v19-raid-sync";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
 const APP_FILES = [
   "./",
   "./index.html",
+  "./ui-polish.css",
   "./friends.html",
   "./friends-avatars.html",
   "./offline.html",
@@ -20,7 +21,8 @@ const APP_FILES = [
   "./avatars.js",
   "./presence.js",
   "./vg-sounds.js",
-  "./calls.js"
+  "./calls.js",
+  "./academy.js"
 ].map(path => new URL(path, SCOPE_URL).href);
 
 self.addEventListener("install", event => {
