@@ -26,13 +26,13 @@
                 extend: {
                     colors: {
                         neon: {
-                            cyan: '#b794ff',
+                            cyan: '#00f3ff',
                             pink: '#ff0055',
                             purple: '#b000ff',
                             green: '#00ff66',
                             yellow: '#facc15',
-                            dark: '#07050f',
-                            card: '#151027'
+                            dark: '#0a0a12',
+                            card: '#12121f'
                         }
                     }
                 }
@@ -207,7 +207,7 @@
   #navLinks .vg-home-side-brand small{font-size:9px;letter-spacing:.2em;color:#00f3ff}
   #navLinks .nav-btn{display:flex!important;align-items:center;justify-content:flex-start;text-align:left;width:100%;min-height:42px;padding:10px 12px!important;border:1px solid transparent!important;border-radius:11px!important;color:#a9b8cd!important;background:transparent!important;white-space:normal;line-height:1.25;transition:background .18s,border-color .18s,color .18s}
   #navLinks .nav-btn:hover{background:#102338!important;border-color:#23445a!important;color:#eafaff!important}
-  #navLinks .nav-btn[data-tab].text-neon-cyan{background:#102d3b!important;border-color:#176477!important;color:#66f4ff!important;box-shadow:inset 3px 0 #00f3ff}
+  #navLinks .nav-btn[data-tab="home"]{background:#102d3b!important;border-color:#176477!important;color:#66f4ff!important;box-shadow:inset 3px 0 #00f3ff}
   #navLinks .vg-home-side-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:36px;margin:0 0 10px;padding:7px;border:1px solid #24445b;border-radius:10px;background:#101a29;color:#8eefff;font-weight:800;cursor:pointer}
   #navLinks .vg-home-side-toggle:hover{background:#143047}
   body.vg-home-sidebar-collapsed{padding-left:78px!important}
@@ -359,70 +359,6 @@
   #vgTemporaryChannelUploads{display:none!important}
 }
 </style>
-<style id="vg-nav-groups-styles">
-.vg-nav-group{display:flex;flex-direction:column;align-items:stretch;flex:0 0 auto;width:100%}
-.vg-group-btn{display:flex;align-items:center;width:100%;min-height:42px;padding:10px 12px;border:1px solid transparent;border-radius:11px;color:#dbe7f7;text-transform:uppercase;font-weight:900;text-align:left}
-.vg-group-btn:hover,.vg-group-btn:focus-visible{background:#102338;border-color:#23445a}
-.vg-group-btn .vg-side-icon{display:inline-flex;justify-content:center;flex:0 0 22px;margin-right:10px;font-size:16px}
-.vg-group-arrow{margin-left:auto;transition:transform .2s}
-.vg-group-items{display:none;flex-direction:column;gap:4px;margin:4px 0 4px 14px;padding-left:8px;border-left:1px solid rgba(0,243,255,.2)}
-.vg-nav-group.open>.vg-group-items{display:flex}
-.vg-nav-group.open>.vg-group-btn .vg-group-arrow{transform:rotate(180deg)}
-.vg-profile-btn{font-size:18px;line-height:1;padding:4px 6px;border:1px solid rgba(0,243,255,.3);border-radius:9px}
-@media(min-width:768px){
-  body.vg-home-sidebar-collapsed .vg-group-label,body.vg-home-sidebar-collapsed .vg-group-arrow{display:none}
-  body.vg-home-sidebar-collapsed .vg-group-btn{justify-content:center;padding:8px 3px}
-  body.vg-home-sidebar-collapsed .vg-group-btn .vg-side-icon{margin:0}
-  body.vg-home-sidebar-collapsed .vg-group-items{margin-left:0;padding-left:0;border-left:0}
-}
-@media(max-width:767px){
-  #navLinks{align-items:stretch!important}
-  #navLinks>.nav-btn{display:flex;align-items:center;width:100%;min-height:42px}
-  #navLinks .vg-side-icon{display:inline-flex;justify-content:center;flex:0 0 22px;margin-right:10px}
-  #vgTaskbar{gap:0;padding-left:3px;padding-right:3px}
-  #vgTaskbar .vg-task-btn{font-size:7.5px;letter-spacing:0;white-space:nowrap;padding-left:0;padding-right:0}
-}
-</style>
-<style id="vg-rewards-styles">
-.vg-rw-tabs{display:flex;gap:8px;margin-bottom:14px}
-.vg-rw-tabs button{flex:1;padding:11px 6px;border:1px solid #34304b;border-radius:10px;font-size:13px;font-weight:900;color:#cbd5e1}
-.vg-rw-tabs button[aria-selected="true"]{background:#00f3ff;border-color:#00f3ff;color:#05050a}
-#vgElitePanel .vg-elite-wrap{max-width:520px}
-#vgElitePanel .vg-elite-grid{display:block}
-#vgElitePanel #vgBootMessage{display:none!important}
-</style>
-<script>
-document.addEventListener('click',e=>{const t=e.target.closest('[data-rw-tab]');if(!t)return;
-  document.querySelectorAll('[data-rw-tab]').forEach(b=>b.setAttribute('aria-selected',String(b===t)));
-  document.querySelectorAll('[data-rw]').forEach(c=>c.hidden=c.dataset.rw!==t.dataset.rwTab);
-});
-</script>
-<style id="vg-start-styles">
-.vg-start{max-width:860px;margin:0 auto;text-align:center;padding:16px 0}
-.vg-start h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.15;color:#fff}
-.vg-start>p{margin:10px 0 22px;font-size:15px;color:#a9b8cc}
-.vg-start-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.vg-start-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 10px;border:1px solid rgba(0,243,255,.25);border-radius:18px;background:#10182a;transition:border-color .2s,transform .2s}
-.vg-start-card:hover{border-color:#00f3ff;transform:translateY(-3px)}
-.vg-start-card span{font-size:36px}.vg-start-card b{font-size:19px;color:#fff}.vg-start-card small{font-size:13px;color:#9fb0c6}
-.vg-start-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
-.vg-start-actions button:not(.hidden){padding:13px 22px;border-radius:12px;font-size:13px;font-weight:900;border:1px solid #00f3ff66;color:#dffcff}
-.vg-start-actions .vg-home-primary{background:#00f3ff;color:#05050a}
-#tab-home>div.vg-start:first-child{padding:18px 12px!important;min-height:0!important}
-#tab-home>div.vg-start:first-child h1{font-size:clamp(22px,3vw,30px)!important;margin:0!important;letter-spacing:normal!important;line-height:1.25!important}
-@media(min-width:1000px){#tab-home .vg-start-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#tab-home .vg-start>p{margin:6px 0 14px}
-#tab-home .vg-start-card{padding:14px 8px;gap:3px;min-height:0}
-#tab-home .vg-start-card span{font-size:28px}
-#tab-home .vg-start-actions{margin-top:12px}
-</style>
-<style id="vg-declutter-styles">
-#vgEliteBtn,#vgCoinLauncher,#vgBossBanner{display:none!important}
-#vgProfileActions{display:flex;flex-wrap:wrap;gap:10px}
-#vgProfileActions .vg-elite-btn{flex:1;min-width:150px;padding:14px;font-size:13px}
-#tab-tools #vgQuestWidget{position:static!important;width:100%!important;transform:none!important}
-</style>
-  <link rel="stylesheet" href="./premium.css?v=1">
 </head>
 <body class="bg-neon-dark text-gray-100 font-sans min-h-screen flex flex-col justify-between selection:bg-neon-cyan selection:text-black">
     <!-- Google OAuth is the single sign-in method; the modal opens only on user action. -->
@@ -435,36 +371,28 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rw-tab]');
                         <span class="inline-flex items-center gap-2"><img src="assets/vgameing-logo.svg" alt="V-Gaming Hub logo" class="h-10 w-10 rounded-xl object-contain border border-purple-400/40 shadow-[0_0_18px_rgba(168,85,247,.35)]"><span class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan to-neon-pink neon-text-glow">V-GAMING</span></span>
                     </div>
                 </div>
-                <div class="flex items-center gap-4 md:hidden"><button type="button" class="vg-profile-btn" onclick="switchTab('settings')" aria-label="Profile and settings" title="Profile and settings">👤</button><button onclick="toggleMobileMenu()" class="text-neon-cyan focus:outline-none text-xl" aria-label="Open menu">☰</button></div>
+                <button onclick="toggleMobileMenu()" class="md:hidden text-neon-cyan focus:outline-none text-xl">☰</button>
             </div>
             
             <nav id="navLinks" aria-label="Main navigation" class="hidden md:flex flex-wrap items-center justify-center gap-1 sm:gap-2 text-xs font-bold uppercase tracking-wider">
                 <div class="vg-home-side-brand"><img src="assets/vgameing-logo.svg" alt="" /> <span>V-GAMEING</span><small>GAMING HUB</small></div>
                 <button type="button" class="vg-home-side-toggle" onclick="toggleHomeSidebar()" aria-label="Collapse navigation" aria-expanded="true" title="Collapse sidebar">‹ <span>Collapse</span></button>
                 <button onclick="switchTab('home')" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan bg-neon-cyan/10 border border-neon-cyan/30" data-tab="home">Home</button>
-                <div class="vg-nav-group" data-group="play"><button type="button" class="vg-group-btn" aria-expanded="false" title="Play" onclick="vgToggleNavGroup('play')"><span class="vg-side-icon" aria-hidden="true">🎮</span><span class="vg-group-label">Play</span><span class="vg-group-arrow" aria-hidden="true">▾</span></button><div class="vg-group-items">
-                    <button onclick="switchTab('arcade')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="arcade">Arcade</button>
-                    <button onclick="switchTab('challenges')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="challenges">Challenges</button>
-                    <button onclick="switchTab('quiz')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="quiz">Daily Quiz</button>
-                    <button onclick="switchTab('boss-fight')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="boss-fight">Boss Fight</button>
-                    <button onclick="switchTab('leaderboard')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="leaderboard">Leaderboard</button>
-                </div></div>
-                <div class="vg-nav-group" data-group="friends"><button type="button" class="vg-group-btn" aria-expanded="false" title="Friends" onclick="vgToggleNavGroup('friends')"><span class="vg-side-icon" aria-hidden="true">👥</span><span class="vg-group-label">Friends</span><span class="vg-group-arrow" aria-hidden="true">▾</span></button><div class="vg-group-items">
-                    <a href="./friends.html" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan hover:text-white border border-neon-cyan/30" title="Open the connected Friends Network">Friends Hub ↗</a>
-                    <button onclick="switchTab('friends')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="friends">My Friends</button>
-                    <button onclick="switchTab('community')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="community">Community+</button>
-                </div></div>
-                <div class="vg-nav-group" data-group="create"><button type="button" class="vg-group-btn" aria-expanded="false" title="Create" onclick="vgToggleNavGroup('create')"><span class="vg-side-icon" aria-hidden="true">✦</span><span class="vg-group-label">Create</span><span class="vg-group-arrow" aria-hidden="true">▾</span></button><div class="vg-group-items">
-                    <a href="./creator-tools/" class="nav-btn px-3 py-1.5 rounded transition text-neon-green hover:text-white border border-neon-green/30" data-tab="creator-tools" title="Open V-GAMING Creator Studio">Creator Studio ↗</a>
-                    <a href="./minecraft-skin-maker/" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan hover:text-white border border-neon-cyan/30" title="Open Minecraft Skin Maker">Skin Maker ↗</a>
-                    <a href="python-lab.html" class="nav-btn px-3 py-1.5 rounded transition text-neon-green hover:text-white border border-neon-green/20">Python Lab</a>
-                    <button onclick="switchTab('youtube')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="youtube">Videos</button>
-                    <button onclick="switchTab('shorts')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="shorts">Shorts</button>
-                </div></div>
-                <div class="vg-nav-group" data-group="minecraft"><button type="button" class="vg-group-btn" aria-expanded="false" title="Minecraft" onclick="vgToggleNavGroup('minecraft')"><span class="vg-side-icon" aria-hidden="true">⛏</span><span class="vg-group-label">Minecraft</span><span class="vg-group-arrow" aria-hidden="true">▾</span></button><div class="vg-group-items">
-                    <button onclick="switchTab('seeds')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="seeds">Seeds</button>
-                    <button onclick="switchTab('tools')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="tools">Tools</button>
-                </div></div>
+                <button onclick="switchTab('challenges')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="challenges">Challenges</button>
+                <button onclick="switchTab('quiz')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="quiz">Daily Quiz</button>
+                <button onclick="switchTab('arcade')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="arcade">Arcade</button>
+                <button onclick="switchTab('boss-fight')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="boss-fight">Boss Fight</button>
+                <button onclick="switchTab('seeds')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="seeds">Seeds</button>
+                <button onclick="switchTab('community')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="community">Community+</button>
+                <a href="./creator-tools/" class="nav-btn px-3 py-1.5 rounded transition text-neon-green hover:text-white border border-neon-green/30" data-tab="creator-tools" title="Open V-GAMING Creator Studio">✦ Creator Studio ↗</a>
+                <button onclick="switchTab('friends')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="friends">Friends</button> <a href="./friends.html" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan hover:text-white border border-neon-cyan/30" title="Open the connected Friends Network">👥 Friends Hub ↗</a>
+                <a href="python-lab.html" class="nav-btn px-3 py-1.5 rounded transition text-neon-green hover:text-white border border-neon-green/20">Python Lab</a>
+                <a href="./minecraft-skin-maker/" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan hover:text-white border border-neon-cyan/30" title="Open Minecraft Skin Maker">🎨 Skin Maker ↗</a>
+                <button onclick="switchTab('tools')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="tools">Tools</button>
+                <button onclick="switchTab('leaderboard')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="leaderboard">Leaderboard</button>
+                <button onclick="switchTab('youtube')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="youtube">Videos</button>
+                <button onclick="switchTab('shorts')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="shorts">Shorts</button>
+                <button onclick="switchTab('settings')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="settings">Settings</button>
             </nav>
 
             <div id="vgAuthBadge" class="hidden md:flex items-center gap-3 vg-glass px-3 py-1.5 rounded-xl shadow-lg">
@@ -473,7 +401,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rw-tab]');
                 <span id="vgVerifiedBadge" title="Verified V-Gaming account" aria-label="Verified V-Gaming account" class="hidden vg-verified-tick">✓</span>
                 <button id="vgLoginButton" onclick="openLogin()" class="text-[10px] text-neon-green hover:text-white transition ml-1">[Login]</button>
                 <button id="vgSignOutButton" onclick="signOut()" class="hidden text-[10px] text-gray-400 hover:text-neon-pink transition ml-1">[Sign Out]</button>
-                <button type="button" class="vg-profile-btn" onclick="switchTab('settings')" aria-label="Profile and settings" title="Profile and settings">👤</button>
             </div>
         </div>
     </header>
@@ -492,13 +419,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rw-tab]');
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',prepareHomeSidebar,{once:true});else prepareHomeSidebar();
 })();
-function vgToggleNavGroup(key){
-  document.querySelectorAll('#navLinks .vg-nav-group').forEach(group=>{
-    const open=group.dataset.group===key&&!group.classList.contains('open');
-    group.classList.toggle('open',open);
-    group.querySelector('.vg-group-btn').setAttribute('aria-expanded',String(open));
-  });
-}
 function toggleHomeSidebar(){
   const collapsed=document.body.classList.toggle('vg-home-sidebar-collapsed');
   const button=document.querySelector('#navLinks .vg-home-side-toggle');
@@ -534,7 +454,6 @@ function toggleHomeSidebar(){
 
         <!-- SETTINGS TAB -->
         <section id="tab-settings" class="hidden space-y-6">
-          <div id="vgProfileActions"><button type="button" class="vg-elite-btn" onclick="event.stopPropagation();document.getElementById('vgEliteBtn').click()">🏅 My Rewards</button><button type="button" class="vg-elite-btn" onclick="event.stopPropagation();document.getElementById('vgCoinLauncher').click()">🪙 V-Coins and shop</button><button type="button" class="vg-elite-btn" onclick="event.stopPropagation();vgToggleMusicPanel()">🎵 Music</button><button type="button" class="vg-elite-btn" onclick="event.stopPropagation();openVgTutorial()">❓ Quick tour</button></div>
           <div class="vg-settings-hero rounded-2xl border border-neon-cyan/30 bg-neon-card p-6 sm:p-8 neon-glow-cyan overflow-hidden">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div><div class="flex items-center gap-3"><div class="text-4xl">⚙️</div><div><h2 class="text-3xl font-black text-white">V-Gaming Settings</h2><p class="text-xs text-gray-400 mt-1">Gaming control panel • Your preferences are saved on this device.</p></div></div></div>
@@ -625,29 +544,44 @@ function toggleHomeSidebar(){
 
         <!-- 1. HOME TAB -->
         <section id="tab-home" class="space-y-12">
-            <section class="vgp-hero" aria-label="Featured game">
-              <div class="vgp-hero-art"></div><div class="vgp-hero-shade"></div>
-              <div class="vgp-copy"><span class="vgp-tag">WELCOME TO V-GAMEING</span><h1>V-GAMEING<br><span>DRIVE</span></h1><p>Pick a car, hit the city and chase your best drift.</p>
-                <button type="button" class="vgp-btn go" onclick="location.href='./v-gaming-drive-render.html'">▶ PLAY NOW</button><button type="button" class="vgp-btn" onclick="switchTab('arcade')">All games</button>
-                <button id="vgInstallAppBtn" type="button" class="hidden vg-home-install vgp-btn">⬇ INSTALL V-GAMEING</button>
-              </div>
-            </section>
-            <h2 class="vgp-h">Featured games</h2>
-            <div class="vgp-games">
-            <button type="button" class="vgp-game" onclick="location.href='./v-gaming-drive-render.html'"><span class="vgp-art"></span><b>V-Gameing Drive</b><small>Open-road racing and drifting</small></button>
-            <button type="button" class="vgp-game" onclick="switchTab('boss-fight')"><svg class="vgp-art" aria-hidden="true" viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="vgpGlow"><stop stop-color="#f97316"/><stop offset="1" stop-color="#2a0a3d"/></radialGradient></defs><rect width="300" height="170" fill="url(#vgpGlow)"/><path d="M0 170L60 120 110 145 170 112 230 140 300 108V170Z" fill="#12061f"/><path d="M150 42C132 20 90 18 45 38L85 52 55 70 100 72 92 95 136 78 150 122 164 78 208 95 200 72 245 70 215 52 255 38C210 18 168 20 150 42Z" fill="#160826" stroke="#f0abfc" stroke-width="2"/><circle cx="143" cy="52" r="3" fill="#fde047"/><circle cx="157" cy="52" r="3" fill="#fde047"/></svg><b>Boss Raid</b><small>Fight the dragon together</small></button>
-            <button type="button" class="vgp-game" onclick="switchTab('arcade')"><svg class="vgp-art" aria-hidden="true" viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#0c0a2a"/><g stroke="#7c3aed" opacity=".5" fill="none"><path d="M0 120H300M0 140H300M150 100L20 170M150 100L90 170M150 100L210 170M150 100L280 170M0 105H300"/></g><circle cx="150" cy="70" r="48" fill="none" stroke="#22d3ee" stroke-width="6"/><circle cx="150" cy="70" r="28" fill="none" stroke="#f472b6" stroke-width="6"/><circle cx="150" cy="70" r="9" fill="#fff"/><path d="M150 5v32M150 103v32M85 70h32M183 70h32" stroke="#a78bfa" stroke-width="4"/></svg><b>Arcade</b><small>Reaction, speed and survival</small></button>
-            <button type="button" class="vgp-game" onclick="switchTab('seeds')"><svg class="vgp-art" aria-hidden="true" viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#1e1152"/><circle cx="235" cy="40" r="20" fill="#fde68a"/><g><path d="M150 55l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 66l22 11v18l-22-11z" fill="#92400e"/><path d="M172 66l-22 11v18l22-11z" fill="#78350f"/><path d="M150 37l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 48l22 11v18l-22-11z" fill="#166534"/><path d="M172 48l-22 11v18l22-11z" fill="#14532d"/><path d="M128 66l22 11-22 11-22-11z" fill="#4ade80"/><path d="M106 77l22 11v18l-22-11z" fill="#92400e"/><path d="M150 77l-22 11v18l22-11z" fill="#78350f"/><path d="M128 48l22 11-22 11-22-11z" fill="#4ade80"/><path d="M106 59l22 11v18l-22-11z" fill="#166534"/><path d="M150 59l-22 11v18l22-11z" fill="#14532d"/><path d="M106 77l22 11-22 11-22-11z" fill="#4ade80"/><path d="M84 88l22 11v18l-22-11z" fill="#92400e"/><path d="M128 88l-22 11v18l22-11z" fill="#78350f"/><path d="M84 88l22 11-22 11-22-11z" fill="#4ade80"/><path d="M62 99l22 11v18l-22-11z" fill="#92400e"/><path d="M106 99l-22 11v18l22-11z" fill="#78350f"/><path d="M84 70l22 11-22 11-22-11z" fill="#4ade80"/><path d="M62 81l22 11v18l-22-11z" fill="#166534"/><path d="M106 81l-22 11v18l22-11z" fill="#14532d"/><path d="M62 99l22 11-22 11-22-11z" fill="#4ade80"/><path d="M40 110l22 11v18l-22-11z" fill="#92400e"/><path d="M84 110l-22 11v18l22-11z" fill="#78350f"/><path d="M172 66l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 77l22 11v18l-22-11z" fill="#92400e"/><path d="M194 77l-22 11v18l22-11z" fill="#78350f"/><path d="M172 48l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 59l22 11v18l-22-11z" fill="#166534"/><path d="M194 59l-22 11v18l22-11z" fill="#14532d"/><path d="M172 30l22 11-22 11-22-11z" fill="#a8a29e"/><path d="M150 41l22 11v18l-22-11z" fill="#57534e"/><path d="M194 41l-22 11v18l22-11z" fill="#44403c"/><path d="M150 77l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 88l22 11v18l-22-11z" fill="#92400e"/><path d="M172 88l-22 11v18l22-11z" fill="#78350f"/><path d="M150 59l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 70l22 11v18l-22-11z" fill="#166534"/><path d="M172 70l-22 11v18l22-11z" fill="#14532d"/><path d="M128 88l22 11-22 11-22-11z" fill="#4ade80"/><path d="M106 99l22 11v18l-22-11z" fill="#92400e"/><path d="M150 99l-22 11v18l22-11z" fill="#78350f"/><path d="M106 99l22 11-22 11-22-11z" fill="#4ade80"/><path d="M84 110l22 11v18l-22-11z" fill="#92400e"/><path d="M128 110l-22 11v18l22-11z" fill="#78350f"/><path d="M84 110l22 11-22 11-22-11z" fill="#4ade80"/><path d="M62 121l22 11v18l-22-11z" fill="#92400e"/><path d="M106 121l-22 11v18l22-11z" fill="#78350f"/><path d="M84 92l22 11-22 11-22-11z" fill="#4ade80"/><path d="M62 103l22 11v18l-22-11z" fill="#166534"/><path d="M106 103l-22 11v18l22-11z" fill="#14532d"/><path d="M194 77l22 11-22 11-22-11z" fill="#4ade80"/><path d="M172 88l22 11v18l-22-11z" fill="#92400e"/><path d="M216 88l-22 11v18l22-11z" fill="#78350f"/><path d="M172 88l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 99l22 11v18l-22-11z" fill="#92400e"/><path d="M194 99l-22 11v18l22-11z" fill="#78350f"/><path d="M172 70l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 81l22 11v18l-22-11z" fill="#166534"/><path d="M194 81l-22 11v18l22-11z" fill="#14532d"/><path d="M150 99l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 110l22 11v18l-22-11z" fill="#92400e"/><path d="M172 110l-22 11v18l22-11z" fill="#78350f"/><path d="M128 110l22 11-22 11-22-11z" fill="#4ade80"/><path d="M106 121l22 11v18l-22-11z" fill="#92400e"/><path d="M150 121l-22 11v18l22-11z" fill="#78350f"/><path d="M106 121l22 11-22 11-22-11z" fill="#4ade80"/><path d="M84 132l22 11v18l-22-11z" fill="#92400e"/><path d="M128 132l-22 11v18l22-11z" fill="#78350f"/><path d="M216 88l22 11-22 11-22-11z" fill="#4ade80"/><path d="M194 99l22 11v18l-22-11z" fill="#92400e"/><path d="M238 99l-22 11v18l22-11z" fill="#78350f"/><path d="M194 99l22 11-22 11-22-11z" fill="#4ade80"/><path d="M172 110l22 11v18l-22-11z" fill="#92400e"/><path d="M216 110l-22 11v18l22-11z" fill="#78350f"/><path d="M172 110l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 121l22 11v18l-22-11z" fill="#92400e"/><path d="M194 121l-22 11v18l22-11z" fill="#78350f"/><path d="M172 92l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 103l22 11v18l-22-11z" fill="#166534"/><path d="M194 103l-22 11v18l22-11z" fill="#14532d"/><path d="M150 121l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 132l22 11v18l-22-11z" fill="#92400e"/><path d="M172 132l-22 11v18l22-11z" fill="#78350f"/><path d="M128 132l22 11-22 11-22-11z" fill="#4ade80"/><path d="M106 143l22 11v18l-22-11z" fill="#92400e"/><path d="M150 143l-22 11v18l22-11z" fill="#78350f"/><path d="M238 99l22 11-22 11-22-11z" fill="#4ade80"/><path d="M216 110l22 11v18l-22-11z" fill="#92400e"/><path d="M260 110l-22 11v18l22-11z" fill="#78350f"/><path d="M216 110l22 11-22 11-22-11z" fill="#4ade80"/><path d="M194 121l22 11v18l-22-11z" fill="#92400e"/><path d="M238 121l-22 11v18l22-11z" fill="#78350f"/><path d="M194 121l22 11-22 11-22-11z" fill="#4ade80"/><path d="M172 132l22 11v18l-22-11z" fill="#92400e"/><path d="M216 132l-22 11v18l22-11z" fill="#78350f"/><path d="M172 132l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 143l22 11v18l-22-11z" fill="#92400e"/><path d="M194 143l-22 11v18l22-11z" fill="#78350f"/><path d="M172 114l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 125l22 11v18l-22-11z" fill="#166534"/><path d="M194 125l-22 11v18l22-11z" fill="#14532d"/><path d="M150 143l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 154l22 11v18l-22-11z" fill="#92400e"/><path d="M172 154l-22 11v18l22-11z" fill="#78350f"/><path d="M260 110l22 11-22 11-22-11z" fill="#4ade80"/><path d="M238 121l22 11v18l-22-11z" fill="#92400e"/><path d="M282 121l-22 11v18l22-11z" fill="#78350f"/><path d="M260 92l22 11-22 11-22-11z" fill="#4ade80"/><path d="M238 103l22 11v18l-22-11z" fill="#166534"/><path d="M282 103l-22 11v18l22-11z" fill="#14532d"/><path d="M238 121l22 11-22 11-22-11z" fill="#4ade80"/><path d="M216 132l22 11v18l-22-11z" fill="#92400e"/><path d="M260 132l-22 11v18l22-11z" fill="#78350f"/><path d="M216 132l22 11-22 11-22-11z" fill="#4ade80"/><path d="M194 143l22 11v18l-22-11z" fill="#92400e"/><path d="M238 143l-22 11v18l22-11z" fill="#78350f"/><path d="M194 143l22 11-22 11-22-11z" fill="#4ade80"/><path d="M172 154l22 11v18l-22-11z" fill="#92400e"/><path d="M216 154l-22 11v18l22-11z" fill="#78350f"/><path d="M172 154l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 165l22 11v18l-22-11z" fill="#92400e"/><path d="M194 165l-22 11v18l22-11z" fill="#78350f"/><path d="M172 136l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 147l22 11v18l-22-11z" fill="#166534"/><path d="M194 147l-22 11v18l22-11z" fill="#14532d"/></g></svg><b>Seed Vault</b><small>Explore block worlds</small></button>
+            <div class="vg-home-hero">
+                <div class="vg-home-hero-grid">
+                    <div class="vg-home-copy">
+                        <div class="vg-home-kicker"><span class="vg-home-live-dot"></span> THE OFFICIAL V-GAMEING UNIVERSE</div>
+                        <h1>YOUR NEXT<br><span>LEVEL STARTS HERE.</span></h1>
+                        <p>Play skill games, explore rare Minecraft worlds, build your own creations, and join a growing gaming community — all in one hub.</p>
+                        <div class="vg-home-actions">
+                            <button type="button" onclick="switchTab('arcade')" class="vg-home-primary">⚡ EXPLORE THE ARCADE <span>↗</span></button>
+                            <button type="button" onclick="switchTab('seeds')" class="vg-home-secondary">🌱 OPEN SEED VAULT</button>
+                            <button type="button" onclick="window.openVgTutorial&&window.openVgTutorial()" class="vg-home-tour">TAKE THE QUICK TOUR</button>
+                            <button id="vgInstallAppBtn" type="button" class="hidden vg-home-install">⬇ INSTALL V-GAMEING</button>
+                        </div>
+                        <div class="vg-home-proof"><span>✦ PLAY</span><i></i><span>✦ CREATE</span><i></i><span>✦ COMPETE</span></div>
+                    </div>
+                    <div class="vg-home-showcase" aria-label="Featured V-GAMEING features">
+                        <div class="vg-home-orbit vg-home-orbit-one"></div><div class="vg-home-orbit vg-home-orbit-two"></div><div class="vg-home-glow"></div>
+                        <div class="vg-home-core"><div class="vg-home-core-icon">⚡</div><div class="vg-home-core-name">V-GAMEING</div><div class="vg-home-core-sub">YOUR GAMING WORLD</div></div>
+                        <button type="button" class="vg-float-card vg-float-arcade" onclick="switchTab('arcade')"><span class="vg-float-icon">🎮</span><span><b>ARCADE</b><small>Play & beat records</small></span><em>↗</em></button>
+                        <button type="button" class="vg-float-card vg-float-seeds" onclick="switchTab('seeds')"><span class="vg-float-icon">🌍</span><span><b>SEED VAULT</b><small>Discover new worlds</small></span><em>↗</em></button>
+                        <button type="button" class="vg-float-card vg-float-quiz" onclick="switchTab('quiz')"><span class="vg-float-icon">🧠</span><span><b>QUIZ ARENA</b><small>Test your knowledge</small></span><em>↗</em></button>
+                        <div class="vg-home-spark vg-spark-a">✦</div><div class="vg-home-spark vg-spark-b">✧</div><div class="vg-home-spark vg-spark-c">·</div>
+                    </div>
+                </div>
+                <div class="vg-home-bottomline"><span><b>01</b> / DISCOVER</span><span>ONE HUB. ENDLESS WAYS TO PLAY.</span><span class="vg-home-scroll">SCROLL TO EXPLORE ↓</span></div>
             </div>
-            <div class="vgp-cols">
-            <div class="vgp-panel"><h2>🎯 Today's missions</h2><button type="button" class="vgp-row" onclick="switchTab('tools');setTimeout(()=>document.getElementById('vgMissionProgress').scrollIntoView({block:'center'}),350)">🏠 Build a starter house</button><button type="button" class="vgp-row" onclick="switchTab('tools');setTimeout(()=>document.getElementById('vgMissionProgress').scrollIntoView({block:'center'}),350)">🧠 Score 80% or more in the quiz</button><button type="button" class="vgp-row" onclick="switchTab('tools');setTimeout(()=>document.getElementById('vgMissionProgress').scrollIntoView({block:'center'}),350)">⚡ React in under 250 ms</button><button type="button" class="vgp-row" onclick="switchTab('tools');setTimeout(()=>document.getElementById('vgMissionProgress').scrollIntoView({block:'center'}),350)">🌱 Find a rare seed</button></div>
-            <div class="vgp-panel"><h2>🚀 Latest updates</h2><div class="vgp-row">New cars in Drive<small>Ten car bodies and new motorcycles</small></div><div class="vgp-row">Simpler menu<small>Five sections, easy to find</small></div><div class="vgp-row">My Rewards<small>Trophies, player card and shop</small></div></div>
-            <div class="vgp-panel"><h2>👥 Community</h2><button type="button" class="vgp-row" onclick="location.href='./friends.html'">💬 Friends Hub<small>Chat and call your friends</small></button><button type="button" class="vgp-row" onclick="location.href='./friends.html#lfg'">🎯 Looking for group<small>Find players for your next game</small></button><button type="button" class="vgp-row" onclick="switchTab('community')">🌍 Community seeds<small>Share a world you found</small></button></div>
-            </div>
-        </section>
 
-        <!-- 2. CHALLENGES TAB -->
-        <section id="tab-challenges" class="hidden space-y-8 max-w-2xl mx-auto text-center">
+            <section class="vg-home-quick" aria-label="Quick access tools">
+                <div class="vg-home-section-head"><div><span class="vg-home-section-kicker">YOUR TOOLKIT</span><h2>Jump into the action<span>.</span></h2></div><span class="vg-home-section-side">QUICK ACCESS <b>✦</b></span></div>
+                <div class="vg-home-quick-grid">
+                    <a href="./creator-tools/" class="vg-home-quick-card vg-quick-purple"><span class="vg-quick-top"><span class="vg-quick-icon">✦</span><span class="vg-quick-arrow">↗</span></span><strong>Creator Studio</strong><span>Plan videos & create packs</span><i>CREATE SOMETHING NEW</i></a>
+                    <a href="./python-lab.html" class="vg-home-quick-card vg-quick-blue"><span class="vg-quick-top"><span class="vg-quick-icon">🐍</span><span class="vg-quick-arrow">↗</span></span><strong>Python Lab</strong><span>Write & run real Python</span><i>BUILD WITH CODE</i></a>
+                    <a href="./minecraft-skin-maker/" class="vg-home-quick-card vg-quick-pink"><span class="vg-quick-top"><span class="vg-quick-icon">🎨</span><span class="vg-quick-arrow">↗</span></span><strong>Skin Maker</strong><span>Design a Minecraft skin</span><i>MAKE IT YOURS</i></a>
+                    <button type="button" onclick="switchTab('seeds')" class="vg-home-quick-card vg-quick-green"><span class="vg-quick-top"><span class="vg-quick-icon">🌱</span><span class="vg-quick-arrow">↗</span></span><strong>Seed Vault</strong><span>Explore Minecraft worlds</span><i>FIND YOUR NEXT WORLD</i></button>
+                    <button type="button" onclick="switchTab('boss-fight')" class="vg-home-quick-card vg-quick-orange"><span class="vg-quick-top"><span class="vg-quick-icon">🐉</span><span class="vg-quick-arrow">↗</span></span><strong>World Boss</strong><span>Join the shared dragon raid</span><i>FIGHT TOGETHER</i></button>
+                </div>
+            </section>
+
+            
             <!-- V-GAMEING NEW SEASON FEATURE -->
             <section class="vg-season-launch" aria-labelledby="vgSeasonTitle">
                 <div class="vg-season-noise" aria-hidden="true"></div>
@@ -660,7 +594,7 @@ function toggleHomeSidebar(){
                     <h2 id="vgSeasonTitle">THE CREATOR'S<br><span>QUEST BEGINS.</span></h2>
                     <p class="vg-season-description">Pilot a virtual rescue drone, solve circuit puzzles and turn STEM logic into playable missions.</p>
                     <div class="vg-season-actions">
-                        <button type="button" onclick="document.querySelector('#tab-challenges .vg-season-launch').nextElementSibling.scrollIntoView({behavior:'smooth'})" class="vg-season-primary">EXPLORE CREATOR QUESTS <span>↗</span></button>
+                        <button type="button" onclick="switchTab('challenges')" class="vg-season-primary">EXPLORE CREATOR QUESTS <span>↗</span></button>
                         <button type="button" onclick="switchTab('arcade')" class="vg-season-secondary">PLAY THE ARCADE</button>
                     </div>
                     <div class="vg-season-foot"><span>IMAGINE</span><b></b><span>BUILD • TEST • IMPROVE</span></div>
@@ -675,6 +609,11 @@ function toggleHomeSidebar(){
                     <div class="vg-season-float vg-season-float-c">💡 <span>INVENT</span></div>
                 </div>
             </section>
+
+        </section>
+
+        <!-- 2. CHALLENGES TAB -->
+        <section id="tab-challenges" class="hidden space-y-8 max-w-2xl mx-auto text-center">
             <div class="space-y-2">
                 <h2 class="text-3xl font-black text-neon-cyan">🎲 Challenge Generator</h2>
                 <p class="text-xs sm:text-sm text-gray-400">Stuck in a gaming rut? Generate a random gameplay challenge instantly.</p>
@@ -810,20 +749,6 @@ function toggleHomeSidebar(){
 
         <!-- 6. MINECRAFT TOOLS + DAILY MISSIONS -->
         <section id="tab-tools" class="hidden space-y-8 max-w-6xl mx-auto">
-<aside id="vgQuestWidget" aria-label="New player quests">
- <div class="vgq-shell">
-  <div class="vgq-head"><div><div class="vgq-title">✦ NEW PLAYER QUESTS</div><div style="font-size:10px;color:#9ca3af">Starter missions · V-Coins</div></div><button id="vgQuestToggle" class="vgq-toggle" type="button" aria-expanded="false">+ SHOW</button></div>
-  <div id="vgQuestBody" class="vgq-body" style="display:none">
-   <div class="vgq-row"><span>🌱</span><span>Visit the Seed Vault <small style="display:block;color:#9ca3af">Reward: 40 V-Coins</small></span><button type="button" data-vg-quest="seed_explorer">START</button></div>
-   <div class="vgq-row"><span>🎮</span><span>Open the Arcade <small style="display:block;color:#9ca3af">Reward: 50 V-Coins</small></span><button type="button" data-vg-quest="arcade_player">START</button></div>
-   <div id="vgQuestStatus" class="vgq-status">Choose a mission to get started. Rewards require login.</div>
-  </div>
- </div>
-</aside>
-<div class="vg-elite-grid" id="vgMinecraftExtras">
-<section class="vg-elite-card"><h3>🔴 REDSTONE MINI SANDBOX</h3><p style="font-size:11px;color:#9ca3af;margin-bottom:10px">Tap a cell to cycle: empty → lever → dust → lamp. Place a lever beside dust and a lamp to test a simple line.</p><div id="vgRedGrid"></div><p id="vgRedStatus" style="font-size:11px;margin-top:10px;color:#fca5a5">Place components to begin.</p><div style="display:flex;gap:7px;margin-top:9px"><button id="vgRedReset" class="vg-elite-btn" style="position:static">RESET GRID</button><button id="vgRedDemo" class="vg-elite-btn" style="position:static">LOAD DEMO</button></div></section>
-<section class="vg-elite-card"><h3>🌱 SEED INTEL PREVIEW</h3><p style="font-size:11px;color:#9ca3af;margin-bottom:10px">Click any seed card on the Seed Vault to open its preview. Or try this sample preview.</p><button id="vgDemoSeed" class="vg-elite-btn">OPEN SAMPLE SEED PREVIEW</button><div style="margin-top:10px;color:#9ca3af;font-size:10px">Sample biome/structure art is illustrative unless supplied by a verified seed record.</div></section>
-</div>
           <div class="text-center space-y-2">
             <h2 class="text-3xl font-black text-neon-cyan">🧰 Minecraft Tools</h2>
             <p class="text-sm text-gray-400">Useful calculators for builders, survival players, and redstone nerds.</p>
@@ -1747,9 +1672,6 @@ function toggleHomeSidebar(){
                     button.className = 'nav-btn px-3 py-1.5 rounded transition text-neon-cyan bg-neon-cyan/10 border border-neon-cyan/30';
                 }
             });
-
-            const activeGroup = document.querySelector('#navLinks .nav-btn[data-tab="' + tabId + '"]')?.closest('.vg-nav-group');
-            if (activeGroup && !activeGroup.classList.contains('open')) vgToggleNavGroup(activeGroup.dataset.group);
 
             const navLinks = document.getElementById('navLinks');
             if (navLinks) navLinks.classList.add('hidden');
@@ -3684,11 +3606,17 @@ function renderMobTable() {
   @media(hover:none) and (pointer:coarse){button,a{ -webkit-tap-highlight-color:transparent }button{touch-action:manipulation}}
 </style>
 <nav id="vgTaskbar" aria-label="V-Gaming quick navigation">
-  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="switchTab('home')"><span>🏠</span>Home</button>
-  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="switchTab('arcade')"><span>🎮</span>Play</button>
-  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="location.href='./friends.html'"><span>👥</span>Friends</button>
-  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="location.href='./creator-tools/'"><span>✦</span>Create</button>
-  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="switchTab('seeds')"><span>⛏️</span>Minecraft</button>
+  <button class="vg-task-btn" data-mobile-primary="true" onclick="switchTab('home')"><span>🏠</span>Home</button>
+  <button class="vg-task-btn" onclick="switchTab('challenges')"><span>🎲</span>Challenges</button>
+  <button class="vg-task-btn" onclick="switchTab('quiz')"><span>🧠</span>Quiz</button>
+  <button class="vg-task-btn" data-mobile-primary="true" onclick="switchTab('arcade')"><span>🎮</span>Arcade</button>
+  <button class="vg-task-btn" data-mobile-primary="true" onclick="switchTab('seeds')"><span>🌱</span>Seeds</button>
+  <button class="vg-task-btn" onclick="switchTab('community')"><span>🧩</span>Community</button>
+  <button class="vg-task-btn" onclick="switchTab('leaderboard')"><span>🏆</span>Ranks</button>
+  <div class="vg-task-divider"></div>
+  <button class="vg-task-btn" type="button" onclick="vgToggleMusicPanel()"><span>⚙️</span>Settings</button>
+  <button class="vg-task-btn vg-ai-task" type="button" onclick="document.getElementById('vgChatButton').click()"><span>🤖</span>AI</button>
+  <button class="vg-task-btn" data-mobile-primary="true" type="button" onclick="document.getElementById('vgEliteBtn')?.click()"><span>✦</span>V-CORE</button>
 </nav>
 <!-- ================= END V-GAMING GAMING TASKBAR ================= -->
 
@@ -4434,23 +4362,18 @@ function renderMobTable() {
 @media(max-width:600px){#vgEliteBtn{right:10px;bottom:10px;padding:10px 12px}#vgElitePanel{padding:8px}.vg-elite-wrap{margin:18px auto;padding:13px}}
 </style>
 <div id="vgBossBanner">🐉 GLOBAL BOSS RAID <span id="vgBossText">ENDER DRAGON EVENT</span> <span id="vgBossTrack"><span id="vgBossFill"></span></span><span id="vgBossCount">0 / 100,000 actions</span><span style="opacity:.65"> · This browser's contribution</span></div>
-<button id="vgEliteBtn" type="button">🏅 My Rewards</button>
+<button id="vgEliteBtn" type="button">✦ V-CORE</button>
 <div id="vgElitePanel" aria-modal="true" role="dialog" aria-label="V-Gaming Elite Player Center">
  <div class="vg-elite-wrap">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px"><div><h2 style="font-size:24px;font-weight:1000">🏅 My Rewards</h2><p style="font-size:12px;color:#9ca3af">Your trophies, player card and shop</p></div><button id="vgEliteClose" class="vg-elite-btn">✕ CLOSE</button></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px"><div><div style="color:#00f3ff;font-size:10px;letter-spacing:.2em;font-weight:900">V-GAMING // TACTICAL OS</div><h2 style="font-size:24px;font-weight:1000">PLAYER CORE <span style="color:#7000ff">✦</span></h2><p style="font-size:11px;color:#9ca3af">Badges · Seed Intel · Redstone Lab · Identity Card · Themes</p></div><button id="vgEliteClose" class="vg-elite-btn">✕ CLOSE</button></div>
   <div id="vgBootMessage" style="display:none;border:1px solid #00f3ff55;border-radius:12px;padding:12px;margin-bottom:14px;color:#a5f3fc;font:12px monospace"></div>
-  <div class="vg-rw-tabs" role="tablist"><button type="button" role="tab" data-rw-tab="trophies" aria-selected="true">Trophies</button><button type="button" role="tab" data-rw-tab="card" aria-selected="false">My card</button><button type="button" role="tab" data-rw-tab="shop" aria-selected="false">Shop</button></div>
   <div class="vg-elite-grid">
-   <section class="vg-elite-card" data-rw="trophies"><h3>🏆 My trophies</h3><p id="vgProfileLine" style="font-size:12px;color:#d1d5db;margin-bottom:10px">Player profile · local showcase</p><div id="vgTrophyGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px"></div><p style="font-size:10px;color:#9ca3af;margin-top:10px">Trophies are saved on this device only.</p></section>
-<section class="vg-elite-card" data-rw="card" hidden><h3>🪪 My player card</h3><label style="display:block;font-size:11px;color:#9ca3af;margin:8px 0 4px">Your name</label><input id="vgCardName" maxlength="18" placeholder="Your gamer tag" style="width:100%;background:#080812;border:1px solid #39344e;border-radius:8px;padding:9px;color:white"><label style="display:block;font-size:11px;color:#9ca3af;margin:8px 0 4px">Minecraft edition</label><select id="vgEdition" style="width:100%;background:#080812;border:1px solid #39344e;border-radius:8px;padding:9px;color:white"><option>Java Edition</option><option>Bedrock Edition</option><option>Both Editions</option></select><canvas id="vgCardCanvas" width="880" height="500" style="margin-top:10px"></canvas><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="vgMakeCard" class="vg-elite-btn" style="position:static">Update card</button><button id="vgDownloadCard" class="vg-elite-btn" style="position:static">⬇ Save picture</button></div></section>
-<section class="vg-elite-card" data-rw="shop" hidden><h3>🛒 Shop</h3><p style="font-size:12px;color:#9ca3af;margin-bottom:10px">Spend your V-Coins on themes and items.</p><button id="vgOpenAccountShop" class="vg-elite-btn" type="button" style="position:static">Open shop</button></section>
-<section class="vg-elite-card" hidden style="display:none"><h3>🛰️ AGENT STATUS</h3><div style="font-size:12px;color:#d1d5db;line-height:1.8">Verified status: <b id="vgAgentStatus" style="color:#fbbf24">UNCONFIRMED</b><br>Clearance: <b id="vgClearance" style="color:#00f3ff">GUEST-01</b><br>Local actions: <b id="vgActionCount">0</b><br>Rank: <b id="vgAgentRank" style="color:#c4b5fd">ROOKIE</b></div><button id="vgVerifyFx" class="vg-elite-btn" style="margin-top:10px">RUN TERMINAL SEQUENCE</button><p style="font-size:10px;color:#9ca3af;margin-top:8px">Visual effect only; it does not grant verified status or authenticate an account.</p></section>
-   
-   
-   
-   
-   
-   
+   <section class="vg-elite-card"><h3>🏆 TROPHY CASE</h3><p id="vgProfileLine" style="font-size:12px;color:#d1d5db;margin-bottom:10px">Player profile · local showcase</p><div id="vgTrophyGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px"></div><p style="font-size:10px;color:#9ca3af;margin-top:10px">Milestones unlock as you use this browser. Account-wide trophies need server-side profile storage.</p></section>
+   <section class="vg-elite-card"><h3>🪪 GAMER ID GENERATOR</h3><label style="display:block;font-size:11px;color:#9ca3af;margin:8px 0 4px">GAMER TAG</label><input id="vgCardName" maxlength="18" placeholder="Your gamer tag" style="width:100%;background:#080812;border:1px solid #39344e;border-radius:8px;padding:9px;color:white"><label style="display:block;font-size:11px;color:#9ca3af;margin:8px 0 4px">FAVOURITE EDITION</label><select id="vgEdition" style="width:100%;background:#080812;border:1px solid #39344e;border-radius:8px;padding:9px;color:white"><option>Java Edition</option><option>Bedrock Edition</option><option>Both Editions</option></select><canvas id="vgCardCanvas" width="880" height="500" style="margin-top:10px"></canvas><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="vgMakeCard" class="vg-elite-btn" style="position:static">⚡ GENERATE</button><button id="vgDownloadCard" class="vg-elite-btn" style="position:static">⬇ DOWNLOAD PNG</button></div></section>
+   <section class="vg-elite-card"><h3>🔴 REDSTONE MINI SANDBOX</h3><p style="font-size:11px;color:#9ca3af;margin-bottom:10px">Tap a cell to cycle: empty → lever → dust → lamp. Place a lever beside dust and a lamp to test a simple line.</p><div id="vgRedGrid"></div><p id="vgRedStatus" style="font-size:11px;margin-top:10px;color:#fca5a5">Place components to begin.</p><div style="display:flex;gap:7px;margin-top:9px"><button id="vgRedReset" class="vg-elite-btn" style="position:static">RESET GRID</button><button id="vgRedDemo" class="vg-elite-btn" style="position:static">LOAD DEMO</button></div></section>
+   <section class="vg-elite-card"><h3>🎨 ACCOUNT THEME STORE</h3><p style="font-size:11px;color:#9ca3af;margin-bottom:10px">Official V-Coins and V-Core purchases are account-bound. Open the V-COINS launcher to see your balance, buy themes and manage your inventory.</p><button id="vgOpenAccountShop" class="vg-elite-btn" type="button" style="position:static">OPEN ACCOUNT V-COIN SHOP</button></section>
+   <section class="vg-elite-card"><h3>🛰️ AGENT STATUS</h3><div style="font-size:12px;color:#d1d5db;line-height:1.8">Verified status: <b id="vgAgentStatus" style="color:#fbbf24">UNCONFIRMED</b><br>Clearance: <b id="vgClearance" style="color:#00f3ff">GUEST-01</b><br>Local actions: <b id="vgActionCount">0</b><br>Rank: <b id="vgAgentRank" style="color:#c4b5fd">ROOKIE</b></div><button id="vgVerifyFx" class="vg-elite-btn" style="margin-top:10px">RUN TERMINAL SEQUENCE</button><p style="font-size:10px;color:#9ca3af;margin-top:8px">Visual effect only; it does not grant verified status or authenticate an account.</p></section>
+   <section class="vg-elite-card"><h3>🌱 SEED INTEL PREVIEW</h3><p style="font-size:11px;color:#9ca3af;margin-bottom:10px">Click any seed card on the Seed Vault to open its preview. Or try this sample preview.</p><button id="vgDemoSeed" class="vg-elite-btn">OPEN SAMPLE SEED PREVIEW</button><div style="margin-top:10px;color:#9ca3af;font-size:10px">Sample biome/structure art is illustrative unless supplied by a verified seed record.</div></section>
   </div>
  </div>
 </div>
@@ -4463,7 +4386,7 @@ function renderMobTable() {
  function toast(msg){if(typeof window.vgShowToast==='function')window.vgShowToast(msg);else{let n=document.createElement('div');n.textContent=msg;n.style.cssText='position:fixed;z-index:2147483600;bottom:75px;left:50%;transform:translateX(-50%);background:#10101c;border:1px solid #00f3ff;padding:12px 16px;border-radius:12px;color:white;font:12px sans-serif';document.body.appendChild(n);setTimeout(()=>n.remove(),2400)}}
  function award(id){if(!unlocked.includes(id)){unlocked.push(id);save('badges',unlocked);toast('🏆 Trophy unlocked: '+badges.find(b=>b[0]===id)[1])}renderBadges()}
  const badges=[['first','🎮','First Login','Open the player core'],['clicks','⚡','100 Actions','Use the hub 100 times'],['explorer','🌱','Seed Explorer','Preview a seed'],['builder','🔴','Redstone Builder','Use the sandbox'],['collector','🎨','Style Collector','Own 3 themes'],['veteran','🛰️','Active Agent','Return and keep playing']];
- function renderBadges(){$('vgTrophyGrid').innerHTML=badges.map(b=>'<div class="vg-trophy '+(unlocked.includes(b[0])?'unlocked':'')+'"><span class="ico">'+b[1]+'</span><b>'+b[2]+'</b><div style="font-size:9px;color:#9ca3af;margin-top:4px">'+b[3]+'</div></div>').join('');$('vgProfileLine').textContent=userTag()+' · '+unlocked.length+' of '+badges.length+' trophies · '+(badges.length-unlocked.length)+' left to unlock';}
+ function renderBadges(){$('vgTrophyGrid').innerHTML=badges.map(b=>'<div class="vg-trophy '+(unlocked.includes(b[0])?'unlocked':'')+'"><span class="ico">'+b[1]+'</span><b>'+b[2]+'</b><div style="font-size:9px;color:#9ca3af;margin-top:4px">'+b[3]+'</div></div>').join('');$('vgProfileLine').textContent=userTag()+' · '+unlocked.length+'/'+badges.length+' trophies';}
  function renderStats(){$('vgActionCount').textContent=actions;$('vgAgentRank').textContent=actions>=1000?'ELITE':actions>=100?'OPERATIVE':'ROOKIE';$('vgAgentStatus').textContent=(read('verified',false)?'VERIFIED':'UNCONFIRMED');$('vgClearance').textContent=read('verified',false)?'VGA-'+Math.random().toString(36).slice(2,6).toUpperCase():'GUEST-01';}
  function countAction(){actions++;save('actions',actions);if(actions===1)award('first');if(actions>=100)award('clicks');renderStats()}
  const panel=$('vgElitePanel');$('vgEliteBtn').addEventListener('click',()=>{panel.classList.add('open');renderBadges();renderStats();drawCard();countAction()});$('vgEliteClose').addEventListener('click',()=>panel.classList.remove('open'));panel.addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('open')});const accountShopButton=$('vgOpenAccountShop');if(accountShopButton)accountShopButton.addEventListener('click',()=>{$('vgElitePanel').classList.remove('open');$('vgCoinLauncher')?.click();});
@@ -4519,7 +4442,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#vgElitePanel,#vgSeed
   <div class="vg-tour-step active" data-tour-step="0"><div class="vg-tour-icon">⚡</div><h2 id="vgTourHeading" class="vg-tour-title">Welcome to V-Gaming.</h2><p class="vg-tour-copy">Your Minecraft gaming hub starts here. Explore challenges, test your knowledge, play mini-games and build your player profile. Let's get you mission-ready.</p></div>
   <div class="vg-tour-step" data-tour-step="1"><div class="vg-tour-icon">🌱</div><h2 class="vg-tour-title">Explore the Seed Vault.</h2><p class="vg-tour-copy">Open <b style="color:#a5f3fc">Seeds</b> from the navigation, browse seed cards, inspect available details and copy a seed code to try in your Minecraft world. Always check the edition and version.</p></div>
   <div class="vg-tour-step" data-tour-step="2"><div class="vg-tour-icon">🎮</div><h2 class="vg-tour-title">Enter the Arcade.</h2><p class="vg-tour-copy">Try the mini-games, beat your scores, complete challenges and test your Minecraft knowledge in the Quiz. Your best runs are your next mission.</p></div>
-  <div class="vg-tour-step" data-tour-step="3"><div class="vg-tour-icon">🔴</div><h2 class="vg-tour-title">Build, customise, level up.</h2><p class="vg-tour-copy">Open <b style="color:#a5f3fc">My Rewards</b> from your profile for trophies, your player card and the shop. You're all set, agent. Have fun!</p></div>
+  <div class="vg-tour-step" data-tour-step="3"><div class="vg-tour-icon">🔴</div><h2 class="vg-tour-title">Build, customise, level up.</h2><p class="vg-tour-copy">Open <b style="color:#a5f3fc">V-CORE</b> for the Redstone Sandbox, trophy case, gamer ID card and theme store. You're all set, agent. Have fun!</p></div>
   <div style="position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px"><button id="vgTourSkip" class="vg-tour-btn secondary">SKIP TUTORIAL</button><div style="display:flex;gap:8px"><button id="vgTourBack" class="vg-tour-btn secondary" style="display:none">← BACK</button><button id="vgTourNext" class="vg-tour-btn">NEXT →</button></div></div>
   <p style="position:relative;font-size:10px;color:#6b7280;margin-top:14px">FIRST-VISIT GUIDE · Your choice is remembered on this browser.</p>
  </div>
@@ -5002,7 +4925,6 @@ if ("serviceWorker" in navigator) {
 <!-- Arcade Expansion removed: original three games remain in the main Arcade. -->
 <script src="./arcade-career.js" defer></script>
 <script src="./vgameing-ai.js?v=20261217-gemini-v17" defer></script>
-<script src="./premium.js?v=1"></script>
 </body>
 </html>
 
@@ -5024,7 +4946,16 @@ if ("serviceWorker" in navigator) {
 #vgQuestWidget .vgq-status{font-size:10px;color:#9ca3af;margin-top:7px}
 @media(prefers-reduced-motion:reduce){#vgQuestWidget .vgq-pulse{animation:none}}
 </style>
-
+<aside id="vgQuestWidget" aria-label="New player quests">
+ <div class="vgq-shell">
+  <div class="vgq-head"><div><div class="vgq-title">✦ NEW PLAYER QUESTS</div><div style="font-size:10px;color:#9ca3af">Starter missions · V-Coins</div></div><button id="vgQuestToggle" class="vgq-toggle" type="button" aria-expanded="false">+ SHOW</button></div>
+  <div id="vgQuestBody" class="vgq-body" style="display:none">
+   <div class="vgq-row"><span>🌱</span><span>Visit the Seed Vault <small style="display:block;color:#9ca3af">Reward: 40 V-Coins</small></span><button type="button" data-vg-quest="seed_explorer">START</button></div>
+   <div class="vgq-row"><span>🎮</span><span>Open the Arcade <small style="display:block;color:#9ca3af">Reward: 50 V-Coins</small></span><button type="button" data-vg-quest="arcade_player">START</button></div>
+   <div id="vgQuestStatus" class="vgq-status">Choose a mission to get started. Rewards require login.</div>
+  </div>
+ </div>
+</aside>
 <script>
 (function(){
  const widget=document.getElementById('vgQuestWidget');if(!widget)return;
