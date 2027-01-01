@@ -138,6 +138,11 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 .miniBar{height:100%;border-radius:8px;transition:width .18s}
 #shopPrompt{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:11;display:none;align-items:center;gap:10px;padding:11px 18px;border:1px solid #d8ff69aa;border-radius:14px;background:rgba(6,16,24,.94);backdrop-filter:blur(12px);box-shadow:0 12px 36px rgba(0,0,0,.75);color:#fff;font-size:11px;font-weight:900;letter-spacing:.14em;cursor:pointer;pointer-events:auto}
 #shopPrompt.show{display:flex}
+#shopBanner{position:fixed;top:170px;left:50%;transform:translateX(-50%);z-index:9;display:none;align-items:center;gap:10px;padding:8px 16px;border-radius:13px;border:1px solid #65f4ed;background:rgba(7,16,26,.84);color:#fff;pointer-events:none;white-space:nowrap}
+#shopBanner.show{display:flex}
+#shopBannerIcon{font-size:22px}
+#shopBanner b{display:block;font-size:13px;letter-spacing:.08em}
+#shopBanner small{display:block;font-size:9px;color:#b8cfda;font-weight:700;letter-spacing:.1em;margin-top:2px}
 #shopPrompt .spKey{background:var(--lime);color:#0b131b;border-radius:7px;padding:4px 9px;font-size:10px;font-weight:900;letter-spacing:.08em}
 #shopPrompt .spSub{display:block;font-size:9px;color:#9cc2cf;font-weight:700;letter-spacing:.1em;margin-top:2px}
 #shopOverlay{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(3,8,15,.84);backdrop-filter:blur(14px)}
@@ -363,6 +368,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 <div class="mapOverlay" id="mapOverlay"><section class="mapPanel"><div class="mapHead"><div><strong>JAPAN OPEN WORLD · TRUE-SCALE 1:1 MAP</strong><small id="mapLocation">TOKYO BAY · COASTAL RING</small></div><div class="mapTools"><button id="mapZoomOut" aria-label="Zoom out">−</button><button id="mapZoomIn" aria-label="Zoom in">+</button><button id="mapZoomReset">FIT WORLD</button><button id="mapCenterBtn">RESET</button><button id="mapRotBtn">NORTH UP</button><button id="mapFollowBtn" class="active">FOLLOW</button><button id="mapClose">CLOSE · TAB</button></div></div><div class="mapBody"><div class="mapCanvasWrap" id="mapCanvasWrap"><canvas id="worldMap" width="1600" height="1000"></canvas></div><aside class="mapSide"><div class="mapCard"><div class="mapCardRow"><strong>GPS NAVIGATION</strong><span class="poiTag" id="gpsStatusTag">IDLE</span></div><div id="gpsPanelText">Select any landmark or click a road on the map to route across all 18 real roads.</div><button id="mapGpsClearBtn" style="display:none;border:1px solid #ff6b7b66;background:#ff6b7b18;color:#ffb3bc;border-radius:7px;padding:5px 8px;font-size:9px;font-weight:800;cursor:pointer">CLEAR ROUTE</button></div><div class="mapCard" id="poiDetailCard" style="display:none"><div class="mapCardRow"><strong id="poiDetailName">POI</strong><span class="poiTag" id="poiDetailBadge">LANDMARK</span></div><div id="poiDetailInfo"></div><button id="poiRouteBtn" style="display:none;border:1px solid #65f4ed88;background:#65f4ed22;color:#a8fffb;border-radius:7px;padding:6px 8px;font-size:9px;font-weight:900;cursor:pointer">SET GPS ROUTE</button></div><div class="mapCard" style="flex:1;min-height:0"><div class="mapCardRow"><strong>LOCATIONS &amp; SHOPS</strong><span class="poiTag" id="poiDiscCount">0 / 0</span></div><div class="poiFilterRow"><button class="poiFilterBtn active" id="poiFilterAll" type="button">ALL</button><button class="poiFilterBtn" id="poiFilterShops" type="button">SHOPS</button><button class="poiFilterBtn" id="poiFilterLandmarks" type="button">POIs</button></div><div class="poiList" id="poiList"></div><div class="mapTip">Drag to pan · Scroll to zoom at cursor · Click road or shop to navigate · ESC/TAB closes</div></div></aside></div><div class="mapLegend"><span>Expressway (41.4 m)</span><span class="mountain">Hakone pass</span><span class="kyoto">Kyoto road</span><span style="color:#6dd6c5">Osaka coast</span><span style="color:#c2a7ee">Forest road</span><span style="color:#ffd166">Shops &amp; garages</span><span style="color:#65f4ed">GPS route</span><span class="player">Your car</span></div></section></div>
 <div id="gpsHud"><span class="gpsArrow" id="gpsArrow">↑</span><div><div id="gpsText">CALCULATING…</div><span class="gpsMeta" id="gpsMeta"></span></div><button id="gpsHudClear" type="button">✕</button></div>
 <div id="gpsToast"></div>
+<div id="shopBanner" aria-live="polite"><span id="shopBannerIcon"></span><div><b id="shopBannerName"></b><small id="shopBannerSub"></small></div></div>
 <button id="shopPrompt" type="button"><span class="spKey">E</span><div><div id="shopPromptTitle">PRESS E TO ENTER</div><span class="spSub" id="shopPromptSub">TAP OR PRESS E</span></div></button>
 <div id="shopOverlay" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><section class="shopPanel"><div class="shopHead"><div class="shopBrand"><div class="shopIcon" id="shopIcon">🏪</div><div><small id="shopDistrict">DISTRICT</small><strong id="shopTitle">SHOP NAME</strong><em id="shopSub">JP SUBTITLE</em></div></div><div class="shopHeadRight"><div class="shopBal" id="shopBalance">¥ 125,000</div><button class="shopClose" id="shopCloseBtn" type="button">CLOSE · ESC</button></div></div><div class="shopStatusBar" id="shopStatusBar"></div><div class="shopBody" id="shopBody"></div><div class="shopConfirmBar"><div class="shopMsg" id="shopMsg">Select an option above.</div><div id="shopActionSlot" style="display:flex;gap:8px;align-items:center"></div></div></section></div>
 <div class="minimapWrap" id="miniMapButton" role="button" tabindex="0" aria-label="Open full world map"><div class="miniHead"><div class="miniTitle" id="miniTitle">RADAR · 1:1</div><div class="miniBtns"><button class="miniBtn active" id="miniRotBtn" type="button" title="Toggle North/Heading Up">H-UP</button><button class="miniBtn" id="miniZoomBtn" type="button" title="Cycle Radar Zoom">1×</button></div></div><canvas id="miniMap" width="260" height="220"></canvas></div>
@@ -1335,8 +1341,49 @@ const SHOP_TYPES = {
   repair:      { label:'REPAIR GARAGE', icon:'🛠', color:'#5ebeff', accent:0x3ea8ff, jp:'整備・修理' },
   fuel:        { label:'FUEL STATION',  icon:'⛽', color:'#ff9e3d', accent:0xff8b1f, jp:'給油所' },
   wash:        { label:'CAR WASH',      icon:'💧', color:'#58d8ff', accent:0x38cbff, jp:'洗車場' },
-  marketplace: { label:'MARKETPLACE',   icon:'🏷', color:'#d8ff69', accent:0xbff040, jp:'中古車市場' }
+  marketplace: { label:'MARKETPLACE',   icon:'🏷', color:'#d8ff69', accent:0xbff040, jp:'中古車市場' },
+  supermarket: { label:'SUPERMARKET',   icon:'🛒', color:'#5fe08a', accent:0x3fd673, jp:'スーパー' },
+  grocery:     { label:'GROCERY STORE', icon:'🥕', color:'#b7e36a', accent:0x9ed04a, jp:'食料品店' },
+  clothing:    { label:'CLOTHING STORE',icon:'👕', color:'#ff9ac2', accent:0xff7fb0, jp:'衣料品店' },
+  electronics: { label:'ELECTRONICS',   icon:'📺', color:'#6fc6ff', accent:0x45b4ff, jp:'家電量販店' },
+  restaurant:  { label:'RESTAURANT',    icon:'🍜', color:'#ffb36b', accent:0xff9440, jp:'レストラン' },
+  coffee:      { label:'COFFEE SHOP',   icon:'☕', color:'#e8c39a', accent:0xd9a66b, jp:'喫茶店' },
+  pharmacy:    { label:'PHARMACY',      icon:'💊', color:'#4fe6b0', accent:0x2fd99a, jp:'薬局' },
+  furniture:   { label:'FURNITURE',     icon:'🛋', color:'#f0b878', accent:0xe09a50, jp:'家具店' },
+  mall:        { label:'SHOPPING MALL', icon:'🏬', color:'#ffd76a', accent:0xffc640, jp:'ショッピングモール' },
+  fastfood:    { label:'FAST FOOD',     icon:'🍔', color:'#ffcf3a', accent:0xffc21a, jp:'ファストフード' },
+  gaming:      { label:'GAMING STORE',  icon:'🎮', color:'#d58cff', accent:0xc45cff, jp:'ゲーム専門店' },
+  jewellery:   { label:'JEWELLERY',     icon:'💎', color:'#a8ecff', accent:0x8fdcff, jp:'宝石店' },
+  convenience: { label:'CONVENIENCE',   icon:'🏪', color:'#54d6e8', accent:0x2fc6dd, jp:'コンビニ' }
 };
+// High-street businesses in the city centre. side: 1 = east of the expressway, -1 = west.
+const STORE_FRONT = 37, STORE_DEPTH = 12;
+const STORE_SITES = [
+  { id:'market-sakura',   type:'supermarket', name:'Sakura Supermarket',    side: 1, z:-52,  len:32 },
+  { id:'coffee-komorebi', type:'coffee',      name:'Komorebi Coffee',       side: 1, z:-90,  len:14 },
+  { id:'gaming-vcore',    type:'gaming',      name:'V-Core Gaming Store',   side: 1, z:-116, len:17 },
+  { id:'clothing-hana',   type:'clothing',    name:'Hana Clothing',         side: 1, z:-142, len:17 },
+  { id:'mall-central',    type:'mall',        name:'Tokyo Central Mall',    side: 1, z:-232, len:42 },
+  { id:'food-ichiban',    type:'restaurant',  name:'Ichiban Restaurant',    side: 1, z:-275, len:18 },
+  { id:'jewel-kiraboshi', type:'jewellery',   name:'Kiraboshi Jewellers',   side: 1, z:-304, len:15 },
+  { id:'furniture-mori',  type:'furniture',   name:'Mori Furniture',        side: 1, z:-385, len:32 },
+  { id:'food-turbo',      type:'fastfood',    name:'Turbo Burger',          side: 1, z:-430, len:20 },
+  { id:'conv-daily',      type:'convenience', name:'Daily Stop 24',         side:-1, z:-44,  len:17 },
+  { id:'pharmacy-midori', type:'pharmacy',    name:'Midori Pharmacy',       side:-1, z:-68,  len:15 },
+  { id:'electro-denki',   type:'electronics', name:'Denki World',           side:-1, z:-170, len:27 },
+  { id:'grocery-yamato',  type:'grocery',     name:'Yamato Grocery',        side:-1, z:-210, len:19 }
+];
+for (const s of STORE_SITES) {
+  s.district = 'CITY CENTRE';
+  s.padX = s.side * 28;
+  // Gap in the guardrail and a drivable parking bay up to the sidewalk
+  addSeg(new THREE.Vector3(s.side * 21.5, 0, s.z - s.len / 2 + 5.5), new THREE.Vector3(s.side * 21.5, 0, s.z + s.len / 2 - 5.5), 5.5, s.name);
+  addSeg(new THREE.Vector3(s.side * 27, 0, s.z - s.len / 2 + 6), new THREE.Vector3(s.side * 27, 0, s.z + s.len / 2 - 6), 6.5, s.name);
+}
+// True where a high-street lot (building, sidewalk or bay) overlaps the given footprint.
+function isInStoreLot(x, z, halfX = 0, halfZ = 0) {
+  return STORE_SITES.some(s => Math.sign(x) === s.side && Math.abs(x) + halfX > 20 && Math.abs(x) - halfX < STORE_FRONT + STORE_DEPTH + 2 && Math.abs(z - s.z) < s.len / 2 + 1 + halfZ);
+}
 const SHOP_SITES = [
   // City Centre Shopping District
   { id:'fuel-city',            type:'fuel',        name:'Tokyo Fuel Express',      district:'CITY CENTRE',          side:-1, z:-100,  jp:'東京給油所' },
@@ -2217,7 +2264,8 @@ for(const side of [-1,1])for(let i=0;i<42;i++){
  const z=-i*43-24,w=10+((i*7+(side>0?5:0))%15);
  const bh=i<22?24+((i*17)%76):16+((i*11)%38);
  const d=14+((i*5)%13),baseX=side*(37+w/2),radius=Math.hypot(w/2,d/2)+1.5;
- const x=placeClearOfRoads(baseX,z,radius,side,12,16);
+ let x=placeClearOfRoads(baseX,z,radius,side,12,16);
+ if(x!==null&&isInStoreLot(x,z,w/2+1,d/2+1))x=side*Math.max(Math.abs(x),STORE_FRONT+STORE_DEPTH+3+w/2);
  if(x===null||isInShopZone(x,z,Math.max(w,d)*0.55+4))continue;
  createBuilding(x,z,w,bh,d,i+(side>0?3:0));
  addObstacle(x,z,w+1,d+1);
@@ -2304,7 +2352,7 @@ const treeGeos={
 };
 const plants={};
 function plant(kind,x,z,s,radius=1.6){
-  if(!isRoadClearOf(x,z,radius*s,1)||x<coastAt(z)+(kind==='palm'||kind==='shrub'?15:26))return false;
+  if(!isRoadClearOf(x,z,radius*s,1)||x<coastAt(z)+(kind==='palm'||kind==='shrub'?15:26)||isInStoreLot(x,z,radius*s,radius*s))return false;
   if(obstacles.some(o=>Math.abs(x-o.x)<o.w/2+1.5&&Math.abs(z-o.z)<o.d/2+1.5))return false;
   const key=kind+'|'+Math.floor(z/300);(plants[key]||(plants[key]=[])).push([x,groundMin(x,z,.5*s)-.15,z,s,rnd()*6.3]);return true;
 }
@@ -4442,7 +4490,6 @@ const JUNCTIONS = [
 for (const j of JUNCTIONS) {
   pushPOI({ id: j.id, kind: 'junction', name: j.name, x: j.x, z: j.z, info: 'Real interchange connecting ' + j.road + '.', color: '#a6c4d8', discoverDist: 55 });
 }
-const SHOP_MAP_GLYPH = { dealership:'D', bikes:'B', tuning:'T', paint:'P', wheels:'W', engine:'E', repair:'R', fuel:'F', wash:'C', marketplace:'M' };
 for (const s of SHOP_SITES) {
   const meta = SHOP_TYPES[s.type];
   pushPOI({
@@ -4458,6 +4505,15 @@ for (const s of SHOP_SITES) {
     info: meta.label + ' (' + s.district + ') · ' + s.jp + '. Pull into the lit bay and press E.',
     color: meta.color,
     discoverDist: 60
+  });
+}
+for (const s of STORE_SITES) {
+  const meta = SHOP_TYPES[s.type];
+  pushPOI({
+    id: 'shop-' + s.id, kind: 'shop', shopId: s.id, shopType: s.type, name: s.name,
+    x: s.padX, z: s.z, snapX: s.side * 12, snapZ: s.z,
+    info: meta.label + ' (' + s.district + ') · ' + meta.jp + '. Parking is right out front.',
+    color: meta.color, discoverDist: 24
   });
 }
 
@@ -4900,6 +4956,7 @@ function drawWorldMap(canvasId = 'worldMap') {
       ctx.beginPath(); ctx.arc(q.x, q.y, mini ? 2.2 : 3.2, 0, Math.PI * 2); ctx.fill();
     }
   }
+  const shopLabels = [];
   for (let i = 0; i < mapPOIs.length; i++) {
     const p = mapPOIs[i];
     if (mini && p.kind === 'junction') continue;
@@ -4908,26 +4965,19 @@ function drawWorldMap(canvasId = 'worldMap') {
     if (q.x < -20 || q.x > w + 20 || q.y < -20 || q.y > h + 20) continue;
     const isSel = selectedPOI && selectedPOI.id === p.id;
     if (p.kind === 'shop') {
-      const s = isSel ? 16 : (mini ? 12 : (view.pxPerM >= 0.35 ? 14 : 9));
-      ctx.fillStyle = p.color;
-      ctx.strokeStyle = isSel ? '#ffffff' : '#08141e';
-      ctx.lineWidth = isSel ? 2.4 : 1.6;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(q.x - s * 0.5, q.y - s * 0.5, s, s, 3);
-      else ctx.rect(q.x - s * 0.5, q.y - s * 0.5, s, s);
-      ctx.fill(); ctx.stroke();
-      if (s >= 11) {
-        ctx.font = 'bold ' + (mini ? 8 : 9) + 'px system-ui';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#07121b';
-        ctx.fillText(SHOP_MAP_GLYPH[p.shopType] || 'S', q.x, q.y + (mini ? 3 : 3.2));
+      const r = isSel ? 11 : (mini ? 7 : (view.pxPerM >= 0.35 ? 9 : 5));
+      ctx.fillStyle = '#08141e';
+      ctx.strokeStyle = isSel ? '#ffffff' : p.color;
+      ctx.lineWidth = isSel ? 2.6 : 2;
+      ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (r >= 7) {
+        ctx.font = (r + 2) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(SHOP_TYPES[p.shopType].icon, q.x, q.y + 0.5);
+        ctx.textBaseline = 'alphabetic';
       }
-      if (!mini && (view.pxPerM >= 0.25 || isSel)) {
-        ctx.font = 'bold 10px system-ui';
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#07121b'; ctx.fillText(p.name, q.x + s * 0.5 + 5, q.y + 4);
-        ctx.fillStyle = isSel ? '#ffffff' : p.color; ctx.fillText(p.name, q.x + s * 0.5 + 4, q.y + 3);
-      }
+      if (!mini && (view.pxPerM >= 0.25 || isSel)) shopLabels.push({ p, q, r, isSel });
       continue;
     }
     const rad = isSel ? 9 : (mini ? 3.5 : (p.kind === 'city' || p.kind === 'view' ? 7 : 4.5));
@@ -4942,6 +4992,20 @@ function drawWorldMap(canvasId = 'worldMap') {
       ctx.textAlign = 'left';
       ctx.fillStyle = '#07121b'; ctx.fillText(p.name, q.x + rad + 5, q.y + 5);
       ctx.fillStyle = isSel ? '#ffffff' : p.color; ctx.fillText(p.name, q.x + rad + 4, q.y + 4);
+    }
+  }
+  // Shop names go on top of every marker; a name is moved to the other side or skipped rather than overlapped.
+  const usedLabels = [];
+  ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left';
+  for (const l of shopLabels.sort((a, b) => b.isSel - a.isSel)) {
+    const tw = ctx.measureText(l.p.name).width;
+    for (const lx of [l.q.x + l.r + 5, l.q.x - l.r - 5 - tw]) {
+      const box2 = { x: lx - 3, y: l.q.y - 8, w: tw + 6, h: 15 };
+      if (!l.isSel && usedLabels.some(o => box2.x < o.x + o.w && box2.x + box2.w > o.x && box2.y < o.y + o.h && box2.y + box2.h > o.y)) continue;
+      usedLabels.push(box2);
+      ctx.fillStyle = 'rgba(7,18,27,0.82)'; ctx.fillRect(box2.x, box2.y, box2.w, box2.h);
+      ctx.fillStyle = l.isSel ? '#ffffff' : l.p.color; ctx.fillText(l.p.name, lx, l.q.y + 4);
+      break;
     }
   }
   const pq = worldToScreen(car.position.x, car.position.z, view);
@@ -5659,172 +5723,699 @@ function createBikeMesh(spec, isPlayer = false) {
 }
 
 // =========================================================================
-// 3D JAPANESE AUTOMOTIVE SHOPS (10 UNIQUE ARCHITECTURAL DESIGNS, 0 POINTLIGHTS)
+// 3D SHOPS & COMMERCIAL STREET (batched geometry per shop, zero PointLights)
 // =========================================================================
 const shopSignMats = [], shopGlowMats = [], shopGlassMats = [], shopBeaconMats = [];
-const shopWallWhite = mat(0xdde2e7, 0.72, 0.08);
-const shopWallDark  = mat(0x28323e, 0.62, 0.35);
+const shopWallDark = mat(0x28323e, 0.62, 0.35);
 const shopWallSteel = mat(0x4b5563, 0.48, 0.62);
-const shopRoofMat   = mat(0x1f2733, 0.78, 0.25);
-const shopPadMat    = new THREE.MeshStandardMaterial({ color: 0x303842, roughness: 0.88, metalness: 0.05 });
-const shopStripeMat = new THREE.MeshBasicMaterial({ color: 0xf4f6f8 });
+// Still used by the car wash tunnel.
 const shopTrimGlass = new THREE.MeshPhysicalMaterial({ color: 0x1e3548, emissive: 0x355470, emissiveIntensity: 0.38, metalness: 0.25, roughness: 0.08, clearcoat: 0.9, transparent: true, opacity: 0.72 });
-const shopDoorMat   = mat(0x3a4654, 0.52, 0.55);
 shopGlassMats.push(shopTrimGlass);
 
-function makeShopSignTex(name, jp, accentHex) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#0c1520'; ctx.fillRect(0, 0, 512, 128);
-  ctx.fillStyle = accentHex; ctx.fillRect(0, 0, 512, 14); ctx.fillRect(0, 118, 512, 10);
-  ctx.fillStyle = '#f8fcff'; ctx.font = 'bold 38px system-ui,sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(name.toUpperCase(), 256, 62);
-  ctx.fillStyle = accentHex; ctx.font = 'bold 26px system-ui,sans-serif';
-  ctx.fillText(jp, 256, 102);
+// ---- facade textures (drawn once, shared by every shop; UVs are in metres)
+function shopFacadeTex(kind) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  let seed = kind.length * 977 + 13;
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const shade = (v) => 'rgb(' + v + ',' + v + ',' + v + ')';
+  x.fillStyle = shade(kind === 'brick' ? 170 : 205); x.fillRect(0, 0, 256, 256);
+  if (kind === 'brick') {
+    for (let row = 0; row < 16; row++) for (let col = -1; col < 8; col++) {
+      x.fillStyle = shade(205 + Math.floor(r() * 50));
+      x.fillRect(col * 32 + (row % 2) * 16 + 1, row * 16 + 1, 30, 14);
+    }
+  } else if (kind === 'wood') {
+    for (let i = 0; i < 12; i++) {
+      x.fillStyle = shade(190 + Math.floor(r() * 55)); x.fillRect(i * 21.34, 0, 20, 256);
+      x.fillStyle = 'rgba(0,0,0,0.12)';
+      for (let g = 0; g < 7; g++) x.fillRect(i * 21.34 + r() * 18, r() * 256, 1, 20 + r() * 60);
+    }
+  } else if (kind === 'stone') {
+    for (let row = 0; row < 5; row++) for (let col = -1; col < 4; col++) {
+      const px = col * 85 + (row % 2) * 42, py = row * 51.2;
+      x.fillStyle = shade(212 + Math.floor(r() * 35)); x.fillRect(px + 1, py + 1, 83, 49);
+      x.fillStyle = 'rgba(0,0,0,0.05)';
+      for (let i = 0; i < 40; i++) x.fillRect(px + r() * 80, py + r() * 46, 2, 2);
+    }
+  } else if (kind === 'tile') {
+    for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+      x.fillStyle = shade(228 + Math.floor(r() * 27)); x.fillRect(col * 32 + 1, row * 32 + 1, 30, 30);
+    }
+  } else { // metal / composite cladding
+    for (let i = 0; i < 4; i++) {
+      x.fillStyle = shade(225 + Math.floor(r() * 25)); x.fillRect(0, i * 64 + 2, 256, 60);
+      x.fillStyle = 'rgba(255,255,255,0.35)'; x.fillRect(0, i * 64 + 3, 256, 3);
+    }
+    x.fillStyle = 'rgba(0,0,0,0.22)'; x.fillRect(0, 0, 2, 256); x.fillRect(128, 0, 2, 256);
+  }
   const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   return t;
 }
+const SHOP_MATS = {};
+const shopWallMats = [];
+for (const k of ['brick', 'wood', 'stone', 'tile', 'metal']) {
+  const t = shopFacadeTex(k);
+  SHOP_MATS[k] = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffd9a8, emissiveIntensity: 0, vertexColors: true, roughness: k === 'metal' ? 0.5 : 0.82, metalness: k === 'metal' ? 0.25 : 0.02, side: THREE.DoubleSide });
+  shopWallMats.push(SHOP_MATS[k]);
+}
+SHOP_MATS.paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.65, metalness: 0.08, side: THREE.DoubleSide });
+// Interiors and accent strips glow by themselves, so no scene lights are needed.
+SHOP_MATS.lit = new THREE.MeshBasicMaterial({ vertexColors: true });
+SHOP_MATS.glow = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+SHOP_MATS.glass = new THREE.MeshStandardMaterial({ color: 0xa9cfe0, metalness: 0.75, roughness: 0.05, transparent: true, opacity: 0.22, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
+SHOP_MATS.pool = new THREE.MeshBasicMaterial({ map: CAR_SHARED.lampGlowTex, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+
+const SHOP_BOX = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
+const SHOP_FACE_SHADE = [0.72, 0.72, 1, 0.55, 0.86, 0.86]; // +x,-x,+y,-y,+z,-z (for unlit interiors)
+// Collects boxes by material, then emits one mesh per material.
+function shopBatch() {
+  const parts = {}, col = new THREE.Color();
+  const bucket = (k) => parts[k] || (parts[k] = { p: [], n: [], u: [], c: [] });
+  return {
+    box(k, w, h, d, color, x, y, z) {
+      const b = bucket(k), P = SHOP_BOX.attributes.position, N = SHOP_BOX.attributes.normal, U = SHOP_BOX.attributes.uv;
+      col.set(color);
+      for (let i = 0; i < P.count; i++) {
+        const face = Math.floor(i / 6);
+        b.p.push(P.getX(i) * w + x, P.getY(i) * h + y, P.getZ(i) * d + z);
+        b.n.push(N.getX(i), N.getY(i), N.getZ(i));
+        const uw = face < 2 ? d : w, uh = (face === 2 || face === 3) ? d : h;
+        b.u.push(U.getX(i) * uw / 3, U.getY(i) * uh / 3);
+        const s = k === 'lit' ? SHOP_FACE_SHADE[face] : 1;
+        b.c.push(col.r * s, col.g * s, col.b * s);
+      }
+    },
+    tri(k, pts, color) {
+      const b = bucket(k); col.set(color);
+      const a = new THREE.Vector3(...pts[0]), n = new THREE.Vector3(...pts[1]).sub(a).cross(new THREE.Vector3(...pts[2]).sub(a)).normalize();
+      if (n.y < 0) n.negate();
+      for (const p of pts) { b.p.push(...p); b.n.push(n.x, n.y, n.z); b.u.push(p[2] / 3, (p[1] + p[0]) / 3); b.c.push(col.r, col.g, col.b); }
+    },
+    pool(w, d, color, x, y, z) {
+      const b = bucket('pool'); col.set(color);
+      for (const [i, j] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]) { b.p.push(x + (i - 0.5) * w, y, z + (j - 0.5) * d); b.n.push(0, 1, 0); b.u.push(i, j); b.c.push(col.r, col.g, col.b); }
+    },
+    build(group) {
+      for (const [k, v] of Object.entries(parts)) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(v.p, 3));
+        g.setAttribute('normal', new THREE.Float32BufferAttribute(v.n, 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(v.u, 2));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(v.c, 3));
+        const m = new THREE.Mesh(g, SHOP_MATS[k]);
+        m.castShadow = !(k === 'glass' || k === 'pool' || k === 'glow' || k === 'lit');
+        m.receiveShadow = m.castShadow;
+        if (k === 'pool') m.renderOrder = 2;
+        group.add(m);
+      }
+    }
+  };
+}
+
+// ---- signs: one texture per business, used on the fascia and the roadside pylon
+function makeShopSignTex(name, sub, icon, accentHex, bg = '#0c1520') {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 192;
+  const x = c.getContext('2d');
+  x.fillStyle = bg; x.fillRect(0, 0, 1024, 192);
+  x.fillStyle = accentHex; x.fillRect(0, 0, 1024, 12); x.fillRect(0, 180, 1024, 12);
+  x.fillRect(16, 26, 140, 140);
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '92px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+  x.fillStyle = '#07121b'; x.fillText(icon, 86, 102);
+  let size = 88; const label = name.toUpperCase();
+  do { x.font = '900 ' + size + 'px system-ui,"Segoe UI",Arial,sans-serif'; size -= 4; } while (x.measureText(label).width > 830 && size > 40);
+  x.fillStyle = '#ffffff'; x.fillText(label, 590, 76);
+  x.fillStyle = accentHex; x.font = 'bold 36px system-ui,sans-serif'; x.fillText(sub, 590, 146);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+function shopSignMat(name, sub, icon, accentHex, bg) {
+  const tex = makeShopSignTex(name, sub, icon, accentHex, bg);
+  const m = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.35, roughness: 0.45 });
+  shopSignMats.push(m);
+  return m;
+}
+const shopSignGeo = new THREE.PlaneGeometry(1, 1);
+function shopSignPlane(group, material, w, h, x, y, z, rotY) {
+  const m = new THREE.Mesh(shopSignGeo, material);
+  m.scale.set(w, h, 1); m.position.set(x, y, z); m.rotation.y = rotY; group.add(m);
+  return m;
+}
+
+// A lot has a structure batch (seen from far), a detail batch (interiors, props; near only).
+// Local coordinates: u = metres back from the shop front, v = metres along the road.
+function shopKit(side, frontX, z) {
+  const main = shopBatch(), detail = shopBatch();
+  const wx = u => side * (frontX + u);
+  const on = batch => (k, du, h, dv, color, u, y, v) => batch.box(k, du, h, dv, color, wx(u), y, z + v);
+  return { side, frontX, z, face: -side, wx, main, detail, S: on(main), D: on(detail) };
+}
+function finishShopKit(kit, extra, detailCap) {
+  const g = new THREE.Group(), near = new THREE.Group();
+  kit.main.build(g); kit.detail.build(near);
+  if (extra) for (const o of extra.main || []) g.add(o);
+  if (extra) for (const o of extra.near || []) near.add(o);
+  const x0 = Math.min(kit.wx(-18), kit.wx(18)), x1 = Math.max(kit.wx(-18), kit.wx(18));
+  addChunked(g, kit.z + 24, kit.z - 24, x0, x1, 900);
+  addChunked(near, kit.z + 24, kit.z - 24, x0, x1, detailCap);
+  shopGroups.push(g);
+}
+
+// Gable roof with the ridge running along the road.
+function gableRoof(kit, D, L, H, rise, color, wallKey, wall) {
+  const p = (u, y, v) => [kit.wx(u), y, kit.z + v], a = -0.5, b = D + 0.5, m = D / 2, l = L / 2 + 0.35;
+  for (const [e, f] of [[a, m], [b, m]]) {
+    kit.main.tri('paint', [p(e, H, -l), p(f, H + rise, -l), p(f, H + rise, l)], color);
+    kit.main.tri('paint', [p(e, H, -l), p(f, H + rise, l), p(e, H, l)], color);
+  }
+  for (const v of [-L / 2, L / 2]) kit.main.tri(wallKey, [p(0, H, v), p(D, H, v), p(m, H + rise, v)], wall);
+  kit.S('paint', 0.3, 0.16, L + 0.8, 0x2a2f36, m, H + rise, 0);
+}
+
+// Hollow building with a glazed front, real door, windows, roof and a lit room behind the glass.
+function shopShell(kit, o) {
+  const { D, L, H } = o, S = kit.S, K = kit.D, w = o.wallKey, wc = o.wall, trim = o.trim, gh = o.gh || 3.4, accent = o.accent;
+  S('lit', D - 0.3, 0.1, L - 0.4, o.floor || 0x8d857a, D / 2, 0.14, 0);
+  S(w, 0.3, H, L, wc, D - 0.15, H / 2, 0);
+  for (const v of [-L / 2 + 0.15, L / 2 - 0.15]) S(w, D, H, 0.3, wc, D / 2, H / 2, v);
+  // Lit inner walls, ceiling and light strips
+  S('lit', 0.08, gh, L - 0.6, o.inner || 0xe8d9bd, D - 0.36, gh / 2 + 0.1, 0);
+  for (const v of [-L / 2 + 0.36, L / 2 - 0.36]) S('lit', D - 0.6, gh, 0.08, o.inner || 0xe8d9bd, D / 2, gh / 2 + 0.1, v);
+  S('lit', D - 0.6, 0.08, L - 0.6, 0xcabfa8, D / 2, gh + 0.08, 0);
+  for (let u = 2; u < D - 1; u += 3) S('lit', 0.3, 0.06, L - 2.4, 0xfff6df, u, gh, 0);
+  // Front wall above the shop windows
+  S(w, 0.4, H - gh, L, wc, 0.2, gh + (H - gh) / 2, 0);
+  S('paint', 0.55, 0.22, L + 0.2, trim, 0.18, gh, 0);
+  // Display window glazing, mullions, piers, plinth and the entrance
+  const doorV = o.doorV || 0, doorW = o.doorW || 2.6;
+  for (const v of [-L / 2 + 0.28, L / 2 - 0.28]) S(w, 0.55, gh, 0.56, wc, 0.27, gh / 2, v);
+  const panes = [[-L / 2 + 0.55, doorV - doorW / 2], [doorV + doorW / 2, L / 2 - 0.55]];
+  for (const [a, b] of panes) {
+    const len = b - a; if (len < 0.4) continue;
+    S('glass', 0.05, gh - 0.55, len, 0xffffff, 0.22, 0.5 + (gh - 0.55) / 2, (a + b) / 2);
+    S('paint', 0.34, 0.45, len, trim, 0.2, 0.25, (a + b) / 2);
+    const bays = Math.max(1, Math.round(len / 2.6));
+    for (let i = 0; i <= bays; i++) S('paint', 0.16, gh - 0.45, 0.09, trim, 0.18, 0.47 + (gh - 0.45) / 2, a + len * i / bays);
+    S('paint', 0.14, 0.07, len, trim, 0.18, gh - 0.75, (a + b) / 2);
+  }
+  for (const s of [-1, 1]) {
+    S('glass', 0.05, 2.55, doorW / 2 - 0.16, 0xffffff, 0.34, 1.35, doorV + s * doorW / 4);
+    S('paint', 0.14, 2.65, 0.1, trim, 0.3, 1.4, doorV + s * (doorW / 2 - 0.05));
+    S('paint', 0.14, 2.65, 0.08, trim, 0.3, 1.4, doorV + s * 0.05);
+    K('paint', 0.1, 0.7, 0.06, 0xd9dde2, 0.2, 1.25, doorV + s * 0.2);
+  }
+  S('paint', 0.3, 0.16, doorW + 0.2, trim, 0.26, 2.72, doorV);
+  S('glow', 0.06, 0.08, doorW, accent, 0.06, 2.86, doorV);
+  S('paint', 0.9, 0.08, doorW + 0.4, 0x3b414a, -0.25, 0.16, doorV);
+  // Side windows with frames (the faces you see first when driving up)
+  for (const s of [-1, 1]) {
+    const n = Math.max(1, Math.floor((D - 2) / 3.6));
+    for (let i = 0; i < n; i++) {
+      const u = D * (i + 0.5) / n, v = s * (L / 2 + 0.02);
+      S('lit', 1.9, 1.6, 0.04, 0xcdb98f, u, 1.95, v);
+      S('glass', 1.9, 1.6, 0.04, 0xffffff, u, 1.95, v + s * 0.05);
+      for (const du of [-1, 0, 1]) S('paint', 0.1, 1.7, 0.1, trim, u + du * 0.98, 1.95, v + s * 0.05);
+      for (const y of [1.1, 2.8]) S('paint', 2.1, 0.12, 0.18, trim, u, y, v + s * 0.06);
+    }
+  }
+  // Upper floor windows
+  if (H > 7) {
+    const n = Math.floor((L - 2) / 3.2);
+    for (let i = 0; i < n; i++) {
+      const v = -L / 2 + 1 + (L - 2) * (i + 0.5) / n, y = H - 1.55;
+      S('lit', 0.04, 1.5, 2, i % 3 ? 0xd8c08a : 0x44566b, -0.01, y, v);
+      S('glass', 0.04, 1.5, 2, 0xffffff, -0.05, y, v);
+      S('paint', 0.2, 0.12, 2.3, trim, -0.06, y - 0.82, v);
+      for (const dv of [-1, 0, 1]) S('paint', 0.1, 1.55, 0.08, trim, -0.06, y, v + dv);
+    }
+  }
+  // Roof
+  if (o.roof === 'gable') gableRoof(kit, D, L, H, o.rise || 2.2, o.roofColor || 0x8c3b32, w, wc);
+  else {
+    S('paint', D, 0.25, L, 0x343b44, D / 2, H + 0.05, 0);
+    for (const v of [-L / 2, L / 2]) S(w, D + 0.2, 0.7, 0.32, wc, D / 2, H + 0.45, v);
+    for (const u of [0.15, D - 0.15]) S(w, 0.32, 0.7, L, wc, u, H + 0.45, 0);
+    for (const v of [-L / 2, L / 2]) S('paint', D + 0.3, 0.14, 0.45, trim, D / 2, H + 0.86, v);
+    S('paint', 0.45, 0.14, L + 0.3, trim, 0.12, H + 0.86, 0);
+    for (const v of [-L * 0.28, L * 0.22]) {
+      K('paint', 2.2, 0.9, 2.4, 0x8b939c, D * 0.62, H + 0.65, v);
+      K('paint', 1.4, 0.08, 1.4, 0x2b3038, D * 0.62, H + 1.14, v);
+    }
+  }
+  if (o.awning) {
+    const n = Math.max(4, Math.round((L - 1) / 1.1));
+    for (let i = 0; i < n; i++) {
+      const v = -L / 2 + 0.5 + (L - 1) * (i + 0.5) / n, c = i % 2 ? 0xf2efe6 : o.awning;
+      for (let s = 0; s < 3; s++) S('paint', 0.5, 0.09, (L - 1) / n, c, -0.15 - s * 0.45, gh + 0.02 - s * 0.16, v);
+      S('paint', 0.06, 0.3, (L - 1) / n - 0.12, c, -1.28, gh - 0.46, v);
+    }
+  }
+  S('glow', 0.08, 0.07, L - 0.2, accent, -0.04, o.awning ? gh + 0.2 : gh + 0.16, 0);
+}
+
+// Fascia sign above the entrance, with a backing box and downlights.
+function fasciaSign(kit, signMat, L, y, h, u = 0, out = []) {
+  const w = Math.min(L - 0.8, h * 1024 / 192), x = u - 0.34;
+  kit.S('paint', 0.22, h + 0.24, w + 0.24, 0x141a22, x + 0.14, y, 0);
+  out.push(shopSignPlane(new THREE.Group(), signMat, w, h, kit.wx(x), y, kit.z, kit.face * Math.PI / 2));
+  for (let i = -2; i <= 2; i++) {
+    kit.S('paint', 0.5, 0.05, 0.05, 0x20262e, x - 0.1, y + h / 2 + 0.28, i * w / 5);
+    kit.S('glow', 0.18, 0.09, 0.3, 0xffe2ad, x - 0.36, y + h / 2 + 0.24, i * w / 5);
+  }
+  return out;
+}
+// Two-sided roadside name board on one post, mounted high enough to leave the shop front clear.
+function pylonSign(kit, signMat, half, out, y = 9.2) {
+  const x = kit.side * 24.8, z = kit.z + half, w = 4.8, h = 0.9, px = kit.side * 22.7;
+  kit.main.box('paint', 0.2, y, 0.2, 0x39414c, px, y / 2, z);
+  kit.main.box('paint', w + 0.2, h + 0.2, 0.2, 0x141a22, x, y, z);
+  out.push(shopSignPlane(new THREE.Group(), signMat, w, h, x, y, z + 0.12, 0));
+  out.push(shopSignPlane(new THREE.Group(), signMat, w, h, x, y, z - 0.12, Math.PI));
+}
+// Forecourt: asphalt bay, painted stalls, wheel stops, paved sidewalk, planters, lamps and warm light pools.
+function forecourt(kit, o) {
+  const { L, D } = o, side = kit.side, z = kit.z, M = kit.main, K = kit.detail, f = kit.frontX;
+  const walk = Math.min(3.8, f - 33), bayEnd = f - walk;
+  const X = a => side * a;
+  // Foundation down into the terrain, so no edge of a lot or building hangs in the air.
+  M.box('paint', f + D - 20.9, 0.6, L + 0.6, 0x4a4e55, X((f + D + 20.9) / 2), -0.37, z);
+  M.box('paint', bayEnd - 20.9, 0.08, L + 1, 0x343b45, X((bayEnd + 20.9) / 2), -0.01, z);
+  M.box('tile', walk, 0.16, L + 1, 0xb9bbb4, X(bayEnd + walk / 2), 0.04, z);
+  M.box('paint', 0.3, 0.2, L + 1, 0xd7d9d3, X(bayEnd), 0.06, z);
+  const n = Math.max(2, Math.floor(L / 3.4));
+  for (let i = 0; i <= n; i++) M.box('lit', 5.4, 0.02, 0.14, 0xdfe3e6, X(bayEnd - 3.1), 0.045, z - L / 2 + L * i / n);
+  for (let i = 0; i < n; i++) K.box('paint', 0.3, 0.14, 1.8, 0xe0b94a, X(bayEnd - 0.9), 0.1, z - L / 2 + L * (i + 0.5) / n);
+  for (const v of [-L / 2 + 0.7, L / 2 - 0.7]) {
+    K.box('paint', 0.9, 0.6, 0.9, 0x6d6a62, X(f - 1.1), 0.42, z + v);
+    K.box('paint', 0.75, 0.7, 0.75, 0x3f7a44, X(f - 1.1), 1.02, z + v);
+    K.box('paint', 0.14, 4.6, 0.14, 0x39414c, X(bayEnd + 0.5), 2.3, z + v);
+    K.box('glow', 0.5, 0.22, 0.5, 0xffdf9e, X(bayEnd + 0.5), 4.65, z + v);
+    M.pool(9, 9, 0xffbd6a, X(bayEnd - 1), 0.16, z + v);
+  }
+  M.pool(11, L * 1.15, o.light || 0xffcd85, X(f - 2.6), 0.18, z);
+}
+
+// ---- interior fittings
+const GOODS = [0xe2554a, 0xf2b233, 0x4aa3df, 0x67b15c, 0x9b6ad1, 0xf08aa0, 0xf4f1e8, 0x2f8f86];
+function shelfRow(kit, u, v, len, h, seed, goods = GOODS) {
+  const K = kit.D;
+  K('lit', 0.7, 0.12, len, 0x6e6a66, u, 0.25, v);
+  K('lit', 0.08, h, len, 0x8a857f, u + 0.3, h / 2 + 0.2, v);
+  let n = seed;
+  for (let y = 0.35; y < h; y += 0.55) {
+    K('lit', 0.62, 0.05, len, 0xd8d4cc, u, y, v);
+    for (let a = -len / 2 + 0.25; a < len / 2 - 0.2; a += 0.38) {
+      n++;
+      K('lit', 0.34, 0.2 + (n * 7 % 5) * 0.045, 0.28, goods[(n * 5 + (n >> 2)) % goods.length], u - 0.06, y + 0.15 + (n * 7 % 5) * 0.022, v + a);
+    }
+  }
+}
+function counter(kit, u, v, len, color) {
+  const K = kit.D;
+  K('lit', 0.9, 1.0, len, color, u, 0.6, v);
+  K('lit', 1.05, 0.08, len + 0.15, 0xf0ece4, u, 1.14, v);
+  K('lit', 0.35, 0.28, 0.45, 0x22262e, u, 1.32, v + len * 0.25);
+  K('lit', 0.06, 0.28, 0.4, 0x7fe6ff, u - 0.1, 1.56, v + len * 0.25);
+  K('lit', 0.45, 1.15, 0.45, 0x35506e, u + 0.85, 0.78, v);
+  K('lit', 0.34, 0.34, 0.34, 0xe8b894, u + 0.85, 1.54, v);
+}
+function tableSet(kit, u, v, cloth) {
+  const K = kit.D;
+  K('lit', 0.12, 0.7, 0.12, 0x4a3d33, u, 0.55, v);
+  K('lit', 1.05, 0.08, 1.05, cloth, u, 0.94, v);
+  K('lit', 0.18, 0.22, 0.18, 0xf4f1e8, u, 1.09, v);
+  for (const s of [-1, 1]) {
+    K('lit', 0.5, 0.08, 0.5, 0x8a5a3a, u, 0.62, v + s * 0.85);
+    K('lit', 0.5, 0.65, 0.08, 0x8a5a3a, u, 0.96, v + s * 1.1);
+    K('lit', 0.34, 0.45, 0.34, 0x5a4334, u, 0.36, v + s * 0.85);
+  }
+}
+function pendants(kit, u, vs, y, color) {
+  for (const v of vs) { kit.D('lit', 0.04, 0.6, 0.04, 0x222222, u, y + 0.35, v); kit.D('glow', 0.42, 0.22, 0.42, color, u, y, v); }
+}
+function mannequin(kit, u, v, color) {
+  const K = kit.D;
+  K('lit', 0.5, 0.18, 0.5, 0x3b3b40, u, 0.28, v);
+  K('lit', 0.2, 0.75, 0.32, 0x39414c, u, 0.74, v);
+  K('lit', 0.28, 0.7, 0.55, color, u, 1.46, v);
+  K('lit', 0.28, 0.3, 0.26, 0xe9d6c0, u, 1.97, v);
+}
+function backPanels(kit, D, L, y, colors, w = 1.9, h = 1.1) {
+  const n = Math.max(1, Math.floor((L - 1.5) / (w + 0.5)));
+  for (let i = 0; i < n; i++) {
+    const v = -L / 2 + 0.75 + (L - 1.5) * (i + 0.5) / n;
+    kit.D('lit', 0.06, h + 0.16, w + 0.16, 0x15181e, D - 0.44, y, v);
+    kit.D('glow', 0.05, h, w, colors[i % colors.length], D - 0.49, y, v);
+  }
+}
+
+// ---- what is inside each kind of business
+const SHOP_FITOUT = {
+  supermarket(k, D, L) {
+    for (const u of [3.9, 6.4, 8.9]) for (const v of [-L / 4 - 0.5, L / 4 + 0.5]) shelfRow(k, u, v, L / 2 - 3.5, 2.1, u * 7 + v | 0);
+    for (const v of [-7, -3.6, 3.6, 7]) counter(k, 1.9, v, 1.7, 0x2f9d5a);
+    backPanels(k, D, L, 2.8, [0x7edc8c, 0xffd56b, 0xff8a75]);
+    for (let i = 0; i < 5; i++) {
+      const v = L / 2 - 3 - i * 0.75;
+      k.D('paint', 0.8, 0.45, 0.55, 0xb9c2cc, -2.2, 0.75, v);
+      k.D('paint', 0.7, 0.08, 0.5, 0x4a525c, -2.2, 0.3, v);
+      k.D('paint', 0.06, 0.35, 0.55, 0xd94b3d, -1.75, 1.1, v);
+    }
+  },
+  grocery(k, D, L) {
+    shelfRow(k, D - 1.2, 0, L - 1.5, 2.6, 3);
+    for (const v of [-L / 4 - 0.6, L / 4 + 0.6]) shelfRow(k, D / 2, v, L / 2 - 3, 1.5, 11);
+    counter(k, 2.3, 2.6, 2, 0x8a5a3a);
+    const fruit = [0xe2554a, 0xf29b2e, 0xf4d43c, 0x67b15c, 0x8e5bb5];
+    for (let i = 0; i < 10; i++) {
+      const v = -L / 2 + 1.6 + i * (L - 3.2) / 9; if (Math.abs(v) < 2) continue;
+      k.D('paint', 1.1, 0.55, 1.3, 0x9a6b3f, -0.9, 0.4, v);
+      for (let a = 0; a < 3; a++) for (let b = 0; b < 4; b++) k.D('paint', 0.26, 0.2, 0.26, fruit[i % 5], -1.25 + a * 0.34, 0.76, v - 0.46 + b * 0.31);
+    }
+  },
+  clothing(k, D, L) {
+    const dyes = [0xe2554a, 0x2f6fb2, 0xf2efe6, 0x2b2d33, 0xc9a26b, 0x67a06a];
+    for (const v of [-L / 2 + 2, -L / 2 + 3.6, L / 2 - 3.6, L / 2 - 2]) mannequin(k, 1.3, v, dyes[Math.abs(v * 3 | 0) % 6]);
+    for (const u of [4.2, 7]) for (const v of [-4.6, 4.6]) {
+      k.D('lit', 0.06, 0.06, 4.6, 0xbfc5cc, u, 2.0, v);
+      for (let a = -2.1; a <= 2.1; a += 0.34) k.D('lit', 0.55, 1.0, 0.2, dyes[Math.abs(a * 9 + u | 0) % 6], u, 1.45, v + a);
+    }
+    counter(k, D - 2.4, 0, 2.6, 0x2b2d33);
+    backPanels(k, D, L, 2.7, [0xffd9e6, 0xd7e6ff], 1.4, 0.9);
+  },
+  electronics(k, D, L) {
+    backPanels(k, D, L, 2.25, [0x4fc3ff, 0x8a7bff, 0x41e0c0, 0xff7ab8], 2.4, 1.35);
+    for (const u of [2.6, 5.6]) for (const v of [-L / 3, -L / 8 - 0.6, L / 8 + 0.6, L / 3]) {
+      k.D('lit', 1.0, 0.85, 2.6, 0xeef1f4, u, 0.62, v);
+      for (let a = -0.9; a <= 0.9; a += 0.6) { k.D('lit', 0.08, 0.34, 0.42, 0x1a1f28, u, 1.24, v + a); k.D('glow', 0.04, 0.26, 0.34, 0x7fd8ff, u - 0.05, 1.25, v + a); }
+    }
+    counter(k, D - 2.2, -L / 3, 3, 0x1f3b66);
+  },
+  restaurant(k, D, L) {
+    for (const u of [2.2, 5.4]) for (const v of [-L / 2 + 2.4, -L / 2 + 6, L / 2 - 6, L / 2 - 2.4]) tableSet(k, u, v, 0xf4f1e8);
+    counter(k, D - 2, 0, L - 7, 0x7a2e28);
+    shelfRow(k, D - 0.9, 0, L - 7, 2.3, 5, [0x6a2f2a, 0x2f6a4a, 0xd9c48a, 0xf4f1e8]);
+    pendants(k, 2.2, [-6, -2.5, 2.5, 6], 2.7, 0xffc468);
+  },
+  coffee(k, D, L) {
+    for (const v of [-L / 2 + 2.3, L / 2 - 2.3]) tableSet(k, 2.4, v, 0xc9a26b);
+    counter(k, D - 2.6, 0, L - 5, 0x5b3a26);
+    k.D('lit', 0.6, 0.6, 1.1, 0xc9ced6, D - 2.6, 1.5, -2.6);
+    for (let i = 0; i < 5; i++) k.D('lit', 0.2, 0.26, 0.2, 0xf4f1e8, D - 2.8, 1.31, -1.2 + i * 0.42);
+    backPanels(k, D, L, 2.5, [0x3a2a20], 2.2, 1.0);
+    for (let i = 0; i < 12; i++) k.D('glow', 0.05, 0.06, 0.6 + (i % 3) * 0.25, 0xf4e6c8, D - 0.54, 2.2 + (i % 4) * 0.2, -L / 2 + 2 + Math.floor(i / 4) * (L - 4) / 2.4);
+    pendants(k, 2.4, [-L / 2 + 2.3, 0, L / 2 - 2.3], 2.65, 0xffb65c);
+  },
+  pharmacy(k, D, L) {
+    shelfRow(k, D - 1.1, 0, L - 1.5, 2.6, 7, [0xf4f6f8, 0x8fd6c2, 0x7fb6ea, 0xf4f6f8, 0xea8f8f]);
+    shelfRow(k, D / 2, -L / 4 - 0.6, L / 2 - 3, 1.5, 19, [0xf4f6f8, 0x9fd8ff, 0xb9e8a6]);
+    counter(k, D / 2, L / 4, 3.4, 0xe9eef2);
+  },
+  furniture(k, D, L) {
+    const sofa = (u, v, c) => {
+      k.D('lit', 1.1, 0.5, 2.8, c, u, 0.55, v); k.D('lit', 0.35, 0.75, 2.8, c, u + 0.5, 1.05, v);
+      for (const s of [-1.5, 1.5]) k.D('lit', 1.1, 0.75, 0.3, c, u, 0.7, v + s);
+    };
+    sofa(2.4, -L / 2 + 4, 0x2f6f8f); sofa(2.4, L / 2 - 4, 0xc96b4a); sofa(7.4, -L / 4, 0x6b7a54);
+    tableSet(k, 7.2, L / 4, 0xa9764a);
+    for (const v of [-3.6, 3.6]) { k.D('lit', 0.08, 1.5, 0.08, 0x333333, 3, 0.9, v); k.D('glow', 0.5, 0.4, 0.5, 0xffd38a, 3, 1.8, v); }
+    for (let v = -L / 2 + 3; v <= L / 2 - 3; v += 4.6) {
+      k.D('lit', 0.7, 2.4, 2.4, 0x8a5a3a, D - 1, 1.35, v);
+      for (let y = 0.8; y < 2.4; y += 0.6) k.D('lit', 0.04, 0.05, 2.2, 0x3a2a20, D - 1.37, y, v);
+    }
+  },
+  mall(k, D, L) {
+    for (let i = 0; i < 5; i++) {
+      const v = -L / 2 + 4.4 + i * (L - 8.8) / 4, c = GOODS[i];
+      k.D('glow', 0.06, 0.6, 5.4, c, D - 0.5, 3.3, v);
+      if (i % 2) shelfRow(k, D - 1.4, v, 5, 2.2, i * 13); else for (const a of [-1.4, 0, 1.4]) mannequin(k, D - 2, v + a, GOODS[(i + (a > 0 ? 3 : 1)) % 8]);
+    }
+    for (const v of [-13, -7, 7, 13]) {
+      k.D('lit', 1.6, 0.5, 1.6, 0x8b8479, 4, 0.45, v); k.D('lit', 1.2, 1.3, 1.2, 0x3f8a4c, 4, 1.35, v);
+    }
+    for (let i = 0; i < 12; i++) k.D('lit', 0.5, 0.16, 2.4, 0x9aa1aa, D - 7 + i * 0.4, 0.3 + i * 0.3, 2.6);
+  },
+  fastfood(k, D, L) {
+    backPanels(k, D, L, 2.75, [0xffc93c, 0xff7847, 0xffc93c], 2.6, 0.85);
+    counter(k, D - 2.4, 0, L - 5, 0xc6342c);
+    for (const u of [2.1, 4.6]) for (const v of [-L / 2 + 2.4, -L / 2 + 5.6, L / 2 - 5.6, L / 2 - 2.4]) tableSet(k, u, v, 0xffc93c);
+  },
+  gaming(k, D, L) {
+    const neon = [0xff3fd0, 0x35e8ff, 0x9dff45, 0x9a6bff];
+    for (let i = 0; i < 6; i++) {
+      const v = -L / 2 + 1.7 + i * (L - 3.4) / 5, c = neon[i % 4];
+      k.D('lit', 0.9, 1.9, 1.1, 0x161a24, D - 1.2, 1.1, v);
+      k.D('glow', 0.04, 0.62, 0.85, c, D - 1.68, 1.48, v);
+      k.D('glow', 0.06, 0.26, 1.0, neon[(i + 1) % 4], D - 1.68, 2.15, v);
+      k.D('lit', 0.4, 0.1, 1.0, 0x2c3242, D - 1.78, 1.04, v);
+    }
+    for (const v of [-4.5, 4.5]) {
+      k.D('lit', 0.9, 0.08, 3.2, 0x222838, 3.2, 0.95, v);
+      for (const a of [-1, 0, 1]) { k.D('glow', 0.06, 0.45, 0.72, neon[(a + 2) % 4], 3.4, 1.32, v + a); k.D('lit', 0.5, 0.9, 0.55, 0xc73b4a, 2.4, 0.65, v + a); }
+    }
+    for (const v of [-L / 2 + 0.45, L / 2 - 0.45]) k.D('glow', D - 1, 0.1, 0.05, neon[v < 0 ? 0 : 1], D / 2, 2.9, v);
+  },
+  jewellery(k, D, L) {
+    for (const u of [2.3, 5]) for (const v of [-L / 2 + 2.6, -2.4, 2.4, L / 2 - 2.6]) {
+      if (u > 3 && Math.abs(v) < 3) continue;
+      k.D('lit', 0.8, 0.9, 1.5, 0x241c2e, u, 0.62, v);
+      k.D('glow', 0.7, 0.06, 1.35, 0xfff2cf, u, 1.1, v);
+      for (let a = -0.5; a <= 0.5; a += 0.25) k.D('glow', 0.12, 0.1, 0.12, a === 0 ? 0x9fe8ff : 0xffcf57, u, 1.19, v + a);
+      k.D('glass', 0.82, 0.35, 1.52, 0xffffff, u, 1.28, v);
+    }
+    counter(k, D - 2, 0, 3, 0x3a2b4a);
+    backPanels(k, D, L, 2.5, [0xffe6a8], 1.3, 0.8);
+  },
+  convenience(k, D, L) {
+    shelfRow(k, D - 1.1, 0, L - 1.5, 2.3, 23);
+    for (const u of [3.6, 6]) shelfRow(k, u, -L / 4, L / 2 - 2.5, 1.5, u * 9 | 0);
+    counter(k, 2.6, L / 4 + 0.6, 2.8, 0x1f7a6a);
+    backPanels(k, D, L, 2.75, [0xbfe8ff], 2.4, 0.5);
+  }
+};
+
+const STORE_STYLE = {
+  supermarket: { wallKey:'metal', wall:0xe8ece6, trim:0x2f9d5a, H:7.2, gh:3.8, doorW:4, floor:0xc9c6bd },
+  grocery:     { wallKey:'brick', wall:0xb8644a, trim:0x2f4a38, H:5.4, roof:'gable', roofColor:0x44584a, awning:0x3f8f4f },
+  clothing:    { wallKey:'stone', wall:0xd9cfc4, trim:0x2b2d33, H:8.4, gh:3.8, floor:0x6f5c4a, inner:0xf1e7dc },
+  electronics: { wallKey:'metal', wall:0x33527d, trim:0xc9d2de, H:7.6, gh:3.9, floor:0xb7bec8, inner:0xdbe7f2 },
+  restaurant:  { wallKey:'brick', wall:0x9c4a3c, trim:0x3a2a22, H:5.2, roof:'gable', roofColor:0x7c322b, awning:0xb8332c, floor:0x6a4a34, inner:0xf0d3a8 },
+  coffee:      { wallKey:'wood',  wall:0xa8774e, trim:0x3b2a1e, H:5.0, roof:'gable', roofColor:0x3f3a36, awning:0x2f6b52, floor:0x7a5a40, inner:0xeed7b0 },
+  pharmacy:    { wallKey:'tile',  wall:0xf4f6f4, trim:0x1f9d6a, H:6.0, floor:0xd9dedd, inner:0xf2f7f4 },
+  furniture:   { wallKey:'wood',  wall:0xc99a6a, trim:0x4a3a2c, H:8.0, gh:4.0, floor:0x9a7a58 },
+  mall:        { wallKey:'stone', wall:0xe6ded0, trim:0x4a5568, H:12.5, gh:4.4, doorW:5, floor:0xc4bcae, inner:0xf0e8da },
+  fastfood:    { wallKey:'tile',  wall:0xd8453a, trim:0xffc93c, H:5.4, roof:'gable', rise:1.5, roofColor:0xf0a82a, floor:0xd8d2c4 },
+  gaming:      { wallKey:'metal', wall:0x2a2440, trim:0x0f0f18, H:7.0, floor:0x232338, inner:0x3a2f66 },
+  jewellery:   { wallKey:'stone', wall:0x4a3a5c, trim:0xd8b35a, H:6.6, floor:0x3a2f3f, inner:0xf3e3c3 },
+  convenience: { wallKey:'tile',  wall:0xe9eef0, trim:0x1f7a9a, H:5.0, floor:0xd0d5d8, inner:0xeef6f8 }
+};
 
 const shopGroups = [];
-function buildAllShops() {
-  const glowTex = CAR_SHARED.lampGlowTex;
-  for (const s of SHOP_SITES) {
-    const meta = SHOP_TYPES[s.type];
-    const g = new THREE.Group();
-    const face = -s.side; // faces toward the expressway centerline (x=0)
-    const bx = s.bldgX, bz = s.z, px = s.padX;
+function buildStore(s) {
+  const meta = SHOP_TYPES[s.type], st = STORE_STYLE[s.type];
+  const kit = shopKit(s.side, STORE_FRONT, s.z), L = s.len, D = STORE_DEPTH, H = st.H, gh = st.gh || 3.4;
+  forecourt(kit, { L, D });
+  shopShell(kit, Object.assign({ D, L, H, accent: meta.accent }, st));
+  SHOP_FITOUT[s.type](kit, D, L);
+  const signMat = shopSignMat(s.name, meta.label, meta.icon, meta.color);
+  const signH = Math.min(s.type === 'mall' ? 3.2 : 2.1, (L - 1) * 192 / 1024);
+  // Sign sits above the door (and above the awning); tall fascias get their upper windows below a roof sign.
+  let signs;
+  if (H > 7) { signs = fasciaSign(kit, signMat, L, H + 0.86 + signH / 2, signH, 0.5); fasciaSign(kit, signMat, L, gh + 0.8, 1.05, 0, signs); }
+  else signs = fasciaSign(kit, signMat, L, (gh + H) / 2 + 0.25, Math.max(1.5, signH), 0);
+  if (H <= 7) pylonSign(kit, signMat, L / 2 - 0.4, signs);
+  if (s.type === 'pharmacy') for (const v of [-L / 2 + 1.4, L / 2 - 1.4]) { kit.S('glow', 0.1, 1.5, 0.5, 0x35e08a, -0.5, 4.7, v); kit.S('glow', 0.1, 0.5, 1.5, 0x35e08a, -0.5, 4.7, v); }
+  if (s.type === 'coffee') { kit.S('paint', 1.4, 1.5, 1.4, 0xf4f1e8, D * 0.5, H + 2.9, 0); kit.S('paint', 0.3, 0.8, 0.8, 0xf4f1e8, D * 0.5, H + 2.9, 1); kit.S('glow', 1.45, 0.3, 1.45, meta.accent, D * 0.5, H + 2.9, 0); }
+  if (s.type === 'restaurant') for (const v of [-2.4, 2.4]) { kit.D('glow', 0.5, 0.7, 0.5, 0xff5a3c, -0.75, 2.55, v); }
+  if (s.type === 'mall') {
+    kit.S('paint', 2.4, 0.35, 9, st.trim, -1.1, gh + 0.2, 0);
+    for (const v of [-4.2, 4.2]) kit.S('stone', 0.5, gh, 0.5, st.wall, -2, gh / 2, v);
+    for (let v = -L / 2 + 2; v <= L / 2 - 2; v += 8) { kit.S('paint', 0.35, H, 0.5, st.trim, -0.1, H / 2, v); kit.S('glow', 0.1, H - gh, 0.14, meta.accent, -0.3, gh + (H - gh) / 2, v); }
+  }
+  addObstacle(s.side * (STORE_FRONT + D / 2), s.z, D + 0.6, L + 0.6);
+  finishShopKit(kit, { main: signs }, 170);
+}
 
-    // Flush concrete/asphalt parking pad (y=0.03) + painted stall markings + glowing entry zone
-    box(g, 26, 0.08, 30, shopPadMat, s.side * 34, -0.01, bz, false);
-    for (const dz of [-10, -3.5, 3.5, 10]) {
-      box(g, 7.2, 0.03, 0.22, shopStripeMat, s.side * 29.5, 0.04, bz + dz, false);
+// ---- the existing automotive shops, rebuilt (same sites, obstacles and menus)
+function displayVehicles(s, kit, frontU) {
+  const out = [], yaw = kit.face > 0 ? -Math.PI * 0.36 : Math.PI * 0.36;
+  if (s.type === 'bikes') {
+    for (let i = 0; i < 3; i++) {
+      const dm = createBikeMesh(BIKES[i % BIKES.length], false);
+      dm.position.set(kit.wx(frontU), 0.22, s.z + (i - 1) * 5.2); dm.rotation.y = yaw; out.push(dm);
     }
-    const beaconMat = new THREE.MeshBasicMaterial({ map: glowTex, color: meta.accent, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  } else {
+    const off = s.id === 'dealership-osaka' ? 4 : (s.type === 'marketplace' ? 6 : 0);
+    for (let i = 0; i < 2; i++) {
+      const dc = createCar(cars[(off + i * 2) % cars.length], false);
+      dc.scale.setScalar(0.92); dc.position.set(kit.wx(frontU), 0.22, s.z + (i ? 6 : -6)); dc.rotation.y = yaw; out.push(dc);
+    }
+  }
+  return out;
+}
+function garageShell(s, kit, D, L, H, accent) {
+  const S = kit.S, K = kit.D, light = s.type === 'paint' || s.type === 'wheels';
+  const wk = light ? 'tile' : (s.type === 'repair' ? 'brick' : 'metal');
+  const wc = { paint: 0xe9e4f2, wheels: 0xdfeee9, repair: 0x8f6a5a, tuning: 0x50586a, engine: 0x6a4f46 }[s.type];
+  S('lit', D - 0.3, 0.1, L - 0.4, 0x6a6e73, D / 2, 0.14, 0);
+  S(wk, 0.3, H, L, wc, D - 0.15, H / 2, 0);
+  for (const v of [-L / 2 + 0.15, L / 2 - 0.15]) S(wk, D, H, 0.3, wc, D / 2, H / 2, v);
+  S('lit', 0.08, 4.3, L - 0.6, 0xb9bfc4, D - 0.36, 2.25, 0);
+  for (const v of [-L / 2 + 0.36, L / 2 - 0.36]) S('lit', D - 0.6, 4.3, 0.08, 0xa9afb5, D / 2, 2.25, v);
+  for (const u of [3, 7, 11]) S('lit', 0.3, 0.07, L - 2, 0xfff6df, u, 4.4, 0);
+  S(wk, 0.4, H - 4.4, L, wc, 0.2, 4.4 + (H - 4.4) / 2, 0);
+  S('paint', D, 0.3, L, 0x343b44, D / 2, H + 0.05, 0);
+  for (const v of [-L / 2, L / 2]) S(wk, D + 0.2, 0.7, 0.32, wc, D / 2, H + 0.45, v);
+  S(wk, 0.32, 0.7, L, wc, D - 0.15, H + 0.45, 0);
+  for (const v of [-11.25, -3.75, 3.75, 11.25]) {
+    S(wk, 0.6, 4.4, 0.6, wc, 0.25, 2.2, v);
+    for (let i = 0; i < 6; i++) S('paint', 0.04, 0.22, 0.62, i % 2 ? 0x1c1f24 : 0xf2c230, -0.07, 0.25 + i * 0.22, v);
+  }
+  for (const bv of [-7.5, 0, 7.5]) {
+    S('glow', 0.1, 0.14, 6.7, accent, -0.05, 4.45, bv);
+    if (light) { // glazed bays
+      S('glass', 0.05, 4.2, 6.9, 0xffffff, 0.25, 2.3, bv);
+      for (const dv of [-3.4, -1.15, 1.15, 3.4]) S('paint', 0.14, 4.3, 0.1, 0x2b3038, 0.2, 2.25, bv + dv);
+      S('paint', 0.14, 0.1, 6.9, 0x2b3038, 0.2, 3.2, bv);
+    } else { // roll-up shutters left partly open
+      const drop = bv === 0 ? 0.6 : 1.7;
+      for (let i = 0; i * 0.25 < drop; i++) S('paint', 0.12, 0.23, 6.9, i % 2 ? 0x9aa2ab : 0x848c96, 0.3, 4.3 - i * 0.25, bv);
+    }
+  }
+  // Reception door and office window on the end wall facing traffic
+  S('paint', 1.5, 2.5, 0.1, 0x2b3038, 2, 1.35, L / 2 + 0.03); S('lit', 1.1, 2.1, 0.04, 0xcdb98f, 2, 1.3, L / 2 + 0.1);
+  S('lit', 4.2, 1.5, 0.04, 0xcdb98f, 7.5, 2.0, L / 2 + 0.03); S('glass', 4.2, 1.5, 0.04, 0xffffff, 7.5, 2.0, L / 2 + 0.1);
+  for (const du of [-2.1, 0, 2.1]) S('paint', 0.1, 1.6, 0.14, 0x2b3038, 7.5 + du, 2.0, L / 2 + 0.06);
+  // Workshop fittings
+  const carBody = (u, v, y, c) => {
+    K('lit', 2.0, 0.55, 4.2, c, u, y, v); K('lit', 1.7, 0.5, 2.1, 0x24344a, u, y + 0.5, v + 0.2);
+    for (const du of [-0.95, 0.95]) for (const dv of [-1.35, 1.35]) K('lit', 0.3, 0.62, 0.62, 0x17181c, u + du, y - 0.24, v + dv);
+  };
+  const toolWall = (v) => {
+    K('lit', 0.5, 1.1, 3.6, 0xc23b32, D - 0.75, 0.75, v);
+    for (let i = 0; i < 4; i++) K('lit', 0.04, 0.05, 3.4, 0xe8e8e8, D - 1.02, 0.4 + i * 0.25, v);
+    for (let i = 0; i < 9; i++) K('lit', 0.08, 0.5 + (i % 3) * 0.2, 0.12, 0x3a3f47, D - 0.45, 2.2, v - 1.6 + i * 0.4);
+  };
+  const tyres = (u, v) => { for (let i = 0; i < 4; i++) K('lit', 0.8, 0.26, 0.8, i % 2 ? 0x1b1c20 : 0x26282e, u, 0.34 + i * 0.28, v); };
+  if (s.type === 'wheels') {
+    for (let v = -9; v <= 9; v += 2.25) for (const y of [1.3, 3.0]) {
+      K('lit', 0.2, 1.2, 1.2, 0x17181c, D - 0.55, y, v); K('lit', 0.08, 0.72, 0.72, 0xdfe4ea, D - 0.69, y, v); K('lit', 0.06, 0.2, 0.2, meta_dark, D - 0.75, y, v);
+    }
+    carBody(5, 0, 0.85, 0x2fa88a);
+  } else if (s.type === 'paint') {
+    for (let i = 0; i < 24; i++) K('lit', 0.4, 0.5, 0.4, GOODS[i % 8], D - 0.7, 0.45 + (i % 3) * 0.75, -8.5 + Math.floor(i / 3) * 2.4);
+    carBody(5, -7.5, 0.85, 0x9b5ae0); carBody(5, 7.5, 0.85, 0xe2554a);
+    K('lit', 0.5, 1.4, 0.5, 0x3a3f47, 4, 0.9, 0);
+  } else {
+    for (const pv of [-9, -6, 1.6, -1.6]) K('lit', 0.3, 2.9, 0.3, 0xf2c230, 5.5, 1.6, pv);
+    carBody(5.5, -7.5, 2.1, accent); carBody(5.5, 0, 0.85, 0x3a6ea8);
+    toolWall(-5); toolWall(5);
+    tyres(3, 9.6); tyres(4.2, 9.6); tyres(3, 5.6);
+    if (s.type === 'engine') for (const v of [6, 8.4]) { K('lit', 1.1, 0.8, 1.2, 0x7b848f, 5, 0.9, v); for (let i = 0; i < 4; i++) K('lit', 0.22, 0.3, 0.22, 0xc23b32, 5, 1.45, v - 0.42 + i * 0.28); }
+  }
+}
+const meta_dark = 0x222831;
+
+function buildAllShops() {
+  for (const s of SHOP_SITES) {
+    const meta = SHOP_TYPES[s.type], g = new THREE.Group(), bx = s.bldgX, bz = s.z;
+    const signMat = shopSignMat(s.name, meta.label + '  ·  ' + s.jp, meta.icon, meta.color);
+    let kit, signs, near = [], cap = 170;
+    const beaconMat = new THREE.MeshBasicMaterial({ map: CAR_SHARED.lampGlowTex, color: meta.accent, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     shopBeaconMats.push(beaconMat);
     const zoneGlow = new THREE.Mesh(CAR_SHARED.shadowPlaneGeo, beaconMat);
-    zoneGlow.scale.set(10, 1, 12); zoneGlow.position.set(px, 0.08, bz); g.add(zoneGlow);
+    zoneGlow.scale.set(7, 1, 9); zoneGlow.position.set(s.padX, 0.09, bz); g.add(zoneGlow);
 
-    const accentMat = new THREE.MeshStandardMaterial({ color: meta.accent, emissive: meta.accent, emissiveIntensity: 0.65, roughness: 0.25 });
-    shopGlowMats.push(accentMat);
-    const signTex = makeShopSignTex(s.name, s.jp, meta.color);
-    const signMat = new THREE.MeshStandardMaterial({ map: signTex, emissiveMap: signTex, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.25 });
-    shopSignMats.push(signMat);
-
-    // Distinct architectural silhouettes by shop type (zero plain colored cubes)
     if (s.type === 'fuel') {
-      // Modern Japanese illuminated canopy + 4 fuel pumps + recessed store behind
-      const canX = s.side * 34;
-      box(g, 13, 0.85, 22, shopWallWhite, canX, 5.4, bz, true);
-      box(g, 13.4, 0.34, 22.4, accentMat, canX, 5.8, bz, false);
-      for (const cxOff of [-4.2, 4.2]) for (const czOff of [-7, 7]) {
-        cylinder(g, 0.36, 0.40, 5.4, shopWallWhite, canX + cxOff, 2.7, bz + czOff, 8);
+      kit = shopKit(s.side, 44.25, bz);
+      forecourt(kit, { L: 28, D: 9.5 });
+      const S = kit.S, K = kit.D, u = a => a - 44.25, c = meta.accent;
+      S('metal', 13, 0.85, 22, 0xe9edf1, u(34), 5.4, 0);
+      S('glow', 13.2, 0.2, 22.2, c, u(34), 5.45, 0);
+      for (const du of [-4.2, 4.2]) for (const v of [-7, 7]) { S('paint', 0.55, 5.4, 0.55, 0xdde2e7, u(34) + du, 2.7, v); S('paint', 0.75, 0.9, 0.75, c, u(34) + du, 0.5, v); }
+      for (let v = -8; v <= 8; v += 4) for (const du of [-3, 3]) S('lit', 1.4, 0.06, 1.4, 0xfff4da, u(34) + du, 4.94, v);
+      for (const v of [-5.5, 0, 5.5]) {
+        S('paint', 1.5, 0.22, 2.6, 0x9aa0a6, u(34), 0.14, v);
+        S('paint', 0.72, 1.85, 1.05, 0xf4f6f8, u(34), 1.15, v);
+        S('paint', 0.78, 0.4, 1.1, c, u(34), 1.9, v);
+        for (const face of [-1, 1]) {
+          K('glow', 0.03, 0.34, 0.6, 0x9fe8ff, u(34) + face * 0.39, 1.5, v);
+          K('paint', 0.08, 0.9, 0.08, 0x17181c, u(34) + face * 0.44, 0.95, v + 0.38);
+          K('paint', 0.16, 0.22, 0.18, 0x17181c, u(34) + face * 0.44, 1.45, v + 0.38);
+        }
+        for (const dv of [-1.6, 1.6]) K('paint', 0.18, 0.8, 0.18, 0xf2c230, u(34), 0.45, v + dv);
+        kit.main.pool(11, 9, 0xfff0cc, kit.side * 34, 0.2, bz + v);
       }
-      for (const pz of [-5.5, 0, 5.5]) {
-        box(g, 1.1, 0.22, 2.4, shopWallDark, canX, 0.14, bz + pz, false);
-        box(g, 0.72, 1.85, 1.05, shopWallWhite, canX, 1.1, bz + pz, true);
-        box(g, 0.76, 0.45, 0.85, accentMat, canX, 1.62, bz + pz, false);
-      }
-      // Convenience store building behind canopy
-      box(g, 9.5, 4.6, 18, shopWallWhite, bx + s.side * 3, 2.3, bz, true);
-      box(g, 0.35, 3.2, 15.6, shopTrimGlass, bx + s.side * 3 + face * 4.75, 1.75, bz, false);
-      box(g, 10.1, 0.5, 18.6, shopRoofMat, bx + s.side * 3, 4.85, bz, false);
-      // Canopy sign facing highway
-      const sign = new THREE.Mesh(unitBoxGeo, signMat);
-      sign.scale.set(0.32, 1.7, 13.5); sign.position.set(canX + face * 6.65, 5.65, bz); g.add(sign);
+      shopShell(kit, { D: 9.5, L: 18, H: 5.2, wallKey: 'tile', wall: 0xeef0f2, trim: 0x2b3038, accent: c, floor: 0xd0d5d8, inner: 0xeef4f6 });
+      SHOP_FITOUT.convenience(kit, 9.5, 18);
+      signs = fasciaSign(kit, signMat, 13, 6.75, 1.9, u(27.9));
+      fasciaSign(kit, signMat, 16, 4.35, 1.1, 0, signs);
       addObstacle(bx + s.side * 3, bz, 10.5, 18.8);
     } else if (s.type === 'wash') {
-      // Drive-through glass car wash tunnel with glowing blue LED arches
-      box(g, 12, 0.22, 22, shopWallDark, bx - s.side * 2, 0.12, bz, false);
-      box(g, 12.6, 0.7, 22.8, shopWallWhite, bx - s.side * 2, 5.2, bz, true);
-      box(g, 13.0, 0.32, 23.2, accentMat, bx - s.side * 2, 5.55, bz, false);
-      // Glass side curtain walls & steel ribs
-      box(g, 11.4, 4.8, 0.32, shopTrimGlass, bx - s.side * 2, 2.5, bz - 10.8, false);
-      box(g, 11.4, 4.8, 0.32, shopTrimGlass, bx - s.side * 2, 2.5, bz + 10.8, false);
-      box(g, 0.36, 4.8, 21.8, shopTrimGlass, bx - s.side * 2 + face * 5.7, 2.5, bz, false);
+      kit = shopKit(s.side, 38, bz);
+      forecourt(kit, { L: 28, D: 12 });
+      const S = kit.S, K = kit.D;
+      S('paint', 12, 0.22, 22, 0x28323e, 6, 0.12, 0);
+      S('metal', 12.6, 0.7, 22.8, 0xe4eef4, 6, 5.2, 0);
+      S('glow', 13.0, 0.18, 23.2, meta.accent, 6, 5.6, 0);
+      for (const v of [-10.8, 10.8]) { const p = new THREE.Mesh(unitBoxGeo, shopTrimGlass); p.scale.set(11.4, 4.8, 0.32); p.position.set(kit.wx(6), 2.5, bz + v); g.add(p); }
       for (const rz of [-8, -2.5, 2.5, 8]) {
-        box(g, 12.2, 5.0, 0.45, shopWallSteel, bx - s.side * 2, 2.5, bz + rz, false);
-        box(g, 11.8, 0.22, 0.55, accentMat, bx - s.side * 2, 4.8, bz + rz, false);
+        for (const u of [0.25, 11.7]) S('paint', 0.45, 5.0, 0.45, 0x8b95a1, u, 2.5, rz);
+        S('glow', 11.8, 0.16, 0.3, meta.accent, 6, 4.7, rz);
       }
-      const sign = new THREE.Mesh(unitBoxGeo, signMat);
-      sign.scale.set(0.32, 1.9, 14.5); sign.position.set(bx - s.side * 2 + face * 6.45, 5.95, bz); g.add(sign);
+      for (let v = -9; v <= 9; v += 3.6) { // rotating-brush columns
+        for (const u of [2.5, 9.5]) { K('paint', 1.0, 3.2, 1.0, v % 7.2 ? 0x2f8fd0 : 0xe2554a, u, 2.0, v); K('paint', 1.3, 0.3, 1.3, 0x3a3f47, u, 0.4, v); }
+      }
+      signs = fasciaSign(kit, signMat, 20, 6.75, 2.0, 0.2);
       addObstacle(bx - s.side * 2, bz, 12.5, 22.5);
     } else if (s.type === 'dealership' || s.type === 'bikes' || s.type === 'marketplace') {
-      // Panoramic glass showroom pavilion with visible display vehicles inside!
-      const w = 13.5, d = 24, h = s.type === 'dealership' ? 7.8 : 6.4;
-      box(g, w, h, d, shopWallDark, bx, h * 0.5, bz, true);
-      box(g, 0.36, h - 1.8, d - 1.8, shopTrimGlass, bx + face * (w * 0.5 + 0.05), (h - 0.8) * 0.5, bz, false);
-      box(g, w + 1.8, 0.7, d + 1.6, shopRoofMat, bx + face * 0.8, h + 0.35, bz, false);
-      box(g, w + 2.1, 0.28, d + 1.9, accentMat, bx + face * 0.8, h + 0.72, bz, false);
-      // Warm interior ceiling strip + steel mullions
-      for (const mz of [-8, 0, 8]) box(g, 0.38, h - 1.5, 0.35, shopWallSteel, bx + face * (w * 0.5 + 0.14), (h - 0.6) * 0.5, bz + mz, false);
-      box(g, 1.2, 0.18, d - 4, accentMat, bx + face * 2.2, h - 0.45, bz, false);
-      // Visible showroom display vehicles (reusing lightweight meshes!)
-      const dispBaseX = bx + face * 2.8;
-      if (s.type === 'bikes') {
-        for (let i = 0; i < 3; i++) {
-          const bSpec = BIKES[i % BIKES.length];
-          const dm = createBikeMesh(bSpec, false);
-          dm.position.set(dispBaseX, 0.15, bz + (i - 1) * 5.2);
-          dm.rotation.y = face > 0 ? -Math.PI * 0.38 : Math.PI * 0.38;
-          g.add(dm);
-        }
-      } else {
-        const idxOff = s.id === 'dealership-osaka' ? 4 : (s.type === 'marketplace' ? 6 : 0);
-        for (let i = 0; i < 2; i++) {
-          const cSpec = cars[(idxOff + i * 2) % cars.length];
-          const dc = createCar(cSpec, false);
-          dc.scale.setScalar(0.92);
-          dc.position.set(dispBaseX, 0.18, bz + (i === 0 ? -5.5 : 5.5));
-          dc.rotation.y = face > 0 ? -Math.PI * 0.36 : Math.PI * 0.36;
-          g.add(dc);
-        }
-      }
-      const sign = new THREE.Mesh(unitBoxGeo, signMat);
-      sign.scale.set(0.35, 2.2, 16); sign.position.set(bx + face * (w * 0.5 + 1.55), h + 0.1, bz); g.add(sign);
-      // Rooftop AC units for realism
-      box(g, 2.6, 1.0, 2.6, shopWallSteel, bx - face * 2, h + 1.15, bz - 5, false);
-      box(g, 2.6, 1.0, 2.6, shopWallSteel, bx - face * 2, h + 1.15, bz + 5, false);
-      addObstacle(bx, bz, w + 1.2, d + 0.8);
+      const w = 13.5, L = 24, H = s.type === 'dealership' ? 7.8 : 6.8, front = bx * s.side - w / 2;
+      kit = shopKit(s.side, front, bz);
+      forecourt(kit, { L: 28, D: w });
+      const wall = { dealership: 0x3a4656, bikes: 0x8a2f3c, marketplace: 0x5a6b3a }[s.type];
+      shopShell(kit, { D: w, L, H, wallKey: s.type === 'marketplace' ? 'wood' : 'metal', wall, trim: 0xd7dee6, accent: meta.accent, gh: H - 2.4, doorW: 3, floor: 0xcfd3d8, inner: 0xe4e8ee });
+      counter(kit, w - 2.4, 0, 2.8, 0x2b3038);
+      backPanels(kit, w, L, 3.2, [meta.accent, 0x35506e], 3, 1.5);
+      for (const v of [-9.5, 9.5]) tableSet(kit, w - 3.5, v, 0xf0ece4);
+      for (const v of [-6, 6]) kit.D('lit', 5, 0.1, 5, 0x3a4250, 4.6, 0.22, v);
+      signs = fasciaSign(kit, signMat, L, H - 1.05, 1.9, 0);
+      near = displayVehicles(s, kit, 4.6); cap = 240;
+      addObstacle(bx, bz, w + 1.2, L + 0.8);
     } else {
-      // Tuning / Engine / Repair / Paint / Wheels modern Japanese garage workshop
-      const w = 13, d = 23, h = 6.2;
-      box(g, w, h, d, s.type === 'paint' || s.type === 'wheels' ? shopWallWhite : shopWallSteel, bx, h * 0.5, bz, true);
-      box(g, w + 1.2, 0.65, d + 1.2, shopRoofMat, bx + face * 0.6, h + 0.3, bz, false);
-      box(g, w + 1.5, 0.28, d + 1.5, accentMat, bx + face * 0.6, h + 0.68, bz, false);
-      // 3 recessed service bays with shutters/glass
-      for (let bi = -1; bi <= 1; bi++) {
-        const bayZ = bz + bi * 6.8;
-        const isGlassBay = s.type === 'paint' || s.type === 'wheels' || bi === 0;
-        box(g, 0.38, 4.1, 5.2, isGlassBay ? shopTrimGlass : shopDoorMat, bx + face * (w * 0.5 + 0.08), 2.1, bayZ, false);
-        box(g, 0.55, 0.18, 5.6, accentMat, bx + face * (w * 0.5 + 0.16), 4.25, bayZ, false);
-      }
-      // Corner glass reception window on front overhang
-      box(g, 2.2, 0.9, 1.8, shopWallDark, bx - face * 2, h + 1.05, bz + 6, false);
-      const sign = new THREE.Mesh(unitBoxGeo, signMat);
-      sign.scale.set(0.35, 2.0, 15.5); sign.position.set(bx + face * (w * 0.5 + 1.15), h + 0.05, bz); g.add(sign);
-      addObstacle(bx, bz, w + 1.0, d + 0.8);
+      const w = 13, L = 23, H = 6.6, front = bx * s.side - w / 2;
+      kit = shopKit(s.side, front, bz);
+      forecourt(kit, { L: 28, D: w });
+      garageShell(s, kit, w, L, H, meta.accent);
+      signs = fasciaSign(kit, signMat, L, H - 0.45, 1.75, 0);
+      addObstacle(bx, bz, w + 1.0, L + 0.8);
     }
-
-    // Highway-edge pylon sign so players spot every shop from afar
-    const pylonX = s.side * 22.8, pylonZ = bz - 15;
-    cylinder(g, 0.28, 0.32, 7.6, shopWallDark, pylonX, 3.8, pylonZ, 8);
-    const pylonBox = new THREE.Mesh(unitBoxGeo, accentMat);
-    pylonBox.scale.set(0.65, 2.6, 2.6); pylonBox.position.set(pylonX, 7.8, pylonZ); g.add(pylonBox);
-
-    addChunked(g, bz + 28, bz - 28, Math.min(s.padX, bx) - 20, Math.max(s.padX, bx) + 20, 1100);
-    shopGroups.push(g);
+    pylonSign(kit, signMat, 13.6, signs, 10.4);
+    finishShopKit(kit, { main: signs.concat(g.children), near }, cap);
+  }
+  for (const s of STORE_SITES) buildStore(s);
+  // Continuous pavement linking the high-street shop fronts on both sides.
+  for (const [side, zEnd] of [[1, -520], [-1, -290]]) {
+    const pave = shopBatch(), g = new THREE.Group();
+    for (let z = -24; z > zEnd; z -= 16) pave.box('tile', 3.8, 0.5, 16, 0xa9aba4, side * 35.1, -0.235, z - 8);
+    pave.build(g);
+    addChunked(g, -24, zEnd, Math.min(side * 20, side * 50), Math.max(side * 20, side * 50));
   }
 }
 function syncShopAtmosphere() {
-  const sEm = isNight ? 1.65 : (isSunset ? 1.15 : 0.45);
-  const gEm = isNight ? 2.40 : (isSunset ? 1.60 : 0.60);
-  const wEm = isNight ? 1.35 : (isSunset ? 0.92 : 0.32);
-  const bOp = isNight ? 0.65 : (isSunset ? 0.52 : 0.32);
+  const dark = isNight ? 1 : (isSunset ? 0.6 : 0);
+  const sEm = isNight ? 1.0 : (isSunset ? 0.8 : 0.32);
   shopSignMats.forEach(m => { m.emissiveIntensity = sEm; });
-  shopGlowMats.forEach(m => { m.emissiveIntensity = gEm; });
-  shopGlassMats.forEach(m => { m.emissiveIntensity = wEm; });
-  shopBeaconMats.forEach(m => { m.opacity = bOp; });
+  shopGlassMats.forEach(m => { m.emissiveIntensity = isNight ? 1.35 : (isSunset ? 0.92 : 0.32); });
+  shopBeaconMats.forEach(m => { m.opacity = 0.12 + dark * 0.28; });
+  shopWallMats.forEach(m => { m.emissiveIntensity = dark * 0.14; });
+  SHOP_MATS.lit.color.setRGB(0.56 + dark * 0.44, 0.56 + dark * 0.41, 0.56 + dark * 0.34);
+  SHOP_MATS.glow.color.setScalar(0.72 + dark * 0.28);
+  SHOP_MATS.glass.opacity = 0.24 - dark * 0.14;
+  SHOP_MATS.pool.opacity = dark * 0.85;
 }
 buildAllShops();
 syncShopAtmosphere();
@@ -6220,7 +6811,34 @@ function renderWashShop(body) {
   body.appendChild(grid);
 }
 
+// Name of the closest business, shown while you drive up to it.
+let shopBannerId = '';
+function updateShopBanner() {
+  const el = $('shopBanner'); if (!el) return;
+  let best = null, bestD = 95;
+  if (started && !mapOpen && !shopOpen) {
+    for (const list of [SHOP_SITES, STORE_SITES]) for (const s of list) {
+      const d = Math.hypot(car.position.x - s.padX, car.position.z - s.z);
+      // Shops already passed drop out sooner than shops ahead.
+      const ahead = (s.padX - car.position.x) * -Math.sin(heading) + (s.z - car.position.z) * -Math.cos(heading) > -12;
+      if (d < bestD && (ahead || d < 24)) { bestD = d; best = s; }
+    }
+  }
+  if (best && SHOP_SITES.includes(best) && bestD < 18) best = null;
+  el.classList.toggle('show', !!best);
+  if (!best) { shopBannerId = ''; return; }
+  const m = SHOP_TYPES[best.type];
+  if (shopBannerId !== best.id) {
+    shopBannerId = best.id;
+    $('shopBannerIcon').textContent = m.icon;
+    $('shopBannerName').textContent = best.name.toUpperCase();
+    el.style.borderColor = m.color;
+  }
+  const side = (best.padX - car.position.x) * Math.cos(heading) - (best.z - car.position.z) * Math.sin(heading);
+  $('shopBannerSub').textContent = m.label + ' · ' + Math.round(bestD) + ' M · ' + (Math.abs(side) < 8 ? 'HERE' : (side > 0 ? 'ON YOUR RIGHT →' : '← ON YOUR LEFT'));
+}
 function updateNearbyShop() {
+  updateShopBanner();
   if (!started || mapOpen || shopOpen) { $('shopPrompt').classList.remove('show'); return; }
   const px = car.position.x, pz = car.position.z;
   let best = null, bestD = 18;
