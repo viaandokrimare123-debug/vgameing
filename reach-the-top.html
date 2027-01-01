@@ -92,9 +92,20 @@ window.addEventListener('vgame-start',begin);document.getElementById('again').on
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')e.preventDefault();if(e.code==='KeyR'&&started)reset()});addEventListener('keyup',e=>keys[e.code]=false);
 renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.006;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastY)*.003,-.1,.8);lastX=e.clientX;lastY=e.clientY});
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();keys['touch_'+k]=true},off=e=>{e.preventDefault();keys['touch_'+k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
-function hitPlatform(nx,ny,nz,oldY){let best=null;for(const p of platforms){if(nx>p.x-p.w/2-.22&&nx<p.x+p.w/2+.22&&nz>p.z-p.d/2-.22&&nz<p.z+p.d/2+.22&&oldY>=p.top-.1&&ny<=p.top+.12){if(!best||p.top>best.top)best=p}}return best}
+function hitPlatform(nx,ny,nz,oldY){
+  // Swept feet collision: only land while descending through a platform's top.
+  let best=null;
+  for(const p of platforms){
+    const inside=nx>p.x-p.w/2-.30&&nx<p.x+p.w/2+.30&&nz>p.z-p.d/2-.30&&nz<p.z+p.d/2+.30;
+    const crossedDown=vel.y<=0&&oldY>=p.top-.015&&ny<=p.top+.035;
+    // Keep the player supported if tiny frame-to-frame movement leaves the feet resting on the top.
+    const resting=grounded&&Math.abs(oldY-(p.top+.035))<.09&&ny<=p.top+.04;
+    if(inside&&(crossedDown||resting)&&(!best||p.top>best.top))best=p;
+  }
+  return best;
+}
 function update(dt){if(!started||won)return;elapsed+=dt;const f=(keys.KeyW||keys.ArrowUp||keys.touch_forward?1:0)-(keys.KeyS||keys.ArrowDown||keys.touch_back?1:0),s=(keys.KeyD||keys.ArrowRight||keys.touch_right?1:0)-(keys.KeyA||keys.ArrowLeft||keys.touch_left?1:0);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=forward.multiplyScalar(f).add(right.multiplyScalar(s));if(move.lengthSq()>0){move.normalize();const speed=(keys.ShiftLeft?8:6);vel.x=THREE.MathUtils.damp(vel.x,move.x*speed,12,dt);vel.z=THREE.MathUtils.damp(vel.z,move.z*speed,12,dt);player.rotation.y=Math.atan2(-move.x,-move.z)}else{vel.x=THREE.MathUtils.damp(vel.x,0,10,dt);vel.z=THREE.MathUtils.damp(vel.z,0,10,dt)}
-const oldY=pos.y;if((keys.Space||keys.touch_jump)&&grounded){vel.y=9.3;grounded=false}vel.y-=22*dt;const nx=pos.x+vel.x*dt,ny=pos.y+vel.y*dt,nz=pos.z+vel.z*dt;const p=hitPlatform(nx,ny,nz,oldY);pos.x=nx;pos.z=nz;pos.y=ny;if(p){pos.y=p.top+.035;vel.y=0;grounded=true}else grounded=false;
+const oldY=pos.y;if((keys.Space||keys.touch_jump)&&grounded){vel.y=11.5;grounded=false}vel.y-=22*dt;const nx=pos.x+vel.x*dt,ny=pos.y+vel.y*dt,nz=pos.z+vel.z*dt;const p=hitPlatform(nx,ny,nz,oldY);pos.x=nx;pos.z=nz;pos.y=ny;if(p){pos.y=p.top+.035;vel.y=0;grounded=true}else grounded=false;
 if(pos.y<checkpoint.y-18){reset();toast('TRY AGAIN — BACK TO CHECKPOINT')}
 if(pos.y>20&&checkpoint.y<20){checkpoint={x:-7,y:16.1+.5325,z:-11};toast('CHECKPOINT REACHED!')}
 if(pos.y>41.5&&Math.hypot(pos.x,pos.z-9)<2.6){won=true;document.getElementById('win').classList.remove('hidden')}
