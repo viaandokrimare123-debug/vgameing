@@ -31,7 +31,7 @@ window.addEventListener('unhandledrejection', (event) => {
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8d5);scene.fog=new THREE.Fog(0x91b8d5,45,180);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
+const camera=new THREE.PerspectiveCamera(82,innerWidth/innerHeight,.06,300);
 let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});}catch(err){const box=document.getElementById('load-error');if(box){box.style.display='block';box.textContent='Your browser could not create a 3D graphics context (WebGL). Try updating Chrome or enabling hardware acceleration.';}throw err;}renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xddeeff,0x536071,1.6));const sun=new THREE.DirectionalLight(0xfff0d7,2.6);sun.position.set(24,38,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-35;sun.shadow.bias=-0.00025;scene.add(sun);
 const mat=(c,rough=.75,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
@@ -83,6 +83,8 @@ const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),skin);head.positio
 const hair=new THREE.Mesh(new THREE.SphereGeometry(.35,16,8,0,Math.PI*2,0,Math.PI/2),dark);hair.position.y=2.32;player.add(hair);
 for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.3,.8,.34),pants);leg.position.set(s*.23,.52,0);leg.castShadow=true;player.add(leg);const arm=new THREE.Mesh(new THREE.BoxGeometry(.24,.85,.25),skin);arm.position.set(s*.58,1.48,0);arm.castShadow=true;player.add(arm)}
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.48,20),new THREE.MeshBasicMaterial({color:0x07111d,transparent:true,opacity:.3}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.02;player.add(shadow);
+// First-person mode: keep the character's collision body, but hide its third-person model.
+player.visible=false;
 let pos=new THREE.Vector3(0,.5325,0),vel=new THREE.Vector3(),yaw=0,pitch=.24,grounded=false,started=!!window.__startRequested,won=false,checkpoint={x:0,y:.5325,z:0},elapsed=0,last=performance.now();const keys={};let dragging=false,lastX=0,lastY=0;
 function placePlayer(){player.position.copy(pos);player.rotation.y=yaw}
 function reset(){pos.set(checkpoint.x,checkpoint.y,checkpoint.z);vel.set(0,0,0);placePlayer()}
@@ -110,6 +112,6 @@ if(pos.y<checkpoint.y-18){reset();toast('TRY AGAIN — BACK TO CHECKPOINT')}
 if(pos.y>20&&checkpoint.y<20){checkpoint={x:-7,y:16.1+.5325,z:-11};toast('CHECKPOINT REACHED!')}
 if(pos.y>41.5&&Math.hypot(pos.x,pos.z-9)<2.6){won=true;document.getElementById('win').classList.remove('hidden')}
 placePlayer();document.getElementById('height').textContent=Math.max(0,Math.floor(pos.y))+' m';document.getElementById('checkpoint').textContent=checkpoint.y>1?'MID TOWER':'START';const sec=Math.floor(elapsed);document.getElementById('time').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;update(dt);const target=new THREE.Vector3(pos.x,pos.y+1.2,pos.z);const distance=7.5;const cp=new THREE.Vector3(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.position.lerp(cp,.13);camera.lookAt(target);renderer.render(scene,camera)}requestAnimationFrame(frame);
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;update(dt);const moving=Math.abs(vel.x)+Math.abs(vel.z)>.5;const bob=grounded&&moving?Math.sin(now*.012)*.035:0;camera.position.set(pos.x,pos.y+2.12+bob,pos.z);const lookDistance=12;const lookTarget=new THREE.Vector3(pos.x-Math.sin(yaw)*Math.cos(pitch)*lookDistance,pos.y+2.12+bob+Math.sin(pitch)*lookDistance,pos.z-Math.cos(yaw)*Math.cos(pitch)*lookDistance);camera.lookAt(lookTarget);renderer.render(scene,camera)}requestAnimationFrame(frame);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
 </script></body></html>
