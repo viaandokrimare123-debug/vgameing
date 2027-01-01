@@ -1,4 +1,4 @@
-const VERSION = "vgameing-pwa-v15-calls";
+const VERSION = "vgameing-pwa-v16-premium";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
@@ -20,7 +20,10 @@ const APP_FILES = [
   "./avatars.js",
   "./presence.js",
   "./vg-sounds.js",
-  "./calls.js"
+  "./calls.js",
+  "./premium.css",
+  "./premium.js",
+  "./assets/drive-banner.jpg"
 ].map(path => new URL(path, SCOPE_URL).href);
 
 self.addEventListener("install", event => {

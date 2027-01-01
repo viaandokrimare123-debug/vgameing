@@ -26,13 +26,13 @@
                 extend: {
                     colors: {
                         neon: {
-                            cyan: '#00f3ff',
+                            cyan: '#b794ff',
                             pink: '#ff0055',
                             purple: '#b000ff',
                             green: '#00ff66',
                             yellow: '#facc15',
-                            dark: '#0a0a12',
-                            card: '#12121f'
+                            dark: '#07050f',
+                            card: '#151027'
                         }
                     }
                 }
@@ -422,6 +422,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rw-tab]');
 #vgProfileActions .vg-elite-btn{flex:1;min-width:150px;padding:14px;font-size:13px}
 #tab-tools #vgQuestWidget{position:static!important;width:100%!important;transform:none!important}
 </style>
+  <link rel="stylesheet" href="./premium.css?v=1">
 </head>
 <body class="bg-neon-dark text-gray-100 font-sans min-h-screen flex flex-col justify-between selection:bg-neon-cyan selection:text-black">
     <!-- Google OAuth is the single sign-in method; the modal opens only on user action. -->
@@ -624,22 +625,25 @@ function toggleHomeSidebar(){
 
         <!-- 1. HOME TAB -->
         <section id="tab-home" class="space-y-12">
-            <div class="vg-start">
-                <h1>Play games, chat with friends and make Minecraft skins.</h1>
-                <p>Pick where you want to go.</p>
-                <div class="vg-start-grid">
-                    <button type="button" class="vg-start-card" onclick="switchTab('arcade')"><span>🎮</span><b>Play</b><small>Games and quizzes</small></button>
-                    <button type="button" class="vg-start-card" onclick="location.href='./friends.html'"><span>👥</span><b>Friends</b><small>Chat and play together</small></button>
-                    <button type="button" class="vg-start-card" onclick="location.href='./creator-tools/'"><span>✦</span><b>Create</b><small>Make skins, videos and code</small></button>
-                    <button type="button" class="vg-start-card" onclick="switchTab('seeds')"><span>⛏️</span><b>Minecraft</b><small>Find seeds and use tools</small></button>
-                </div>
-                <div class="vg-start-actions">
-                    <button type="button" onclick="switchTab('arcade')" class="vg-home-primary">▶ PLAY NOW <span>↗</span></button>
-                    <button type="button" onclick="switchTab('tools');setTimeout(()=>document.getElementById('vgMissionProgress').scrollIntoView({block:'center'}),400)" class="vg-home-secondary">🎯 TODAY'S MISSIONS</button>
-                    <button id="vgInstallAppBtn" type="button" class="hidden vg-home-install">⬇ INSTALL V-GAMEING</button>
-                </div>
+            <section class="vgp-hero" aria-label="Featured game">
+              <div class="vgp-hero-art"></div><div class="vgp-hero-shade"></div>
+              <div class="vgp-copy"><span class="vgp-tag">WELCOME TO V-GAMEING</span><h1>V-GAMEING<br><span>DRIVE</span></h1><p>Pick a car, hit the city and chase your best drift.</p>
+                <button type="button" class="vgp-btn go" onclick="location.href='./v-gaming-drive-render.html'">▶ PLAY NOW</button><button type="button" class="vgp-btn" onclick="switchTab('arcade')">All games</button>
+                <button id="vgInstallAppBtn" type="button" class="hidden vg-home-install vgp-btn">⬇ INSTALL V-GAMEING</button>
+              </div>
+            </section>
+            <h2 class="vgp-h">Featured games</h2>
+            <div class="vgp-games">
+            <button type="button" class="vgp-game" onclick="location.href='./v-gaming-drive-render.html'"><span class="vgp-art"></span><b>V-Gameing Drive</b><small>Open-road racing and drifting</small></button>
+            <button type="button" class="vgp-game" onclick="switchTab('boss-fight')"><svg class="vgp-art" aria-hidden="true" viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="vgpGlow"><stop stop-color="#f97316"/><stop offset="1" stop-color="#2a0a3d"/></radialGradient></defs><rect width="300" height="170" fill="url(#vgpGlow)"/><path d="M0 170L60 120 110 145 170 112 230 140 300 108V170Z" fill="#12061f"/><path d="M150 42C132 20 90 18 45 38L85 52 55 70 100 72 92 95 136 78 150 122 164 78 208 95 200 72 245 70 215 52 255 38C210 18 168 20 150 42Z" fill="#160826" stroke="#f0abfc" stroke-width="2"/><circle cx="143" cy="52" r="3" fill="#fde047"/><circle cx="157" cy="52" r="3" fill="#fde047"/></svg><b>Boss Raid</b><small>Fight the dragon together</small></button>
+            <button type="button" class="vgp-game" onclick="switchTab('arcade')"><svg class="vgp-art" aria-hidden="true" viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#0c0a2a"/><g stroke="#7c3aed" opacity=".5" fill="none"><path d="M0 120H300M0 140H300M150 100L20 170M150 100L90 170M150 100L210 170M150 100L280 170M0 105H300"/></g><circle cx="150" cy="70" r="48" fill="none" stroke="#22d3ee" stroke-width="6"/><circle cx="150" cy="70" r="28" fill="none" stroke="#f472b6" stroke-width="6"/><circle cx="150" cy="70" r="9" fill="#fff"/><path d="M150 5v32M150 103v32M85 70h32M183 70h32" stroke="#a78bfa" stroke-width="4"/></svg><b>Arcade</b><small>Reaction, speed and survival</small></button>
+            <button type="button" class="vgp-game" onclick="switchTab('seeds')"><svg class="vgp-art" aria-hidden="true" viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><rect width="300" height="170" fill="#1e1152"/><circle cx="235" cy="40" r="20" fill="#fde68a"/><g><path d="M150 55l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 66l22 11v18l-22-11z" fill="#92400e"/><path d="M172 66l-22 11v18l22-11z" fill="#78350f"/><path d="M150 37l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 48l22 11v18l-22-11z" fill="#166534"/><path d="M172 48l-22 11v18l22-11z" fill="#14532d"/><path d="M128 66l22 11-22 11-22-11z" fill="#4ade80"/><path d="M106 77l22 11v18l-22-11z" fill="#92400e"/><path d="M150 77l-22 11v18l22-11z" fill="#78350f"/><path d="M128 48l22 11-22 11-22-11z" fill="#4ade80"/><path d="M106 59l22 11v18l-22-11z" fill="#166534"/><path d="M150 59l-22 11v18l22-11z" fill="#14532d"/><path d="M106 77l22 11-22 11-22-11z" fill="#4ade80"/><path d="M84 88l22 11v18l-22-11z" fill="#92400e"/><path d="M128 88l-22 11v18l22-11z" fill="#78350f"/><path d="M84 88l22 11-22 11-22-11z" fill="#4ade80"/><path d="M62 99l22 11v18l-22-11z" fill="#92400e"/><path d="M106 99l-22 11v18l22-11z" fill="#78350f"/><path d="M84 70l22 11-22 11-22-11z" fill="#4ade80"/><path d="M62 81l22 11v18l-22-11z" fill="#166534"/><path d="M106 81l-22 11v18l22-11z" fill="#14532d"/><path d="M62 99l22 11-22 11-22-11z" fill="#4ade80"/><path d="M40 110l22 11v18l-22-11z" fill="#92400e"/><path d="M84 110l-22 11v18l22-11z" fill="#78350f"/><path d="M172 66l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 77l22 11v18l-22-11z" fill="#92400e"/><path d="M194 77l-22 11v18l22-11z" fill="#78350f"/><path d="M172 48l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 59l22 11v18l-22-11z" fill="#166534"/><path d="M194 59l-22 11v18l22-11z" fill="#14532d"/><path d="M172 30l22 11-22 11-22-11z" fill="#a8a29e"/><path d="M150 41l22 11v18l-22-11z" fill="#57534e"/><path d="M194 41l-22 11v18l22-11z" fill="#44403c"/><path d="M150 77l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 88l22 11v18l-22-11z" fill="#92400e"/><path d="M172 88l-22 11v18l22-11z" fill="#78350f"/><path d="M150 59l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 70l22 11v18l-22-11z" fill="#166534"/><path d="M172 70l-22 11v18l22-11z" fill="#14532d"/><path d="M128 88l22 11-22 11-22-11z" fill="#4ade80"/><path d="M106 99l22 11v18l-22-11z" fill="#92400e"/><path d="M150 99l-22 11v18l22-11z" fill="#78350f"/><path d="M106 99l22 11-22 11-22-11z" fill="#4ade80"/><path d="M84 110l22 11v18l-22-11z" fill="#92400e"/><path d="M128 110l-22 11v18l22-11z" fill="#78350f"/><path d="M84 110l22 11-22 11-22-11z" fill="#4ade80"/><path d="M62 121l22 11v18l-22-11z" fill="#92400e"/><path d="M106 121l-22 11v18l22-11z" fill="#78350f"/><path d="M84 92l22 11-22 11-22-11z" fill="#4ade80"/><path d="M62 103l22 11v18l-22-11z" fill="#166534"/><path d="M106 103l-22 11v18l22-11z" fill="#14532d"/><path d="M194 77l22 11-22 11-22-11z" fill="#4ade80"/><path d="M172 88l22 11v18l-22-11z" fill="#92400e"/><path d="M216 88l-22 11v18l22-11z" fill="#78350f"/><path d="M172 88l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 99l22 11v18l-22-11z" fill="#92400e"/><path d="M194 99l-22 11v18l22-11z" fill="#78350f"/><path d="M172 70l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 81l22 11v18l-22-11z" fill="#166534"/><path d="M194 81l-22 11v18l22-11z" fill="#14532d"/><path d="M150 99l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 110l22 11v18l-22-11z" fill="#92400e"/><path d="M172 110l-22 11v18l22-11z" fill="#78350f"/><path d="M128 110l22 11-22 11-22-11z" fill="#4ade80"/><path d="M106 121l22 11v18l-22-11z" fill="#92400e"/><path d="M150 121l-22 11v18l22-11z" fill="#78350f"/><path d="M106 121l22 11-22 11-22-11z" fill="#4ade80"/><path d="M84 132l22 11v18l-22-11z" fill="#92400e"/><path d="M128 132l-22 11v18l22-11z" fill="#78350f"/><path d="M216 88l22 11-22 11-22-11z" fill="#4ade80"/><path d="M194 99l22 11v18l-22-11z" fill="#92400e"/><path d="M238 99l-22 11v18l22-11z" fill="#78350f"/><path d="M194 99l22 11-22 11-22-11z" fill="#4ade80"/><path d="M172 110l22 11v18l-22-11z" fill="#92400e"/><path d="M216 110l-22 11v18l22-11z" fill="#78350f"/><path d="M172 110l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 121l22 11v18l-22-11z" fill="#92400e"/><path d="M194 121l-22 11v18l22-11z" fill="#78350f"/><path d="M172 92l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 103l22 11v18l-22-11z" fill="#166534"/><path d="M194 103l-22 11v18l22-11z" fill="#14532d"/><path d="M150 121l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 132l22 11v18l-22-11z" fill="#92400e"/><path d="M172 132l-22 11v18l22-11z" fill="#78350f"/><path d="M128 132l22 11-22 11-22-11z" fill="#4ade80"/><path d="M106 143l22 11v18l-22-11z" fill="#92400e"/><path d="M150 143l-22 11v18l22-11z" fill="#78350f"/><path d="M238 99l22 11-22 11-22-11z" fill="#4ade80"/><path d="M216 110l22 11v18l-22-11z" fill="#92400e"/><path d="M260 110l-22 11v18l22-11z" fill="#78350f"/><path d="M216 110l22 11-22 11-22-11z" fill="#4ade80"/><path d="M194 121l22 11v18l-22-11z" fill="#92400e"/><path d="M238 121l-22 11v18l22-11z" fill="#78350f"/><path d="M194 121l22 11-22 11-22-11z" fill="#4ade80"/><path d="M172 132l22 11v18l-22-11z" fill="#92400e"/><path d="M216 132l-22 11v18l22-11z" fill="#78350f"/><path d="M172 132l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 143l22 11v18l-22-11z" fill="#92400e"/><path d="M194 143l-22 11v18l22-11z" fill="#78350f"/><path d="M172 114l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 125l22 11v18l-22-11z" fill="#166534"/><path d="M194 125l-22 11v18l22-11z" fill="#14532d"/><path d="M150 143l22 11-22 11-22-11z" fill="#4ade80"/><path d="M128 154l22 11v18l-22-11z" fill="#92400e"/><path d="M172 154l-22 11v18l22-11z" fill="#78350f"/><path d="M260 110l22 11-22 11-22-11z" fill="#4ade80"/><path d="M238 121l22 11v18l-22-11z" fill="#92400e"/><path d="M282 121l-22 11v18l22-11z" fill="#78350f"/><path d="M260 92l22 11-22 11-22-11z" fill="#4ade80"/><path d="M238 103l22 11v18l-22-11z" fill="#166534"/><path d="M282 103l-22 11v18l22-11z" fill="#14532d"/><path d="M238 121l22 11-22 11-22-11z" fill="#4ade80"/><path d="M216 132l22 11v18l-22-11z" fill="#92400e"/><path d="M260 132l-22 11v18l22-11z" fill="#78350f"/><path d="M216 132l22 11-22 11-22-11z" fill="#4ade80"/><path d="M194 143l22 11v18l-22-11z" fill="#92400e"/><path d="M238 143l-22 11v18l22-11z" fill="#78350f"/><path d="M194 143l22 11-22 11-22-11z" fill="#4ade80"/><path d="M172 154l22 11v18l-22-11z" fill="#92400e"/><path d="M216 154l-22 11v18l22-11z" fill="#78350f"/><path d="M172 154l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 165l22 11v18l-22-11z" fill="#92400e"/><path d="M194 165l-22 11v18l22-11z" fill="#78350f"/><path d="M172 136l22 11-22 11-22-11z" fill="#4ade80"/><path d="M150 147l22 11v18l-22-11z" fill="#166534"/><path d="M194 147l-22 11v18l22-11z" fill="#14532d"/></g></svg><b>Seed Vault</b><small>Explore block worlds</small></button>
             </div>
-
+            <div class="vgp-cols">
+            <div class="vgp-panel"><h2>🎯 Today's missions</h2><button type="button" class="vgp-row" onclick="switchTab('tools');setTimeout(()=>document.getElementById('vgMissionProgress').scrollIntoView({block:'center'}),350)">🏠 Build a starter house</button><button type="button" class="vgp-row" onclick="switchTab('tools');setTimeout(()=>document.getElementById('vgMissionProgress').scrollIntoView({block:'center'}),350)">🧠 Score 80% or more in the quiz</button><button type="button" class="vgp-row" onclick="switchTab('tools');setTimeout(()=>document.getElementById('vgMissionProgress').scrollIntoView({block:'center'}),350)">⚡ React in under 250 ms</button><button type="button" class="vgp-row" onclick="switchTab('tools');setTimeout(()=>document.getElementById('vgMissionProgress').scrollIntoView({block:'center'}),350)">🌱 Find a rare seed</button></div>
+            <div class="vgp-panel"><h2>🚀 Latest updates</h2><div class="vgp-row">New cars in Drive<small>Ten car bodies and new motorcycles</small></div><div class="vgp-row">Simpler menu<small>Five sections, easy to find</small></div><div class="vgp-row">My Rewards<small>Trophies, player card and shop</small></div></div>
+            <div class="vgp-panel"><h2>👥 Community</h2><button type="button" class="vgp-row" onclick="location.href='./friends.html'">💬 Friends Hub<small>Chat and call your friends</small></button><button type="button" class="vgp-row" onclick="location.href='./friends.html#lfg'">🎯 Looking for group<small>Find players for your next game</small></button><button type="button" class="vgp-row" onclick="switchTab('community')">🌍 Community seeds<small>Share a world you found</small></button></div>
+            </div>
         </section>
 
         <!-- 2. CHALLENGES TAB -->
@@ -4998,6 +5002,7 @@ if ("serviceWorker" in navigator) {
 <!-- Arcade Expansion removed: original three games remain in the main Arcade. -->
 <script src="./arcade-career.js" defer></script>
 <script src="./vgameing-ai.js?v=20261217-gemini-v17" defer></script>
+<script src="./premium.js?v=1"></script>
 </body>
 </html>
 

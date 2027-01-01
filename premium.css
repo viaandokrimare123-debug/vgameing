@@ -1,0 +1,65 @@
+/* V-GAMEING premium theme: purple/black, five-section navigation, cinematic home */
+html body{padding-left:0!important;padding-bottom:40px!important;background:radial-gradient(900px 600px at 85% -5%,rgba(76,29,149,.42),transparent),radial-gradient(700px 600px at 0 60%,rgba(109,40,217,.2),transparent),#07050f!important;background-attachment:scroll!important}
+html body>header{position:sticky;top:0;z-index:1200;background:rgba(11,8,22,.97)!important;border-bottom:1px solid rgba(167,139,250,.2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body>header>div{max-width:1280px!important;flex-direction:row!important;justify-content:flex-start!important;gap:24px!important}
+html body>header>div>div:first-child{width:auto!important}
+html body #navLinks,html body #vgTaskbar,html body #vgAuthBadge,html body>header button[onclick="toggleMobileMenu()"],html body .vg-profile-btn{display:none!important}
+#vgpNav{display:flex;gap:6px;flex:1}
+#vgpNav button{padding:9px 18px;border-radius:99px;color:#c4b5fd;font-weight:800;font-size:14px;transition:background .2s,color .2s}
+#vgpNav button:hover{color:#fff;background:rgba(139,92,246,.18)}
+#vgpNav button[aria-current="page"]{background:linear-gradient(90deg,#7c3aed,#c026d3);color:#fff;box-shadow:0 0 22px rgba(168,85,247,.5)}
+#vgpProfile{position:relative;margin-left:auto}
+#vgpMe{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#22d3ee);font-size:18px}
+#vgpMenu{position:absolute;right:0;top:50px;width:230px;max-height:70vh;overflow:auto;padding:8px;border-radius:16px;background:#130e24;border:1px solid rgba(167,139,250,.35);box-shadow:0 20px 50px #000a}
+#vgpMenu[hidden]{display:none}
+#vgpMenu button{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:10px;font-weight:700;font-size:13px;color:#ede9fe}
+#vgpMenu button:hover{background:rgba(139,92,246,.22)}
+#vgpMenu p{padding:8px 12px;font-size:12px;color:#a78bfa;font-weight:800}
+#vgpSub{max-width:1280px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;padding:0 16px 10px}
+#vgpSub[hidden]{display:none}
+#vgpSub button{flex:none;padding:7px 14px;border-radius:99px;border:1px solid rgba(167,139,250,.28);font-size:12px;font-weight:700;color:#ddd6fe}
+#vgpSub button:hover,#vgpSub button[aria-current="page"]{background:rgba(139,92,246,.28);border-color:#a78bfa;color:#fff}
+#tab-home{max-width:1280px;margin:0 auto;width:100%}
+.vgp-hero{position:relative;height:430px;border-radius:26px;overflow:hidden;border:1px solid rgba(167,139,250,.3);box-shadow:0 30px 80px #000a,0 0 50px rgba(124,58,237,.2)}
+.vgp-hero-art{position:absolute;inset:0;background:url(assets/drive-banner.jpg) center 55%/cover;animation:vgpZoom 18s ease-in-out infinite alternate}
+.vgp-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,6,23,.96),rgba(20,8,46,.8) 34%,transparent 64%),linear-gradient(0deg,rgba(7,5,15,.8),transparent 45%)}
+.vgp-copy{position:absolute;left:44px;bottom:42px;max-width:470px}
+.vgp-tag{display:inline-block;padding:5px 12px;border-radius:99px;background:rgba(168,85,247,.2);border:1px solid rgba(192,132,252,.55);font-size:11px;font-weight:800;letter-spacing:.18em;color:#fff}
+.vgp-copy h1{font-size:54px!important;line-height:1.02!important;font-weight:900;margin:14px 0!important;color:#fff}
+.vgp-copy h1 span{background:linear-gradient(90deg,#c084fc,#f0abfc,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vgp-copy p{color:#ddd6fe;font-size:16px;margin-bottom:22px}
+.vgp-btn{display:inline-block;padding:14px 30px;margin:0 8px 8px 0;border-radius:14px;font-weight:900;font-size:14px;color:#fff;border:1px solid rgba(196,181,253,.35);background:rgba(255,255,255,.09);transition:transform .2s,box-shadow .2s}
+.vgp-btn.go{border:0;background:linear-gradient(90deg,#7c3aed,#db2777);box-shadow:0 0 30px rgba(168,85,247,.6)}
+.vgp-btn:hover{transform:translateY(-3px)}
+.vgp-h{font-size:21px;font-weight:900;color:#fff;margin:34px 0 14px}
+.vgp-games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.vgp-game{text-align:left;border-radius:20px;overflow:hidden;background:#120d22;border:1px solid rgba(167,139,250,.22);transition:transform .25s,box-shadow .25s,border-color .25s;animation:vgpRise .5s ease-out both}
+.vgp-game:nth-child(2){animation-delay:.08s}.vgp-game:nth-child(3){animation-delay:.16s}.vgp-game:nth-child(4){animation-delay:.24s}
+.vgp-game:hover,.vgp-game:focus-visible{transform:translateY(-8px);border-color:#c084fc;box-shadow:0 18px 40px rgba(124,58,237,.45)}
+.vgp-art{display:block;width:100%;height:170px}
+span.vgp-art{background:url(assets/drive-banner.jpg) center 62%/190%}
+.vgp-game b{display:block;padding:12px 16px 0;font-size:16px;color:#fff}
+.vgp-game small{display:block;padding:2px 16px 14px;font-size:12px;color:#a79fc7}
+.vgp-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px}
+.vgp-panel{background:linear-gradient(160deg,#171029,#0e0a1b);border:1px solid rgba(167,139,250,.18);border-radius:20px;padding:20px}
+.vgp-panel h2{font-size:17px;font-weight:900;color:#fff;margin-bottom:10px}
+.vgp-row{display:block;width:100%;text-align:left;padding:11px 0;border-top:1px solid rgba(255,255,255,.07);color:#ede9fe;font-size:14px}
+.vgp-row small{display:block;color:#a79fc7;font-size:12px}
+button.vgp-row:hover{color:#c084fc}
+@keyframes vgpZoom{to{transform:scale(1.08)}}
+@keyframes vgpRise{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+@media(max-width:900px){.vgp-games{display:flex;overflow-x:auto;padding:8px 0}.vgp-game{flex:0 0 68%}.vgp-cols{grid-template-columns:1fr}}
+@media(max-width:767px){
+  html body{padding-bottom:76px!important}
+  html body>header>div{padding:10px 16px!important}
+  #vgpNav{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;gap:0;justify-content:space-around;background:#0d0919;border-top:1px solid rgba(167,139,250,.25);padding:9px 3px calc(9px + env(safe-area-inset-bottom))}
+  #vgpNav button{font-size:11px;padding:9px 8px}
+  .vgp-hero{height:520px;background:#0b0617}
+  .vgp-hero-art{height:340px;bottom:auto;background-position:center top}
+  .vgp-hero-shade{background:linear-gradient(0deg,#0b0617 34%,transparent 58%)}
+  .vgp-copy{left:20px;right:20px;bottom:18px}
+  .vgp-copy h1{font-size:36px!important}
+  .vgp-copy p{font-size:14px;margin-bottom:14px}
+  .vgp-btn{padding:13px 20px}
+}
+@media(prefers-reduced-motion:reduce){.vgp-hero-art,.vgp-game{animation:none}}
