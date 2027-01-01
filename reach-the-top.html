@@ -90,6 +90,7 @@ route.forEach((a,i)=>platform(...a,i));
 const levelPads=[];
 stageEnds.forEach((idx,stage)=>{
   const p=platforms[idx+1];
+  if(!p) { console.error('Missing stage-end platform for stage',stage+1,'index',idx+1); return; }
   const ring=new THREE.Mesh(new THREE.TorusGeometry(Math.max(.55,p.w*.22),.075,8,24),new THREE.MeshStandardMaterial({color:0x9dff42,emissive:0x4bff00,emissiveIntensity:1.4}));
   ring.rotation.x=Math.PI/2;ring.position.set(p.x,p.top+.12,p.z);scene.add(ring);
   levelPads.push({index:idx+1,stage:stage+1,x:p.x,y:p.top+.035,z:p.z,ring});
@@ -112,7 +113,7 @@ const hazards=[];
 route.forEach((a,i)=>{
   const stage=Math.floor(i/4);
   if(stage<2||i%2!==1)return;
-  const p=platforms[i+1],length=Math.max(1.35,p.w*.72);
+  const p=platforms[i+1];if(!p){console.error('Missing hazard platform at route index',i);return;}const length=Math.max(1.35,p.w*.72);
   const pivot=new THREE.Group();pivot.position.set(p.x,p.top+.48,p.z);scene.add(pivot);
   const beam=new THREE.Mesh(new THREE.BoxGeometry(length*2,.13,.2),new THREE.MeshStandardMaterial({color:0xff4b58,emissive:0x7c101b,emissiveIntensity:.65,metalness:.3,roughness:.4}));
   beam.castShadow=true;pivot.add(beam);
@@ -161,7 +162,7 @@ function update(dt,now){if(!started||won)return;elapsed+=dt;hazards.forEach(h=>h
 const oldY=pos.y;if((keys.Space||keys.touch_jump)&&grounded){vel.y=11.5;grounded=false}vel.y-=22*dt;const nx=pos.x+vel.x*dt,ny=pos.y+vel.y*dt,nz=pos.z+vel.z*dt;const p=hitPlatform(nx,ny,nz,oldY);pos.x=nx;pos.z=nz;pos.y=ny;if(p){pos.y=p.top+.035;vel.y=0;grounded=true}else grounded=false;
 if(pos.y<checkpoint.y-18){reset();toast('TRY AGAIN — BACK TO CHECKPOINT')}
 
-const landed=platforms.findIndex(p=>Math.abs(pos.y-(p.top+.035))<.08&&Math.abs(pos.x-p.x)<p.w*.48&&Math.abs(pos.z-p.z)<p.d*.48);
+const landed=platforms.findIndex(p=>!!p&&Math.abs(pos.y-(p.top+.035))<.08&&Math.abs(pos.x-p.x)<p.w*.48&&Math.abs(pos.z-p.z)<p.d*.48);
 if(landed>=0){const stage=Math.min(10,Math.floor((landed-1)/4)+1);if(stage>currentLevel){currentLevel=stage;toast('LEVEL '+stage+' UNLOCKED!')}if(stage>1&&stage%1===0&&(landed-1)%4===3&&checkpoint.y<pos.y){checkpoint={x:pos.x,y:pos.y,z:pos.z};toast('LEVEL '+stage+' CHECKPOINT!')}}
 hazards.forEach(h=>{const dx=pos.x-h.x,dz=pos.z-h.z,a=h.pivot.rotation.y,along=dx*Math.cos(a)+dz*Math.sin(a),across=-dx*Math.sin(a)+dz*Math.cos(a);if(Math.abs(along)<h.length&&Math.abs(across)<.48&&Math.abs(pos.y-h.y)<.85){reset();toast('HAZARD HIT — CHECKPOINT RESTART')}});orbs.forEach(o=>{if(!o.taken&&Math.hypot(pos.x-o.mesh.position.x,pos.z-o.mesh.position.z)<.75&&Math.abs(pos.y-o.mesh.position.y)<1.25){o.taken=true;scene.remove(o.mesh);orbCount++;document.getElementById('orbs').textContent=orbCount;toast('+1 ENERGY ORB')}})
 if(landed===platforms.length-1&&Math.hypot(pos.x-lastPlatform.x,pos.z-lastPlatform.z)<1.9){won=true;document.exitPointerLock?.();document.getElementById('win').querySelector('p').textContent='You cleared all 10 increasingly difficult levels!';document.getElementById('win').classList.remove('hidden')}
