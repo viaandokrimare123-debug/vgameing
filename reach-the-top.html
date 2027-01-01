@@ -97,10 +97,10 @@ let ry=1.65;
 for(let i=0;i<40;i++){
   const stage=Math.floor(i/4);
   const size=Math.max(3.0,4.65-stage*.165);
-  const rx=3.0*Math.sin(i*.82)+.55*Math.sin(i*.31);
-  const rz=-5.3*(i+1);
+  const rx=2.2*Math.sin(i*.82)+.35*Math.sin(i*.31);
+  const rz=-6.4*(i+1);
   route.push([rx,ry,rz,size,size]);
-  ry+=1.38;
+  ry+=1.5;
   if(i%4===3)stageEnds.push(i);
 }
 route.forEach((a,i)=>platform(...a,i));
