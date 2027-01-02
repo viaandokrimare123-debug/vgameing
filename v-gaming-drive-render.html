@@ -140,6 +140,11 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 #shopPrompt.show{display:flex}
 #shopBanner{position:fixed;top:170px;left:50%;transform:translateX(-50%);z-index:9;display:none;align-items:center;gap:10px;padding:8px 16px;border-radius:13px;border:1px solid #65f4ed;background:rgba(7,16,26,.84);color:#fff;pointer-events:none;white-space:nowrap}
 #shopBanner.show{display:flex}
+#statusLine{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:8;display:none;max-width:90vw;padding:6px 13px;border-radius:10px;background:rgba(7,16,26,.86);border:1px solid #ffd166;color:#ffd166;font:800 10px system-ui;letter-spacing:.08em;text-align:center;pointer-events:none}
+#roadsideBtn{position:fixed;left:50%;bottom:116px;transform:translateX(-50%);z-index:9;display:none;padding:11px 18px;border-radius:11px;border:1px solid #ff9e3d;background:#2a1a08;color:#ffd9a8;font:800 11px system-ui;cursor:pointer}
+#hurtVignette{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;box-shadow:inset 0 0 140px 50px rgba(190,0,20,.75)}
+@media(max-width:700px){#statusLine{bottom:auto;top:176px}#roadsideBtn{bottom:auto;top:214px}}
+.carpick.locked{opacity:.5}
 #shopBannerIcon{font-size:22px}
 #shopBanner b{display:block;font-size:13px;letter-spacing:.08em}
 #shopBanner small{display:block;font-size:9px;color:#b8cfda;font-weight:700;letter-spacing:.1em;margin-top:2px}
@@ -219,7 +224,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 <div class="top">
   <div class="brand">V-GAMING / MOTORSPORT<b>DRIVE <span style="color:var(--cyan)">PRO</span></b></div>
   <div class="topRight">
-    <div class="pill balancePill" id="balancePill">¥ 125,000</div>
+    <div class="pill balancePill" id="balancePill" title="V-Cash">V$ 125,000</div>
     <div class="pill" id="regionPill">TOKYO · JAPAN</div>
     <div class="pill fpsPill" id="fpsPill">60 FPS</div>
     <div class="pill" id="timePill">COASTAL BOULEVARD &nbsp;·&nbsp; GOLDEN DAY</div>
@@ -260,8 +265,15 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
       <div><span>FUEL</span><b id="fuelText" style="font-size:11px">100%</b><div class="miniBarWrap"><div id="fuelFill" class="miniBar" style="width:100%;background:linear-gradient(90deg,#ff9f43,#d8ff69)"></div></div></div>
       <div><span>BODY</span><b id="healthText" style="font-size:11px">100%</b><div class="miniBarWrap"><div id="healthFill" class="miniBar" style="width:100%;background:linear-gradient(90deg,#ff5a6e,#65f4ed)"></div></div></div>
     </div>
+    <div class="readout" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:146px">
+      <div><span>HEALTH</span><b id="lifeText" style="font-size:11px">100%</b><div class="miniBarWrap"><div id="lifeFill" class="miniBar" style="width:100%;background:linear-gradient(90deg,#ff5a6e,#7dff9b)"></div></div></div>
+      <div><span>HUNGER</span><b id="foodText" style="font-size:11px">100%</b><div class="miniBarWrap"><div id="foodFill" class="miniBar" style="width:100%;background:linear-gradient(90deg,#ff9f43,#ffe27a)"></div></div></div>
+    </div>
   </div>
 </div>
+<div id="statusLine" aria-live="polite"></div>
+<button id="roadsideBtn" type="button">📞 CALL ROADSIDE FUEL · V$ 900</button>
+<div id="hurtVignette"></div>
 
 <!-- Live Rendering Settings Panel -->
 <div id="renderDrawer">
@@ -354,6 +366,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
   <button class="control" id="camera">CAMERA · C</button>
   <button class="control" id="reset">RESET · R</button>
   <button class="control" id="mapBtn">MAP · TAB</button>
+  <button class="control" id="bagBtn">BAG · I</button>
   <button class="control" id="garageBtn">GARAGE</button>
 </div>
 
@@ -370,7 +383,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
 <div id="gpsToast"></div>
 <div id="shopBanner" aria-live="polite"><span id="shopBannerIcon"></span><div><b id="shopBannerName"></b><small id="shopBannerSub"></small></div></div>
 <button id="shopPrompt" type="button"><span class="spKey">E</span><div><div id="shopPromptTitle">PRESS E TO ENTER</div><span class="spSub" id="shopPromptSub">TAP OR PRESS E</span></div></button>
-<div id="shopOverlay" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><section class="shopPanel"><div class="shopHead"><div class="shopBrand"><div class="shopIcon" id="shopIcon">🏪</div><div><small id="shopDistrict">DISTRICT</small><strong id="shopTitle">SHOP NAME</strong><em id="shopSub">JP SUBTITLE</em></div></div><div class="shopHeadRight"><div class="shopBal" id="shopBalance">¥ 125,000</div><button class="shopClose" id="shopCloseBtn" type="button">CLOSE · ESC</button></div></div><div class="shopStatusBar" id="shopStatusBar"></div><div class="shopBody" id="shopBody"></div><div class="shopConfirmBar"><div class="shopMsg" id="shopMsg">Select an option above.</div><div id="shopActionSlot" style="display:flex;gap:8px;align-items:center"></div></div></section></div>
+<div id="shopOverlay" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><section class="shopPanel"><div class="shopHead"><div class="shopBrand"><div class="shopIcon" id="shopIcon">🏪</div><div><small id="shopDistrict">DISTRICT</small><strong id="shopTitle">SHOP NAME</strong><em id="shopSub">JP SUBTITLE</em></div></div><div class="shopHeadRight"><div class="shopBal" id="shopBalance">V$ 125,000</div><button class="shopClose" id="shopCloseBtn" type="button">CLOSE · ESC</button></div></div><div class="shopStatusBar" id="shopStatusBar"></div><div class="shopBody" id="shopBody"></div><div class="shopConfirmBar"><div class="shopMsg" id="shopMsg">Select an option above.</div><div id="shopActionSlot" style="display:flex;gap:8px;align-items:center"></div></div></section></div>
 <div class="minimapWrap" id="miniMapButton" role="button" tabindex="0" aria-label="Open full world map"><div class="miniHead"><div class="miniTitle" id="miniTitle">RADAR · 1:1</div><div class="miniBtns"><button class="miniBtn active" id="miniRotBtn" type="button" title="Toggle North/Heading Up">H-UP</button><button class="miniBtn" id="miniZoomBtn" type="button" title="Cycle Radar Zoom">1×</button></div></div><canvas id="miniMap" width="260" height="220"></canvas></div>
 
 <div class="garage" id="garage">
@@ -381,6 +394,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer;height:5px}
     <div class="cars" id="cars"></div>
     <button class="start" id="start">START YOUR DRIVE &nbsp;→</button>
     <p id="startupStatus" class="footnote">ENGINE CHECK · READY</p>
+    <p id="cloudStatus" class="footnote">SAVED ON THIS DEVICE</p>
     <p class="footnote">V-GAMING RENDER EDITION · JAPAN OPEN WORLD · 10 VEHICLES · LIVE GRAPHICS · BUILD 2026.12.29-BODIES</p>
   </div>
 </div>
@@ -1354,7 +1368,10 @@ const SHOP_TYPES = {
   fastfood:    { label:'FAST FOOD',     icon:'🍔', color:'#ffcf3a', accent:0xffc21a, jp:'ファストフード' },
   gaming:      { label:'GAMING STORE',  icon:'🎮', color:'#d58cff', accent:0xc45cff, jp:'ゲーム専門店' },
   jewellery:   { label:'JEWELLERY',     icon:'💎', color:'#a8ecff', accent:0x8fdcff, jp:'宝石店' },
-  convenience: { label:'CONVENIENCE',   icon:'🏪', color:'#54d6e8', accent:0x2fc6dd, jp:'コンビニ' }
+  convenience: { label:'CONVENIENCE',   icon:'🏪', color:'#54d6e8', accent:0x2fc6dd, jp:'コンビニ' },
+  hospital:    { label:'HOSPITAL',      icon:'🏥', color:'#ff6b7a', accent:0xff4a5e, jp:'病院' },
+  autoparts:   { label:'AUTO PARTS',    icon:'🧰', color:'#ffa24a', accent:0xff8a1f, jp:'カー用品' },
+  backpack:    { label:'INVENTORY',     icon:'🎒', color:'#65f4ed', accent:0x65f4ed, jp:'持ち物' }
 };
 // High-street businesses in the city centre. side: 1 = east of the expressway, -1 = west.
 const STORE_FRONT = 37, STORE_DEPTH = 12;
@@ -1371,7 +1388,9 @@ const STORE_SITES = [
   { id:'conv-daily',      type:'convenience', name:'Daily Stop 24',         side:-1, z:-44,  len:17 },
   { id:'pharmacy-midori', type:'pharmacy',    name:'Midori Pharmacy',       side:-1, z:-68,  len:15 },
   { id:'electro-denki',   type:'electronics', name:'Denki World',           side:-1, z:-170, len:27 },
-  { id:'grocery-yamato',  type:'grocery',     name:'Yamato Grocery',        side:-1, z:-210, len:19 }
+  { id:'grocery-yamato',  type:'grocery',     name:'Yamato Grocery',        side:-1, z:-210, len:19 },
+  { id:'hospital-central',type:'hospital',    name:'Tokyo Central Hospital',side:-1, z:-330, len:30 },
+  { id:'parts-hayai',     type:'autoparts',   name:'Hayai Auto Parts',      side:-1, z:-372, len:20 }
 ];
 for (const s of STORE_SITES) {
   s.district = 'CITY CENTRE';
@@ -3541,6 +3560,12 @@ function syncCarAtmosphere(c) {
   carHeadSpot.angle = highBeam ? Math.PI / 2.35 : Math.PI / 2.85;
   carHeadSpot.penumbra = highBeam ? 0.92 : 0.86;
   carHeadSpot.intensity = (fx > 0 && needBeams) ? (isNight ? (fx >= 2 ? 12.5 : 8.5) : (isSunset ? 3.8 : 2.6 * Math.max(fogAmt, rainAmt))) * (highBeam ? 1.48 : 1.0) : 0;
+  const lamps = headlightTune();
+  carHeadSpot.intensity *= lamps.power; carHeadSpot.distance *= lamps.reach;
+  // The ground beams carry the upgrade on quality settings that switch the spotlight off.
+  for (const beam of [c.userData.headBeamLow, c.userData.headBeamHigh]) if (beam) beam.scale.z = lamps.reach;
+  CAR_SHARED.headBeamLowMat.opacity = Math.min(1, lowOp * lamps.power);
+  CAR_SHARED.headBeamHighMat.opacity = Math.min(1, highOp * lamps.power);
 
   CAR_SHARED.trafficFrontLampMat.emissiveIntensity = isNight ? 3.8 : (isSunset ? 2.7 : (needBeams ? 2.2 : 1.4));
   CAR_SHARED.trafficBeamMat.opacity = (fx > 0 && (isNight || isSunset || fogAmt > 0.35)) ? (isNight ? (fx >= 2 ? 0.42 : 0.32) : (isSunset ? 0.24 : 0.18)) : 0.0;
@@ -4340,6 +4365,10 @@ const maxSpeed = () => {
 };
 
 function chooseCar(i) {
+  if (typeof shopState === 'object' && !shopState.ownedCars.includes(cars[i].name)) {
+    $('startupStatus').textContent = cars[i].name + ' IS LOCKED · BUY IT AT A DEALERSHIP FOR ' + fmtYen(CAR_PRICES[cars[i].name] || 0);
+    return;
+  }
   selected = i;
   if (typeof activeBikeIdx !== 'undefined') activeBikeIdx = -1;
   document.querySelectorAll('.carpick').forEach((el, j) => el.classList.toggle('selected', j === i));
@@ -4363,7 +4392,9 @@ function rebuildCar(keepPos = false) {
     car = createCar(cars[selected], true);
   }
   if (typeof applyVehicleCustom === 'function') applyVehicleCustom(car);
+  applyOutfit(car);
   scene.add(car);
+  syncCarAtmosphere(car);
   if (keepPos) {
     car.position.set(ox, oy, oz);
     car.rotation.y = oh;
@@ -4758,7 +4789,7 @@ function updateGpsNavigation(force = false) {
       discoveredPOIs.add(p.id);
       saveExplore();
       if (typeof earnCredits === 'function') earnCredits(p.kind === 'shop' ? 500 : 2500);
-      showGpsToast('DISCOVERED · ' + p.name.toUpperCase() + (p.kind === 'shop' ? ' (+¥500)' : ' (+¥2,500)'));
+      showGpsToast('DISCOVERED · ' + p.name.toUpperCase() + (p.kind === 'shop' ? ' (+V$ 500)' : ' (+V$ 2,500)'));
       renderPoiList();
     }
   }
@@ -5182,11 +5213,12 @@ addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
   const k = e.key.toLowerCase();
   if (typeof shopOpen !== 'undefined' && shopOpen) {
-    if (k === 'escape' || k === 'e') closeShop();
+    if (k === 'escape' || k === 'e' || (k === 'i' && activeShop && activeShop.type === 'backpack')) closeShop();
     return;
   }
   if (k === 'e' && typeof tryOpenNearbyShop === 'function' && tryOpenNearbyShop()) return;
   down(k === ' ' ? ' ' : k);
+  if (k === 'i') openBackpack();
   if (k === 'c') changeCamera();
   if (k === 'r') $('reset').click();
   if (k === 'n') toggleAtmosphere();
@@ -5326,16 +5358,252 @@ try {
     if (raw.vehicleState && typeof raw.vehicleState === 'object') shopState.vehicleState = raw.vehicleState;
   }
 } catch (e) {}
+// =========================================================================
+// PLAYER SYSTEMS: health, hunger, inventory, clothing, gear, buffs, challenges
+// =========================================================================
+const FOOD_ITEMS = {
+  onigiri:  { icon:'🍙', name:'Onigiri',          price:180,  desc:'+15 hunger', hunger:15 },
+  bento:    { icon:'🍱', name:'Bento Box',        price:750,  desc:'+45 hunger, +5 health', hunger:45, health:5 },
+  fruit:    { icon:'🍎', name:'Fresh Fruit Pack', price:320,  desc:'+20 hunger, +10 health', hunger:20, health:10 },
+  water:    { icon:'💧', name:'Mineral Water',    price:120,  desc:'+5 hunger, +5 health', hunger:5, health:5 },
+  energy:   { icon:'🥤', name:'Energy Drink',     price:350,  desc:'Refills nitro, +5% acceleration for 60 s', nitro:true, buff:['energy',60] },
+  firstaid: { icon:'🩹', name:'First Aid Kit',    price:1200, desc:'+40 health', health:40 },
+  vitamins: { icon:'💊', name:'Vitamins',         price:450,  desc:'+15 health', health:15 },
+  jerrycan: { icon:'⛽', name:'Jerry Can',        price:900,  desc:'+15% fuel anywhere', fuel:15 },
+  repairkit:{ icon:'🧰', name:'Repair Kit',       price:1600, desc:'+25% vehicle condition', repair:25 },
+  spray:    { icon:'🧽', name:'Quick Wash Spray', price:400,  desc:'Cleans your vehicle', wash:true },
+  oil:      { icon:'🛢', name:'Engine Oil',       price:1400, desc:'Engine oil back to 100%', oil:true }
+};
+const STORE_MENUS = {
+  supermarket: ['onigiri','bento','fruit','water','energy','firstaid','jerrycan','repairkit','spray','oil'],
+  grocery:     ['onigiri','bento','fruit','water'],
+  convenience: ['onigiri','water','energy','jerrycan','spray'],
+  pharmacy:    ['firstaid','vitamins','water','energy']
+};
+// Eaten or used on the spot.
+const COUNTER_MENUS = {
+  restaurant: [
+    { icon:'🥟', name:'Gyoza Plate',  price:600,  desc:'+25 hunger', hunger:25 },
+    { icon:'🍜', name:'Tonkotsu Ramen', price:1100, desc:'+55 hunger, +10 health', hunger:55, health:10 },
+    { icon:'🍣', name:'Chef Sushi Set', price:2200, desc:'+75 hunger, +20 health', hunger:75, health:20 }
+  ],
+  fastfood: [
+    { icon:'🍟', name:'Crispy Fries',  price:300, desc:'+18 hunger', hunger:18 },
+    { icon:'🥤', name:'Thick Shake',   price:400, desc:'+20 hunger', hunger:20 },
+    { icon:'🍔', name:'Turbo Burger',  price:650, desc:'+40 hunger', hunger:40 },
+    { icon:'🍱', name:'Burger Combo',  price:950, desc:'+60 hunger', hunger:60 }
+  ],
+  coffee: [
+    { icon:'☕', name:'Espresso',     price:350, desc:'Nitro recharges 50% faster for 2 min', buff:['espresso',120] },
+    { icon:'☕', name:'Cafe Latte',   price:550, desc:'+10 hunger, +5% grip for 3 min', hunger:10, buff:['latte',180] },
+    { icon:'🍵', name:'Matcha',       price:600, desc:'+10 health, hunger drains half as fast for 3 min', health:10, buff:['matcha',180] },
+    { icon:'🧊', name:'Cold Brew',    price:500, desc:'+5% acceleration for 2 min', buff:['coldbrew',120] },
+    { icon:'🥪', name:'Egg Sandwich', price:500, desc:'+25 hunger', hunger:25 }
+  ],
+  hospital: [
+    { icon:'🩺', name:'Check-up',          price:500,  desc:'+25 health', health:25 },
+    { icon:'💉', name:'Emergency Treatment', price:1800, desc:'+70 health', health:70 },
+    { icon:'🏥', name:'Full Recovery',     price:2600, desc:'Health back to 100', health:100 }
+  ]
+};
+const BUFF_NAMES = { energy:'ENERGY', espresso:'ESPRESSO', latte:'LATTE GRIP', matcha:'MATCHA CALM', coldbrew:'COLD BREW' };
+const OUTFITS = [
+  { id:'casual',   name:'Casual Tee & Jeans', price:0,    color:null,     desc:'Your everyday clothes' },
+  { id:'street',   name:'Shibuya Streetwear', price:4500, color:0xe0457b, desc:'+15% drift earnings' },
+  { id:'business', name:'Tailored Suit',      price:6500, color:0x26303f, desc:'+25% distance earnings' },
+  { id:'winter',   name:'Down Jacket',        price:3800, color:0x2f7fb8, desc:'Hunger drains 15% slower' },
+  { id:'racing',   name:'Pro Racing Suit',    price:9500, color:0xd8352a, desc:'40% less injury in crashes' }
+];
+// Permanent personal items (work with every vehicle).
+const GEAR = {
+  watch:    { shop:'jewellery', icon:'⌚', name:'Chrono Watch',        price:12000, desc:'+10% distance and drift earnings' },
+  chain:    { shop:'jewellery', icon:'📿', name:'Gold Chain',          price:8000,  desc:'+10% drift earnings' },
+  charm:    { shop:'jewellery', icon:'🧿', name:'Omamori Charm',       price:5000,  desc:'20% less injury in crashes' },
+  seat:     { shop:'furniture', icon:'💺', name:'Bucket Seat',         price:7500,  desc:'30% less injury in crashes' },
+  cushion:  { shop:'furniture', icon:'🛋', name:'Memory-Foam Cushion', price:3500,  desc:'Hunger drains 20% slower' },
+  simrig:   { shop:'gaming',    icon:'🎮', name:'Sim Rig Training',    price:9000,  desc:'+20% drift earnings' }
+};
+// Per-vehicle hardware. stat effects are applied in getActiveVehicleSpec / damage / fuel code.
+const VEHICLE_PARTS = {
+  led:    { shop:'electronics', icon:'💡', name:'LED Headlights',      price:5500,  desc:'50% brighter, 40% longer beam (dusk, night, fog)' },
+  laser:  { shop:'electronics', icon:'🔦', name:'Laser Headlights',    price:14000, desc:'Twice as bright, 80% longer beam' },
+  eco:    { shop:'electronics', icon:'📟', name:'Eco Drive Computer',  price:8000,  desc:'Uses 20% less fuel' },
+  nctrl:  { shop:'electronics', icon:'🎛', name:'Nitro Controller',    price:9000,  desc:'Nitro drains 25% slower' },
+  sensor: { shop:'electronics', icon:'📡', name:'Collision Sensors',   price:7000,  desc:'25% less crash damage' },
+  tyres:  { shop:'autoparts',   icon:'🛞', name:'Sport Tyres',         price:8500,  desc:'+6% grip' },
+  pads:   { shop:'autoparts',   icon:'🛑', name:'Performance Brakes',  price:6000,  desc:'+12% braking' },
+  filter: { shop:'autoparts',   icon:'🌀', name:'High-Flow Air Filter',price:4500,  desc:'+5% acceleration' },
+  bumper: { shop:'autoparts',   icon:'🛡', name:'Reinforced Bumper',   price:6500,  desc:'30% less crash damage' },
+  tank:   { shop:'autoparts',   icon:'🛢', name:'Long-Range Tank',     price:7500,  desc:'Uses 15% less fuel' }
+};
+const CHALLENGES = [
+  { id:'sprint',   icon:'🏁', name:'City Sprint',   price:400,  goal:1000, time:45,  stat:'distance', prize:2000, desc:'Drive 1 km within 45 s' },
+  { id:'endure',   icon:'🛣', name:'Long Haul',     price:1000, goal:3000, time:150, stat:'distance', prize:5000, desc:'Drive 3 km within 150 s' },
+  { id:'driftcup', icon:'🌀', name:'Drift Cup',     price:800,  goal:600,  time:90,  stat:'drift',    prize:4000, desc:'Score 600 drift points within 90 s' }
+];
+
+const clampPct = (v, d = 100) => Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : d;
+const cleanFlags = (obj, table) => Object.fromEntries(Object.keys(table).filter(k => obj && obj[k]).map(k => [k, true]));
+function normalisePlayerState(raw) {
+  raw = raw || {};
+  shopState.player = { health: clampPct(raw.player && raw.player.health), hunger: clampPct(raw.player && raw.player.hunger) };
+  shopState.inventory = {};
+  for (const id of Object.keys(FOOD_ITEMS)) { const n = raw.inventory && raw.inventory[id]; if (Number.isInteger(n) && n > 0) shopState.inventory[id] = Math.min(99, n); }
+  shopState.outfits = ['casual', ...(Array.isArray(raw.outfits) ? raw.outfits.filter(id => id !== 'casual' && OUTFITS.some(o => o.id === id)) : [])];
+  shopState.outfit = shopState.outfits.includes(raw.outfit) ? raw.outfit : 'casual';
+  shopState.gear = cleanFlags(raw.gear, GEAR);
+  shopState.buffs = {};
+  for (const k of Object.keys(BUFF_NAMES)) { const t = raw.buffs && raw.buffs[k]; if (t > 0) shopState.buffs[k] = Math.min(600, t); }
+  shopState.activeCar = typeof raw.activeCar === 'string' ? raw.activeCar : null;
+  shopState.owner = typeof raw.owner === 'string' ? raw.owner : null;
+  shopState.rev = Number.isInteger(raw.rev) ? raw.rev : 0;
+  shopState.dirty = !!raw.dirty;
+}
+const hasBuff = k => shopState.buffs[k] > 0;
+const wears = id => shopState.outfit === id;
+
+function injuryMult() {
+  return (wears('racing') ? 0.6 : 1) * (shopState.gear.seat ? 0.7 : 1) * (shopState.gear.charm ? 0.8 : 1);
+}
+// Every collision goes through here: vehicle damage always, driver injury on hard hits.
+function hurtVehicle(amount, impact = 0) {
+  const vs = getVState(), p = vs.parts || {};
+  vs.health = Math.max(0, vs.health - amount * (p.bumper ? 0.7 : 1) * (p.sensor ? 0.75 : 1));
+  if (impact > 0.4) shopState.player.health = Math.max(0, shopState.player.health - (impact - 0.4) * 30 * injuryMult() * (getVehicleBase(getActiveVehicleName()).isBike ? 1.6 : 1));
+  updateEconomyHud();
+}
+function earnDriving(amount, kind) {
+  let m = 1;
+  if (kind === 'drift') m *= (wears('street') ? 1.15 : 1) * (shopState.gear.chain ? 1.1 : 1) * (shopState.gear.simrig ? 1.2 : 1);
+  if (kind === 'distance' && wears('business')) m *= 1.25;
+  if (shopState.gear.watch) m *= 1.1;
+  if ((getVState().dirt || 0) < 20) m *= 1.05; // a clean car earns a small bonus
+  earnCredits(Math.round(amount * m));
+}
+// Applies food, medicine and supplies. Returns false when nothing would change.
+function applyEffect(it, dryRun = false) {
+  const p = shopState.player, vs = getVState();
+  const useful = (it.hunger && p.hunger < 99.5) || (it.health && p.health < 99.5) || it.nitro || it.buff ||
+    (it.fuel && vs.fuel < 99.5) || (it.repair && vs.health < 99.5) || (it.wash && vs.dirt > 1) || (it.oil && vs.oil < 99);
+  if (!useful || dryRun) return !!useful;
+  if (it.hunger) p.hunger = Math.min(100, p.hunger + it.hunger);
+  if (it.health) p.health = Math.min(100, p.health + it.health);
+  if (it.nitro) nitroCharge = 100;
+  if (it.buff) shopState.buffs[it.buff[0]] = it.buff[1];
+  if (it.fuel) vs.fuel = Math.min(100, vs.fuel + it.fuel);
+  if (it.repair) vs.health = Math.min(100, vs.health + it.repair);
+  if (it.wash) { vs.dirt = 0; applyVehicleCustom(car); }
+  if (it.oil) vs.oil = 100;
+  return true;
+}
+function consumeItem(id) {
+  const it = FOOD_ITEMS[id];
+  if (!it || !(shopState.inventory[id] > 0) || !applyEffect(it)) return false;
+  if (--shopState.inventory[id] <= 0) delete shopState.inventory[id];
+  saveShopState();
+  return true;
+}
+// Rider clothes are visible on motorcycles.
+function applyOutfit(root) {
+  const o = OUTFITS.find(x => x.id === shopState.outfit), rider = root && root.userData && root.userData.rider;
+  if (!rider) return;
+  rider.traverse(m => {
+    if (!m.isMesh) return;
+    if (!m.userData.baseMat) { m.userData.baseMat = m.material; m.userData.isSuit = m === rider.children[0]; }
+    if (!m.userData.isSuit) return;
+    if (o.color === null) m.material = m.userData.baseMat;
+    else { m.material = m.userData.baseMat.clone(); m.material.color.setHex(o.color); }
+  });
+}
+function headlightTune() {
+  // Vehicle meshes are first built before the save has loaded.
+  if (!playerSystemsReady) return { power: 1, reach: 1 };
+  const p = (getVState().parts) || {};
+  return p.laser ? { power: 2, reach: 1.8 } : (p.led ? { power: 1.5, reach: 1.4 } : { power: 1, reach: 1 });
+}
+
+// ---- once per frame while driving
+let activeChallenge = null, hudClock = 0, saveClock = 0, lastDist = 0;
+function startChallenge(c) {
+  activeChallenge = { ...c, left: c.time, from: c.stat === 'distance' ? distanceMeters : totalDriftScore };
+}
+function tickPlayer(dt) {
+  const p = shopState.player;
+  const slow = (wears('winter') ? 0.85 : 1) * (shopState.gear.cushion ? 0.8 : 1) * (hasBuff('matcha') ? 0.5 : 1);
+  p.hunger = Math.max(0, p.hunger - 0.11 * slow * dt); // about 15 minutes from full to empty
+  if (p.hunger <= 0) p.health = Math.max(0, p.health - 0.25 * dt);
+  for (const k of Object.keys(shopState.buffs)) if ((shopState.buffs[k] -= dt) <= 0) delete shopState.buffs[k];
+  if (activeChallenge) {
+    const c = activeChallenge;
+    const done = c.stat === 'distance' ? distanceMeters - c.from : totalDriftScore + currentDriftCombo - c.from;
+    c.done = Math.max(0, done); c.left -= dt;
+    if (c.done >= c.goal) { activeChallenge = null; earnCredits(c.prize); showGpsToast('CHALLENGE WON · +' + fmtYen(c.prize)); }
+    else if (c.left <= 0) { activeChallenge = null; showGpsToast('CHALLENGE FAILED · TIME UP'); }
+  }
+  if (p.health <= 0) blackOut();
+  if ((hudClock += dt) > 0.4) { hudClock = 0; updateEconomyHud(); }
+  if ((saveClock += dt) > 10) { saveClock = 0; saveShopState(); }
+}
+// Health at zero: you wake up at the hospital and pay what you can (never below zero).
+function blackOut() {
+  const h = STORE_SITES.find(s => s.type === 'hospital'), fee = Math.min(shopState.balance, 2500);
+  shopState.balance -= fee;
+  shopState.player.health = 60; shopState.player.hunger = Math.max(shopState.player.hunger, 45);
+  car.position.set(h.padX, 0.04, h.z); heading = 0; car.rotation.set(0, 0, 0);
+  speed = 0; lateralVelocity = 0; yawRate = 0; keys.clear(); activeChallenge = null;
+  saveShopState();
+  showGpsToast('YOU PASSED OUT · HOSPITAL BILL ' + fmtYen(fee));
+}
+function roadsideFuel() {
+  const vs = getVState();
+  if (vs.fuel > 0.1) return;
+  const fee = Math.min(shopState.balance, 900);
+  shopState.balance -= fee; vs.fuel = 15; saveShopState();
+  showGpsToast('ROADSIDE FUEL DELIVERED · ' + fmtYen(fee));
+}
+function updatePlayerHud() {
+  const p = shopState.player, vs = getVState();
+  const set = (id, v) => { const t = $(id + 'Text'), f = $(id + 'Fill'); if (t) { t.textContent = Math.round(v) + '%'; t.style.color = v < 25 ? '#ff5a6e' : '#fff'; } if (f) f.style.width = v + '%'; };
+  set('life', p.health); set('food', p.hunger);
+  const notes = [];
+  if (vs.fuel <= 0.1) notes.push('OUT OF FUEL · PUSHING');
+  if (vs.health <= 0) notes.push('VEHICLE WRECKED · REPAIR');
+  if (vs.oil < 25) notes.push('LOW OIL · SERVICE DUE');
+  if (p.hunger < 25) notes.push(p.hunger <= 0 ? 'STARVING' : 'HUNGRY');
+  if (p.health < 35) notes.push('INJURED');
+  for (const k of Object.keys(shopState.buffs)) notes.push(BUFF_NAMES[k] + ' ' + Math.ceil(shopState.buffs[k]) + 's');
+  if (activeChallenge) notes.push(activeChallenge.icon + ' ' + Math.round(activeChallenge.done || 0) + '/' + activeChallenge.goal + ' · ' + Math.ceil(activeChallenge.left) + 's');
+  const s = $('statusLine'); if (s) { s.textContent = notes.join('  ·  '); s.style.display = notes.length ? 'block' : 'none'; }
+  const r = $('roadsideBtn'); if (r) r.style.display = vs.fuel <= 0.1 ? 'block' : 'none';
+  const vg = $('hurtVignette'); if (vg) vg.style.opacity = p.health < 35 ? String(0.35 + (35 - p.health) / 55) : '0';
+  document.querySelectorAll('.carpick').forEach((el, i) => {
+    const owned = shopState.ownedCars.includes(cars[i].name);
+    el.classList.toggle('locked', !owned);
+    el.querySelector('span').textContent = owned ? cars[i].desc : '🔒 ' + fmtYen(CAR_PRICES[cars[i].name] || 0) + ' AT A DEALERSHIP';
+  });
+}
+
+try { normalisePlayerState(JSON.parse(localStorage.getItem(SHOP_SAVE_KEY) || 'null')); } catch (e) { normalisePlayerState(null); }
 if (!shopState.ownedCars.length && !shopState.ownedBikes.length) shopState.ownedCars.push('NOVA GT');
 let activeBikeIdx = shopState.activeBike;
 if (activeBikeIdx >= 0 && !shopState.ownedBikes.includes(BIKES[activeBikeIdx].name)) activeBikeIdx = -1;
+var playerSystemsReady = true;
 
-function saveShopState() {
-  shopState.activeBike = activeBikeIdx;
+function writeLocalSave() {
+  if (saveFrozen) return;
   try { localStorage.setItem(SHOP_SAVE_KEY, JSON.stringify(shopState)); } catch (e) {}
+}
+let lastSaved = '';
+function saveShopState() {
+  if (saveFrozen) return;
+  shopState.activeBike = activeBikeIdx;
+  shopState.activeCar = cars[selected].name;
+  const { owner, rev, dirty, ...content } = shopState, now = JSON.stringify(content);
+  if (now !== lastSaved) { if (lastSaved) { shopState.dirty = true; changeCount++; queueCloudPush(); } lastSaved = now; }
+  writeLocalSave();
   updateEconomyHud();
 }
-function fmtYen(n) { return '¥ ' + Math.round(Math.max(0, n)).toLocaleString(); }
+function fmtYen(n) { return 'V$ ' + Math.round(Math.max(0, n)).toLocaleString(); }
 function getActiveVehicleName() { return activeBikeIdx >= 0 ? BIKES[activeBikeIdx].name : cars[selected].name; }
 function getVehicleBase(name) {
   const c = cars.find(v => v.name === name);
@@ -5355,6 +5623,8 @@ function getVState(name = getActiveVehicleName()) {
     };
   }
   const vs = shopState.vehicleState[name];
+  if (!Number.isFinite(vs.oil)) vs.oil = 100;
+  if (!vs.parts) vs.parts = {};
   if (!vs.upgrades) vs.upgrades = { tires:0, weight:0, aero:0, nitro:0, turbo:0, ecu:0, trans:0, exhaust:0 };
   if (!vs.paint) vs.paint = { hex: getVehicleBase(name).color, finish: 'metallic', wrap: 'solid' };
   if (!vs.wheel) vs.wheel = { design: '7s', finish: 'alloy', caliper: 'red' };
@@ -5374,15 +5644,23 @@ function getActiveVehicleSpec() {
   const vs = getVState(base.name), up = vs.upgrades;
   const octMult = vs.highOctane > 0 ? 1.05 : 1.0;
   const healthMult = vs.health <= 15 ? 0.76 : (vs.health <= 45 ? 0.89 : 1.0);
-  const fuelCap = vs.fuel <= 0.1 ? 24 : 999; // Limp mode at empty tank so player is never stranded
+  // Empty tank: the engine is dead and you can only push. A wrecked vehicle limps.
+  const speedCap = vs.fuel <= 0.1 ? 12 : (vs.health <= 0 ? 40 : 999);
+  const me = shopState.player, parts = vs.parts;
+  const driver = (me.hunger < 25 ? 0.9 : 1) * (me.health < 35 ? 0.85 : 1);
   const topRaw = (base.top + (up.turbo || 0) * 14 + (up.trans || 0) * 8 + (up.exhaust || 0) * 6) * octMult * healthMult;
   return {
     ...base,
-    top: Math.min(fuelCap, Math.round(topRaw)),
-    accel: base.accel * (1 + (up.weight || 0) * 0.06 + (up.ecu || 0) * 0.08) * octMult * healthMult,
-    grip: base.grip * (1 + (up.tires || 0) * 0.07),
-    brakeMult: 1 + (up.aero || 0) * 0.08,
-    nitroMult: 1 + (up.nitro || 0) * 0.12
+    top: Math.min(speedCap, Math.round(topRaw)),
+    accel: base.accel * (1 + (up.weight || 0) * 0.06 + (up.ecu || 0) * 0.08) * octMult * healthMult * driver *
+      (vs.oil < 25 ? 0.82 : 1) * (parts.filter ? 1.05 : 1) * (hasBuff('energy') ? 1.05 : 1) * (hasBuff('coldbrew') ? 1.05 : 1),
+    grip: base.grip * (1 + (up.tires || 0) * 0.07) * (parts.tyres ? 1.06 : 1) * (hasBuff('latte') ? 1.05 : 1),
+    brakeMult: 1 + (up.aero || 0) * 0.08 + (parts.pads ? 0.12 : 0),
+    nitroMult: 1 + (up.nitro || 0) * 0.12,
+    nitroDrain: parts.nctrl ? 0.75 : 1,
+    nitroRegen: (hasBuff('espresso') ? 1.5 : 1) * (me.hunger < 25 ? 0.4 : 1),
+    fuelMult: (parts.eco ? 0.8 : 1) * (parts.tank ? 0.85 : 1),
+    steerMult: me.health < 35 ? 0.82 : 1
   };
 }
 function earnCredits(amount) {
@@ -5393,6 +5671,7 @@ function earnCredits(amount) {
 function spendCredits(amount) {
   if (!Number.isFinite(amount) || amount < 0 || shopState.balance < amount) return false;
   shopState.balance = Math.round(shopState.balance - amount);
+  if (amount > 0) lastSpendAt = performance.now();
   saveShopState();
   return true;
 }
@@ -5415,6 +5694,7 @@ function updateEconomyHud() {
     ht.style.color = h < 35 ? '#ff5a6e' : '#fff';
     hf.style.width = Math.max(0, Math.min(100, vs.health)) + '%';
   }
+  updatePlayerHud();
 }
 
 // Wrap texture cache (tiny 128x128 CanvasTexture per wrap+hex combo)
@@ -6190,6 +6470,20 @@ const SHOP_FITOUT = {
     counter(k, D - 2, 0, 3, 0x3a2b4a);
     backPanels(k, D, L, 2.5, [0xffe6a8], 1.3, 0.8);
   },
+  hospital(k, D, L) {
+    for (let v = -L / 2 + 3; v <= L / 2 - 3; v += 4.8) {
+      if (Math.abs(v) < 2.5) continue;
+      k.D('lit', 2.4, 0.35, 1.2, 0xf4f6f8, D - 2, 0.75, v); k.D('lit', 0.5, 0.18, 1.0, 0x9fd0ff, D - 1.2, 1.02, v);
+      k.D('lit', 0.08, 1.8, 2.2, 0x8fd6c2, D - 2, 1.2, v + 2.2);
+    }
+    counter(k, 3, 0, 3.4, 0xc8303f);
+    for (const v of [-L / 2 + 1.6, L / 2 - 1.6]) { k.S('glow', 0.1, 2.0, 0.6, 0xff3b4e, -0.35, 6.2, v); k.S('glow', 0.1, 0.6, 2.0, 0xff3b4e, -0.35, 6.2, v); }
+  },
+  autoparts(k, D, L) {
+    shelfRow(k, D - 1.1, 0, L - 1.5, 2.5, 31, [0xc23b32, 0x2b2d33, 0xe8801f, 0x9aa1aa]);
+    for (let i = 0; i < 4; i++) for (const v of [-L / 2 + 2, L / 2 - 2]) k.D('lit', 0.9, 0.28, 0.9, i % 2 ? 0x1b1c20 : 0x2c2e34, 2.4, 0.34 + i * 0.3, v);
+    counter(k, D / 2, -L / 5, 3, 0x30343c);
+  },
   convenience(k, D, L) {
     shelfRow(k, D - 1.1, 0, L - 1.5, 2.3, 23);
     for (const u of [3.6, 6]) shelfRow(k, u, -L / 4, L / 2 - 2.5, 1.5, u * 9 | 0);
@@ -6211,7 +6505,9 @@ const STORE_STYLE = {
   fastfood:    { wallKey:'tile',  wall:0xd8453a, trim:0xffc93c, H:5.4, roof:'gable', rise:1.5, roofColor:0xf0a82a, floor:0xd8d2c4 },
   gaming:      { wallKey:'metal', wall:0x2a2440, trim:0x0f0f18, H:7.0, floor:0x232338, inner:0x3a2f66 },
   jewellery:   { wallKey:'stone', wall:0x4a3a5c, trim:0xd8b35a, H:6.6, floor:0x3a2f3f, inner:0xf3e3c3 },
-  convenience: { wallKey:'tile',  wall:0xe9eef0, trim:0x1f7a9a, H:5.0, floor:0xd0d5d8, inner:0xeef6f8 }
+  convenience: { wallKey:'tile',  wall:0xe9eef0, trim:0x1f7a9a, H:5.0, floor:0xd0d5d8, inner:0xeef6f8 },
+  hospital:    { wallKey:'tile',  wall:0xf2f4f5, trim:0xc8303f, H:10.5, gh:4.0, doorW:4, floor:0xd5dadc, inner:0xeef5f7 },
+  autoparts:   { wallKey:'metal', wall:0x4a515c, trim:0xe8801f, H:6.4, gh:3.6, floor:0x8f9296, inner:0xd9dde2 }
 };
 
 const shopGroups = [];
@@ -6480,7 +6776,7 @@ function openShop(site) {
   $('shopIcon').textContent = meta.icon;
   $('shopDistrict').textContent = site.district + ' · ' + meta.label;
   $('shopTitle').textContent = site.name.toUpperCase();
-  $('shopSub').textContent = site.jp;
+  $('shopSub').textContent = site.jp || meta.jp;
   $('shopBalance').textContent = fmtYen(shopState.balance);
   $('shopPrompt').classList.remove('show');
   $('shopOverlay').classList.add('open');
@@ -6512,6 +6808,7 @@ function renderShopContent() {
   else if (t === 'fuel') renderFuelShop(body);
   else if (t === 'repair') renderRepairShop(body);
   else if (t === 'wash') renderWashShop(body);
+  else renderStore(body, t);
 }
 
 function renderVehicleShop(body, mode) {
@@ -6546,7 +6843,7 @@ function renderVehicleShop(body, mode) {
         clearActionSlot();
         setShopMsg('Confirm purchase of ' + v.name + ' for ' + fmtYen(v.price) + '?');
         $('shopActionSlot').appendChild(makeBtn('CONFIRM BUY', 'primary', () => {
-          if (!spendCredits(v.price)) return;
+          if ((v.isBike ? shopState.ownedBikes : shopState.ownedCars).includes(v.name) || !spendCredits(v.price)) return;
           if (v.isBike) { shopState.ownedBikes.push(v.name); activeBikeIdx = v.idx; }
           else { shopState.ownedCars.push(v.name); activeBikeIdx = -1; selected = v.idx; }
           saveShopState(); rebuildCar(true);
@@ -6554,7 +6851,7 @@ function renderVehicleShop(body, mode) {
           setShopMsg('Purchased ' + v.name + '! Ready outside.', 'ok');
           renderShopContent();
         }));
-      }, shopState.balance < v.price));
+      }));
     } else {
       row.appendChild(makeBtn(active ? 'CURRENT' : (v.isBike ? 'RIDE' : 'DRIVE'), 'cyan', () => {
         if (v.isBike) activeBikeIdx = v.idx;
@@ -6614,13 +6911,8 @@ function renderUpgradeShop(body, tracks, headingTxt) {
       '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:9px;color:#65f4ed;font-weight:800">' + t.stat + '</span><span class="shopPrice">' + (isMax ? 'MAXED' : fmtYen(cost)) + '</span></div>';
     const row = document.createElement('div'); row.className = 'shopBtnRow';
     row.appendChild(makeBtn(isMax ? 'MAX LEVEL' : 'UPGRADE', isMax ? '' : 'primary', () => {
-      if (!spendCredits(cost)) { setShopMsg('Need ' + fmtYen(cost) + ' for ' + t.name + '.', 'err'); return; }
-      vs.upgrades[t.id] = lv + 1;
-      saveShopState();
-      if (typeof SFX === 'object' && SFX.select) SFX.select();
-      setShopMsg(t.name + ' upgraded to Level ' + (lv + 1) + '!', 'ok');
-      renderShopContent();
-    }, isMax || shopState.balance < cost));
+      askBuy(t.name + ' Level ' + (lv + 1), cost, () => { vs.upgrades[t.id] = lv + 1; }, t.name + ' upgraded to Level ' + (lv + 1) + '!');
+    }, isMax));
     card.appendChild(row); grid.appendChild(card);
   }
   body.appendChild(grid);
@@ -6667,12 +6959,8 @@ function renderPaintShop(body) {
 
   $('shopActionSlot').appendChild(makeBtn('RESET', '', () => { shopDraft.paint = { ...vs.paint }; shopDraft.dirtyPreview = false; applyVehicleCustom(car); renderShopContent(); }));
   $('shopActionSlot').appendChild(makeBtn(cost > 0 ? ('APPLY · ' + fmtYen(cost)) : 'APPLIED', 'primary', () => {
-    if (!spendCredits(cost)) { setShopMsg('Need ' + fmtYen(cost) + ' for this paint job.', 'err'); return; }
-    vs.paint = { ...cur }; shopDraft.dirtyPreview = false; applyVehicleCustom(car); saveShopState();
-    if (typeof SFX === 'object' && SFX.select) SFX.select();
-    setShopMsg('New paint & wrap applied!', 'ok');
-    renderShopContent();
-  }, cost === 0 || shopState.balance < cost));
+    askBuy('Paint job', cost, () => { vs.paint = { ...cur }; shopDraft.dirtyPreview = false; applyVehicleCustom(car); }, 'New paint & wrap applied!');
+  }, cost === 0));
 }
 
 function renderWheelShop(body) {
@@ -6719,12 +7007,8 @@ function renderWheelShop(body) {
   $('shopActionSlot').appendChild(makeBtn('RESET', '', () => { shopDraft.wheel = { ...vs.wheel }; shopDraft.dirtyPreview = false; applyVehicleCustom(car); renderShopContent(); }));
   const changed = ['design', 'finish', 'caliper', 'picked', 'finishPicked', 'caliperPicked'].some(k => cur[k] !== vs.wheel[k]);
   $('shopActionSlot').appendChild(makeBtn(cost > 0 ? ('INSTALL · ' + fmtYen(cost)) : (changed ? 'INSTALL · FREE' : 'INSTALLED'), 'primary', () => {
-    if (!spendCredits(cost)) { setShopMsg('Need ' + fmtYen(cost) + ' for these wheels.', 'err'); return; }
-    vs.wheel = { ...cur }; shopDraft.dirtyPreview = false; applyVehicleCustom(car); saveShopState();
-    if (typeof SFX === 'object' && SFX.select) SFX.select();
-    setShopMsg('New wheels & calipers fitted!', 'ok');
-    renderShopContent();
-  }, !changed || shopState.balance < cost));
+    askBuy('Wheel package', cost, () => { vs.wheel = { ...cur }; shopDraft.dirtyPreview = false; applyVehicleCustom(car); }, 'New wheels & calipers fitted!');
+  }, !changed));
 }
 
 function renderFuelShop(body) {
@@ -6732,8 +7016,9 @@ function renderFuelShop(body) {
   if (!shopDraft.grade) shopDraft.grade = 'regular';
   const rate = shopDraft.grade === 'octane' ? 62 : 45;
   const need = Math.max(0, 100 - vs.fuel);
+  sectionTitle(body, 'TANK ' + Math.round(vs.fuel) + '% · ' + Math.round(vs.fuel * 0.65) + ' OF 65 L');
   const gRow = document.createElement('div'); gRow.className = 'optRow';
-  for (const [id, lbl] of [['regular', 'REGULAR 95 · ¥45 / L'], ['octane', 'HIGH-OCTANE 100 (+5% POWER) · ¥62 / L']]) {
+  for (const [id, lbl] of [['regular', 'REGULAR 95 · V$45 / L'], ['octane', 'HIGH-OCTANE 100 (+5% POWER) · V$62 / L']]) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'optChip' + (shopDraft.grade === id ? ' sel' : '');
     b.textContent = lbl;
     b.onclick = () => { shopDraft.grade = id; renderShopContent(); };
@@ -6747,14 +7032,9 @@ function renderFuelShop(body) {
     const card = document.createElement('div'); card.className = 'shopCard';
     card.innerHTML = '<div class="shopCardTop"><b>' + lbl + '</b><span class="shopBadge act">' + Math.round(actual) + '%</span></div><div class="shopPrice">' + (actual > 0 ? fmtYen(cost) : 'TANK FULL') + '</div>';
     card.appendChild(makeBtn(actual > 0 ? 'REFUEL' : 'FULL', actual > 0 ? 'primary' : '', () => {
-      if (!spendCredits(cost)) { setShopMsg('Need ' + fmtYen(cost) + ' to refuel.', 'err'); return; }
-      vs.fuel = Math.min(100, vs.fuel + actual);
-      if (shopDraft.grade === 'octane') vs.highOctane = 240;
-      saveShopState();
-      if (typeof SFX === 'object' && SFX.select) SFX.select();
-      setShopMsg('Refueled to ' + Math.round(vs.fuel) + '%' + (shopDraft.grade === 'octane' ? ' with High-Octane 100!' : '!'), 'ok');
-      renderShopContent();
-    }, actual <= 0 || shopState.balance < cost));
+      const grade = shopDraft.grade;
+      askBuy('Fuel ' + Math.round(actual * 0.65) + ' L', cost, () => { vs.fuel = Math.min(100, vs.fuel + actual); if (grade === 'octane') vs.highOctane = 240; }, 'Refuelled' + (grade === 'octane' ? ' with High-Octane 100!' : '!'));
+    }, actual <= 0));
     grid.appendChild(card);
   }
   body.appendChild(grid);
@@ -6774,15 +7054,14 @@ function renderRepairShop(body) {
     const card = document.createElement('div'); card.className = 'shopCard';
     card.innerHTML = '<div class="shopCardTop"><b>' + lbl + '</b></div><div class="shopPrice">' + (addPct > 0 ? fmtYen(cost) : 'PERFECT') + '</div>';
     card.appendChild(makeBtn(addPct > 0 ? 'REPAIR NOW' : 'MINT', addPct > 0 ? 'primary' : '', () => {
-      if (!spendCredits(cost)) { setShopMsg('Need ' + fmtYen(cost) + ' for repair.', 'err'); return; }
-      vs.health = Math.min(100, vs.health + addPct);
-      saveShopState();
-      if (typeof SFX === 'object' && SFX.select) SFX.select();
-      setShopMsg('Vehicle restored to ' + Math.round(vs.health) + '% integrity!', 'ok');
-      renderShopContent();
-    }, addPct <= 0 || shopState.balance < cost));
+      askBuy(lbl, cost, () => { vs.health = Math.min(100, vs.health + addPct); }, 'Vehicle repaired!');
+    }, addPct <= 0));
     grid.appendChild(card);
   }
+  const svc = document.createElement('div'); svc.className = 'shopCard';
+  svc.innerHTML = '<div class="shopCardTop"><b>OIL & FILTER SERVICE</b><span class="shopBadge act">OIL ' + Math.round(vs.oil) + '%</span></div><div style="font-size:11px;color:#9eb5c8">Below 25% oil, acceleration drops by 18%.</div><div class="shopPrice">' + fmtYen(1800) + '</div>';
+  svc.appendChild(makeBtn(vs.oil < 99 ? 'SERVICE' : 'SERVICED', 'primary', () => askBuy('Vehicle service', 1800, () => { vs.oil = 100; }, 'Serviced. Engine oil 100%.'), vs.oil >= 99));
+  grid.appendChild(svc);
   body.appendChild(grid);
 }
 
@@ -6798,21 +7077,233 @@ function renderWashShop(body) {
     const card = document.createElement('div'); card.className = 'shopCard';
     card.innerHTML = '<div class="shopCardTop"><b>' + name + '</b><span class="shopBadge act">' + (isCer ? 'SHIELD' : 'WASH') + '</span></div><div style="font-size:10px;color:#9eb5c8;line-height:1.45">' + desc + '</div><div class="shopPrice">' + fmtYen(cost) + '</div>';
     card.appendChild(makeBtn('START WASH', 'primary', () => {
-      if (!spendCredits(cost)) { setShopMsg('Need ' + fmtYen(cost) + ' for wash.', 'err'); return; }
-      vs.dirt = 0;
-      if (isCer) vs.ceramic = 300;
-      applyVehicleCustom(car); saveShopState(); triggerWashFx();
-      if (typeof SFX === 'object' && SFX.select) SFX.select();
-      setShopMsg(name + ' started! Look at your vehicle outside.', 'ok');
-      renderShopContent();
-    }, shopState.balance < cost));
+      askBuy(name, cost, () => { vs.dirt = 0; if (isCer) vs.ceramic = 300; applyVehicleCustom(car); triggerWashFx(); }, name + ' done! Look at your vehicle outside.');
+    }));
     grid.appendChild(card);
   }
   body.appendChild(grid);
 }
 
+// ---------------- menus for the high-street businesses and the backpack ----------------
+let lastSpendAt = 0;
+// A single confirmed purchase: one click selects, a second confirms, and the button dies immediately.
+function askBuy(label, price, apply, done) {
+  if (shopState.balance < price) { setShopMsg('Not enough V-Cash: ' + label + ' costs ' + fmtYen(price) + ', you have ' + fmtYen(shopState.balance) + '.', 'err'); return; }
+  clearActionSlot();
+  setShopMsg('Confirm: ' + label + ' for ' + fmtYen(price) + '?');
+  const ok = makeBtn('CONFIRM · ' + fmtYen(price), 'primary', () => {
+    if (ok.disabled) return;
+    ok.disabled = true;
+    if (!spendCredits(price)) { setShopMsg('Not enough V-Cash.', 'err'); return; }
+    apply(); saveShopState();
+    if (typeof SFX === 'object' && SFX.select) SFX.select();
+    renderShopContent();
+    setShopMsg(done || (label + ' purchased.'), 'ok');
+  });
+  $('shopActionSlot').appendChild(ok);
+  $('shopActionSlot').appendChild(makeBtn('CANCEL', '', () => { renderShopContent(); setShopMsg('Purchase cancelled.'); }));
+}
+function sectionTitle(body, text) { const d = document.createElement('div'); d.className = 'shopSectionTitle'; d.textContent = text; body.appendChild(d); }
+function cardGrid(body, entries) {
+  const grid = document.createElement('div'); grid.className = 'shopGrid';
+  for (const e of entries) {
+    const card = document.createElement('div'); card.className = 'shopCard' + (e.owned ? ' owned' : '');
+    card.innerHTML = '<div class="shopCardTop"><b>' + e.icon + ' ' + e.name + '</b>' + (e.badge ? '<span class="shopBadge ' + (e.owned ? 'own' : 'act') + '">' + e.badge + '</span>' : '') + '</div>' +
+      '<div style="font-size:11px;color:#9eb5c8;line-height:1.45">' + e.desc + '</div><div class="shopPrice">' + e.price + '</div>';
+    const row = document.createElement('div'); row.className = 'shopBtnRow';
+    for (const [label, cls, fn, off] of e.buttons) row.appendChild(makeBtn(label, cls, fn, off));
+    card.appendChild(row); grid.appendChild(card);
+  }
+  body.appendChild(grid);
+}
+function playerSummary(body) {
+  const p = shopState.player;
+  sectionTitle(body, 'HEALTH ' + Math.round(p.health) + '%  ·  HUNGER ' + Math.round(p.hunger) + '% (100 = full)');
+}
+function renderItemStore(body, ids) {
+  sectionTitle(body, 'SHELVES · ITEMS GO INTO YOUR BACKPACK (PRESS I)');
+  cardGrid(body, ids.map(id => {
+    const it = FOOD_ITEMS[id], n = shopState.inventory[id] || 0;
+    return { icon: it.icon, name: it.name, desc: it.desc, price: fmtYen(it.price), badge: n ? 'YOU HAVE ' + n : '',
+      buttons: [[n >= 99 ? 'BAG FULL' : 'BUY', 'primary', () => askBuy(it.name, it.price, () => { shopState.inventory[id] = (shopState.inventory[id] || 0) + 1; }, it.name + ' added to your backpack.'), n >= 99]] };
+  }));
+}
+function renderCounter(body, type) {
+  playerSummary(body);
+  cardGrid(body, COUNTER_MENUS[type].map(it => {
+    const useful = applyEffect(it, true);
+    return { icon: it.icon, name: it.name, desc: it.desc, price: fmtYen(it.price),
+      buttons: [[useful ? (type === 'hospital' ? 'TREAT' : 'ORDER') : (type === 'hospital' ? 'HEALTHY' : 'FULL'), 'primary', () => askBuy(it.name, it.price, () => applyEffect(it), it.name + ' · done.'), !useful]] };
+  }));
+}
+function renderClothing(body) {
+  sectionTitle(body, 'WARDROBE · OUTFIT PERKS APPLY WHILE WORN · COLOURS SHOW ON MOTORCYCLE RIDERS');
+  cardGrid(body, OUTFITS.map(o => {
+    const owned = shopState.outfits.includes(o.id), on = shopState.outfit === o.id;
+    return { icon: '👕', name: o.name, desc: o.desc, price: owned ? 'OWNED' : fmtYen(o.price), owned, badge: on ? 'WEARING' : (owned ? 'OWNED' : ''),
+      buttons: [owned
+        ? [on ? 'EQUIPPED' : 'EQUIP', 'cyan', () => { shopState.outfit = o.id; applyOutfit(car); saveShopState(); renderShopContent(); setShopMsg(o.name + ' equipped.', 'ok'); }, on]
+        : ['BUY', 'primary', () => askBuy(o.name, o.price, () => { if (!shopState.outfits.includes(o.id)) shopState.outfits.push(o.id); shopState.outfit = o.id; applyOutfit(car); }, o.name + ' bought and equipped.')]] };
+  }));
+}
+function renderGear(body, shop) {
+  sectionTitle(body, 'PERMANENT ITEMS');
+  cardGrid(body, Object.entries(GEAR).filter(([, g]) => g.shop === shop).map(([id, g]) => {
+    const owned = !!shopState.gear[id];
+    return { icon: g.icon, name: g.name, desc: g.desc, price: owned ? 'OWNED · ACTIVE' : fmtYen(g.price), owned,
+      buttons: [[owned ? 'OWNED' : 'BUY', 'primary', () => askBuy(g.name, g.price, () => { shopState.gear[id] = true; }, g.name + ' is now active.'), owned]] };
+  }));
+}
+function renderParts(body, shop) {
+  const vs = getVState();
+  sectionTitle(body, 'FITS ' + getActiveVehicleName() + ' · SAVED PER VEHICLE');
+  cardGrid(body, Object.entries(VEHICLE_PARTS).filter(([, g]) => g.shop === shop).map(([id, g]) => {
+    const owned = !!vs.parts[id], superseded = id === 'led' && vs.parts.laser;
+    return { icon: g.icon, name: g.name, desc: g.desc, price: owned ? 'FITTED' : fmtYen(g.price), owned,
+      buttons: [[owned ? 'FITTED' : (superseded ? 'HAVE LASER' : 'BUY & FIT'), 'primary', () => askBuy(g.name, g.price, () => { vs.parts[id] = true; syncCarAtmosphere(car); }, g.name + ' fitted to ' + getActiveVehicleName() + '.'), owned || superseded]] };
+  }));
+}
+function renderGaming(body) {
+  renderGear(body, 'gaming');
+  sectionTitle(body, 'DRIVING CHALLENGES · PAY TO ENTER, TIMER STARTS WHEN YOU CLOSE THIS MENU');
+  cardGrid(body, CHALLENGES.map(c => ({ icon: c.icon, name: c.name, desc: c.desc + '. Prize ' + fmtYen(c.prize) + '.', price: fmtYen(c.price),
+    buttons: [[activeChallenge ? 'IN PROGRESS' : 'ENTER', 'primary', () => askBuy(c.name, c.price, () => startChallenge(c), c.name + ' is on! Close the menu and drive.'), !!activeChallenge]] })));
+}
+function renderFurniture(body) {
+  renderGear(body, 'furniture');
+  playerSummary(body);
+  const nap = { health: 25 };
+  cardGrid(body, [{ icon: '🛏', name: 'Try-a-Mattress Nap', desc: '+25 health', price: fmtYen(300),
+    buttons: [[applyEffect(nap, true) ? 'REST' : 'RESTED', 'primary', () => askBuy('Nap', 300, () => applyEffect(nap), 'You feel better.'), !applyEffect(nap, true)]] }]);
+}
+function renderTabs(body, tabs) {
+  if (!tabs.some(t => t[0] === shopDraft.tab)) shopDraft.tab = tabs[0][0];
+  const row = document.createElement('div'); row.className = 'optRow';
+  for (const [id, label] of tabs) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'optChip' + (shopDraft.tab === id ? ' sel' : '');
+    b.textContent = label; b.onclick = () => { shopDraft.tab = id; renderShopContent(); }; row.appendChild(b);
+  }
+  body.appendChild(row);
+  return shopDraft.tab;
+}
+function renderMall(body) {
+  const tab = renderTabs(body, [['fashion', '👕 FASHION'], ['food', '🍔 FOOD COURT'], ['supplies', '🛒 SUPPLIES'], ['jewels', '💎 JEWELLERY']]);
+  if (tab === 'fashion') renderClothing(body);
+  else if (tab === 'food') renderCounter(body, 'fastfood');
+  else if (tab === 'supplies') renderItemStore(body, STORE_MENUS.supermarket);
+  else renderGear(body, 'jewellery');
+}
+function renderBackpack(body) {
+  playerSummary(body);
+  const ids = Object.keys(shopState.inventory);
+  if (!ids.length) { sectionTitle(body, 'EMPTY · BUY ITEMS AT A SUPERMARKET, GROCERY, CONVENIENCE STORE OR PHARMACY'); return; }
+  cardGrid(body, ids.map(id => {
+    const it = FOOD_ITEMS[id], useful = applyEffect(it, true);
+    return { icon: it.icon, name: it.name, desc: it.desc, price: '× ' + shopState.inventory[id],
+      buttons: [[useful ? 'USE' : 'NOT NEEDED', 'cyan', () => { if (consumeItem(id)) { renderShopContent(); setShopMsg(it.name + ' used.', 'ok'); } }, !useful]] };
+  }));
+}
+function renderStore(body, t) {
+  if (t === 'backpack') renderBackpack(body);
+  else if (STORE_MENUS[t]) renderItemStore(body, STORE_MENUS[t]);
+  else if (COUNTER_MENUS[t]) renderCounter(body, t);
+  else if (t === 'clothing') renderClothing(body);
+  else if (t === 'jewellery') renderGear(body, 'jewellery');
+  else if (t === 'electronics' || t === 'autoparts') renderParts(body, t);
+  else if (t === 'gaming') renderGaming(body);
+  else if (t === 'furniture') renderFurniture(body);
+  else if (t === 'mall') renderMall(body);
+}
+function openBackpack() {
+  if (!started || mapOpen || shopOpen) return;
+  openShop({ type: 'backpack', name: 'Backpack', district: 'YOU', jp: 'リュック' });
+}
+$('bagBtn').onclick = openBackpack;
+$('roadsideBtn').onclick = roadsideFuel;
+// A double-click must never buy twice: ignore shop buttons for a moment after money is spent.
+$('shopOverlay').addEventListener('click', e => {
+  if (e.target.closest('button') && e.target.closest('button').id !== 'shopCloseBtn' && performance.now() - lastSpendAt < 450) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+
+// =========================================================================
+// ACCOUNT CLOUD SAVE (same Supabase sign-in as the V-Gameing site)
+// =========================================================================
+const CLOUD_URL = 'https://xtmjivldcwyajgyhmygk.supabase.co';
+const CLOUD_KEY = 'sb_publishable_LJYIhtSx9nbKbt9VjLXkeg_ubMt_KSI';
+let cloud = null, cloudUser = null, cloudBusy = false, cloudTimer = 0, saveFrozen = false, changeCount = 0;
+function cloudStatus(text) { const el = $('cloudStatus'); if (el) el.textContent = text; }
+function queueCloudPush() {
+  if (!cloudUser || cloudTimer) return;
+  cloudTimer = setTimeout(() => { cloudTimer = 0; cloudSync(); }, 4000);
+}
+// Replace the local save and restart, so every system reads the same data.
+function adoptSave(data, owner, rev) {
+  saveFrozen = true;
+  try {
+    const old = localStorage.getItem(SHOP_SAVE_KEY);
+    if (old) localStorage.setItem(SHOP_SAVE_KEY + '-backup-' + (shopState.owner || 'guest'), old);
+    localStorage.setItem(SHOP_SAVE_KEY, JSON.stringify({ ...data, owner, rev, dirty: false }));
+  } catch (e) { saveFrozen = false; return; }
+  location.reload();
+}
+async function cloudSync() {
+  if (!cloud || cloudBusy || saveFrozen) return;
+  cloudBusy = true;
+  try {
+    const { data: s } = await cloud.auth.getSession();
+    cloudUser = s && s.session ? s.session.user : null;
+    if (!cloudUser) { cloudStatus('SAVED ON THIS DEVICE · SIGN IN ON V-GAMEING HOME FOR CLOUD SAVE'); return; }
+    const uid = cloudUser.id, table = () => cloud.from('vdrive_saves');
+    const { data: row, error } = await table().select('data,rev').eq('user_id', uid).maybeSingle();
+    if (error) throw error;
+    const payload = () => { const { owner, rev, dirty, ...rest } = shopState; return rest; };
+    if (!row) {
+      // Another account's progress on this browser is never copied into this one.
+      if (shopState.owner && shopState.owner !== uid) { adoptSave({}, uid, 0); return; }
+      const { error: e2 } = await table().insert({ user_id: uid, data: payload(), rev: 1 });
+      if (e2) throw e2;
+      shopState.owner = uid; shopState.rev = 1; shopState.dirty = false; writeLocalSave();
+    } else if (shopState.owner !== uid || shopState.rev !== row.rev) {
+      adoptSave(row.data, uid, row.rev); return;
+    } else if (shopState.dirty) {
+      const seen = changeCount, next = row.rev + 1;
+      const { data: upd, error: e3 } = await table().update({ data: payload(), rev: next, updated_at: new Date().toISOString() }).eq('user_id', uid).eq('rev', row.rev).select('rev');
+      if (e3) throw e3;
+      if (upd && upd.length) { shopState.rev = next; shopState.dirty = changeCount !== seen; writeLocalSave(); }
+      if (shopState.dirty) queueCloudPush();
+    }
+    cloudStatus('☁ CLOUD SAVE ON · ' + (cloudUser.email || 'SIGNED IN'));
+  } catch (e) {
+    console.warn('Cloud save unavailable:', e && e.message || e);
+    cloudStatus('SAVED ON THIS DEVICE · CLOUD SAVE UNAVAILABLE RIGHT NOW');
+  } finally { cloudBusy = false; }
+}
+function startCloudSave() {
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  s.onload = () => {
+    try {
+      cloud = window.supabase.createClient(CLOUD_URL, CLOUD_KEY);
+      cloud.auth.onAuthStateChange(() => setTimeout(cloudSync, 0));
+      cloudSync();
+    } catch (e) { cloudStatus('SAVED ON THIS DEVICE'); }
+  };
+  s.onerror = () => cloudStatus('SAVED ON THIS DEVICE · OFFLINE');
+  document.head.appendChild(s);
+}
+addEventListener('pagehide', () => { saveShopState(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { saveShopState(); cloudSync(); } else cloudSync(); });
+startCloudSave();
+
 // Name of the closest business, shown while you drive up to it.
 let shopBannerId = '';
+function restoreActiveCar() {
+  let i = cars.findIndex(c => c.name === shopState.activeCar && shopState.ownedCars.includes(c.name));
+  if (i < 0) i = Math.max(0, cars.findIndex(c => shopState.ownedCars.includes(c.name)));
+  selected = i;
+  document.querySelectorAll('.carpick').forEach((el, j) => el.classList.toggle('selected', j === i));
+  $('vehicleName').textContent = getActiveVehicleName();
+}
 function updateShopBanner() {
   const el = $('shopBanner'); if (!el) return;
   let best = null, bestD = 95;
@@ -6824,7 +7315,7 @@ function updateShopBanner() {
       if (d < bestD && (ahead || d < 24)) { bestD = d; best = s; }
     }
   }
-  if (best && SHOP_SITES.includes(best) && bestD < 18) best = null;
+  if (best && bestD < 18) best = null;
   el.classList.toggle('show', !!best);
   if (!best) { shopBannerId = ''; return; }
   const m = SHOP_TYPES[best.type];
@@ -6842,8 +7333,7 @@ function updateNearbyShop() {
   if (!started || mapOpen || shopOpen) { $('shopPrompt').classList.remove('show'); return; }
   const px = car.position.x, pz = car.position.z;
   let best = null, bestD = 18;
-  for (let i = 0; i < SHOP_SITES.length; i++) {
-    const s = SHOP_SITES[i];
+  for (const s of SHOP_SITES.concat(STORE_SITES)) {
     const d = Math.hypot(px - s.padX, pz - s.z);
     if (d < bestD) { bestD = d; best = s; }
   }
@@ -6858,6 +7348,8 @@ function updateNearbyShop() {
     pr.classList.remove('show');
   }
 }
+restoreActiveCar();
+rebuildCar(true);
 updateEconomyHud();
 
 // Broad-phase Z-bucket spatial index over static obstacles (original obstacles array untouched)
@@ -6915,7 +7407,7 @@ function driveTo(nx,nz){
       SFX.hit(Math.max(0.18,impact),'metal');
       spawnSparks((nx+v.position.x)*0.5,hy,(nz+v.position.z)*0.5,Math.round(5+impact*9),impact);
       addCamShake(0.12+impact*0.24);
-      if (typeof getVState === 'function') { const vs = getVState(); vs.health = Math.max(0, vs.health - Math.max(2, impact * 10)); updateEconomyHud(); }
+      hurtVehicle(Math.max(2, impact * 10), impact);
       speed*=-0.16;
       lateralVelocity*=0.35;
       lateralVelocity+=hit.nx*Math.min(3.5,impact*4.0);
@@ -6923,7 +7415,7 @@ function driveTo(nx,nz){
       SFX.hit(Math.max(0.16,impact),'solid');
       spawnDust(nx,hy,nz,Math.round(5+impact*7),impact);
       addCamShake(0.14+impact*0.26);
-      if (typeof getVState === 'function') { const vs = getVState(); vs.health = Math.max(0, vs.health - Math.max(2.5, impact * 13)); updateEconomyHud(); }
+      hurtVehicle(Math.max(2.5, impact * 13), impact);
       car.position.x+=hit.nx*0.18;
       car.position.z+=hit.nz*0.18;
       speed*=-0.18;
@@ -6941,7 +7433,7 @@ function driveTo(nx,nz){
   const fx=-Math.sin(heading),fz=-Math.cos(heading),into=Math.max(0,-(fx*gx+fz*gz)*Math.sign(speed||1));
   const railStrength=into*Math.abs(speed)/30;
   SFX.hit(railStrength,'rail');
-  if (railStrength > 0.08 && typeof getVState === 'function') { const vs = getVState(); vs.health = Math.max(0, vs.health - railStrength * 4.5); updateEconomyHud(); }
+  if (railStrength > 0.08) hurtVehicle(railStrength * 4.5);
   if(railStrength>0.07){
     const ry=routeHeightAt(w.px,w.pz);
     spawnSparks(w.px,ry,w.pz,Math.round(3+railStrength*7),railStrength);
@@ -6980,6 +7472,7 @@ function animate() {
     fpsLastTime = now;
   }
 
+  if (started && !shopOpen && !mapOpen && document.visibilityState === 'visible') tickPlayer(dt);
   if (started && !shopOpen) {
     const forward = keys.has('w') || keys.has('arrowup');
     const back = keys.has('s') || keys.has('arrowdown');
@@ -6991,7 +7484,7 @@ function animate() {
     const vsNow = getVState();
     const nitroActive=keys.has('shift')&&speed>0&&nitroCharge>0&&vsNow.fuel>0;
     const max = maxSpeed()*(nitroActive?1.35:1);
-    nitroCharge=THREE.MathUtils.clamp(nitroCharge+(nitroActive?-42/spec.nitroMult:13*spec.nitroMult)*dt,0,100);
+    nitroCharge=THREE.MathUtils.clamp(nitroCharge+(nitroActive?-42*spec.nitroDrain/spec.nitroMult:13*spec.nitroMult*spec.nitroRegen)*dt,0,100);
     $('nitroText').textContent=Math.round(nitroCharge)+'%';
     $('nitroFill').style.width=nitroCharge+'%';
     $('nitroBtn').classList.toggle('active',nitroActive);
@@ -7017,7 +7510,7 @@ function animate() {
     const targetSteer = (left ? 1 : 0) - (right ? 1 : 0);
     steer=smooth(steer,targetSteer,dt*18);
     const speedFactor=Math.min(Math.abs(speed)/52,1);
-    const steerAngle=steer*0.49*(1-0.38*speedFactor);
+    const steerAngle=steer*0.49*(1-0.38*speedFactor)*spec.steerMult;
     car.userData.frontPivots.forEach(p => { p.rotation.y = steerAngle; });
 
     const wheelBase=2.72;
@@ -7041,13 +7534,14 @@ function animate() {
       const moved=Math.hypot(car.position.x-px0,car.position.z-pz0);
       distanceMeters+=moved;
       // Live fuel consumption, dirt buildup & distance earnings
-      vsNow.fuel = Math.max(0, vsNow.fuel - (moved * 0.0022 * (nitroActive ? 1.8 : 1) + (throttle ? 0.04 * dt : 0)));
+      vsNow.fuel = Math.max(0, vsNow.fuel - (moved * 0.0022 * (nitroActive ? 1.8 : 1) + (throttle ? 0.04 * dt : 0)) * spec.fuelMult);
+      vsNow.oil = Math.max(0, vsNow.oil - moved * 0.004); // a service is due after roughly 19 km
       const dirtRate = (weatherRainAmt > 0.2 ? 0.009 : 0.003) * (vsNow.ceramic > 0 ? 0.25 : 1);
       vsNow.dirt = Math.min(100, (vsNow.dirt || 0) + moved * dirtRate);
       if (vsNow.ceramic > 0) vsNow.ceramic = Math.max(0, vsNow.ceramic - dt);
       if (vsNow.highOctane > 0) vsNow.highOctane = Math.max(0, vsNow.highOctane - dt);
       const bucket = Math.floor(distanceMeters / 100);
-      if (bucket > shopState.earnedDistBucket) { shopState.earnedDistBucket = bucket; earnCredits(15); }
+      if (bucket > shopState.earnedDistBucket) { shopState.earnedDistBucket = bucket; earnDriving(15, 'distance'); }
     }
     else currentDriftCombo=0;
 
@@ -7066,7 +7560,7 @@ function animate() {
     } else {
       if (currentDriftCombo > 0) {
         totalDriftScore += currentDriftCombo;
-        earnCredits(currentDriftCombo);
+        earnDriving(currentDriftCombo, 'drift');
         $('driftScore').textContent = totalDriftScore.toLocaleString() + ' PTS';
         currentDriftCombo = 0;
       }
