@@ -1003,6 +1003,179 @@ body>header button[onclick*="toggleMobileMenu"]{
 }
 #navLinks .nav-btn .vg-side-icon{color:inherit}
 
+/* Grouped expandable navigation (Minecraft, Gaming, Account) */
+#navLinks .vg-nav-group{display:flex;flex-direction:column;width:100%;flex:0 0 auto}
+#navLinks .vg-nav-group-toggle{
+  display:flex;align-items:center;justify-content:flex-start;gap:10px;
+  width:100%;min-height:42px;padding:10px 12px;
+  border:1px solid transparent;border-radius:11px;
+  background:transparent;color:var(--vga-body,#d2dae5);
+  font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  text-align:left;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+#navLinks .vg-nav-group-toggle:hover{
+  background:var(--vga-elev,#161b26);
+  border-color:var(--vga-line-strong,rgba(255,255,255,.20));
+  color:var(--vga-text,#f4f6f9);
+}
+#navLinks .vg-nav-group.has-active > .vg-nav-group-toggle,
+#navLinks .vg-nav-group-toggle.has-active{
+  background:linear-gradient(90deg,rgba(249,115,22,.16),rgba(249,115,22,.06))!important;
+  border-color:rgba(249,115,22,.45)!important;
+  color:#fdba74!important;
+  box-shadow:inset 3px 0 #f97316,0 4px 18px rgba(249,115,22,.14)!important;
+}
+#navLinks .vg-nav-group-toggle .vg-side-icon,
+#navLinks .nav-btn .vg-side-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 20px;width:20px;height:20px;margin-right:10px;color:inherit;
+}
+#navLinks .vg-nav-group-toggle .vg-side-icon{margin-right:0}
+#navLinks .vg-side-icon svg{width:17px;height:17px;display:block}
+/* Premium custom orange section logo badges */
+#navLinks .vg-nav-logo-badge{
+  flex:0 0 32px!important;width:32px!important;height:32px!important;
+  margin-right:10px!important;border-radius:10px!important;
+  background:linear-gradient(145deg,#2a1608 0%,#140c06 100%);
+  border:1px solid rgba(249,115,22,.38);
+  box-shadow:inset 0 1px 0 rgba(254,215,170,.22),0 4px 12px rgba(0,0,0,.38);
+  transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s ease,box-shadow .2s ease,background .2s ease;
+  position:relative;
+}
+#navLinks .vg-nav-group-toggle .vg-nav-logo-badge{margin-right:0!important}
+#navLinks .vg-nav-logo-badge svg{
+  width:22px!important;height:22px!important;display:block;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));
+  transition:transform .2s cubic-bezier(.22,1,.36,1),filter .2s ease;
+}
+#navLinks .vg-nav-group-toggle:hover .vg-nav-logo-badge,
+#navLinks .nav-btn:hover .vg-nav-logo-badge{
+  transform:translateY(-1px) scale(1.06);
+  border-color:rgba(251,146,60,.72);
+  background:linear-gradient(145deg,#3b1d09 0%,#1c1006 100%);
+  box-shadow:inset 0 1px 0 rgba(254,215,170,.35),0 6px 18px rgba(249,115,22,.30);
+}
+#navLinks .vg-nav-group-toggle:hover .vg-nav-logo-badge svg,
+#navLinks .nav-btn:hover .vg-nav-logo-badge svg{
+  transform:scale(1.04);
+  filter:drop-shadow(0 0 6px rgba(249,115,22,.55));
+}
+#navLinks .vg-nav-group.has-active > .vg-nav-group-toggle .vg-nav-logo-badge,
+#navLinks .vg-nav-group-toggle.has-active .vg-nav-logo-badge,
+#navLinks .nav-btn.active .vg-nav-logo-badge,
+#navLinks .nav-btn[aria-current="page"] .vg-nav-logo-badge{
+  background:linear-gradient(145deg,#472108 0%,#1f0f05 100%);
+  border-color:#fb923c;
+  box-shadow:inset 0 1px 0 rgba(254,240,138,.40),0 0 0 1px rgba(249,115,22,.30),0 0 18px rgba(249,115,22,.46);
+}
+#navLinks .vg-nav-group.has-active > .vg-nav-group-toggle .vg-nav-logo-badge svg,
+#navLinks .vg-nav-group-toggle.has-active .vg-nav-logo-badge svg,
+#navLinks .nav-btn.active .vg-nav-logo-badge svg,
+#navLinks .nav-btn[aria-current="page"] .vg-nav-logo-badge svg{
+  filter:drop-shadow(0 0 7px rgba(251,146,60,.68));
+}
+#navLinks .nav-btn.vg-nav-primary-link.active,
+#navLinks .nav-btn.vg-nav-separate-link.active,
+#navLinks .nav-btn.active,
+#navLinks .nav-btn[aria-current="page"]{
+  background:linear-gradient(90deg,rgba(249,115,22,.16),rgba(249,115,22,.05))!important;
+  border-color:rgba(249,115,22,.46)!important;
+  color:#fdba74!important;
+  box-shadow:inset 3px 0 #f97316,0 4px 16px rgba(249,115,22,.12)!important;
+}
+#navLinks .vg-side-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#navLinks .vg-nav-chevron{
+  flex:0 0 16px;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--vga-muted,#a3adbd);transition:transform .2s ease,color .2s ease;
+}
+#navLinks .vg-nav-chevron svg{width:14px;height:14px;display:block}
+#navLinks .vg-nav-group.is-open > .vg-nav-group-toggle .vg-nav-chevron{
+  transform:rotate(90deg);color:#fb923c;
+}
+#navLinks .vg-nav-sublist{
+  display:grid;grid-template-rows:0fr;overflow:hidden;
+  transition:grid-template-rows .22s ease,opacity .18s ease,margin .18s ease;
+  opacity:0;margin-left:15px;padding-left:10px;
+  border-left:1px solid rgba(255,255,255,.09);
+}
+#navLinks .vg-nav-sublist-inner{
+  min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:3px;
+}
+#navLinks .vg-nav-group.is-open > .vg-nav-sublist{
+  grid-template-rows:1fr;opacity:1;margin-top:4px;margin-bottom:6px;
+}
+#navLinks .nav-btn.vg-nav-subitem{
+  min-height:36px!important;padding:7px 10px!important;
+  font-size:11.5px!important;font-weight:700!important;letter-spacing:.03em!important;
+  border-radius:9px!important;text-transform:none!important;
+}
+#navLinks .nav-btn.vg-nav-subitem .vg-side-icon{
+  flex:0 0 16px;width:16px;height:16px;margin-right:8px;opacity:.88;
+}
+#navLinks .nav-btn.vg-nav-subitem .vg-side-icon svg{width:14px;height:14px}
+#navLinks .vg-nav-ext{
+  margin-left:6px;font-size:11px;opacity:.62;flex:0 0 auto;
+}
+#navLinks .vg-nav-divider{
+  height:1px;margin:8px 6px;background:rgba(255,255,255,.10);flex:0 0 auto;
+}
+#navLinks .nav-btn.vg-nav-primary-link{
+  font-weight:800!important;letter-spacing:.05em!important;color:#f4f6f9!important;
+  border:1px solid rgba(245,158,11,.24)!important;background:rgba(245,158,11,.06)!important;
+}
+#navLinks .nav-btn.vg-nav-primary-link:hover{
+  background:rgba(245,158,11,.14)!important;border-color:rgba(245,158,11,.42)!important;color:#fbbf24!important;
+}
+#navLinks .nav-btn.vg-nav-separate-link{
+  font-weight:700!important;letter-spacing:.04em!important;
+}
+@media (min-width:768px){
+  body.vg-home-sidebar-collapsed #navLinks .vg-nav-group-toggle{
+    justify-content:center;padding:6px 3px;gap:0;
+  }
+  body.vg-home-sidebar-collapsed #navLinks .vg-nav-logo-badge{
+    margin-right:0!important;flex:0 0 34px!important;width:34px!important;height:34px!important;
+  }
+  body.vg-home-sidebar-collapsed #navLinks .vg-nav-group-toggle .vg-side-label,
+  body.vg-home-sidebar-collapsed #navLinks .vg-nav-group-toggle .vg-nav-chevron,
+  body.vg-home-sidebar-collapsed #navLinks .vg-nav-ext,
+  body.vg-home-sidebar-collapsed #navLinks .vg-nav-sublist{
+    display:none!important;
+  }
+  body.vg-home-sidebar-collapsed #navLinks .vg-nav-divider{margin:8px 10px}
+}
+@media (max-width:767px){
+  #navLinks.vg-mobile-open{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    gap:4px!important;position:fixed!important;top:64px!important;left:0!important;right:0!important;
+    width:100%!important;max-height:calc(100dvh - 68px)!important;overflow-y:auto!important;
+    padding:12px 14px calc(92px + env(safe-area-inset-bottom))!important;
+    background:rgba(9,11,16,.98)!important;backdrop-filter:blur(18px);
+    border-bottom:1px solid rgba(255,255,255,.12)!important;
+    box-shadow:0 24px 60px rgba(0,0,0,.65);z-index:1200!important;
+  }
+  #navLinks.vg-mobile-open .nav-btn,
+  #navLinks.vg-mobile-open .vg-nav-group-toggle{
+    min-height:44px!important;padding:10px 12px!important;font-size:13px!important;
+    display:flex!important;align-items:center!important;width:100%!important;text-align:left!important;
+    border-radius:11px!important;
+  }
+  #navLinks.vg-mobile-open .nav-btn.vg-nav-subitem{
+    min-height:42px!important;font-size:13px!important;
+  }
+  #navLinks.vg-mobile-open .vg-nav-sublist{
+    margin-left:16px;padding-left:10px;
+  }
+}
+.vg-section-focus{
+  box-shadow:0 0 0 2px #f59e0b,0 0 28px rgba(245,158,11,.25)!important;
+  transition:box-shadow .28s ease!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #navLinks .vg-nav-sublist,#navLinks .vg-nav-chevron,#navLinks .vg-nav-logo-badge,#navLinks .vg-nav-logo-badge svg{transition:none!important}
+}
+
 /* Header Auth Badge */
 #vgAuthBadge{
   background:var(--vga-surface)!important;
@@ -1458,29 +1631,279 @@ body>footer #vgVisitorCounter{color:var(--vga-muted)!important}
                         <span class="inline-flex items-center gap-2"><img src="assets/vgameing-logo.svg" alt="V-Gaming Hub logo" class="h-10 w-10 rounded-xl object-contain border border-purple-400/40 shadow-[0_0_18px_rgba(168,85,247,.35)]"><span class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan to-neon-pink neon-text-glow">V-GAMING</span></span>
                     </div>
                 </div>
-                <button onclick="toggleMobileMenu()" class="md:hidden text-neon-cyan focus:outline-none text-xl">☰</button>
+                <button onclick="toggleMobileMenu()" id="vgMobileMenuBtn" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation menu" class="md:hidden text-neon-cyan focus:outline-none text-xl px-2 py-1 rounded-lg border border-white/10">☰</button>
             </div>
             
             <nav id="navLinks" aria-label="Main navigation" class="hidden md:flex flex-wrap items-center justify-center gap-1 sm:gap-2 text-xs font-bold uppercase tracking-wider">
                 <div class="vg-home-side-brand"><img src="assets/vgameing-logo.svg" alt="" /> <span>V-GAMEING</span><small>GAMING HUB</small></div>
                 <button type="button" class="vg-home-side-toggle" onclick="toggleHomeSidebar()" aria-label="Collapse navigation" aria-expanded="true" title="Collapse sidebar">‹ <span>Collapse</span></button>
-                <button onclick="switchTab('home')" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan bg-neon-cyan/10 border border-neon-cyan/30" data-tab="home">Home</button>
-                <button onclick="switchTab('challenges')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="challenges">Challenges</button>
-                <button onclick="switchTab('quiz')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="quiz">Daily Quiz</button>
-                <button onclick="switchTab('arcade')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="arcade">Arcade</button>
-                <button onclick="switchTab('boss-fight')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="boss-fight">Boss Fight</button>
-                <button onclick="switchTab('seeds')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="seeds">Seeds</button>
-                <button onclick="switchTab('community')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="community">Community+</button>
-                <a href="./creator-tools/" class="nav-btn px-3 py-1.5 rounded transition text-neon-green hover:text-white border border-neon-green/30" data-tab="creator-tools" title="Open V-GAMING Creator Studio">✦ Creator Studio ↗</a>
-                <button onclick="switchTab('friends')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="friends">Friends</button> <a href="./friends.html" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan hover:text-white border border-neon-cyan/30" title="Open the connected Friends Network">👥 Friends Hub ↗</a>
-                <a href="python-lab.html" class="nav-btn px-3 py-1.5 rounded transition text-neon-green hover:text-white border border-neon-green/20">Python Lab</a>
-                <a href="./minecraft-skin-maker/" class="nav-btn px-3 py-1.5 rounded transition text-neon-cyan hover:text-white border border-neon-cyan/30" title="Open Minecraft Skin Maker">🎨 Skin Maker ↗</a>
-                <button onclick="switchTab('tools')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="tools">Tools</button>
-                <button onclick="switchTab('leaderboard')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="leaderboard">Leaderboard</button>
-                <button onclick="switchTab('youtube')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="youtube">Videos</button>
-                <button onclick="switchTab('shorts')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="shorts">Shorts</button>
-                <button onclick="switchTab('academy')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="academy">Academy</button>
-                <button onclick="switchTab('settings')" class="nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white" data-tab="settings">Settings</button>
+
+                <!-- Shared Orange 3D Gradient Definitions for Section Logos -->
+                <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none" aria-hidden="true" focusable="false">
+                    <defs>
+                        <linearGradient id="vgOTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fed7aa"/>
+                            <stop offset="55%" stop-color="#fb923c"/>
+                            <stop offset="100%" stop-color="#f97316"/>
+                        </linearGradient>
+                        <linearGradient id="vgOMain" x1="10%" y1="0%" x2="90%" y2="100%">
+                            <stop offset="0%" stop-color="#fb923c"/>
+                            <stop offset="50%" stop-color="#f97316"/>
+                            <stop offset="100%" stop-color="#ea580c"/>
+                        </linearGradient>
+                        <linearGradient id="vgOMid" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#ea580c"/>
+                            <stop offset="100%" stop-color="#c2410c"/>
+                        </linearGradient>
+                        <linearGradient id="vgODeep" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#9a3412"/>
+                            <stop offset="100%" stop-color="#5c1d0a"/>
+                        </linearGradient>
+                        <linearGradient id="vgOSpark" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="45%" stop-color="#fbbf24"/>
+                            <stop offset="100%" stop-color="#f97316"/>
+                        </linearGradient>
+                        <linearGradient id="vgOTrim" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#ffedd5" stop-opacity="0.95"/>
+                            <stop offset="100%" stop-color="#fb923c" stop-opacity="0.35"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+
+                <!-- Home -->
+                <button type="button" onclick="switchTab('home')" class="nav-btn active px-3 py-1.5 rounded transition" data-tab="home" title="Home">
+                    <span class="vg-side-icon vg-nav-logo-badge" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none">
+                            <path d="M5.5 15.2 14.8 6.9a1.8 1.8 0 0 1 2.4 0l9.3 8.3a1.2 1.2 0 0 1-.8 2.1H24v8.2a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-8.2H6.3a1.2 1.2 0 0 1-.8-2.1Z" fill="url(#vgODeep)"/>
+                            <path d="M8 14.8 16 7.8l8 7v10.2a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 8 25V14.8Z" fill="url(#vgOMain)"/>
+                            <path d="M5 14.9 14.8 6.2a1.8 1.8 0 0 1 2.4 0L27 14.9a1.1 1.1 0 0 1-.73 1.92h-1.8L16 9.35l-8.47 7.47H5.73A1.1 1.1 0 0 1 5 14.9Z" fill="url(#vgOTop)"/>
+                            <path d="M13 26.5v-6.2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6.2h-6Z" fill="url(#vgOSpark)"/>
+                            <path d="M14.5 26.5v-5.8a.9.9 0 0 1 .9-.9h1.2a.9.9 0 0 1 .9.9v5.8" fill="#5c1d0a" fill-opacity="0.5"/>
+                        </svg>
+                    </span>
+                    <span class="vg-side-label">Home</span>
+                </button>
+
+                <!-- 1. MINECRAFT -->
+                <div class="vg-nav-group" data-nav-group="minecraft">
+                    <button type="button" class="vg-nav-group-toggle" aria-expanded="false" aria-controls="vgNavGroupMinecraft" onclick="toggleVgNavGroup('minecraft')" title="Minecraft">
+                        <span class="vg-side-icon vg-nav-logo-badge" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" fill="none">
+                                <!-- Isometric 3D Minecraft Block -->
+                                <path d="M16 4.5 26.5 10.3v11.4L16 27.5 5.5 21.7V10.3L16 4.5Z" fill="url(#vgODeep)"/>
+                                <!-- Left dirt/stone shaded face -->
+                                <path d="M5.5 10.3 16 16.1v11.4L5.5 21.7V10.3Z" fill="url(#vgOMid)"/>
+                                <!-- Right deep shadow face -->
+                                <path d="M16 16.1 26.5 10.3v11.4L16 27.5V16.1Z" fill="url(#vgODeep)"/>
+                                <!-- Top sunlit grass cap -->
+                                <path d="M16 4.5 26.5 10.3 16 16.1 5.5 10.3 16 4.5Z" fill="url(#vgOTop)"/>
+                                <!-- Stepped grass lip overhang (left) -->
+                                <path d="M5.5 10.3 16 16.1v3.1l-2.6-1.45v-1.35l-2.6-1.45v1.6L8.2 15v-1.5L5.5 12v-1.7Z" fill="url(#vgOSpark)"/>
+                                <!-- Stepped grass lip overhang (right) -->
+                                <path d="M16 16.1 26.5 10.3v1.8l-2.7 1.5v1.6l-2.5 1.35v-1.55l-2.7 1.48v1.45L16 19.2v-3.1Z" fill="url(#vgOMain)"/>
+                                <!-- Subtle isometric pixel texture accents -->
+                                <polygon points="7.8,16.2 10.6,17.75 10.6,20.2 7.8,18.65" fill="#7c2d12" fill-opacity="0.55"/>
+                                <polygon points="11.8,21.5 14.3,22.9 14.3,24.8 11.8,23.4" fill="#7c2d12" fill-opacity="0.45"/>
+                                <polygon points="18.2,19.4 20.9,17.9 20.9,20.3 18.2,21.8" fill="#431407" fill-opacity="0.55"/>
+                                <polygon points="22.1,16.8 24.5,15.5 24.5,17.6 22.1,18.9" fill="#431407" fill-opacity="0.45"/>
+                                <!-- Top edge specular highlight -->
+                                <path d="M16 4.9 25.7 10.25 16 15.65 6.3 10.25 16 4.9Z" stroke="url(#vgOTrim)" stroke-width="0.9" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="vg-side-label">Minecraft</span>
+                        <span class="vg-nav-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+                    </button>
+                    <div id="vgNavGroupMinecraft" class="vg-nav-sublist" role="region" aria-label="Minecraft navigation">
+                        <div class="vg-nav-sublist-inner">
+                            <button type="button" onclick="switchTab('seeds')" class="nav-btn vg-nav-subitem" data-tab="seeds" data-parent-group="minecraft" title="Seed Vault">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 12c-4 0-7-2.5-7-7 4.5 0 7 2.5 7 7Z"/><path d="M12 9c4 0 7-2.5 7-7-4.5 0-7 2.5-7 7Z"/></svg></span>
+                                <span class="vg-side-label">Seed Vault</span>
+                            </button>
+                            <button type="button" onclick="switchTab('tools')" class="nav-btn vg-nav-subitem" data-tab="tools" data-parent-group="minecraft" title="Minecraft Tools">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg></span>
+                                <span class="vg-side-label">Minecraft Tools</span>
+                            </button>
+                            <button type="button" onclick="switchTab('community')" class="nav-btn vg-nav-subitem" data-tab="community" data-parent-group="minecraft" title="Community">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 11a3 3 0 1 0 0-6"/><path d="M18 19a5 5 0 0 0-3-4.6"/></svg></span>
+                                <span class="vg-side-label">Community</span>
+                            </button>
+                            <button type="button" onclick="switchTab('boss-fight')" class="nav-btn vg-nav-subitem" data-tab="boss-fight" data-parent-group="minecraft" title="Boss Fights">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M9.5 14.5 21 3h-3l-2.5 2.5"/></svg></span>
+                                <span class="vg-side-label">Boss Fights</span>
+                            </button>
+                            <a href="./minecraft-skin-maker/" onclick="closeMobileMenu()" class="nav-btn vg-nav-subitem" data-nav-external="skin-maker" data-parent-group="minecraft" title="Skin Maker">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2a10 10 0 1 0 0 20 2 2 0 0 0 2-2v-.5a1.5 1.5 0 0 1 1.5-1.5H17a5 5 0 0 0 5-5c0-5.5-4.5-10-10-10Z"/></svg></span>
+                                <span class="vg-side-label">Skin Maker</span>
+                                <span class="vg-nav-ext" aria-hidden="true">↗</span>
+                            </a>
+                            <button type="button" onclick="switchTab('challenges')" class="nav-btn vg-nav-subitem" data-tab="challenges" data-parent-group="minecraft" title="Challenges">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1Z"/><path d="M4 22v-7"/></svg></span>
+                                <span class="vg-side-label">Challenges</span>
+                            </button>
+                            <button type="button" onclick="switchTab('quiz')" class="nav-btn vg-nav-subitem" data-tab="quiz" data-parent-group="minecraft" title="Daily Quiz">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><path d="M12 17h.01"/></svg></span>
+                                <span class="vg-side-label">Daily Quiz</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. GAMING -->
+                <div class="vg-nav-group" data-nav-group="gaming">
+                    <button type="button" class="vg-nav-group-toggle" aria-expanded="false" aria-controls="vgNavGroupGaming" onclick="toggleVgNavGroup('gaming')" title="Gaming">
+                        <span class="vg-side-icon vg-nav-logo-badge" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" fill="none">
+                                <!-- Controller lower depth bevel -->
+                                <path d="M9.6 10.6h12.8c3 0 5.4 2.15 5.9 5.1l.72 4.35c.43 2.55-1.5 4.8-3.85 4.8-1.35 0-2.6-.72-3.32-1.9l-1.58-2.6H11.73l-1.58 2.6c-.72 1.18-1.97 1.9-3.32 1.9-2.35 0-4.28-2.25-3.85-4.8l.72-4.35c.5-2.95 2.9-5.1 5.9-5.1Z" fill="url(#vgODeep)"/>
+                                <!-- Controller sculpted body -->
+                                <path d="M9.8 9.2h12.4c2.85 0 5.12 2.02 5.6 4.8l.68 4.02c.38 2.26-1.32 4.26-3.42 4.26-1.22 0-2.34-.65-2.98-1.7L20.42 18h-8.84l-1.66 2.58c-.64 1.05-1.76 1.7-2.98 1.7-2.1 0-3.8-2-3.42-4.26l.68-4.02c.48-2.78 2.75-4.8 5.6-4.8Z" fill="url(#vgOMain)" stroke="url(#vgOTrim)" stroke-width="0.9"/>
+                                <!-- Top sheen ridge -->
+                                <path d="M10.4 10.3h11.2c1.8 0 3.35.95 4.1 2.4-2.5-.9-5.9-1.2-9.7-1.2s-7.2.3-9.7 1.2c.75-1.45 2.3-2.4 4.1-2.4Z" fill="url(#vgOTop)" fill-opacity="0.55"/>
+                                <!-- D-pad -->
+                                <path d="M9.55 11.7h1.9v1.85h1.85v1.9h-1.85v1.85h-1.9v-1.85H7.7v-1.9h1.85V11.7Z" fill="#431407" fill-opacity="0.88"/>
+                                <path d="M9.75 11.9h1.5v1.85h1.85v1.5h-1.85v1.85h-1.5v-1.85H7.9v-1.5h1.85V11.9Z" fill="url(#vgOSpark)"/>
+                                <!-- Action buttons -->
+                                <circle cx="22.1" cy="12.75" r="1.35" fill="url(#vgOSpark)"/>
+                                <circle cx="24.25" cy="14.75" r="1.35" fill="#fed7aa"/>
+                                <circle cx="19.95" cy="14.75" r="1.35" fill="url(#vgOTop)"/>
+                                <circle cx="22.1" cy="16.75" r="1.35" fill="#ffedd5"/>
+                                <!-- Center indicator bar -->
+                                <rect x="14.5" y="13.8" width="3" height="1.4" rx="0.7" fill="#5c1d0a" fill-opacity="0.75"/>
+                            </svg>
+                        </span>
+                        <span class="vg-side-label">Gaming</span>
+                        <span class="vg-nav-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+                    </button>
+                    <div id="vgNavGroupGaming" class="vg-nav-sublist" role="region" aria-label="Gaming navigation">
+                        <div class="vg-nav-sublist-inner">
+                            <button type="button" onclick="switchTab('arcade')" class="nav-btn vg-nav-subitem" data-tab="arcade" data-parent-group="gaming" title="Arcade">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/></svg></span>
+                                <span class="vg-side-label">Arcade</span>
+                            </button>
+                            <button type="button" onclick="switchTab('leaderboard')" class="nav-btn vg-nav-subitem" data-tab="leaderboard" data-parent-group="gaming" title="Leaderboard">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg></span>
+                                <span class="vg-side-label">Leaderboard</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. ACCOUNT -->
+                <div class="vg-nav-group" data-nav-group="account">
+                    <button type="button" class="vg-nav-group-toggle" aria-expanded="false" aria-controls="vgNavGroupAccount" onclick="toggleVgNavGroup('account')" title="Account">
+                        <span class="vg-side-icon vg-nav-logo-badge" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" fill="none">
+                                <!-- User shoulders shadow + body -->
+                                <path d="M5.6 25.5c.45-4.7 4-7.6 8.9-7.6s8.45 2.9 8.9 7.6a1.4 1.4 0 0 1-1.4 1.5H7a1.4 1.4 0 0 1-1.4-1.5Z" fill="url(#vgODeep)"/>
+                                <path d="M6.4 24.4c.42-4.3 3.7-6.9 8.1-6.9s7.68 2.6 8.1 6.9a1.25 1.25 0 0 1-1.25 1.35H7.65A1.25 1.25 0 0 1 6.4 24.4Z" fill="url(#vgOMid)"/>
+                                <path d="M14.5 17.5c2.9 0 5.3 1.1 6.65 3.15-.95-1.1-2.9-1.9-6.65-1.9s-5.7.8-6.65 1.9C9.2 18.6 11.6 17.5 14.5 17.5Z" fill="url(#vgOTop)" fill-opacity="0.5"/>
+                                <!-- User head with 3D sheen -->
+                                <circle cx="14.5" cy="10.8" r="5" fill="url(#vgOMain)" stroke="url(#vgOTrim)" stroke-width="0.9"/>
+                                <path d="M11.6 9.3a3.2 3.2 0 0 1 4.2-1.7" stroke="#ffedd5" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.72"/>
+                                <!-- Settings gear badge bottom-right (centered cleanly at 23, 22.2) -->
+                                <circle cx="23" cy="22.2" r="6.2" fill="#180d05"/>
+                                <g transform="translate(23 22.2)">
+                                    <rect x="-1.25" y="-5.3" width="2.5" height="10.6" rx="0.85" fill="url(#vgOSpark)"/>
+                                    <rect x="-1.25" y="-5.3" width="2.5" height="10.6" rx="0.85" fill="url(#vgOSpark)" transform="rotate(45)"/>
+                                    <rect x="-1.25" y="-5.3" width="2.5" height="10.6" rx="0.85" fill="url(#vgOSpark)" transform="rotate(90)"/>
+                                    <rect x="-1.25" y="-5.3" width="2.5" height="10.6" rx="0.85" fill="url(#vgOSpark)" transform="rotate(135)"/>
+                                    <circle r="3.9" fill="url(#vgOMain)"/>
+                                    <circle r="1.85" fill="#241106" stroke="#fed7aa" stroke-width="0.65" stroke-opacity="0.7"/>
+                                </g>
+                            </svg>
+                        </span>
+                        <span class="vg-side-label">Account</span>
+                        <span class="vg-nav-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+                    </button>
+                    <div id="vgNavGroupAccount" class="vg-nav-sublist" role="region" aria-label="Account navigation">
+                        <div class="vg-nav-sublist-inner">
+                            <button type="button" onclick="openVgAccountSection('profile')" class="nav-btn vg-nav-subitem" data-account-item="profile" data-parent-group="account" title="My Profile">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M6.5 16.5a3.5 3.5 0 0 1 5 0M14 10h4M14 14h4"/></svg></span>
+                                <span class="vg-side-label">My Profile</span>
+                            </button>
+                            <button type="button" onclick="openVgAccountSection('settings')" class="nav-btn vg-nav-subitem" data-account-item="settings" data-parent-group="account" title="Account Settings">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span>
+                                <span class="vg-side-label">Account Settings</span>
+                            </button>
+                            <button type="button" onclick="openVgAccountSection('security')" class="nav-btn vg-nav-subitem" data-account-item="security" data-parent-group="account" title="Security">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5.5 3.4 10 8 11 4.6-1 8-5.5 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                                <span class="vg-side-label">Security</span>
+                            </button>
+                            <button type="button" onclick="openVgAccountSection('notifications')" class="nav-btn vg-nav-subitem" data-account-item="notifications" data-parent-group="account" title="Notifications">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+                                <span class="vg-side-label">Notifications</span>
+                            </button>
+                            <button type="button" onclick="openVgWallet()" class="nav-btn vg-nav-subitem" data-account-item="wallet" data-parent-group="account" title="V-Cash / Wallet">
+                                <span class="vg-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M16 12h2"/><path d="M3 9h18"/></svg></span>
+                                <span class="vg-side-label">V-Cash / Wallet</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. FRIENDS HUB (only friends destination) -->
+                <a href="./friends.html" onclick="closeMobileMenu()" class="nav-btn vg-nav-primary-link" data-nav-external="friends-hub" title="Open Friends Hub">
+                    <span class="vg-side-icon vg-nav-logo-badge" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none">
+                            <!-- Left friend (depth layer) -->
+                            <circle cx="8.8" cy="12.2" r="3.2" fill="url(#vgOMid)"/>
+                            <path d="M3.5 23.8c.25-3.35 2.4-5.4 5.3-5.4 1.65 0 3.05.65 3.95 1.85l-2.3 4.8H4.6a1.15 1.15 0 0 1-1.1-1.25Z" fill="url(#vgODeep)"/>
+                            <!-- Right friend (depth layer) -->
+                            <circle cx="23.2" cy="12.2" r="3.2" fill="url(#vgOMid)"/>
+                            <path d="M28.5 23.8c-.25-3.35-2.4-5.4-5.3-5.4-1.65 0-3.05.65-3.95 1.85l2.3 4.8h5.85a1.15 1.15 0 0 0 1.1-1.25Z" fill="url(#vgODeep)"/>
+                            <!-- Center hero player -->
+                            <path d="M8.9 25.5c.4-4.6 3.25-7.4 7.1-7.4s6.7 2.8 7.1 7.4a1.25 1.25 0 0 1-1.24 1.35H10.14A1.25 1.25 0 0 1 8.9 25.5Z" fill="url(#vgODeep)"/>
+                            <path d="M9.6 24.4c.36-4 2.95-6.5 6.4-6.5s6.04 2.5 6.4 6.5a1.15 1.15 0 0 1-1.14 1.25H10.74A1.15 1.15 0 0 1 9.6 24.4Z" fill="url(#vgOMain)" stroke="url(#vgOTrim)" stroke-width="0.8"/>
+                            <circle cx="16" cy="11.2" r="4.35" fill="url(#vgOSpark)" stroke="url(#vgOTrim)" stroke-width="0.9"/>
+                            <path d="M13.5 9.8a2.7 2.7 0 0 1 3.6-1.45" stroke="#fff7ed" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.78"/>
+                        </svg>
+                    </span>
+                    <span class="vg-side-label">Friends Hub</span>
+                    <span class="vg-nav-ext" aria-hidden="true">↗</span>
+                </a>
+
+                <div class="vg-nav-divider" role="presentation"></div>
+
+                <!-- Creator Studio (kept separately) -->
+                <a href="./creator-tools/" onclick="closeMobileMenu()" class="nav-btn vg-nav-separate-link" data-tab="creator-tools" title="Open V-GAMING Creator Studio">
+                    <span class="vg-side-icon vg-nav-logo-badge" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none">
+                            <!-- Angled pen-nib / creative studio emblem -->
+                            <path d="M16 4.8 25.4 13.8l-3.9 9.7a1.8 1.8 0 0 1-1.67 1.13h-7.66a1.8 1.8 0 0 1-1.67-1.13L6.6 13.8 16 4.8Z" fill="url(#vgODeep)"/>
+                            <path d="M16 5.6 24.2 13.5l-3.4 8.5a1.5 1.5 0 0 1-1.4.95h-6.8a1.5 1.5 0 0 1-1.4-.95L7.8 13.5 16 5.6Z" fill="url(#vgOMain)" stroke="url(#vgOTrim)" stroke-width="0.85" stroke-linejoin="round"/>
+                            <!-- Left/right light split for crisp 3D facet -->
+                            <path d="M16 5.6 7.8 13.5l3.4 8.5c.23.57.78.95 1.4.95H16V5.6Z" fill="url(#vgOTop)" fill-opacity="0.32"/>
+                            <!-- Pen slit & eyelet -->
+                            <path d="M16 5.9v7.8" stroke="#5c1d0a" stroke-width="1.5" stroke-linecap="round"/>
+                            <circle cx="16" cy="15.3" r="2.2" fill="#431407" stroke="url(#vgOSpark)" stroke-width="1.1"/>
+                            <!-- Base ferrule bar -->
+                            <rect x="10.2" y="23.9" width="11.6" height="3.1" rx="1.2" fill="url(#vgOSpark)"/>
+                            <!-- Floating creative spark -->
+                            <path d="M24.8 5.2l.85 2.05 2.05.85-2.05.85-.85 2.05-.85-2.05-2.05-.85 2.05-.85.85-2.05Z" fill="#fef08a"/>
+                        </svg>
+                    </span>
+                    <span class="vg-side-label">Creator Studio</span>
+                    <span class="vg-nav-ext" aria-hidden="true">↗</span>
+                </a>
+
+                <!-- Academy -->
+                <button type="button" onclick="switchTab('academy')" class="nav-btn vg-nav-separate-link" data-tab="academy" title="V-GAMEING Academy">
+                    <span class="vg-side-icon vg-nav-logo-badge" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none">
+                            <!-- Lower cap crown -->
+                            <path d="M8.8 16.5v5.6c0 1.4 3.22 3.3 7.2 3.3s7.2-1.9 7.2-3.3v-5.6L16 20.1l-7.2-3.6Z" fill="url(#vgODeep)"/>
+                            <path d="M9.6 16.9v4.6c0 1.1 2.86 2.75 6.4 2.75s6.4-1.65 6.4-2.75v-4.6L16 20.1l-6.4-3.2Z" fill="url(#vgOMid)"/>
+                            <!-- Top mortarboard diamond -->
+                            <path d="M16 6.8 27.6 12.6 16 18.4 4.4 12.6 16 6.8Z" fill="url(#vgOTop)" stroke="url(#vgOTrim)" stroke-width="0.9" stroke-linejoin="round"/>
+                            <!-- Tassel cord & tip -->
+                            <path d="M26.2 13.3v7.3" stroke="url(#vgOSpark)" stroke-width="1.6" stroke-linecap="round"/>
+                            <circle cx="26.2" cy="21.4" r="1.6" fill="#fef08a"/>
+                            <circle cx="16" cy="12.6" r="1.25" fill="#7c2d12"/>
+                        </svg>
+                    </span>
+                    <span class="vg-side-label">Academy</span>
+                </button>
             </nav>
 
             <div id="vgAuthBadge" class="vg-account-dropdown-wrap flex items-center gap-2 vg-glass px-2.5 py-1.5 rounded-full shadow-lg">
@@ -1512,18 +1935,98 @@ body>footer #vgVisitorCounter{color:var(--vga-muted)!important}
     </header>
 <script>
 (function(){
-  const icons=[['Home','⌂'],['Challenges','⚔'],['Daily Quiz','▣'],['Arcade','🎮'],['Boss Fight','🐉'],['Seeds','🌱'],['Community','♧'],['Creator Studio','✦'],['Friends Hub','♙'],['Friends','♙'],['Python Lab','⌘'],['Skin Maker','◈'],['Tools','⚙'],['Leaderboard','🏆'],['Videos','▶'],['Shorts','▸'],['Academy','🎓'],['Settings','⚙'],['Admin','♜']];
-  function prepareHomeSidebar(){
-    document.querySelectorAll('#navLinks .nav-btn').forEach(el=>{
-      if(el.querySelector('.vg-side-icon'))return;
-      const label=el.textContent.trim();
-      const match=icons.find(([name])=>label.toLowerCase().includes(name.toLowerCase()));
-      const icon=document.createElement('span');icon.className='vg-side-icon';icon.setAttribute('aria-hidden','true');icon.textContent=match?match[1]:'•';
-      const text=document.createElement('span');text.className='vg-side-label';text.textContent=label;
-      el.textContent='';el.append(icon,text);el.title=label;
-    });
+  const STORE_KEY='vg_nav_open_groups_v1';
+  function getOpenGroups(){
+    try{const raw=sessionStorage.getItem(STORE_KEY);return raw?new Set(JSON.parse(raw)):new Set();}
+    catch(_){return new Set();}
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',prepareHomeSidebar,{once:true});else prepareHomeSidebar();
+  function saveOpenGroups(set){
+    try{sessionStorage.setItem(STORE_KEY,JSON.stringify(Array.from(set)));}catch(_){}
+  }
+  window.setVgNavGroupOpen=function(groupId,open,persist){
+    const group=document.querySelector('#navLinks .vg-nav-group[data-nav-group="'+groupId+'"]');
+    if(!group)return;
+    const toggle=group.querySelector('.vg-nav-group-toggle');
+    group.classList.toggle('is-open',!!open);
+    if(toggle)toggle.setAttribute('aria-expanded',String(!!open));
+    if(persist!==false){
+      const saved=getOpenGroups();
+      if(open)saved.add(groupId);else saved.delete(groupId);
+      saveOpenGroups(saved);
+    }
+  };
+  window.toggleVgNavGroup=function(groupId){
+    if(document.body.classList.contains('vg-home-sidebar-collapsed')&&window.innerWidth>=768){
+      toggleHomeSidebar();
+      window.setVgNavGroupOpen(groupId,true,true);
+      return;
+    }
+    const group=document.querySelector('#navLinks .vg-nav-group[data-nav-group="'+groupId+'"]');
+    if(!group)return;
+    window.setVgNavGroupOpen(groupId,!group.classList.contains('is-open'),true);
+  };
+  window.vgHighlightNavActive=function(tabId,accountItem){
+    const nav=document.getElementById('navLinks');
+    if(!nav)return;
+    nav.querySelectorAll('.nav-btn').forEach(btn=>{
+      const matchesAccount=accountItem&&btn.dataset.accountItem===accountItem;
+      const matchesTab=!accountItem&&tabId&&btn.dataset.tab===tabId;
+      const isActive=!!(matchesAccount||matchesTab);
+      btn.classList.toggle('active',isActive);
+      if(isActive)btn.setAttribute('aria-current','page');
+      else btn.removeAttribute('aria-current');
+    });
+    const tabGroupMap={
+      seeds:'minecraft',tools:'minecraft',community:'minecraft','boss-fight':'minecraft',challenges:'minecraft',quiz:'minecraft',
+      arcade:'gaming',leaderboard:'gaming',
+      settings:'account'
+    };
+    const activeGroup=accountItem?'account':(tabGroupMap[tabId]||null);
+    nav.querySelectorAll('.vg-nav-group').forEach(group=>{
+      const isGroupActive=group.dataset.navGroup===activeGroup;
+      group.classList.toggle('has-active',isGroupActive);
+      const t=group.querySelector('.vg-nav-group-toggle');
+      if(t)t.classList.toggle('has-active',isGroupActive);
+      if(isGroupActive)window.setVgNavGroupOpen(group.dataset.navGroup,true,true);
+    });
+  };
+  window.openVgAccountSection=function(sectionKey){
+    const targets={
+      profile:'settingsAccount',
+      settings:'settingsAppearanceCard',
+      security:'settingsSecurityCard',
+      notifications:'settingsNotificationsCard'
+    };
+    if(typeof window.switchTab==='function')window.switchTab('settings');
+    window.vgHighlightNavActive('settings',sectionKey);
+    if(typeof window.closeMobileMenu==='function')window.closeMobileMenu();
+    const id=targets[sectionKey];
+    if(!id)return;
+    requestAnimationFrame(()=>{
+      const el=document.getElementById(id);
+      if(!el)return;
+      if(sectionKey==='settings'){
+        window.scrollTo({top:0,behavior:'smooth'});
+      }else{
+        el.scrollIntoView({behavior:'smooth',block:'center'});
+      }
+      el.classList.add('vg-section-focus');
+      setTimeout(()=>el.classList.remove('vg-section-focus'),1500);
+    });
+  };
+  window.openVgWallet=function(){
+    if(typeof window.closeMobileMenu==='function')window.closeMobileMenu();
+    window.vgHighlightNavActive('settings','wallet');
+    const launcher=document.getElementById('vgCoinLauncher');
+    if(launcher)launcher.click();
+  };
+  function restoreNavState(){
+    const saved=getOpenGroups();
+    saved.forEach(g=>window.setVgNavGroupOpen(g,true,false));
+    window.vgHighlightNavActive(window.vgActiveTab||'home');
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restoreNavState,{once:true});
+  else restoreNavState();
 })();
 function toggleHomeSidebar(){
   const collapsed=document.body.classList.toggle('vg-home-sidebar-collapsed');
@@ -1570,7 +2073,7 @@ function toggleHomeSidebar(){
           <div id="settingsAuthGate" class="rounded-2xl border border-gray-800 bg-[#090912] p-5 text-sm text-gray-400">🔒 Login with Google to manage account settings. <button type="button" onclick="openLogin()" class="ml-2 rounded-lg bg-neon-cyan px-3 py-2 text-xs font-black text-black">LOGIN</button></div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div class="vg-setting-card rounded-2xl border border-neon-cyan/25 bg-neon-card p-5">
+            <div id="settingsAppearanceCard" class="vg-setting-card rounded-2xl border border-neon-cyan/25 bg-neon-card p-5">
               <div class="flex items-center justify-between mb-4"><div><h3 class="text-lg font-black text-white">🎨 Appearance</h3><p class="text-[10px] text-gray-500">Customize the V-Gaming look.</p></div><span class="text-xl">✨</span></div>
               <div class="space-y-3">
                 <div class="vg-setting-row"><span>🌙 Dark / Light mode</span><button id="setThemeBtn" type="button" class="vg-toggle" onclick="toggleVgTheme()"></button></div>
@@ -1609,7 +2112,7 @@ function toggleHomeSidebar(){
               <div class="vg-account-footer"><span>🔐 Profile images are stored securely in your V-GAMEING account.</span><div class="vg-account-footer-actions"><button type="button" onclick="signOut()" class="vg-account-logout">↪ LOG OUT</button><button type="button" onclick="requestVgDeleteAccount()" class="vg-account-delete">DELETE ACCOUNT</button></div></div>
             </div>
 
-            <div class="vg-setting-card rounded-2xl border border-neon-yellow/25 bg-neon-card p-5">
+            <div id="settingsNotificationsCard" class="vg-setting-card rounded-2xl border border-neon-yellow/25 bg-neon-card p-5">
               <div class="flex items-center justify-between mb-4"><div><h3 class="text-lg font-black text-white">🔔 Notifications</h3><p class="text-[10px] text-gray-500">Choose what V-Gaming can notify you about.</p></div><span>🔔</span></div>
               <div class="space-y-3">
                 <div class="vg-setting-row"><span>🏆 Achievement unlocked</span><button id="setNotifAchievementBtn" type="button" class="vg-toggle" onclick="toggleVgSetting('notifAchievement')"></button></div>
@@ -1632,7 +2135,7 @@ function toggleHomeSidebar(){
               </div>
             </div>
 
-            <div class="vg-setting-card rounded-2xl border border-neon-pink/25 bg-neon-card p-5">
+            <div id="settingsSecurityCard" class="vg-setting-card rounded-2xl border border-neon-pink/25 bg-neon-card p-5">
               <div class="flex items-center justify-between mb-4"><div><h3 class="text-lg font-black text-white">🔒 Privacy & Security</h3><p class="text-[10px] text-gray-500">Control what other players can see.</p></div><span>🔐</span></div>
               <div class="space-y-3">
                 <div class="vg-setting-row"><span>Public profile</span><button id="setPublicProfileBtn" type="button" class="vg-toggle" onclick="toggleVgSetting('publicProfile')"></button></div>
@@ -1837,7 +2340,6 @@ function toggleHomeSidebar(){
                 <span class="vdf-utils-label">Tools &amp; Community</span>
                 <div class="vdf-utils-links">
                     <a href="./creator-tools/" class="vdf-util-link">Creator Studio</a>
-                    <a href="./python-lab.html" class="vdf-util-link">Python Lab</a>
                     <a href="./minecraft-skin-maker/" class="vdf-util-link">Skin Maker</a>
                     <a href="./friends.html" class="vdf-util-link">Friends Hub</a>
                     <button type="button" onclick="switchTab('quiz')" class="vdf-util-link">Daily Quiz</button>
@@ -3015,17 +3517,18 @@ function toggleHomeSidebar(){
                 }
             }
 
-            document.querySelectorAll('.nav-btn').forEach(function (button) {
-                const isActive = button.dataset.tab === tabId;
-                button.className = isActive
-                    ? 'nav-btn active px-3 py-1.5 rounded transition text-neon-cyan bg-neon-cyan/10 border border-neon-cyan/30'
-                    : 'nav-btn px-3 py-1.5 rounded transition text-gray-400 hover:text-white';
-                if (isActive) button.setAttribute('aria-current', 'page');
-                else button.removeAttribute('aria-current');
-            });
+            if (typeof window.vgHighlightNavActive === 'function') {
+                window.vgHighlightNavActive(tabId, tabId === 'settings' ? 'settings' : null);
+            } else {
+                document.querySelectorAll('.nav-btn').forEach(function (button) {
+                    const isActive = button.dataset.tab === tabId;
+                    button.classList.toggle('active', isActive);
+                    if (isActive) button.setAttribute('aria-current', 'page');
+                    else button.removeAttribute('aria-current');
+                });
+            }
 
-            const navLinks = document.getElementById('navLinks');
-            if (navLinks) navLinks.classList.add('hidden');
+            if (typeof window.closeMobileMenu === 'function') window.closeMobileMenu();
             if (window.vgSettings && window.vgSettings.sound && typeof window.vgPlayUiSound === 'function') window.vgPlayUiSound();
             if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'smooth' });
             if (tabId !== 'arcade' && typeof window.stopActiveGame === 'function') window.stopActiveGame();
@@ -3037,20 +3540,41 @@ function toggleHomeSidebar(){
             return true;
         }
 
-        function toggleMobileMenu() {
-            let nav = document.getElementById('navLinks');
-            nav.classList.toggle('hidden');
-            nav.classList.toggle('flex');
-            nav.classList.toggle('flex-col');
-            nav.classList.toggle('absolute');
-            nav.classList.toggle('top-full');
-            nav.classList.toggle('left-0');
-            nav.classList.toggle('w-full');
-            nav.classList.toggle('bg-neon-dark');
-            nav.classList.toggle('border-b');
-            nav.classList.toggle('border-neon-cyan/20');
-            nav.classList.toggle('p-4');
+        function closeMobileMenu() {
+            const nav = document.getElementById('navLinks');
+            const btn = document.getElementById('vgMobileMenuBtn');
+            if (nav) {
+                nav.classList.remove('vg-mobile-open');
+                if (window.innerWidth < 768) nav.classList.add('hidden');
+            }
+            if (btn) btn.setAttribute('aria-expanded', 'false');
         }
+        window.closeMobileMenu = closeMobileMenu;
+
+        function toggleMobileMenu() {
+            const nav = document.getElementById('navLinks');
+            const btn = document.getElementById('vgMobileMenuBtn');
+            if (!nav) return;
+            const willOpen = !nav.classList.contains('vg-mobile-open');
+            nav.classList.toggle('vg-mobile-open', willOpen);
+            nav.classList.toggle('hidden', !willOpen);
+            if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+        }
+        window.addEventListener('resize', function () {
+            if (window.innerWidth >= 768) closeMobileMenu();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') closeMobileMenu();
+        });
+        document.addEventListener('click', function (event) {
+            if (window.innerWidth >= 768) return;
+            const nav = document.getElementById('navLinks');
+            const btn = document.getElementById('vgMobileMenuBtn');
+            if (!nav || !nav.classList.contains('vg-mobile-open')) return;
+            if (!nav.contains(event.target) && !(btn && btn.contains(event.target))) {
+                closeMobileMenu();
+            }
+        });
 
         // --- Updated Channel Videos & Shorts Integration (@travelwithme123m) ---
         const channelUploads = [

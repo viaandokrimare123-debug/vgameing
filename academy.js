@@ -72,8 +72,8 @@
       steps: [
         {
           title: 'Main Navigation Sidebar',
-          body: 'Use this navigation bar to jump between Home, Challenges, Daily Quiz, Arcade, Boss Fight, Seeds, Community+, Friends, Creator Studio, Tools, Leaderboard, Videos, Shorts, Academy, and Settings.',
-          tip: 'Desktop users can collapse or expand the sidebar using the Collapse button at the top of the menu.',
+          body: 'Use the clean expandable groups to jump between Home, Minecraft (Seed Vault, Minecraft Tools, Community, Boss Fights, Skin Maker, Challenges, Daily Quiz), Gaming (Arcade, Leaderboard), Account (My Profile, Account Settings, Security, Notifications, V-Cash / Wallet), Friends Hub, Creator Studio, and Academy.',
+          tip: 'Click any section header to expand or collapse its links, or use the Collapse button at the top of the sidebar on desktop.',
           target: '#navLinks',
           mobileHint: 'On phones, tap the menu button (☰) at the top right or use the quick taskbar at the bottom.',
           beforeShow: function () { closeFloatingOverlays(); goTab('home'); }
@@ -118,11 +118,11 @@
       achievementId: 'social_player',
       steps: [
         {
-          title: 'Two Ways to Open Friends',
-          body: 'Inside the hub, Friends shows requests, accepted friends, text chat, and 1v1 duels. Friends Hub ↗ opens the full connected network page with Player Discovery, Looking For Group (LFG) squad rooms, and voice/video call settings.',
-          tip: 'Google login is required before entering Friends or sending requests.',
-          target: '#navLinks a[href="./friends.html"], #navLinks button[data-tab="friends"]',
-          mobileHint: 'Open the top-right menu (☰) and select Friends or Friends Hub ↗.',
+          title: 'Open Friends Hub',
+          body: 'Friends Hub ↗ is your single home for friends, incoming requests, accepted friends, text chat, 1v1 duels, Player Discovery, Looking For Group (LFG) squad rooms, and voice/video call settings.',
+          tip: 'Google login is required before entering Friends Hub or sending requests.',
+          target: '#navLinks a[href="./friends.html"]',
+          mobileHint: 'Open the top-right menu (☰) and select Friends Hub ↗.',
           beforeShow: function () { closeFloatingOverlays(); goTab('home'); }
         },
         {
@@ -214,7 +214,7 @@
       title: 'Creator Studio',
       level: 'Intermediate',
       icon: 'sparkles',
-      summary: 'Explore Creator Studio’s AI Copilot, thumbnail tools, free generators, Minecraft calculators, Python Lab, and Skin Maker.',
+      summary: 'Explore Creator Studio’s AI Copilot, thumbnail tools, free generators, Minecraft calculators, and Skin Maker.',
       achievementId: 'creator_apprentice',
       steps: [
         {
@@ -234,18 +234,18 @@
         },
         {
           title: 'Minecraft Tools & Daily Missions',
-          body: 'Right inside the main hub, Tools gives you 6 handy calculators (XP, Enchantment Cost, Nether ↔ Overworld, Stack, Smelting, Redstone) plus 4 Daily Missions with evidence verification for local XP.',
-          tip: 'Open Python Lab for coding practice or Skin Maker to design and export Minecraft skins.',
+          body: 'Inside the Minecraft menu, Minecraft Tools gives you 6 handy calculators (XP, Enchantment Cost, Nether ↔ Overworld, Stack, Smelting, Redstone) plus 4 Daily Missions with evidence verification for local XP.',
+          tip: 'Open Skin Maker inside the Minecraft menu to design and export Minecraft skins.',
           target: '#vgMissionProgress',
           beforeShow: function () { closeFloatingOverlays(); goTab('tools'); }
         },
         {
-          title: 'Python Lab & Skin Maker',
-          body: 'Use Python Lab to experiment with code and Skin Maker to create custom Minecraft skins right in your browser. Both open as full standalone workspaces linked in the navigation.',
+          title: 'Skin Maker',
+          body: 'Use Skin Maker to create custom Minecraft skins right in your browser. It opens as a full standalone workspace inside the Minecraft navigation group.',
           tip: 'All Academy navigation links point to real live pages inside V-Gaming.',
-          target: '#navLinks a[href="./minecraft-skin-maker/"], #navLinks a[href="python-lab.html"]',
-          mobileHint: 'Find Python Lab and Skin Maker inside the menu icon (☰) or the Tools & Community strip at the bottom of Home.',
-          beforeShow: function () { closeFloatingOverlays(); goTab('home'); }
+          target: '#navLinks .vg-nav-group[data-nav-group="minecraft"], #navLinks a[href="./minecraft-skin-maker/"]',
+          mobileHint: 'Open the menu icon (☰), expand Minecraft, and select Skin Maker ↗.',
+          beforeShow: function () { closeFloatingOverlays(); if (typeof window.setVgNavGroupOpen === 'function') window.setVgNavGroupOpen('minecraft', true, false); goTab('home'); }
         }
       ]
     },
@@ -261,7 +261,7 @@
           title: 'Avatar & Player Identity',
           body: 'Choose your quick profile avatar here and review your account email and Gamer Tag. Cosmetics you unlock in the V-Coin Exchange (like themes) stay tied to your account.',
           tip: 'To upload a custom profile picture for Friends Hub, use the Picture button inside the Friends tab or Friends Hub.',
-          target: '#setAvatar',
+          target: '#settingsAccount',
           beforeShow: function () { closeFloatingOverlays(); goTab('settings'); }
         },
         {
@@ -313,8 +313,8 @@
           title: 'Videos, Shorts & Announcements',
           body: 'Check the Videos and Shorts tabs for featured Minecraft channel content. Important live platform announcements appear as dismissible banners at the top of the screen when broadcast by admins.',
           tip: 'Revisit the homepage showcase anytime to check flagship V-GAMEING DRIVE highlights.',
-          target: '#navLinks button[data-tab="youtube"]',
-          mobileHint: 'Open the menu icon (☰) to browse Videos and Shorts.',
+          target: '#navLinks',
+          mobileHint: 'Check the top of the screen for live announcements when broadcast by admins.',
           beforeShow: function () { closeFloatingOverlays(); goTab('youtube'); }
         },
         {

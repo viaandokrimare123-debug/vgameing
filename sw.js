@@ -1,4 +1,4 @@
-const VERSION = "vgameing-pwa-v19-raid-sync";
+const VERSION = "vgameing-pwa-v21-orange-nav-logos";
 const APP_CACHE = VERSION + "-app";
 const DATA_CACHE = VERSION + "-verified-seeds";
 const SCOPE_URL = self.registration.scope;
